@@ -83,7 +83,9 @@ class JsonSettingsIndexCodecTest {
         // 2026-11-22：贡献者 Moretti815 与 maochenyu-me 是同一人，删掉重复条目后为 73。
         // 2026-11-26：此后索引又加了 6 项但断言没有跟着更新（实际为 79），本次新增
         // 「评论标签显示评论数」后为 80；顺手把断言修正到与实际一致，让这个校验不再空转。
-        assertEquals(80, index.settings.size)
+        // 2026-11-29：首页大卡自动播放 + 自动播放清晰度两项，总数 82。
+        // 同日随后移除「信息流帧率」一项，总数 81。
+        assertEquals(81, index.settings.size)
         assertEquals("switch", index.settings.getValue("adaptive_buffering").type)
     }
 }
