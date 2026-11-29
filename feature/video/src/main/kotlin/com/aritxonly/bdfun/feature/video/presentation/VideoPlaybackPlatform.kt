@@ -16,7 +16,7 @@ interface VideoPlaybackPlatform : PlaybackController {
     fun createOutput(context: Context): VideoOutput
     fun setVideoEnabled(enabled: Boolean)
     fun createMediaSession(
-        context: Context, title: String, artist: String, artworkUrl: String?,
+        context: Context, title: String, artist: String, artworkUrl: String?, shareUrl: String,
         onQueueSelected: (Int) -> Unit,
     ): ForegroundMediaSession
 }
