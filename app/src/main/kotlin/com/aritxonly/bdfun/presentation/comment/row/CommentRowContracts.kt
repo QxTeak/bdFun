@@ -22,7 +22,3 @@ internal data class CommentPreviewActions(
     val onPreviewLike: (CommentItem) -> Unit,
     val onSeek: ((Int) -> Unit)? = null,
 )
-internal class CommentRowPresentationStateHolder {
-    /** 只在长按事件里读取；滚动时每帧写 State 会让整行反复失效，这里用普通字段。 */
-    var bounds: androidx.compose.ui.geometry.Rect = androidx.compose.ui.geometry.Rect.Zero
-}

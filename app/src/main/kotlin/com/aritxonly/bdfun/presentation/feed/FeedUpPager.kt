@@ -201,19 +201,19 @@ private fun FeedUpFloatingPage(
     val density = LocalDensity.current
     var barHeightPx by remember { mutableIntStateOf(0) }
     val barContentTop = with(density) { barHeightPx.toDp() } + 8.dp
-    // 顶部材质进度：0 = 没有模糊、名称全显；离开顶部后 260ms 补到 1。
-    // 模糊和头像名称共用这一个 State，所以是同一拍，且都与手势速度无关。
     val atTop by rememberFeedUpAtTop(feed.state)
     val headerProgress = rememberFeedUpHeaderProgress(atTop, LocalSettingsBindings.current.animationsEnabled)
-    // 颜色在组合期取好：backdrop 的绘制 lambda 不是 @Composable，不能在里面读主题。
     val pageBackground = MiuixTheme.colorScheme.background
     val backdrop = rememberLayerBackdrop {
         drawRect(pageBackground)
         drawContent()
     }
+    val materialVisible by remember(headerProgress) {
+        androidx.compose.runtime.derivedStateOf { headerProgress.value > 0f }
+    }
     Box(rootModifier) {
-        // 内容层（被顶栏采样，卡片会从模糊下穿过）。
-        Box(Modifier.fillMaxSize().layerBackdrop(backdrop)) {
+        val capture = if (materialVisible) Modifier.layerBackdrop(backdrop) else Modifier
+        Box(Modifier.fillMaxSize().then(capture)) {
             UpPager(
                 pager = feed.pager, order = feed.order, state = feed.state, actions = feed.actions,
                 media = feed.media, liveMids = feed.liveMids, columns = feed.columns,
@@ -228,20 +228,17 @@ private fun FeedUpFloatingPage(
                 modifier = Modifier.fillMaxSize(),
             )
         }
-        // 悬浮顶栏：头像本身就是这一页的顶栏，没有圆角卡片，也没有分类分段。
         Box(
             Modifier
                 .fillMaxWidth()
                 .align(Alignment.TopCenter)
                 .onSizeChanged { barHeightPx = it.height },
         ) {
-            Box(
-                Modifier.matchParentSize().teakProgressiveBarBlur(
-                    backdropOverride = backdrop,
-                    materialProgress = headerProgress,
-                ),
-            )
-            // 名称和模糊一起走：同一个 headerProgress，材质渐显的同一拍把名字收掉。
+            if (materialVisible) {
+                Box(Modifier.matchParentSize().teakProgressiveBarBlur(
+                    backdropOverride = backdrop, materialProgress = headerProgress,
+                ))
+            }
             CompositionLocalProvider(LocalFeedAvatarLabelFade provides headerProgress) {
                 FeedAvatarRow(
                     state = feed.state,
@@ -339,6 +336,7 @@ private fun UpPager(
     loggedIn: Boolean,
     modifier: Modifier,
 ) {
+    val previewMedia = remember(media) { media.copy(autoPlay = false) }
     HorizontalPager(
         state = pager,
         modifier = modifier.fillMaxSize(),
@@ -366,7 +364,7 @@ private fun UpPager(
                     state = state,
                     items = items,
                     actions = actions,
-                    media = media,
+                    media = if (live) media else previewMedia,
                     liveMids = liveMids,
                     listState = gridState,
                     columns = columns,

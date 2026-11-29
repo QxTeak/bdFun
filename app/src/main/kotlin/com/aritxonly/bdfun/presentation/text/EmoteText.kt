@@ -21,12 +21,14 @@ internal fun EmoteText(content: EmoteTextContent, style: EmoteTextStyle, modifie
     val context = androidx.compose.ui.platform.LocalContext.current
     val linkColor = MiuixTheme.colorScheme.primary
     val text = content.text
-    val biliTitles = rememberBiliLinkTitles(text)
+    val videoTokens = remember(text) { videoTextTokens(text) }
+    val biliTitles = rememberBiliLinkTitles(videoTokens)
     val map = remember(dependencies.emotes.byText, content.extraEmotes) {
         if (content.extraEmotes.isEmpty()) dependencies.emotes.byText else dependencies.emotes.byText + content.extraEmotes
     }
     val analysis = remember(text, map, content.mentions, onMentionClick != null, onSeek != null) {
-        analyzeRichText(text, map, content.mentions, onMentionClick != null, timestampClick = onSeek != null)
+        analyzeRichText(text, map, content.mentions, onMentionClick != null,
+            timestampClick = onSeek != null, videoTokens = videoTokens)
     }
     if (analysis.plainText(decorations.trailingContent != null)) {
         PlainEmoteText(text, style, modifier)
