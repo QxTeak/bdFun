@@ -2,6 +2,7 @@ package com.aritxonly.teak.common.material
 
 import com.aritxonly.teak.common.material.GlassShadowPreset
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.staticCompositionLocalOf
 import com.aritxonly.teak.common.material.LocalTeakMaterialSpec
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.Modifier
@@ -17,6 +18,8 @@ import androidx.compose.ui.unit.dp
 
 // 来源与工作区指纹见 docs/DEADLINER_GLASS_SYNC.md；本地差异仅为详情页 1.10 倍 alpha。
 internal enum class TeakGlassShadowProfile { Standard, TopBarControl, ContentControl, ContentTopBarControl }
+
+internal val LocalTeakGlassShadowSuppressed = staticCompositionLocalOf { false }
 
 internal data class TeakGlassShadowTokens(
     val ambientRadius: Dp,
@@ -119,6 +122,7 @@ internal fun Modifier.teakGlassShadow(
     /** 顶栏宿主内使用：在 draw 阶段读取 alpha，避免每帧重组阴影宿主。 */
     alphaProvider: (() -> Float)? = null,
 ): Modifier {
+    if (LocalTeakGlassShadowSuppressed.current) return this
     val material = LocalTeakMaterialSpec.current
     val official = material.useOfficialMiuixGlass
     val host = LocalTopBarGlassShadowHost.current
