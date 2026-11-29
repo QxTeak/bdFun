@@ -50,6 +50,7 @@ internal fun rememberFullscreenChromeAssembly(): FullscreenChromeAssembly {
                                 commentType = 1,
                             ),
                             onBack = {},
+                            showCommentCount = false,
                             layout = CommentScreenLayout(
                                 bare = true, topInset = 6.dp, bottomPadding = 20.dp,
                                 flatList = true,

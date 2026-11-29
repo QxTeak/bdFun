@@ -13,6 +13,7 @@ import kotlinx.coroutines.launch
 internal fun CommentScreen(
     request: CommentScreenRequest, onBack: () -> Unit,
     layout: CommentScreenLayout = CommentScreenLayout(), header: CommentScreenHeader? = null,
+    showCommentCount: Boolean = true,
 ) {
     val runtime = rememberCommentPageRuntime(request)
     CommentPageEffects(runtime, layout)
@@ -20,7 +21,7 @@ internal fun CommentScreen(
     if (layout.trackBackProgress) TrackTeakPageScroll(runtime.listState)
     if (!layout.bare) BackHandler(onBack = onBack)
     Box(Modifier.fillMaxSize()) {
-        CommentPageList(runtime, layout, header)
+        CommentPageList(runtime, layout, header, showCommentCount)
         CommentMenu(runtime.menu, LocalVideoPageState.current.dependencies.comments.session.value?.mid ?: 0L)
         CommentPageThread(runtime, layout)
     }
@@ -28,7 +29,7 @@ internal fun CommentScreen(
 
 @Composable
 private fun CommentPageList(
-    runtime: CommentPageRuntime, layout: CommentScreenLayout, header: CommentScreenHeader?,
+    runtime: CommentPageRuntime, layout: CommentScreenLayout, header: CommentScreenHeader?, showCommentCount: Boolean,
 ) {
     val state by key(runtime.list) { runtime.list.state.collectAsState() }
     val ui = runtime.ui
@@ -40,7 +41,7 @@ private fun CommentPageList(
             ui.flashSeq),
         layout = CommentListViewLayout(layout.bare, runtime.request.title, layout.topInset,
             layout.bottomPadding, layout.showLoading, header, layout.flatList, layout.compactHeaderSpacing,
-            layout.immersiveStatusBar),
+            layout.immersiveStatusBar, showCommentCount = showCommentCount),
         actions = CommentListViewActions(
             onSort = { runtime.scope.launch { runtime.list.reset(state.query.copy(sortHot = !state.query.sortHot)) } },
             onLike = runtime::toggleLike,
