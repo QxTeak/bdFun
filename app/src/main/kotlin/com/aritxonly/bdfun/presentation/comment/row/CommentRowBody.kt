@@ -28,7 +28,8 @@ internal fun CommentRowBody(
             CommentRowFooter(item, disliked, liked, like, bounds, actions, menuState)
 
             ReplyBlock(item, CommentPreviewActions(actions.onOpenReplies, actions.onReplyToReply,
-                actions.onLongPressReply, actions.onPreviewLike, actions.onSeek))
+                actions.onLongPressReply, actions.onPreviewLike, actions.onSeek,
+                actions.repliesCollapsed, actions.onToggleReplies))
         }
     }
 }

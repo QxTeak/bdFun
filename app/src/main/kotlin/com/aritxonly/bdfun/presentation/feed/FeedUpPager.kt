@@ -264,6 +264,7 @@ private fun FeedUpFloatingPage(
         if (interactive) {
             FeedUpExitGrabber(
                 pull = pull,
+                headerProgress = headerProgress,
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(top = barContentTop)
