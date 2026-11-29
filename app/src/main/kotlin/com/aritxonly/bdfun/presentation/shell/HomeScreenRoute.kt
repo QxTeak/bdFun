@@ -5,6 +5,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.platform.LocalContext
 import com.aritxonly.bdfun.core.model.video.VideoItem
 import com.aritxonly.bdfun.feature.home.presentation.HomeFeedState
+import com.aritxonly.bdfun.feature.home.presentation.HomeLargeCardAutoPlay
 import com.aritxonly.bdfun.feature.home.presentation.HomePresentationHost
 import com.aritxonly.bdfun.feature.home.presentation.HomeScreen
 import com.aritxonly.bdfun.ui.*
@@ -17,14 +18,15 @@ internal fun HomeScreenRoute(
     cardStyle: Int = 0,
     interactive: Boolean = true,
     topBarHeight: androidx.compose.ui.unit.Dp = HomeTopBarHeight,
+    autoPlay: HomeLargeCardAutoPlay = HomeLargeCardAutoPlay(),
 ) {
     val context = LocalContext.current
     val host = remember(context, topBarHeight) {
         HomePresentationHost(
             topBarHeight = topBarHeight,
             gridCells = { min, max -> BoundedVideoGridCells(min, max) },
-            card = { video, large, onOpen, onLongClick, onMore, morphState, onMorphTrigger ->
-                HomeFeedCard(video, large, onOpen, onLongClick, onMore, morphState, onMorphTrigger)
+            card = { video, large, cardAutoPlay, onOpen, onLongClick, onMore, morphState, onMorphTrigger ->
+                HomeFeedCard(video, large, cardAutoPlay, onOpen, onLongClick, onMore, morphState, onMorphTrigger)
             },
             loading = { color, size -> TeakLoading(color = color, size = size) },
             onMessage = { context.showToast(it) },
@@ -32,5 +34,5 @@ internal fun HomeScreenRoute(
             onExit = { if (BuildConfig.DEBUG) com.aritxonly.bdfun.data.LiveCounters.homeInstances-- },
         )
     }
-    HomeScreen(state, onOpenVideo, cardStyle, host, interactive)
+    HomeScreen(state, onOpenVideo, cardStyle, autoPlay, host, interactive)
 }

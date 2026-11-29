@@ -1,13 +1,15 @@
 package com.aritxonly.bdfun.feature.home.presentation
 
 import androidx.compose.foundation.lazy.grid.items
+import androidx.compose.runtime.derivedStateOf
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import com.aritxonly.bdfun.core.model.video.VideoItem
 import com.aritxonly.teak.common.navigation.TeakMorphMenuState
 
 internal fun androidx.compose.foundation.lazy.grid.LazyGridScope.homeVideoItems(
-    state: HomeFeedState, largeCards: Boolean, ui: HomePresentationStateHolder,
-    onOpenVideo: (VideoItem) -> Unit, host: HomePresentationHost,
+    state: HomeFeedState, largeCards: Boolean, autoPlay: HomeLargeCardAutoPlay,
+    ui: HomePresentationStateHolder, onOpenVideo: (VideoItem) -> Unit, host: HomePresentationHost,
 ) {
     items(items = state.videos, key = { it.bvid }, contentType = { largeCards }) { video ->
         // 每张卡片独立锚点：Miuix 的 anchor 只记录最后一次 bounds。
@@ -30,8 +32,13 @@ internal fun androidx.compose.foundation.lazy.grid.LazyGridScope.homeVideoItems(
                 state.menuState = cardMenu
             }
         }
+        // derivedStateOf 只在“这张卡是否正在播放”翻转时触发重组，选中项变化不会让整格一起重绘。
+        val playing by remember(autoPlay.enabled, autoPlay.quality, ui.autoPlayId, video.bvid) {
+            derivedStateOf { autoPlay.enabled && ui.autoPlayId.value == video.bvid }
+        }
         host.card(
             video, largeCards,
+            autoPlay.copy(playing = playing),
             openVideo,
             openLongPress,
             openLongPress,

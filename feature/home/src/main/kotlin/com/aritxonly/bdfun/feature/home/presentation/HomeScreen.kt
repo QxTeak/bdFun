@@ -17,7 +17,14 @@ import androidx.compose.ui.unit.dp
 import com.aritxonly.bdfun.core.model.video.VideoItem
 
 @Composable
-fun HomeScreen(state: HomeFeedState, onOpenVideo: (VideoItem) -> Unit, cardStyle: Int = 0, host: HomePresentationHost, interactive: Boolean = true) {
+fun HomeScreen(
+    state: HomeFeedState,
+    onOpenVideo: (VideoItem) -> Unit,
+    cardStyle: Int = 0,
+    autoPlay: HomeLargeCardAutoPlay = HomeLargeCardAutoPlay(),
+    host: HomePresentationHost,
+    interactive: Boolean = true,
+) {
     val scope = rememberCoroutineScope()
     val density = LocalDensity.current
     val ui = remember { HomePresentationStateHolder() }
@@ -40,9 +47,11 @@ fun HomeScreen(state: HomeFeedState, onOpenVideo: (VideoItem) -> Unit, cardStyle
         onCanceled = { state.pullFraction = 0f },
     )
     val statusBarTop = WindowInsets.statusBars.asPaddingValues().calculateTopPadding()
+    val largeCards = cardStyle == 1
     HomeInstanceEffect(host)
     HomeFeedEffects(state, ui, pull)
     HomeExposureEffect(state, interactive && ui.actionVideo == null)
+    HomeLargeCardAutoPlayEffect(state, ui, enabled = largeCards && autoPlay.enabled && interactive)
     val refreshConnection = remember(state) { pull.connection() }
     BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
         if (ui.pressPoint != androidx.compose.ui.geometry.Offset.Zero) {
@@ -53,7 +62,11 @@ fun HomeScreen(state: HomeFeedState, onOpenVideo: (VideoItem) -> Unit, cardStyle
             LocalHomeUndoAction provides state::undoDismiss,
             LocalHomeUndoMessages provides state.undoMessages,
         ) {
-            HomeVideoGrid(state, cardStyle == 1, maxWidth, statusBarTop, ui, refreshConnection, scope, onOpenVideo, host)
+            HomeVideoGrid(
+                state, largeCards, autoPlay,
+                maxWidth, maxHeight, statusBarTop,
+                ui, refreshConnection, scope, onOpenVideo, host,
+            )
             HomeFeedStatus(state, scope, host)
         }
     }
