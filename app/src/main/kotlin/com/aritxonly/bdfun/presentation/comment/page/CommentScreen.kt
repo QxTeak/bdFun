@@ -49,6 +49,10 @@ private fun CommentPageList(
             onMenu = { item, state, point -> runtime.menu.open(item, state, point) },
             onOpenReplies = runtime::openReplySheet,
             onSeek = seek?.let { action -> { seconds: Int -> action(seconds * 1000L) } },
+            repliesCollapsed = ui::allRepliesCollapsed,
+            onToggleAllReplies = ui::toggleAllReplies,
+            isRepliesCollapsed = ui::isRepliesCollapsed,
+            onToggleReplies = ui::toggleReplies,
         ),
         listState = runtime.listState,
     )

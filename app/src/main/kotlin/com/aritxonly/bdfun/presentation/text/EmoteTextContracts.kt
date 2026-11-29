@@ -32,7 +32,9 @@ internal data class EmoteTextStyle(val color: Color, val fontSize: TextUnit, val
 internal data class EmoteTextDecorations(val prefixBadge: (@Composable () -> Unit)? = null,
     val trailingContent: (@Composable () -> Unit)? = null,
     // 折叠回复正文本身就是「 回复 @某人 : …」，再补一个冒号会变成「某某：回复 @某人」，所以这里可关掉。
-    val prefixColon: Boolean = true)
+    val prefixColon: Boolean = true,
+    /** 点作者名：折叠回复预览里用它跳到该用户主页。 */
+    val onPrefixClick: (() -> Unit)? = null)
 internal class RichTextActions(
     val onVideo: (String) -> Unit, val onUri: (String) -> Unit, val onMentionClick: ((Long) -> Unit)?,
     /** 点评论里的时间点：秒数；null 表示当前页面没有播放器，不标色也不可点。 */

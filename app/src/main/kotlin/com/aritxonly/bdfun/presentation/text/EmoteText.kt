@@ -30,7 +30,7 @@ internal fun EmoteText(content: EmoteTextContent, style: EmoteTextStyle, modifie
         analyzeRichText(text, map, content.mentions, onMentionClick != null,
             timestampClick = onSeek != null, videoTokens = videoTokens)
     }
-    if (analysis.plainText(decorations.trailingContent != null)) {
+    if (analysis.plainText(decorations.trailingContent != null || decorations.onPrefixClick != null)) {
         PlainEmoteText(text, style, modifier)
         return
     }
@@ -39,7 +39,7 @@ internal fun EmoteText(content: EmoteTextContent, style: EmoteTextStyle, modifie
         RichTextActions({ dependencies.openVideo(context, it) }, { uriHandler.openUri(it) }, onMentionClick, onSeek),
         linkColor, biliTitles, analysis)
     val annotated = remember(map, text, content.prefix, style.prefixColor, style.prefixWeight,
-        decorations.prefixBadge != null, decorations.prefixColon, style.fontSize, decorations.trailingContent != null,
+        decorations.prefixBadge != null, decorations.prefixColon, decorations.onPrefixClick != null, style.fontSize, decorations.trailingContent != null,
         analysis.mentionList, style.mentionColor, style.replyTargetMentionColor, style.vipMentionColor,
         content.vipMentions, onMentionClick != null, analysis.hasUrl, linkColor, biliTitles, onSeek != null) {
         buildRichText(runtime, inline)
