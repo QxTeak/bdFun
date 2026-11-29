@@ -86,6 +86,7 @@ internal fun VideoActivityBody(
                     title = c.title, bvid = c.bvid,
                     commentOid = target.oid, commentType = target.type),
                 onBack = onBack,
+                showCommentCount = false,
                 layout = CommentScreenLayout(flatList = true, scrollTop = true),
             )
         }

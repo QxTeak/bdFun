@@ -169,6 +169,7 @@ dependencies {
     implementation(libs.miuix.nav)
     implementation(libs.miuix.blur)
     implementation(libs.miuix.icons)
+    implementation(libs.miuix.glass.icons)
 
     implementation(libs.kyant.shapes)
 
