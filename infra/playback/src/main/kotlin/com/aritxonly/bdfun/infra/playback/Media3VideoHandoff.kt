@@ -107,7 +107,7 @@ internal class Media3VideoHandoff(
             }
             if (pending === candidate) fail(candidate, "timeout")
             while (active === candidate) {
-                synchronize(candidate.player)
+                synchronize(candidate)
                 delay(180L)
             }
         }
@@ -140,8 +140,8 @@ internal class Media3VideoHandoff(
         active = candidate
         host.promote()
         outputTarget.value = candidate.target
-        synchronize(prepared)
         setTrackEnabled(primary, false)
+        synchronize(candidate)
         log?.invoke("videoHandoff commit quality=${candidate.target.qualityId} driftMs=$offsetMs")
         return true
     }
@@ -156,7 +156,7 @@ internal class Media3VideoHandoff(
     }
 
     fun updatePlaying() {
-        active?.player?.let(::synchronize)
+        active?.let(::synchronize)
     }
 
     fun setEnabled(enabled: Boolean) {
@@ -169,14 +169,26 @@ internal class Media3VideoHandoff(
         updatePlaying()
     }
 
-    private fun synchronize(video: ExoPlayer) {
+    private fun synchronize(candidate: Candidate) {
+        val video = candidate.player
         if (output == null || !videoEnabled || !primary.isPlaying) {
+            candidate.driftStartedAtMs = null
             if (video.playWhenReady) video.pause()
             return
         }
         val speed = primary.playbackParameters.speed
         val driftMs = video.currentPosition - primary.currentPosition
-        if (abs(driftMs) > 280L) video.seekTo(primary.currentPosition)
+        val now = SystemClock.elapsedRealtime()
+        if (abs(driftMs) <= HandoffLargeDriftMs) {
+            candidate.driftStartedAtMs = null
+        } else {
+            val startedAt = candidate.driftStartedAtMs ?: now.also { candidate.driftStartedAtMs = it }
+            // 倍速变化或跳转后给画面恢复的时间。持续失步时退回原画面，避免反复 seek 重置解码器。
+            if (now - startedAt >= HandoffDriftGraceMs) {
+                fail(candidate, "clock drift")
+                return
+            }
+        }
         val followSpeed = followingVideoSpeed(speed, driftMs)
         if (video.playbackParameters.speed != followSpeed) video.setPlaybackSpeed(followSpeed)
         if (!video.playWhenReady) video.play()
@@ -212,6 +224,7 @@ internal class Media3VideoHandoff(
 
     private inner class Candidate(val player: ExoPlayer, val target: PlaybackVideoTarget) {
         var firstFrameAtMs: Long? = null
+        var driftStartedAtMs: Long? = null
         val listener = object : Player.Listener {
             override fun onRenderedFirstFrame() {
                 firstFrameAtMs = SystemClock.elapsedRealtime()
@@ -237,8 +250,11 @@ internal fun stagingPosition(positionMs: Long, durationMs: Long, advancing: Bool
     return if (durationMs > still) ahead.coerceAtMost((durationMs - 250L).coerceAtLeast(still)) else ahead
 }
 
+private const val HandoffLargeDriftMs = 280L
+private const val HandoffDriftGraceMs = 540L
+
 internal fun followingVideoSpeed(speed: Float, driftMs: Long): Float = when {
-    abs(driftMs) > 280L -> speed
+    abs(driftMs) > HandoffLargeDriftMs -> speed
     driftMs > 30L -> speed * 0.96f
     driftMs < -30L -> speed * 1.04f
     else -> speed

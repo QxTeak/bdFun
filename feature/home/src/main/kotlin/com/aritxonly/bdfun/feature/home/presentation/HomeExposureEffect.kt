@@ -11,8 +11,8 @@ private class HomeExposureDwell(val startedAt: Long, var lastSeenAt: Long)
 @Composable
 internal fun HomeExposureEffect(state: HomeFeedState, interactive: Boolean) {
     val view = LocalView.current
-    LaunchedEffect(state, interactive, view) {
-        if (!interactive) return@LaunchedEffect
+    if (!interactive || !state.optimizationEnabled) return
+    LaunchedEffect(state, view) {
         val pending = HashMap<String, HomeExposureDwell>()
         val exposed = HashSet<String>()
         var previousTicket = state.exposureTicket()
@@ -20,7 +20,7 @@ internal fun HomeExposureEffect(state: HomeFeedState, interactive: Boolean) {
             // 停留判定只需要 800ms 的粒度；200ms 轮询足够，也少一半空转。
             delay(200)
             val ticket = state.exposureTicket()
-            if (!view.hasWindowFocus() || !view.isShown || !state.optimizationEnabled || ticket == null) {
+            if (!view.hasWindowFocus() || !view.isShown || ticket == null) {
                 pending.clear()
                 exposed.clear()
                 continue
