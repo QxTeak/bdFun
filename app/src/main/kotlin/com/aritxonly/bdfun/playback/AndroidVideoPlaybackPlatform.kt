@@ -21,8 +21,8 @@ internal class AndroidVideoPlaybackPlatform(
     override fun createOutput(context: Context) = Media3VideoOutput(context, controller)
     override fun setVideoEnabled(enabled: Boolean) = controller.setVideoEnabled(enabled)
     override fun createMediaSession(
-        context: Context, title: String, artist: String, artworkUrl: String?,
+        context: Context, title: String, artist: String, artworkUrl: String?, shareUrl: String,
         onQueueSelected: (Int) -> Unit,
     ) = MediaPlaybackSession(context, registry, MediaActionReceiver::class.java, this,
-        title, artist, artworkUrl, onQueueSelected)
+        title, artist, artworkUrl, shareUrl, onQueueSelected)
 }
