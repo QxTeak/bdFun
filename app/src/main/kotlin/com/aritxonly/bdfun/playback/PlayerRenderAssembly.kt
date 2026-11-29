@@ -42,6 +42,13 @@ internal fun rememberPlayerRenderPorts(
         onDismiss = CastRequestState::clear,
         maxBodyHeight = castMaxHeight,
     )
+    // CDN 选择器按页面持有：装配层创建、离开页面关闭；展示层只拿实例，不直接查全局容器。
+    val cdnSettings = androidx.compose.runtime.remember {
+        com.aritxonly.bdfun.AppGraph.settingsCdnStateHolder()
+    }
+    androidx.compose.runtime.DisposableEffect(cdnSettings) {
+        onDispose { cdnSettings.close() }
+    }
     return PlayerRenderPorts(
         page = page,
         gestures = PlayerGestureOptions({ settings.gestureBrightnessVolume }, { settings.boostDefaultSpeed },
@@ -82,6 +89,6 @@ internal fun rememberPlayerRenderPorts(
             }
             DanmakuSelectionActions(playback, presentation.fullscreenInfo.currentCid)
         },
-        inlineMore = { PlayerInlineMore(playback, media, presentation, actions, fsActions, ui) },
+        inlineMore = { PlayerInlineMore(playback, media, presentation, actions, fsActions, ui, cdnSettings) },
     )
 }
