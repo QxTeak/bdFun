@@ -18,6 +18,8 @@ internal fun rememberPlayerRenderPorts(
     val context = LocalContext.current
     val page = LocalVideoPageState.current
     val settings = page.settings
+    // 全屏播放 60 / 全屏操作 120；半屏不锁，避免评论列表被压到 60。
+    BindPlayerWindowRefreshRate(playback, ui, presentation.fullscreen)
     val viewer = com.aritxonly.bdfun.AppGraph.session.value
     // 全屏 chrome 与互动弹幕共用同一份头像 slot，关注弹幕直接复用它。
     val fullscreenChrome = rememberFullscreenChromeAssembly()
