@@ -51,6 +51,17 @@ interface PlaybackController {
     fun play()
     fun pause()
     fun seekTo(positionMs: Long)
+    /**
+     * 跳到指定位置并起播：评论时间点、弹幕跳转用。
+     *
+     * 只 [seekTo] 在暂停时只会挪进度条；而先 play 再 seek 又会被 Ended 的重播逻辑拉回 0，
+     * 所以把「清结束标记 + seek + play」收成一个动作，具体实现可绕开自己的重播分支。
+     */
+    fun seekToAndPlay(positionMs: Long) {
+        acknowledgeEnd()
+        seekTo(positionMs)
+        play()
+    }
     fun setSpeed(speed: Float)
     fun acknowledgeEnd()
     fun release()

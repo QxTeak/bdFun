@@ -23,8 +23,13 @@ fun VideoPlayerEntry(
         ports.createPlayback()
     }
     // 评论区时间点需要页面级的 seek 端口；播放器组合/释放时同步登记与清理。
+    val latestPresentation by androidx.compose.runtime.rememberUpdatedState(presentation)
     androidx.compose.runtime.DisposableEffect(playback, ports.engine.page) {
-        ports.engine.page.seekAction = { positionMs -> playback.seekTo(positionMs) }
+        ports.engine.page.seekAction = { positionMs ->
+            // 画中画里看不到评论面板，任何触发都只跳进度，避免视频在后台被评论误拉起播。
+            if (latestPresentation.pictureInPicture) playback.seekTo(positionMs)
+            else playback.seekToAndPlay(positionMs)
+        }
         onDispose { ports.engine.page.seekAction = null }
     }
     val observed = rememberPlayerObservedState(playback)
@@ -40,7 +45,7 @@ fun VideoPlayerEntry(
     val danmakuVisible = !audioOnly && ports.danmakuOn() && media.danmaku.isNotEmpty()
     val playing by observed.playing
     BindPlayerHotDanmaku(playback, danmakuVisible, ui)
-    BindPlayerDanmakuClock(playback, playing, danmakuVisible, ui)
+    BindPlayerDanmakuClock(playback, playing, danmakuVisible, ui, media.danmakuCid)
     BindPlayerSystemBars(presentation.fullscreen, presentation.immersiveStatusBar, ui, observed.portraitVideo.value)
     val outputTarget by playback.videoOutputTarget.collectAsState()
     BindPlayerWindowBrightness()
