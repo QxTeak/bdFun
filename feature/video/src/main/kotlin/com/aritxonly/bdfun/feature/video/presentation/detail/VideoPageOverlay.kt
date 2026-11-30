@@ -35,6 +35,8 @@ fun androidx.compose.foundation.layout.BoxScope.VideoPageOverlay(
     }
     if (layout.overlayAlpha > 0.01f) {
         slots.tabs(this)
+        // 楼中楼画在回复条之下：主评论区输入框要始终浮在展开页上面，展开后也不能消失。
+        slots.thread(this)
         VideoActivityReplyLayer(layout, pager, host, slots)
         VideoActivityInputLayer(layout, ui, host, slots)
     }

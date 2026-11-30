@@ -20,6 +20,7 @@ internal fun BoxScope.VideoActivityOverlay(
             ) { VideoActivityTabs(layout, ui, pager, scope) }
         },
         replyBar = { modifier -> CommentReplyBar(modifier = modifier) },
+        thread = { CommentThreadOverlaySlot() },
         inputBar = { onDismiss, modifier -> DanmakuInputBar(onDismiss = onDismiss, modifier = modifier) },
     ))
     }

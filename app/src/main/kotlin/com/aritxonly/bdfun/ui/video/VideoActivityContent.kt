@@ -66,9 +66,6 @@ internal fun VideoActivityContent(
                 ),
                 slots = ActivityPageSlots(
                     overlay = { VideoActivityOverlay(layout, ui, pager, scope, contentBackdrop) },
-                    // 楼中楼改成页面内覆盖层后画在最顶层：层级在 Tab 条、回复条、弹幕输入层之后，
-                    // 和改造前的独立窗口一致；放到评论页里会被这些层压住。
-                    topOverlay = { CommentThreadOverlaySlot() },
                 ),
             ) {
                 VideoActivityBody(isLoggedIn, settings,

@@ -214,7 +214,8 @@ class VideoActivity : OneTakeExitActivity() {
     /** 退出视频：若设置选择「画中画」，先进入系统画中画；否则正常关闭并交给唱片。 */
     private fun exitVideoPage() {
         val s = AppGraph.settings
-        if (s.stopOnVideoPageExit) {
+        // 默认不继续播放：离开视频页立即暂停（两项都属于「开始页 → 播放」的设置）。
+        if (s.stopOnVideoPageExit || !s.continueAfterVideoExit) {
             com.aritxonly.bdfun.ui.BackgroundPlayback.cancelHandOff()
             VideoPageBus.pauseFor(this)
             finish()
@@ -263,7 +264,8 @@ class VideoActivity : OneTakeExitActivity() {
     override fun onStop() {
         // 不可见不等于退出视频页；Home、锁屏与隐藏画中画由后台播放设置控制。
         if (com.aritxonly.bdfun.core.domain.shouldPauseForVideoPageExit(
-                AppGraph.settings.stopOnVideoPageExit, isFinishing, isChangingConfigurations)) {
+                AppGraph.settings.stopOnVideoPageExit || !AppGraph.settings.continueAfterVideoExit,
+                isFinishing, isChangingConfigurations)) {
             com.aritxonly.bdfun.ui.BackgroundPlayback.cancelHandOff()
             VideoPageBus.pauseFor(this)
         }

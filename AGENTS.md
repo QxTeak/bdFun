@@ -984,3 +984,15 @@ D
 - 下拉刷新越过阈值时系统触感一次：`rememberPullRefreshHaptic()`（`HapticFeedbackType.LongPress`，10% 回差防抖），四个页面 + 消息刷新外壳共用，不建 Vibrator。
 - 尺寸门槛收口：`PlaybackQualitySettings`（清晰度三档存储）、`Media3DashSource`（MPD 落盘）、设备状态拆两条 flow；`checkLayering` 与 Kotlin PSI 均 0 violations。
 - 验证：`:app:assembleDebug`、`:app:testDebugUnitTest`、`:core:domain:test`、`:TeakUI:testDebugUnitTest`、storage 索引两项测试、`checkLayering`（PSI 0 violations）通过。本机无设备/AVD，UI 需真机复验；Windows 下 `FileRecommendationStorageTest` 偶发 `renameTo` 不能覆盖已存在文件的失败是既有环境问题，与本次无关。
+
+### 2026-11-30 楼中楼统一输入框 / 输入文字淡入淡出 / 开始页播放设置 / 直播弹幕字号独立
+
+- 楼中楼不再有独立输入框：`CommentThreadComposer`、`CommentThreadTextField` 已删除，回复统一写入 `page.replyTarget`（根固定为楼中楼根评论、父为被回复者），由主评论区 composer（`CommentReplyBar`）负责草稿、表情、发送。发送成功且对应根评论的楼中楼展开时，`CommentPageEffects` 会 `replies.reload()` 一次，保证刚发的回复可见。
+- 输入框始终在最上层：楼中楼覆盖层从页面 `topOverlay` 移到 `VideoPageOverlaySlots.thread`（画在 Tab 之后、回复条/弹幕输入层之前），视频页与动态详情都按「先楼中楼、后 composer」的顺序组合；全屏评论面板本来就把 composer 排在评论内容之后，不需要改。楼中楼列表底部固定留 88dp 给 composer，`CommentThreadFades` 里原来的底部渐变/点空白退出层已删除。
+- 楼中楼长按/省略号改走主评论区同一个 `CommentMenuStateHolder` + `TeakMorphMenuState` 形变菜单（长按从手指位置、省略号从图标展开），`CommentThreadMenu*` 三个文件已删除。别再给楼中楼单独造菜单或输入框。
+- 输入框文字被整体替换（切回复对象、插表情/@、发送清空）时按 60ms 淡出 + 90ms 淡入；逐字输入只改一个字符，不触发，避免打字闪烁（`CommentComposerTextField` 里按长度差/前后缀判断）。
+- 楼中楼面板顶边不再与播放器重叠 2dp：半屏常显进度条就画在画面最底部 2dp，重叠会把它盖住（`rememberCommentThreadPanelRect` 的 `overlapPx = 0`）。
+- 开始页「基础设置」新增「播放」卡：`退出视频后继续播放`（`continue_after_video_exit`，默认关）、`退出 APP 后播放`（复用 `background_play`，默认改为关）。`VideoActivity.exitVideoPage` 与 `onStop` 都按这两项决定是否暂停；`onPause` 的 keep-alive 仍只看 `background_play`。
+- 播放器手势默认关：`gesture_center_fullscreen`（中间上下划切/退全屏）与 `gesture_boost_swipe`（长按后左右滑调倍速）默认值改 false；`gesture_brightness_volume` 不变。已有用户存过值的不受影响。
+- 直播弹幕字号独立：新增 `live_dm_scale_inline` / `live_dm_scale_fullscreen`（默认 1.0），直播设置面板（`liveMode=true`）写这组、`LiveDanmakuConfig` 读这组；视频仍用 `dm_scale_*`。
+- 验证：`:app:assembleDebug` 通过（本轮新增/改动均为 UI/设置接线）；楼中楼与全屏面板的输入框层级、菜单形变、进度条遮挡需真机复核。

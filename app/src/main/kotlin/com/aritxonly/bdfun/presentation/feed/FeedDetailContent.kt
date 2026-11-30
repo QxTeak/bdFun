@@ -41,9 +41,11 @@ internal fun FeedDetailContent(dynamic: FeedItem, onBack: () -> Unit) {
                 discEndPadding = 0.dp,
             ),
             slots = ActivityPageSlots(
-                overlay = { CommentReplyBar(modifier = Modifier.align(Alignment.BottomCenter)) },
-                // 楼中楼画在页面最顶层：动态详情没有 Tab 条，但回复条同样会压住输入框。
-                topOverlay = { com.aritxonly.bdfun.ui.CommentThreadOverlaySlot() },
+                // 楼中楼先画、回复条后画：展开楼中楼时主评论输入框仍浮在最上层，不会消失。
+                overlay = {
+                    com.aritxonly.bdfun.ui.CommentThreadOverlaySlot()
+                    CommentReplyBar(modifier = Modifier.align(Alignment.BottomCenter))
+                },
             ),
         ) {
             // 和视频详情同款平铺底色：评论区、折叠回复的分组灰都基于这份白色，

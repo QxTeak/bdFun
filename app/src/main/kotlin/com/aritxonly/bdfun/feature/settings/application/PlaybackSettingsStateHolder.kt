@@ -39,13 +39,12 @@ internal class PlaybackSettingsStateHolder(
     )
 
     /** 蓝牙耳机延迟补偿：检测到蓝牙输出时，让弹幕按设定延迟对齐。 */
-    /** 是否允许后台播放（默认开）。关闭后离开播放器会暂停。 */
-    // 弹幕显示设置：全部持久化，重启/换视频都保留
-
+    /** 显式离开视频页或关闭 PiP 时停止；不拦截切到桌面进入 PiP。 */
     private val stopOnVideoPageExitState = stateCell("stopOnVideoPageExitState", prefs.getBoolean("stop_on_video_page_exit", false))
-
-    private val backgroundPlayState = stateCell("backgroundPlayState", prefs.getBoolean("background_play", true))
-
+    /** 退出 APP 后继续出声（默认关）。 */
+    private val backgroundPlayState = stateCell("backgroundPlayState", prefs.getBoolean("background_play", false))
+    /** 退出视频页后是否继续播放（默认关）。 */
+    private val continueAfterVideoExitState = stateCell("continueAfterVideoExitState", prefs.getBoolean("continue_after_video_exit", false))
     private val showDiscAfterVideoState =
         stateCell("showDiscAfterVideoState", prefs.getBoolean("show_disc_after_video", true))
     /** 退出视频后控件的形态：0 = 画中画，1 = 唱片。 */
@@ -94,10 +93,10 @@ internal class PlaybackSettingsStateHolder(
         stateCell("gestureBrightnessVolumeState", prefs.getBoolean("gesture_brightness_volume", true))
 
     private val gestureCenterFullscreenState =
-        stateCell("gestureCenterFullscreenState", prefs.getBoolean("gesture_center_fullscreen", true))
+        stateCell("gestureCenterFullscreenState", prefs.getBoolean("gesture_center_fullscreen", false))
 
     private val gestureBoostSwipeState =
-        stateCell("gestureBoostSwipeState", prefs.getBoolean("gesture_boost_swipe", true))
+        stateCell("gestureBoostSwipeState", prefs.getBoolean("gesture_boost_swipe", false))
 
     private val boostDefaultSpeedState =
         stateCell("boostDefaultSpeedState", prefs.getFloat("boost_default_speed", 3f))
@@ -169,6 +168,13 @@ internal class PlaybackSettingsStateHolder(
             prefs.edit().putBoolean("stop_on_video_page_exit", value).apply()
         }
 
+    /** 退出视频页后是否继续播放（默认关）。 */
+    override var continueAfterVideoExit: Boolean
+        get() = continueAfterVideoExitState.value
+        set(value) {
+            continueAfterVideoExitState.value = value
+            prefs.edit().putBoolean("continue_after_video_exit", value).apply()
+        }
     /** 退出视频后是否继续播放（显示唱片或进入画中画）。新停止选项开启时优先停止。 */
 
     override var showDiscAfterVideo: Boolean

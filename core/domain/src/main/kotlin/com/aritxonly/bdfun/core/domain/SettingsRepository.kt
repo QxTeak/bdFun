@@ -54,6 +54,8 @@ interface PlaybackSettings {
     var videoImmersiveStatusBar: Boolean
     var backgroundPlay: Boolean
     var stopOnVideoPageExit: Boolean
+    /** 退出视频页后是否继续播放（默认关）。关闭时离开视频页会暂停。 */
+    var continueAfterVideoExit: Boolean
     var showDiscAfterVideo: Boolean
     var exitVideoControl: Int
     var discBreathEnabled: Boolean
@@ -93,6 +95,9 @@ interface DanmakuSettings {
     var danmakuOn: Boolean
     var danmakuScaleInline: Float
     var danmakuScaleFullscreen: Float
+    /** 直播弹幕字号与视频分开（直播默认 1 倍）。 */
+    var liveDanmakuScaleInline: Float
+    var liveDanmakuScaleFullscreen: Float
     var danmakuArea: Float
     var danmakuSpeedPref: Float
     var danmakuOpacity: Float

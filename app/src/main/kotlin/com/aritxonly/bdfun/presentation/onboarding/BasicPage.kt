@@ -32,6 +32,7 @@ internal fun BasicPage(settings: OnboardingBasicSettings, actions: OnboardingAct
             Spacer(Modifier.height(8.dp))
             OnboardingAppearanceCard(settings, actions)
             OnboardingLayoutCard(settings, actions)
+            OnboardingPlaybackCard(settings, actions)
             Spacer(Modifier.height(24.dp))
         }
         GuidePrimaryPill(text = "继续", modifier = Modifier.widthIn(max = 336.dp).fillMaxWidth(), onClick = onStart)
@@ -74,6 +75,24 @@ private fun OnboardingAppearanceCard(settings: OnboardingBasicSettings, actions:
             onSelected = { index ->
                 INTERFACE_STYLE_OPTIONS.getOrNull(index)?.let { actions.setInterfaceStyle(it.value) }
             },
+        )
+    }
+}
+
+@Composable
+private fun OnboardingPlaybackCard(settings: OnboardingBasicSettings, actions: OnboardingActions) {
+    TeakSettingsCard(title = "播放", modifier = Modifier.fillMaxWidth()) {
+        TeakSettingsSwitchRow(
+            title = "退出视频后继续播放",
+            description = "关闭后离开视频页立即暂停",
+            checked = settings.continueAfterVideoExit,
+            onCheckedChange = { actions.setContinueAfterVideoExit(it) },
+        )
+        TeakSettingsSwitchRow(
+            title = "退出 APP 后播放",
+            description = "关闭后切到桌面即停止播放",
+            checked = settings.continueAfterAppExit,
+            onCheckedChange = { actions.setContinueAfterAppExit(it) },
         )
     }
 }
