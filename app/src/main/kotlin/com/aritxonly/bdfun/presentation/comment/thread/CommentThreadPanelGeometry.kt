@@ -39,11 +39,13 @@ internal fun resolveCommentThreadPanelRect(
     val width = (paneWidthPx ?: containerWidthPx).coerceIn(1, containerWidthPx)
     // 分栏时面板贴右；整宽时从左边开始。
     val x = if (paneWidthPx == null) 0 else (containerWidthPx - width - safeRightPx).coerceAtLeast(0)
+    // 顶边取整后按同一整数算高度，保证底边正好落在容器底（原来窗口按浮点算会少 1px）。
+    val y = topPx.toInt()
     return CommentThreadPanelRect(
         x = x,
-        y = topPx.toInt(),
+        y = y,
         width = width,
-        height = (containerHeightPx - topPx).toInt().coerceAtLeast(1),
+        height = (containerHeightPx - y).coerceAtLeast(1),
     )
 }
 

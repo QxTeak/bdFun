@@ -1,8 +1,10 @@
 package com.aritxonly.bdfun.ui
 
 import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.ime
 import androidx.compose.foundation.layout.isImeVisible
 import androidx.compose.runtime.*
+import androidx.compose.ui.platform.LocalDensity
 import com.aritxonly.bdfun.core.common.messageOr
 
 /** 展开窗口继续跟随播放器底边，挂载、退场与原 220ms 减速动画保持一致。 */
@@ -19,7 +21,10 @@ internal fun CommentThreadSheet(
     val actions by key(runtime.actions) { runtime.actions.state.collectAsState() }
     val page = LocalVideoPageState.current
     val navBottom = rememberNavigationBarBottom()
-    val imeVisible = WindowInsets.isImeVisible
+    // 只有输入法真的占了高度才算「键盘弹起」：部分 ROM/模拟器会报 isImeVisible=true 但 inset 为 0，
+    // 这时若按键盘态去掉导航栏留白，输入框会压到导航栏底下（楼中楼改成页内覆盖层后尤其明显）。
+    val imeVisible = WindowInsets.isImeVisible &&
+        WindowInsets.ime.getBottom(LocalDensity.current) > 0
     val mount = remember { CommentThreadMountStateHolder() }
     LaunchedEffect(Unit) { mount.mounted = true }
     DisposableEffect(page, input.visible) {
