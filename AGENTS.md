@@ -996,3 +996,9 @@ D
 - 播放器手势默认关：`gesture_center_fullscreen`（中间上下划切/退全屏）与 `gesture_boost_swipe`（长按后左右滑调倍速）默认值改 false；`gesture_brightness_volume` 不变。已有用户存过值的不受影响。
 - 直播弹幕字号独立：新增 `live_dm_scale_inline` / `live_dm_scale_fullscreen`（默认 1.0），直播设置面板（`liveMode=true`）写这组、`LiveDanmakuConfig` 读这组；视频仍用 `dm_scale_*`。
 - 验证：`:app:assembleDebug` 通过（本轮新增/改动均为 UI/设置接线）；楼中楼与全屏面板的输入框层级、菜单形变、进度条遮挡需真机复核。
+
+### 2026-11-30 全屏播放不再自动回到 720P
+
+- 根因：`VideoDetailEntry` 的 `enteredFullscreen` 按 bvid 重置为 `false`，全屏里切下一集/自动连播时会重新套一次「半屏压 720P」，先按 720P 重起播放源再延迟升档，观感就是播着播着自动转回 720P；自动清晰度还在每次重组时按系统瞬时带宽重算，弱网抖动也会把档位改掉。
+- 现在 `enteredFullscreen` 的初值取 `presentation.fullscreen`（全屏里换视频不再压 720P），纯逻辑收在 `core:domain/AutomaticVideoQualitySelector.kt` 的 `resolvePlaybackQuality`（含单测）；自动档结果按 `bvid + qualities + autoQuality` remember 一次，不再随每次重组变化。
+- 半屏起播压 720P、进入全屏 900ms 后升级、暂停时立即升级的原有平滑策略不变。
