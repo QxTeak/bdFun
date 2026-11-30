@@ -1008,3 +1008,4 @@ D
 
 - 消息中心点「动态评论被点赞/回复」时，原来只打开动态详情、不定位评论。现在 `Route.Feed` 增加 `commentRoot/commentTarget`（`RouteJsonCodec` 同步编解码），`navigateToFeed` 可带楼层，`FeedDetailActivity → FeedDetailContent → FeedDetailScreen` 一路传进 `CommentScreenRequest.focusRootRpid/focusTargetRpid`，复用视频评论页同一套「滚到该楼 + 闪灰 + 展开楼中楼」逻辑。
 - 动态 id 除了从 `nativeUri` 的 `dynamic/opus` 或 `dynamic_id` 参数取，还会回退到 `navigation.aid`（仅当它超出 32 位 av 范围，即新动态 id），避免部分消息没有可解析链接时直接弹「未提供动态链接」。
+- 回复/收到赞页里很多动态评论消息的 `aid`/`bvid` 都是空，`messageOpenTarget` 会先判成 `MissingVideo`。`openMessageItem` 现在只要能从 `nativeUri`（`dynamic/opus`、`t.bilibili.com`、`dynamic_id`、`type=17` 时的 `oid`）或 64 位 `aid` 认出动态 id，就改为打开动态详情并带楼层，不再弹「没有可打开的视频」。
