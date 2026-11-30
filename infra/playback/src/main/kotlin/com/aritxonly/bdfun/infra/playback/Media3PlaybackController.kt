@@ -6,7 +6,6 @@ import com.aritxonly.bdfun.core.application.reducePlaybackSnapshot
 import android.content.Context
 import androidx.media3.common.C
 import androidx.media3.common.MediaItem
-import androidx.media3.common.MimeTypes
 import androidx.media3.common.PlaybackParameters
 import androidx.media3.common.Player
 import androidx.media3.common.PlaybackException
@@ -25,7 +24,6 @@ import com.aritxonly.bdfun.core.domain.playbackNetworkRetryDelay
 import com.aritxonly.bdfun.core.domain.playbackRestartPositionMs
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
-import java.io.File
 import java.util.concurrent.CopyOnWriteArrayList
 
 /** 淇濈暀鍘熻В鐮併€侀煶棰戠劍鐐癸紱鎵€鏈変紶杈撳懡浠ゅ彧钀藉埌杩欎竴閫傞厤鍣ㄣ€?*/
@@ -186,7 +184,8 @@ class Media3PlaybackController(
         buffering.begin(source.mediaKey ?: source.videoUrl)
         val data = dataSource(source)
         val dash = source.dash
-        val media = (dash?.let { createDashMediaSource(it, data) }) ?: createProgressiveMediaSource(source, data)
+        val media = (dash?.let { createDashMediaSource(it, data, appContext.cacheDir) })
+            ?: createProgressiveMediaSource(source, data)
         mutableState.value = mutableState.value.copy(error = null)
         // 璧峰浣嶇疆闅忓獟浣撴簮涓€娆℃彁浜わ紝閬垮厤 prepare 鍚庡啀 seek 鐭殏鍙戝竷闆惰繘搴︺€?
         mediaKey = continued.mediaKey
@@ -234,24 +233,6 @@ class Media3PlaybackController(
             ProgressiveMediaSource.Factory(data).createMediaSource(MediaItem.fromUri(audioUrl)))
     }
 
-    /**
-     * 鎶?MPD 鍐欐垚 cache 鏂囦欢鍐嶄氦缁?DashMediaSource锛欱 绔欐病鏈夌幇鎴?manifest 鍦板潃锛?
-     * 鍙兘鑷繁鎷笺€傛枃浠舵寜鍐呭 hash 澶嶇敤锛屽悓涓€瑙嗛鏃嬭浆/鍒囨。涓嶄細閲嶅鍐欑洏銆?
-     */
-    private fun createDashMediaSource(dash: PlaybackDashSource, data: DefaultDataSource.Factory): MediaSource? {
-        val file = runCatching {
-            val dir = File(appContext.cacheDir, "dash_manifests").apply { mkdirs() }
-            val target = File(dir, "dash_${dash.manifest.playbackSignature()}.mpd")
-            if (!target.exists() || target.length() == 0L) target.writeText(dash.manifest)
-            target
-        }.getOrNull() ?: return null
-        return DashMediaSource.Factory(data).createMediaSource(
-            MediaItem.Builder()
-                .setUri(android.net.Uri.fromFile(file))
-                .setMimeType(MimeTypes.APPLICATION_MPD)
-                .build(),
-        )
-    }
     /** 棣栧抚鍓嶆妸鍙€夊垎杈ㄧ巼鍘嬪埌鐩爣妗ｄ綅锛氬惁鍒?ExoPlayer 鍙兘鍏堟寜鏈€楂樼爜鐜囪捣鎾啀琚?override 鍒囦笅鏉ャ€?*/
     private fun constrainInitialVideo(dash: PlaybackDashSource) {
         val track = dash.videoTracks.firstOrNull { it.id == dash.videoQualityId } ?: return
@@ -366,6 +347,18 @@ class Media3PlaybackController(
             videoHandoff.seek(positionMs)
             refresh()
         }
+    }
+    override fun seekToAndPlay(positionMs: Long) {
+        if (released) return
+        val target = positionMs.coerceAtLeast(0L)
+        // 先 seek 再 play：seek 让 ExoPlayer 离开 Ended，play() 里的「回到起点重看」分支就不会命中；
+        // 结束后每次点击时间点都被拉回 0 的问题也一起没了。
+        player.seekTo(target)
+        videoHandoff.seek(target)
+        mutableState.value = mutableState.value.copy(ended = false)
+        player.playWhenReady = true
+        player.play()
+        refresh()
     }
     override fun setSpeed(speed: Float) {
         if (!released) {

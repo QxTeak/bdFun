@@ -32,6 +32,11 @@ internal fun CommentThreadSheet(
         target = if (input.visible && mount.mounted) 1f else 0f,
         durationMs = 264f, easing = EaseOutSoft,
     )
+    // 全屏评论面板里主评论区要在楼中楼完整退场后再回来，避免两层文字叠在一起。
+    // 其它入口仍保留原来的 page 状态用途，只把动画存活期同步出去。
+    SideEffect {
+        page.commentThreadVisible = input.visible || progress > 0.005f
+    }
     if (!input.visible && progress <= 0.005f) return
     val connection = rememberCommentThreadCollapseConnection(page)
     val allReplies = remember(input.replies, state.extra, state.deleted) {

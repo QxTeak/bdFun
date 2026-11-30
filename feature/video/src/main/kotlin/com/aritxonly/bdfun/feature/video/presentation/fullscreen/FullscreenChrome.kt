@@ -78,7 +78,7 @@ fun FullscreenPlayerChrome(
                     alpha = if (!panelVisible && !scrubOnly) 1f else 0f
                 },
         ) {
-        FullscreenChromeMasks(appearance, portrait)
+        FullscreenChromeMasks(appearance, portrait, slots.deviceStatus)
         FullscreenHeader(info, actions, onPanelChanged, appearance, portrait, playback.danmakuEnabled)
         FullscreenAuthor(info, actions, appearance, slots, portrait)
         FullscreenTimeline(playback, actions, scrub, portrait)

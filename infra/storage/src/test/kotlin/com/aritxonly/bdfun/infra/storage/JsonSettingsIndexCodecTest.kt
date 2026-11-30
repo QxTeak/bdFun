@@ -85,7 +85,8 @@ class JsonSettingsIndexCodecTest {
         // 「评论标签显示评论数」后为 80；顺手把断言修正到与实际一致，让这个校验不再空转。
         // 2026-11-29：首页大卡自动播放 + 自动播放清晰度两项，总数 82。
         // 同日随后移除「信息流帧率」一项，总数 81。
-        assertEquals(81, index.settings.size)
+        // 2026-11-30：默认清晰度一项拆成无线/移动两项（+1），总数 82。
+        assertEquals(82, index.settings.size)
         assertEquals("switch", index.settings.getValue("adaptive_buffering").type)
     }
 }
