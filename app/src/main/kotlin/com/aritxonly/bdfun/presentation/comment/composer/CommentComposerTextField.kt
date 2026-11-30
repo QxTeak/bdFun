@@ -57,37 +57,37 @@ internal fun CommentComposerTextField(content: CommentComposerContent, actions: 
             ),
         contentAlignment = Alignment.CenterStart,
     ) {
-        Box(Modifier.fillMaxSize().graphicsLayer { alpha = fade.value }) {
-            BasicTextField(
-                value = draft,
-                onValueChange = actions::setDraft,
-                singleLine = false,
-                maxLines = 5,
-                textStyle = ComposerTextStyle.copy(color = colors.onBackground),
-                cursorBrush = SolidColor(BrandPink),
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .focusRequester(focusRequester)
-                    .onFocusChanged { actions.focusChanged(it.isFocused) },
+        BasicTextField(
+            value = draft,
+            onValueChange = actions::setDraft,
+            singleLine = false,
+            maxLines = 5,
+            textStyle = ComposerTextStyle.copy(color = colors.onBackground),
+            cursorBrush = SolidColor(BrandPink),
+            modifier = Modifier
+                .fillMaxWidth()
+                // 只给文字做淡入淡出；不要再套 fillMaxSize 包裹层，那会把输入框撑到最大高度。
+                .graphicsLayer { alpha = fade.value }
+                .focusRequester(focusRequester)
+                .onFocusChanged { actions.focusChanged(it.isFocused) },
 
-                decorationBox = { inner ->
-                    Box(contentAlignment = Alignment.CenterStart) {
-                        if (draft.isEmpty()) {
-                            Text(
-                                text = content.replyName?.let { "回复 @$it：" }
-                                    ?: "发一条友善的评论",
-                                color = if (com.aritxonly.teak.common.theme.LocalTeakControlEmphasis.current) {
-                                    colors.onBackground.copy(alpha = 0.78f)
-                                } else colors.onBackgroundVariant,
-                                // 和输入态使用同一套字体度量，避免一输入文字就像换了个更细的输入框。
-                                style = ComposerTextStyle,
-                                maxLines = 1,
-                            )
-                        }
-                        inner()
+            decorationBox = { inner ->
+                Box(contentAlignment = Alignment.CenterStart) {
+                    if (draft.isEmpty()) {
+                        Text(
+                            text = content.replyName?.let { "回复 @$it：" }
+                                ?: "发一条友善的评论",
+                            color = if (com.aritxonly.teak.common.theme.LocalTeakControlEmphasis.current) {
+                                colors.onBackground.copy(alpha = 0.78f)
+                            } else colors.onBackgroundVariant,
+                            // 和输入态使用同一套字体度量，避免一输入文字就像换了个更细的输入框。
+                            style = ComposerTextStyle,
+                            maxLines = 1,
+                        )
                     }
-                },
-            )
-        }
+                    inner()
+                }
+            },
+        )
     }
 }
