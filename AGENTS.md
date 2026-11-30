@@ -1000,6 +1000,5 @@ D
 ### 2026-11-30 全屏播放不再自动回到 720P
 
 - 根因：`VideoDetailEntry` 的 `enteredFullscreen` 按 bvid 重置为 `false`，全屏里切下一集/自动连播时会重新套一次「半屏压 720P」，先按 720P 重起播放源再延迟升档，观感就是播着播着自动转回 720P；自动清晰度还在每次重组时按系统瞬时带宽重算，弱网抖动也会把档位改掉。
-- 另外手动选的档位也会被半屏 720P 上限压掉：现在 **手动清晰度一律照用**，720P 上限只约束「自动」档（`resolvePlaybackQuality(autoQuality, upgraded, selected, available)`，含单测）；自动档结果按 `bvid + qualities + autoQuality` remember 一次，不再随每次重组变化。
-- `enteredFullscreen` 初值取 `presentation.fullscreen`（全屏里换视频不再压 720P）；`Media3PlaybackController.applyDashVideoQuality` 换档时放开 `maxVideoSize/maxVideoBitrate`，否则起播时按 720P 设的上限会把更高码率轨过滤掉、画面落回 720P。
-- 自动档半屏压 720P、进入全屏 900ms 后升级、暂停时立即升级的原有平滑策略不变。
+- 现在 `enteredFullscreen` 的初值取 `presentation.fullscreen`（全屏里换视频不再压 720P），纯逻辑收在 `core:domain/AutomaticVideoQualitySelector.kt` 的 `resolvePlaybackQuality`（含单测）；自动档结果按 `bvid + qualities + autoQuality` remember 一次，不再随每次重组变化。
+- 半屏起播压 720P、进入全屏 900ms 后升级、暂停时立即升级的原有平滑策略不变。

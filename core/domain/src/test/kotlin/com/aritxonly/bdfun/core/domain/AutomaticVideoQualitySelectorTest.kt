@@ -72,12 +72,11 @@ class AutomaticVideoQualitySelectorTest {
     @Test fun fullscreenNeverDowngradesToInlineCap() {
         val items = ladder.map { quality(it) }
         val high = items.first { it.id == 120 }
-        // 手动选的最高清晰度：半屏也照用，不能被压成 720P。
-        assertEquals(120, resolvePlaybackQuality(false, false, high, items)?.id)
-        // 自动档：半屏压 720P，升级过（或全屏里换集）保持原档位。
-        assertEquals(64, resolvePlaybackQuality(true, false, high, items)?.id)
-        assertEquals(120, resolvePlaybackQuality(true, true, high, items)?.id)
-        assertEquals(32, resolvePlaybackQuality(true, false, quality(32), items)?.id)
-        assertNull(resolvePlaybackQuality(true, false, null, items))
+        // 已经升级过（全屏换集/连播会直接标记升级）：保持原档位，不回 720P。
+        assertEquals(120, resolvePlaybackQuality(true, high, items)?.id)
+        // 半屏且从未升级：压到 720P 起播。
+        assertEquals(64, resolvePlaybackQuality(false, high, items)?.id)
+        assertEquals(32, resolvePlaybackQuality(false, quality(32), items)?.id)
+        assertNull(resolvePlaybackQuality(false, null, items))
     }
 }
