@@ -84,13 +84,13 @@ private fun OnboardingPlaybackCard(settings: OnboardingBasicSettings, actions: O
     TeakSettingsCard(title = "播放", modifier = Modifier.fillMaxWidth()) {
         TeakSettingsSwitchRow(
             title = "退出视频后继续播放",
-            description = "关闭后离开视频页立即暂停",
+            description = "与设置页同一个开关，关闭后离开视频页立即暂停",
             checked = settings.continueAfterVideoExit,
             onCheckedChange = { actions.setContinueAfterVideoExit(it) },
         )
         TeakSettingsSwitchRow(
-            title = "退出 APP 后播放",
-            description = "关闭后切到桌面即停止播放",
+            title = "后台播放",
+            description = "退出 App 或锁屏后继续播放，与视频页「更多」里的后台播放相同",
             checked = settings.continueAfterAppExit,
             onCheckedChange = { actions.setContinueAfterAppExit(it) },
         )

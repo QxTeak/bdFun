@@ -1023,3 +1023,10 @@ D
 - 哔哩哔哩布局（`interfaceStyle=0`）：唱片占搜索键的位置，搜索键随 `discSlot` 淡出，底部不再提供搜索键（搜索只走顶部搜索框）。
 - HyperOS 4（`interfaceStyle=2`）：搜索键保留，唱片压在它上方 8dp（`liftAboveSearch = Height + 8dp`）。
 - 经典布局宽屏仍走贴边底栏，不参与这套；窄屏的 `MainDockStack` / `MainNavigationDisc` 逻辑不变。
+
+### 2026-12-01 播放设置收口：退出视频 / 后台播放 / 自动画中画
+
+- 「退出视频页后继续播放」只有一份存储 `show_disc_after_video`（默认关）：设置页和开始页读写同一份；`continue_after_video_exit`、`stop_on_video_page_exit` 都不再单独存，后者只做 `!showDiscAfterVideo` 的反向别名，避免三个开关互相否决。
+- 「后台播放」= 原 `background_play`，和视频页「更多」里的后台播放同一个开关，只负责退出 App/锁屏后的播放，**不再参与**退出视频页的判断。新增 `background_pip`（「后台播放默认开启画中画」，默认关，索引里 `visible_when=background_play`）：开启后台播放后可勾选，用户离开 App 时 `VideoActivity.onUserLeaveHint` 自动进画中画。
+- 退出视频页：`applyVideoExitPlayback`（`playback/VideoExitPlayback.kt`）在窗口仍可见时先 `startKeepAlive` 再按「播放控件」进画中画或 finish。`PlayerLifecycleEffects` 的 `ON_STOP` 只有在「不是画中画、不是正在关闭视频页且开了继续播放」时才按后台播放开关暂停——之前 `background_play` 默认改成关后，它会在退出视频页时无条件暂停，导致「继续播放」无效。
+- 交接判定只看 `continueAfterVideoExit`（`PlayerExitHooks` / `PlayerObserverEffects` / `VideoDetailActions`），不再看 showDisc/stopOn 组合。
