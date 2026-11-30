@@ -996,3 +996,10 @@ D
 - 播放器手势默认关：`gesture_center_fullscreen`（中间上下划切/退全屏）与 `gesture_boost_swipe`（长按后左右滑调倍速）默认值改 false；`gesture_brightness_volume` 不变。已有用户存过值的不受影响。
 - 直播弹幕字号独立：新增 `live_dm_scale_inline` / `live_dm_scale_fullscreen`（默认 1.0），直播设置面板（`liveMode=true`）写这组、`LiveDanmakuConfig` 读这组；视频仍用 `dm_scale_*`。
 - 验证：`:app:assembleDebug` 通过（本轮新增/改动均为 UI/设置接线）；楼中楼与全屏面板的输入框层级、菜单形变、进度条遮挡需真机复核。
+
+### 2026-11-30 移除半屏 720P 清晰度上限与双播放器接力
+
+- 半屏（内联）播放不再强制压到 720P：用户在设置里选多少就播多少，「自动」档仍由 `AutomaticVideoQualitySelector` 按网络选档。`INLINE_QUALITY_CAP` / `capInlineQuality` 已删除，`VideoDetailEntry` 不再有 `enteredFullscreen` 与 900ms 延迟升级逻辑。
+- 之前那套「半屏 720P 起播、全屏后升级」是为了小窗省码率，但会让手动选的最高清晰度在小窗里被悄悄降掉，已按用户要求整体移除；不要在 UI 层重新加内联清晰度上限。
+- 随之删除「720P → 用户档位」的双播放器接力：`PlaybackVideoTarget.upgradeInBackground`、`Media3PlaybackController.prepare` 的 stage 分支、`Media3VideoHandoff` 的候选播放器/首帧同步/漂移回退全部移除，`Media3VideoHandoff` 现在只剩单播放器的输出绑定与 HDR/杜比模式切换；`Media3VideoOutput` 也不再持有 staged 视图。换清晰度一律在同一个 ExoPlayer 内完成（DASH 改轨）。
+- `requestedVideoQualityId` 与 `Media3VideoHandoffPolicyTest` 一并删除；`Quality.videoTarget()` 不再带 `previousId/sameFullscreenVideo`。
