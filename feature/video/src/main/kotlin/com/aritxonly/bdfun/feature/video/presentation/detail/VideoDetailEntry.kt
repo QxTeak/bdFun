@@ -41,12 +41,7 @@ fun VideoDetailEntry(
     val playing by holders.ui.playing
     val qualities = detail.playInfo?.qualities.orEmpty()
     val selectedQuality = if (selection.autoQuality) {
-        // 自动档只按「这个视频 + 这组清晰度 + 当前是否自动」算一次。
-        // 每次重组都按系统瞬时带宽重算，弱网抖动时会把正在看的档位自动改掉
-        // （每改一次都要重起播放源），表现就是播着播着突然转回 720P。
-        remember(selection.bvid, qualities, selection.autoQuality) {
-            ports.automaticQuality.select(qualities)
-        }
+        ports.automaticQuality.select(qualities)
     } else {
         qualities.firstOrNull { it.id == selection.quality } ?: qualities.firstOrNull()
     }
@@ -55,9 +50,7 @@ fun VideoDetailEntry(
     // 重建播放源（新 MediaSource 会重开解码器）会叠成一次明显卡顿，音频也会断一下。
     // 现在先让 720P 继续播，等全屏布局稳定（暂停时直接换，没有音频断点）再升级；
     // 升级后回半屏保持这个清晰度，不再降回 720P。
-    // 初值取当前是否全屏：全屏里切下一集/自动连播时已经是全屏，不能再按半屏压一次 720P
-    // （那会重起播放源，看起来就是「自动转回 720P」）。
-    var enteredFullscreen by remember(selection.bvid) { mutableStateOf(presentation.fullscreen) }
+    var enteredFullscreen by remember(selection.bvid) { mutableStateOf(false) }
     LaunchedEffect(presentation.fullscreen, selection.bvid, playing) {
         if (!presentation.fullscreen || enteredFullscreen) return@LaunchedEffect
         if (!playing) {
@@ -68,9 +61,8 @@ fun VideoDetailEntry(
         kotlinx.coroutines.delay(FullscreenQualityUpgradeDelayMs)
         enteredFullscreen = true
     }
-    val quality = com.aritxonly.bdfun.core.domain.resolvePlaybackQuality(
-        enteredFullscreen, selectedQuality, qualities,
-    )
+    val quality = if (enteredFullscreen) selectedQuality
+        else com.aritxonly.bdfun.core.domain.capInlineQuality(selectedQuality, qualities)
     // 用当前清晰度的真实宽高比判断竖屏视频；读不到就按原来的 16:9 处理。
     val videoAspectRatio = quality?.let { q ->
         if (q.width > 0 && q.height > 0) q.width.toFloat() / q.height.toFloat() else null
