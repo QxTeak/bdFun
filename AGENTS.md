@@ -1009,3 +1009,9 @@ D
 - 消息中心点「动态评论被点赞/回复」时，原来只打开动态详情、不定位评论。现在 `Route.Feed` 增加 `commentRoot/commentTarget`（`RouteJsonCodec` 同步编解码），`navigateToFeed` 可带楼层，`FeedDetailActivity → FeedDetailContent → FeedDetailScreen` 一路传进 `CommentScreenRequest.focusRootRpid/focusTargetRpid`，复用视频评论页同一套「滚到该楼 + 闪灰 + 展开楼中楼」逻辑。
 - 动态 id 除了从 `nativeUri` 的 `dynamic/opus` 或 `dynamic_id` 参数取，还会回退到 `navigation.aid`（仅当它超出 32 位 av 范围，即新动态 id），避免部分消息没有可解析链接时直接弹「未提供动态链接」。
 - 回复/收到赞页里很多动态评论消息的 `aid`/`bvid` 都是空，`messageOpenTarget` 会先判成 `MissingVideo`。`openMessageItem` 现在只要能从 `nativeUri`（`dynamic/opus`、`t.bilibili.com`、`dynamic_id`、`type=17` 时的 `oid`）或 64 位 `aid` 认出动态 id，就改为打开动态详情并带楼层，不再弹「没有可打开的视频」。
+
+### 2026-12-01 楼中楼展开时输入框玻璃采样展开页
+
+- 楼中楼覆盖层画在页面录制层之上，输入框玻璃原来一直采样它下面的主评论区，所以楼中楼展开后看起来「糊的还是后面那层」。视频页 `VideoPageOverlay` 和动态详情 `FeedDetailContent` 现在在楼中楼可见时（`commentThreadVisible`）把楼中楼子树单独包一层 `rememberLayerBackdrop + layerBackdrop`，并通过 `LocalTeakBackdrop` 只给回复条/输入层这一份底片；楼中楼收起时回退原来的页面底片。
+- `VideoPageOverlayHost` 增加 `commentThreadVisible`（`VideoPagePresentationState` 已有该状态并实现），不要用 StateFlow 裸 `.value` 之外的写法绕过重组。
+- 输入框高度问题同期修过：淡入淡出只能加在 `BasicTextField` 的 `graphicsLayer.alpha` 上，**不要**再包 `fillMaxSize`，否则会把胶囊撑到 `heightIn(max)`。

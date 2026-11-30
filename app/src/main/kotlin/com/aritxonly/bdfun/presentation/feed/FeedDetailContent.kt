@@ -15,10 +15,13 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.aritxonly.teak.common.theme.LocalTeakContentColors
+import com.aritxonly.teak.common.material.LocalTeakBackdrop
 import com.aritxonly.bdfun.core.model.feed.FeedItem
 import com.aritxonly.bdfun.ui.CommentReplyBar
 import com.aritxonly.bdfun.ui.LocalVideoPageState
 import com.aritxonly.bdfun.ui.TeakActivityScaffold
+import top.yukonga.miuix.kmp.blur.layerBackdrop
+import top.yukonga.miuix.kmp.blur.rememberLayerBackdrop
 
 @Composable
 internal fun FeedDetailContent(
@@ -45,9 +48,22 @@ internal fun FeedDetailContent(
             ),
             slots = ActivityPageSlots(
                 // 楼中楼先画、回复条后画：展开楼中楼时主评论输入框仍浮在最上层，不会消失。
+                // 展开时给输入框单独录一份楼中楼底片，玻璃才会模糊展开的内容而不是被盖住的主评论区。
                 overlay = {
-                    com.aritxonly.bdfun.ui.CommentThreadOverlaySlot()
-                    CommentReplyBar(modifier = Modifier.align(Alignment.BottomCenter))
+                    val threadVisible = pageState.commentThreadVisible
+                    val threadBackdrop = rememberLayerBackdrop { drawContent() }
+                    if (threadVisible) {
+                        Box(Modifier.fillMaxSize().layerBackdrop(threadBackdrop)) {
+                            com.aritxonly.bdfun.ui.CommentThreadOverlaySlot()
+                        }
+                    } else {
+                        com.aritxonly.bdfun.ui.CommentThreadOverlaySlot()
+                    }
+                    CompositionLocalProvider(
+                        LocalTeakBackdrop provides if (threadVisible) threadBackdrop else LocalTeakBackdrop.current,
+                    ) {
+                        CommentReplyBar(modifier = Modifier.align(Alignment.BottomCenter))
+                    }
                 },
             ),
         ) {

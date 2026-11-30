@@ -6,6 +6,8 @@ import androidx.compose.ui.Modifier
 
 interface VideoPageOverlayHost {
     val replyEditing: Boolean
+    /** 楼中楼是否展开：展开时输入框玻璃要采样楼中楼内容，而不是底下被盖住的主评论区。 */
+    val commentThreadVisible: Boolean
     var dismissReply: Int
     var danmakuInputClose: Int
 }
