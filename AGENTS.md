@@ -1003,3 +1003,8 @@ D
 - 之前那套「半屏 720P 起播、全屏后升级」是为了小窗省码率，但会让手动选的最高清晰度在小窗里被悄悄降掉，已按用户要求整体移除；不要在 UI 层重新加内联清晰度上限。
 - 随之删除「720P → 用户档位」的双播放器接力：`PlaybackVideoTarget.upgradeInBackground`、`Media3PlaybackController.prepare` 的 stage 分支、`Media3VideoHandoff` 的候选播放器/首帧同步/漂移回退全部移除，`Media3VideoHandoff` 现在只剩单播放器的输出绑定与 HDR/杜比模式切换；`Media3VideoOutput` 也不再持有 staged 视图。换清晰度一律在同一个 ExoPlayer 内完成（DASH 改轨）。
 - `requestedVideoQualityId` 与 `Media3VideoHandoffPolicyTest` 一并删除；`Quality.videoTarget()` 不再带 `previousId/sameFullscreenVideo`。
+
+### 2026-12-01 动态评论通知跳转楼层
+
+- 消息中心点「动态评论被点赞/回复」时，原来只打开动态详情、不定位评论。现在 `Route.Feed` 增加 `commentRoot/commentTarget`（`RouteJsonCodec` 同步编解码），`navigateToFeed` 可带楼层，`FeedDetailActivity → FeedDetailContent → FeedDetailScreen` 一路传进 `CommentScreenRequest.focusRootRpid/focusTargetRpid`，复用视频评论页同一套「滚到该楼 + 闪灰 + 展开楼中楼」逻辑。
+- 动态 id 除了从 `nativeUri` 的 `dynamic/opus` 或 `dynamic_id` 参数取，还会回退到 `navigation.aid`（仅当它超出 32 位 av 范围，即新动态 id），避免部分消息没有可解析链接时直接弹「未提供动态链接」。

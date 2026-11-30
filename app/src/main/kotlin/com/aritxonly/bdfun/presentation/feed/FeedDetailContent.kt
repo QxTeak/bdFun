@@ -21,7 +21,10 @@ import com.aritxonly.bdfun.ui.LocalVideoPageState
 import com.aritxonly.bdfun.ui.TeakActivityScaffold
 
 @Composable
-internal fun FeedDetailContent(dynamic: FeedItem, onBack: () -> Unit) {
+internal fun FeedDetailContent(
+    dynamic: FeedItem, onBack: () -> Unit,
+    commentRoot: Long = 0L, commentTarget: Long = 0L,
+) {
     val pageScope = rememberCoroutineScope()
     val pageState = remember { AppGraph.videoPageState(pageScope) }
     // 楼中楼的页面级覆盖宿主：动态详情的评论页和视频页共用同一套顶层渲染。
@@ -51,7 +54,10 @@ internal fun FeedDetailContent(dynamic: FeedItem, onBack: () -> Unit) {
             // 和视频详情同款平铺底色：评论区、折叠回复的分组灰都基于这份白色，
             // 不然页面会落回外壳的 grouped 灰，折叠回复和背景同色看不见。
             Box(Modifier.fillMaxSize().background(LocalTeakContentColors.current.background)) {
-                FeedDetailScreen(dynamic = dynamic, onBack = onBack)
+                FeedDetailScreen(
+                    dynamic = dynamic, onBack = onBack,
+                    commentRoot = commentRoot, commentTarget = commentTarget,
+                )
             }
         }
     }

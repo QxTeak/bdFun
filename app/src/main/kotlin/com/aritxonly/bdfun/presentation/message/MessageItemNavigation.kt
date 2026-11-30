@@ -26,13 +26,26 @@ internal fun openMessageItem(
     if (target == MessageOpenTarget.Feed) {
         val id = messageDynamicIdPattern.find(item.nativeUri)?.groupValues?.get(1)
             ?: android.net.Uri.parse(item.nativeUri).getQueryParameter("dynamic_id")
+            // 有的动态消息只把动态 id 放在 navigation.aid 里（新动态 id 是 64 位，不会和 av 号混淆）。
+            ?: item.aid.takeIf { it > Int.MAX_VALUE.toLong() }?.toString()
         if (!id.isNullOrBlank()) scope.launch {
             try {
                 val dynamic = when (val result = controller.dynamic(id)) {
                     is Outcome.Success -> result.value ?: error("动态已删除或暂不可用")
                     is Outcome.Failure -> error(result.error.messageOr("动态加载失败"))
                 }
-                navigateToFeed(context, dynamic)
+                // 动态评论的点赞/回复也要定位到具体楼层，而不是只打开动态详情。
+                val focus = if (kind == MessageFeedKind.Like) {
+                    item.targetRpid.takeIf { it > 0L } ?: item.sourceRpid
+                } else {
+                    item.targetRpid.takeIf { it > 0L }
+                        ?: item.sourceRpid.takeIf { it > 0L }
+                        ?: item.rootRpid
+                }
+                val root = item.rootRpid.takeIf { it > 0L }
+                    ?: item.targetRpid.takeIf { it > 0L }
+                    ?: focus
+                navigateToFeed(context, dynamic, commentRoot = root, commentTarget = focus)
             } catch (e: kotlinx.coroutines.CancellationException) { throw e }
             catch (e: Exception) { context.showToast(e.message ?: "动态加载失败") }
         } else context.showToast("这条消息未提供可打开的动态链接")
