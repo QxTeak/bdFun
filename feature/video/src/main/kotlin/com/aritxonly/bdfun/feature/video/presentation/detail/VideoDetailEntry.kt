@@ -50,16 +50,13 @@ fun VideoDetailEntry(
     } else {
         qualities.firstOrNull { it.id == selection.quality } ?: qualities.firstOrNull()
     }
-    // 半屏只起 720P：小窗里 4K/HDR 没有意义，还会白拉高码率。
-    // 全屏不再「一进去就换高清」：转屏/全屏布局本身就要重建一遍，同一个窗口里再
-    // 重建播放源（新 MediaSource 会重开解码器）会叠成一次明显卡顿，音频也会断一下。
-    // 现在先让 720P 继续播，等全屏布局稳定（暂停时直接换，没有音频断点）再升级；
-    // 升级后回半屏保持这个清晰度，不再降回 720P。
-    // 初值取当前是否全屏：全屏里切下一集/自动连播时已经是全屏，不能再按半屏压一次 720P
-    // （那会重起播放源，看起来就是「自动转回 720P」）。
+    // 手动选的清晰度一律照用，半屏也不再偷偷压到 720P。
+    // 720P 上限只留给「自动」档：自动档在小窗里没必要拉 4K/HDR，全屏后仍会升级。
+    // 全屏延迟 900ms 升级只对自动档生效；暂停时没有声音，可以立即升级。
+    // 初值取当前是否全屏：全屏里切下一集/自动连播时已经是全屏，不能再按半屏压一次 720P。
     var enteredFullscreen by remember(selection.bvid) { mutableStateOf(presentation.fullscreen) }
-    LaunchedEffect(presentation.fullscreen, selection.bvid, playing) {
-        if (!presentation.fullscreen || enteredFullscreen) return@LaunchedEffect
+    LaunchedEffect(presentation.fullscreen, selection.bvid, playing, selection.autoQuality) {
+        if (!selection.autoQuality || !presentation.fullscreen || enteredFullscreen) return@LaunchedEffect
         if (!playing) {
             // 暂停时没有声音，换源听不出来，可以立刻升级。
             enteredFullscreen = true
@@ -69,7 +66,7 @@ fun VideoDetailEntry(
         enteredFullscreen = true
     }
     val quality = com.aritxonly.bdfun.core.domain.resolvePlaybackQuality(
-        enteredFullscreen, selectedQuality, qualities,
+        selection.autoQuality, enteredFullscreen, selectedQuality, qualities,
     )
     // 用当前清晰度的真实宽高比判断竖屏视频；读不到就按原来的 16:9 处理。
     val videoAspectRatio = quality?.let { q ->

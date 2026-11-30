@@ -28,15 +28,15 @@ fun capInlineQuality(quality: Quality?, available: List<Quality>): Quality? {
 /**
  * 当前画面该用哪一档清晰度。
  *
- * 只有「半屏且还没升级过」才压到 720P；升级后（以及全屏里换集/连播时直接标记升级）
- * 一律用用户档位或自动档结果。之前每个新视频都从 720P 重起一次播放源，
- * 全屏换视频时看起来就是「播着播着自动转回 720P」。
+ * 手动选的档位一律照用；720P 上限只约束「自动」档：自动档在小窗里没必要拉 4K/HDR，
+ * 全屏升级后也保持原档位。
  */
 fun resolvePlaybackQuality(
+    autoQuality: Boolean,
     upgraded: Boolean,
     selected: Quality?,
     available: List<Quality>,
-): Quality? = if (upgraded) selected else capInlineQuality(selected, available)
+): Quality? = if (!autoQuality || upgraded) selected else capInlineQuality(selected, available)
 
 /** 自动选档沿用常规 SDR 阶梯；没有阶梯值时候仍按旧规则选最小 id。 */class AutomaticVideoQualitySelector(
     private val bandwidth: NetworkBandwidthSource,

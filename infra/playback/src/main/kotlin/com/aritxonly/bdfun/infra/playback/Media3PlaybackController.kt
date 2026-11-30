@@ -276,7 +276,11 @@ class Media3PlaybackController(
         if (index < 0) return false
         pendingDashQuality = null
         dashQuality = qualityId
+        // 起播时按首帧档位压过 maxVideoSize/Bitrate；后来手动换到更高档必须把上限放开，
+        // 否则高码率轨会被这组约束过滤掉，画面又落回起播时的低档位（例如 720P）。
         player.trackSelectionParameters = player.trackSelectionParameters.buildUpon()
+            .setMaxVideoSize(Int.MAX_VALUE, Int.MAX_VALUE)
+            .setMaxVideoBitrate(Int.MAX_VALUE)
             .setTrackTypeDisabled(C.TRACK_TYPE_VIDEO, !videoHandoff.primaryVideoEnabled)
             .setOverrideForType(TrackSelectionOverride(group.mediaTrackGroup, index))
             .build()
