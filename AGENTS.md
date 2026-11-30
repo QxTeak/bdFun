@@ -1015,3 +1015,11 @@ D
 - 楼中楼覆盖层画在页面录制层之上，输入框玻璃原来一直采样它下面的主评论区，所以楼中楼展开后看起来「糊的还是后面那层」。视频页 `VideoPageOverlay` 和动态详情 `FeedDetailContent` 现在在楼中楼可见时（`commentThreadVisible`）把楼中楼子树单独包一层 `rememberLayerBackdrop + layerBackdrop`，并通过 `LocalTeakBackdrop` 只给回复条/输入层这一份底片；楼中楼收起时回退原来的页面底片。
 - `VideoPageOverlayHost` 增加 `commentThreadVisible`（`VideoPagePresentationState` 已有该状态并实现），不要用 StateFlow 裸 `.value` 之外的写法绕过重组。
 - 输入框高度问题同期修过：淡入淡出只能加在 `BasicTextField` 的 `graphicsLayer.alpha` 上，**不要**再包 `fillMaxSize`，否则会把胶囊撑到 `heightIn(max)`。
+- 为什么不能「把楼中楼也塞进页面录制层」：页面底片录的是 Tab 条/回复条之下的正文树，楼中楼必须压在 Tab 之上、输入框之下；塞进去会被 Tab 盖住，而且楼上的玻璃（Tab/回复条）会采样到包含自己的底片形成自引用（AGENTS §6 浮层玻璃自采样，SIGSEGV）。把整个页面连浮层一起录又会让这些玻璃采样到自己，且每帧录全屏更贵，所以只给楼中楼单独录一份、仅提供给输入层是最小安全解。
+
+### 2026-12-01 宽屏底栏唱片与搜索键
+
+- 宽屏（`wideNavigation`）且非经典布局时，唱片不再隐藏：`MainBottomNavigationVisual.discWide` 标出这种场景，唱片改由 `MainWideNavigation` 画在右下角搜索槽里。
+- 哔哩哔哩布局（`interfaceStyle=0`）：唱片占搜索键的位置，搜索键随 `discSlot` 淡出，底部不再提供搜索键（搜索只走顶部搜索框）。
+- HyperOS 4（`interfaceStyle=2`）：搜索键保留，唱片压在它上方 8dp（`liftAboveSearch = Height + 8dp`）。
+- 经典布局宽屏仍走贴边底栏，不参与这套；窄屏的 `MainDockStack` / `MainNavigationDisc` 逻辑不变。
