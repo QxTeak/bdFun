@@ -41,8 +41,10 @@ private fun appearanceBindings(repository: SettingsRepository) = mapOf(
 )
 
 private fun playbackBindings(repository: SettingsRepository) = mapOf(
-    "show_disc_after_video" to IndexedSettingBinding({ SettingValue.Flag(repository.playback.showDiscAfterVideo && !repository.playback.stopOnVideoPageExit) },
-        { repository.playback.showDiscAfterVideo = (it as SettingValue.Flag).value; repository.playback.stopOnVideoPageExit = !it.value }),
+    "show_disc_after_video" to IndexedSettingBinding({ SettingValue.Flag(repository.playback.showDiscAfterVideo) },
+        { repository.playback.showDiscAfterVideo = (it as SettingValue.Flag).value }),
+    "background_pip" to IndexedSettingBinding({ SettingValue.Flag(repository.playback.backgroundPip) },
+        { repository.playback.backgroundPip = (it as SettingValue.Flag).value }),
     "exit_video_control" to IndexedSettingBinding({ SettingValue.Number(repository.playback.exitVideoControl) },
         { repository.playback.exitVideoControl = (it as SettingValue.Number).value }),
     "disc_breath_enabled" to IndexedSettingBinding({ SettingValue.Flag(repository.playback.discBreathEnabled) },
