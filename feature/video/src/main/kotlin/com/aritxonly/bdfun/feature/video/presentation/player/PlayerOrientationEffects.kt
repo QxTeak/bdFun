@@ -25,12 +25,12 @@ fun BindPlayerOrientation(
         }
     }
     LaunchedEffect(fsLocked, fullscreen, portraitVideo) {
-        page.orientationLocked = fsLocked && fullscreen
+        page.orientationLocked = (fsLocked || portraitVideo) && fullscreen
         if (fsLocked && fullscreen) {
             activity?.requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_LOCKED
         } else if (fullscreen) {
             activity?.requestedOrientation = if (portraitVideo) {
-                ActivityInfo.SCREEN_ORIENTATION_SENSOR
+                ActivityInfo.SCREEN_ORIENTATION_PORTRAIT
             } else {
                 ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE
             }

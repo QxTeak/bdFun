@@ -53,7 +53,7 @@ fun VideoDetailLayout(
 
         VideoCollapseOverlay(
             fullscreen = fullscreen,
-            collapseProgress = viewport.collapseProgress,
+            collapseProgress = if (playing && collapsedPlayerHeight > statusTop + 56.dp) 0f else viewport.collapseProgress,
             playerBlockHeight = playerBlockHeight,
             statusTop = statusTop,
             accentColor = slots.accentColor,

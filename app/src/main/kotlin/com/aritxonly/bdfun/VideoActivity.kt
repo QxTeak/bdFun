@@ -9,7 +9,7 @@ import android.content.pm.ActivityInfo
 import android.os.Bundle
 import android.provider.Settings
 import androidx.activity.ComponentActivity
-import androidx.activity.compose.setContent
+import com.aritxonly.bdfun.input.setContent
 import androidx.lifecycle.lifecycleScope
 import com.aritxonly.bdfun.ui.LocalVideoPageState
 import androidx.activity.enableEdgeToEdge
@@ -182,6 +182,7 @@ class VideoActivity : OneTakeExitActivity() {
     }
 
     override fun onResume() {
+        VideoPageBus.pauseOtherPages(this)
         super.onResume()
         // 从后台/相关推荐返回：只有此前是自动暂停的才续播，用户手动暂停不会被恢复。
         VideoPageBus.resumeIfPending()

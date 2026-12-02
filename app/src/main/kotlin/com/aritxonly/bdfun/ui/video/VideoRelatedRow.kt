@@ -25,6 +25,7 @@ internal fun RelatedRow(
     metaLabel: String? = null,
     /** 视频页由外层列表控制左右留白时为 16dp；空间投稿页已自己给过留白，传 0。 */
     horizontalPadding: Dp = 16.dp,
+    animateOpen: Boolean = true,
 ) {
     val context = LocalContext.current
     val oneTake = rememberOneTakeAnchor()
@@ -33,10 +34,10 @@ internal fun RelatedRow(
     Box(Modifier.fillMaxWidth().padding(horizontal = horizontalPadding)) {
         SearchResultRow(
             video = item,
-            onClick = { oneTake.open(context, item, radiusPx) { onClick() } },
+            onClick = { if (animateOpen) oneTake.open(context, item, radiusPx) { onClick() } else onClick() },
             modifier = oneTake.modifier,
-            // 相关推荐/投稿列表不显示发布时间行里的日期：前者直接不要，后者挪到 UP 名字的位置。
-            showDate = false,
+            // 投稿页将日期放在作者行；相关推荐放在播放量行。
+            showDate = metaLabel == null,
             metaLabel = metaLabel,
         )
     }

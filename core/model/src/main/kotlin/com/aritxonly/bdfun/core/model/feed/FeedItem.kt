@@ -15,6 +15,7 @@ data class FeedItem(
     val commentType: Int = 17,
     val attachments: FeedAttachments = FeedAttachments(),
     val imageAspectRatios: Map<String, Double?> = emptyMap(),
+    val mentions: Map<String, Long> = emptyMap(),
 ) {
     val name get() = author.name
     val face get() = author.face

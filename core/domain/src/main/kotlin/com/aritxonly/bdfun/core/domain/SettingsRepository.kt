@@ -80,6 +80,7 @@ interface PlaybackSettings {
     var boostDefaultSpeed: Float
     var showFullscreenTime: Boolean
     var showFullscreenActions: Boolean
+    var showFullscreenRecommendations: Boolean
     /** 详情页「评论」标签是否附带评论数（如「评论 406」）。 */
     var showCommentCount: Boolean
     var progressBarMode: Int

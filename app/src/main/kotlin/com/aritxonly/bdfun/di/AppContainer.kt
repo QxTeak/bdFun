@@ -250,11 +250,15 @@ internal class AppContainer(
     }
     fun dynamicDetailStateHolder(initial: com.aritxonly.bdfun.data.FeedItem) =
         com.aritxonly.bdfun.feature.feed.application.FeedDetailStateHolder(dynamicDetailRepository, initial)
+    private val privateChatDrafts = mutableMapOf<Triple<Long?, Long, Int>, String>()
     private val privateChatRepository = com.aritxonly.bdfun.infra.bili.BiliPrivateChatRepository(api)
     fun privateChatStateHolder(session: MessageSession): com.aritxonly.bdfun.feature.message.application.PrivateChatStateHolder {
         val identity = sessionController.identity
+        val key = Triple(identity.mid, session.talkerId, session.sessionType)
         return com.aritxonly.bdfun.feature.message.application.PrivateChatStateHolder(privateChatRepository, session,
-            isCurrentOwner = { !closed && sessionController.identity == identity })
+            isCurrentOwner = { !closed && sessionController.identity == identity },
+            initialDraft = privateChatDrafts[key].orEmpty(),
+            onDraftSaved = { draft -> if (draft.isEmpty()) privateChatDrafts.remove(key) else privateChatDrafts[key] = draft })
     }
     private val searchRepository = com.aritxonly.bdfun.infra.bili.BiliSearchRepository(api)
     fun searchStateHolder() = com.aritxonly.bdfun.feature.search.application.SearchStateHolder(searchRepository)
@@ -346,7 +350,7 @@ internal class AppContainer(
             com.aritxonly.bdfun.ui.CommentDependencies(
                 com.aritxonly.bdfun.feature.comment.application.CommentStateFactory(
                     commentContentRepository, commentImageRepository, commentLikesStore, ::commentAiBlockConfig),
-                session, commentLikes, commentLikesStore.generationState),
+                session, commentLikes, commentLikesStore.generationState, { keyword -> searchRepository.users(keyword) }),
             danmakuSegmentFeed)
     }
     fun close() { closed = true; homeSlot.close(); dynamicFeedSlots.close(); videoReadCache.close(); settings.close(); presentationScope.cancel() }

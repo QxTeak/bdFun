@@ -72,6 +72,7 @@ window.SETTINGS_CATALOG = [
             "pref_name": "blur",
             "type": "switch",
             "title": "高级材质",
+            "subtitle": "Deadliner 自研玻璃渲染管线，如使用时卡顿可尝试关闭",
             "default": true
           },
           {
@@ -86,27 +87,6 @@ window.SETTINGS_CATALOG = [
             "type": "switch",
             "title": "预测性返回",
             "default": false
-          },
-          {
-            "pref_name": "feed_refresh_rate",
-            "type": "dropdown",
-            "title": "信息流帧率",
-            "default": 60,
-            "subtitle": "主界面刷新率；自适应由系统决定",
-            "options": [
-              {
-                "title": "60",
-                "value": 60
-              },
-              {
-                "title": "120",
-                "value": 120
-              },
-              {
-                "title": "自适应",
-                "value": 0
-              }
-            ]
           },
           {
             "pref_name": "smart_refresh",
@@ -230,6 +210,13 @@ window.SETTINGS_CATALOG = [
             "default": true
           },
           {
+            "pref_name": "show_fullscreen_recommendations",
+            "type": "switch",
+            "title": "显示推荐视频",
+            "subtitle": "播放器右侧显示相关推荐视频，向左拉出显示全部",
+            "default": true
+          },
+          {
             "pref_name": "show_fullscreen_time",
             "type": "switch",
             "title": "全屏显示时间",
@@ -331,6 +318,7 @@ window.SETTINGS_CATALOG = [
             "pref_name": "progress_bar_mode",
             "type": "dropdown",
             "title": "进度条常显",
+            "subtitle": "播放器底部显示播放进度",
             "default": 0,
             "options": [
               {
@@ -369,9 +357,45 @@ window.SETTINGS_CATALOG = [
             "default": true
           },
           {
-            "pref_name": "quality",
+            "pref_name": "wifi_quality",
             "type": "dropdown",
-            "title": "默认清晰度",
+            "title": "无线网络默认清晰度",
+            "default": 0,
+            "options": [
+              {
+                "title": "自动",
+                "value": 0
+              },
+              {
+                "title": "HDR",
+                "value": 125
+              },
+              {
+                "title": "4K",
+                "value": 120
+              },
+              {
+                "title": "1080P 60FPS",
+                "value": 116
+              },
+              {
+                "title": "1080P+",
+                "value": 112
+              },
+              {
+                "title": "1080P",
+                "value": 80
+              },
+              {
+                "title": "720P",
+                "value": 64
+              }
+            ]
+          },
+          {
+            "pref_name": "cellular_quality",
+            "type": "dropdown",
+            "title": "移动网络默认清晰度",
             "default": 0,
             "options": [
               {
@@ -503,19 +527,29 @@ window.SETTINGS_CATALOG = [
           {
             "pref_name": "background_play",
             "type": "switch",
-            "title": "离开 App 或锁屏后继续播放",
-            "default": true
+            "title": "后台播放",
+            "subtitle": "离开 App 或锁屏后继续播放",
+            "default": false
+          },
+          {
+            "pref_name": "background_pip",
+            "type": "switch",
+            "title": "后台播放默认开启画中画",
+            "subtitle": "退出 App 时自动进入画中画",
+            "default": false,
+            "visible_when": "background_play"
           },
           {
             "pref_name": "show_disc_after_video",
             "type": "switch",
             "title": "退出视频页后继续播放",
-            "default": true
+            "default": false
           },
           {
             "pref_name": "exit_video_control",
             "type": "dropdown",
             "title": "播放控件",
+            "subtitle": "唱片使用方法详见帮助中心",
             "default": 1,
             "options": [
               {
@@ -571,6 +605,12 @@ window.SETTINGS_CATALOG = [
       {
         "title": "评论区",
         "settings": [
+          {
+            "pref_name": "show_comment_count",
+            "type": "switch",
+            "title": "评论标签显示评论数",
+            "default": true
+          },
           {
             "pref_name": "comment_ai_block",
             "type": "switch",
@@ -699,6 +739,34 @@ window.SETTINGS_CATALOG = [
             ]
           },
           {
+            "pref_name": "home_large_auto_play",
+            "type": "switch",
+            "title": "大卡自动播放",
+            "default": false,
+            "visible_when": "home_card_style=1"
+          },
+          {
+            "pref_name": "home_large_auto_play_quality",
+            "type": "dropdown",
+            "title": "大卡自动播放清晰度",
+            "default": 64,
+            "options": [
+              {
+                "title": "1080P",
+                "value": 80
+              },
+              {
+                "title": "720P",
+                "value": 64
+              },
+              {
+                "title": "480P",
+                "value": 32
+              }
+            ],
+            "visible_when": "home_card_style=1&&home_large_auto_play"
+          },
+          {
             "pref_name": "recommend_web",
             "type": "switch",
             "title": "首页使用 Web 端推荐",
@@ -758,7 +826,8 @@ window.SETTINGS_CATALOG = [
                 "title": "480P",
                 "value": 32
               }
-            ]
+            ],
+            "visible_when": "dynamic_auto_play"
           }
         ]
       },

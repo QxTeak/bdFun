@@ -7,7 +7,9 @@ import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.geometry.Offset
 import kotlinx.coroutines.Job
 
@@ -22,6 +24,7 @@ class VideoPlayerUiStateHolder(
     val usingOriginal = mutableStateOf(false)
     val lastProgressSaveAt = mutableLongStateOf(0L)
     val controlsVisible = mutableStateOf(false)
+    internal var recommendationDrawer by mutableStateOf(RecommendationDrawerMotion())
     val speed = mutableFloatStateOf(initialSpeed)
     val speedMenu = mutableStateOf(false)
     val qualityMenu = mutableStateOf(false)

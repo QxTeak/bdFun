@@ -14,7 +14,10 @@ class VideoDetailPlayerActionBindings(
 ) {
     private var playing by ui.playing
     private var fullscreen by ui.fullscreen
-    fun create(): VideoPlayerActions = VideoPlayerActions(
+    fun create(
+        onAuthor: () -> Unit = {},
+        onRelated: (com.aritxonly.bdfun.core.model.video.VideoItem) -> Unit,
+    ): VideoPlayerActions = VideoPlayerActions(
     transport = VideoTransportActions(
         onPlayStateChanged = { playing = it },
         onPageSelected = { actions.switchPage(it) },
@@ -51,6 +54,8 @@ class VideoDetailPlayerActionBindings(
             }
         },
         onHomeClick = { actions.openHome() },
+        onRelatedClick = onRelated,
+        onAuthorClick = onAuthor,
     ),
 )
 }

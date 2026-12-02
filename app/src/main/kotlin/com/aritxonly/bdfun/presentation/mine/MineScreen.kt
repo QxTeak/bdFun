@@ -58,7 +58,9 @@ private fun MinePage(
             contentPadding = if (wide) PaddingValues(start = 22.dp, top = statusBarTop + 25.dp, end = 22.dp, bottom = 110.dp)
                 else PaddingValues(bottom = 110.dp),
             verticalArrangement = Arrangement.spacedBy(TeakUiStyle.design.itemSpacing(16.dp, 8.dp))) {
-            if (request.profile == null) {
+            if (request.profile == null && request.loggedIn && request.sessionLoading) {
+                item { Text("正在加载账号资料…", Modifier.padding(24.dp), color = MiuixTheme.colorScheme.onBackgroundVariant) }
+            } else if (request.profile == null) {
                 item {
                     Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
                         MineHero(null, navigation, wide)

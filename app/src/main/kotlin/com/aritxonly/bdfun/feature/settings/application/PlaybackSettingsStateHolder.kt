@@ -104,7 +104,8 @@ internal class PlaybackSettingsStateHolder(
         stateCell("defaultPlaybackSpeedState", prefs.getFloat("default_playback_speed", 1f))
 
     private val showFullscreenTimeState = stateCell("showFullscreenTimeState", prefs.getBoolean("show_fullscreen_time", true))
-
+    private val showFullscreenRecommendationsState = stateCell(
+        "showFullscreenRecommendationsState", prefs.getBoolean("show_fullscreen_recommendations", true))
     private val showFullscreenActionsState =
         stateCell("showFullscreenActionsState", prefs.getBoolean("show_fullscreen_actions", true))
 
@@ -324,7 +325,12 @@ internal class PlaybackSettingsStateHolder(
             showFullscreenTimeState.value = value
             prefs.edit().putBoolean("show_fullscreen_time", value).apply()
         }
-
+    override var showFullscreenRecommendations: Boolean
+        get() = showFullscreenRecommendationsState.value
+        set(value) {
+            showFullscreenRecommendationsState.value = value
+            prefs.edit().putBoolean("show_fullscreen_recommendations", value).apply()
+        }
     override var showFullscreenActions: Boolean
         get() = showFullscreenActionsState.value
         set(value) {
@@ -341,14 +347,12 @@ internal class PlaybackSettingsStateHolder(
         }
 
     /** 进度条常显：0 关闭 / 1 仅半屏 / 2 仅全屏 / 3 永久。 */
-
     override var progressBarMode: Int
         get() = progressBarModeState.value.coerceIn(0, 3)
         set(value) {
             progressBarModeState.value = value.coerceIn(0, 3)
             prefs.edit().putInt("progress_bar_mode", progressBarModeState.value).apply()
         }
-
     override var sponsorSkipMode: Int
         get() = sponsorSkipModeState.value.coerceIn(0, 2)
         set(value) {

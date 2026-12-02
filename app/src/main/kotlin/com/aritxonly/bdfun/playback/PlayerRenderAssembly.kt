@@ -36,12 +36,8 @@ internal fun rememberPlayerRenderPorts(
         playerBottomPx = if (presentation.fullscreen) 0f else page.playerBottomPx,
         fullscreen = presentation.fullscreen,
     )
-    CastDialog(
-        visible = castUrl != null,
-        url = castUrl,
-        onDismiss = CastRequestState::clear,
-        maxBodyHeight = castMaxHeight,
-    )
+    CastDialog(visible = castUrl != null, url = castUrl,
+        onDismiss = CastRequestState::clear, maxBodyHeight = castMaxHeight)
     // CDN 选择器按页面持有：装配层创建、离开页面关闭；展示层只拿实例，不直接查全局容器。
     val cdnSettings = androidx.compose.runtime.remember {
         com.aritxonly.bdfun.AppGraph.settingsCdnStateHolder()
@@ -65,7 +61,9 @@ internal fun rememberPlayerRenderPorts(
             playIcon = TeakIcon.PlayerPlay,
         ),
         surface = rememberPlayerSurfaceSlots(),
-        buffering = { modifier -> TvBuffering(modifier = modifier, tvSize = 26.4.dp) },
+        feedback = playerFeedbackSlots(playback, media.bvid, presentation.fullscreenInfo.currentCid) {
+            settings.showFullscreenRecommendations
+        },
         cover = { cover, modifier -> InlinePlayerCover(cover, modifier) },
         inlineAppearance = ::inlinePlayerAppearance,
         fullscreenVisuals = {
@@ -92,3 +90,15 @@ internal fun rememberPlayerRenderPorts(
         inlineMore = { PlayerInlineMore(playback, media, presentation, actions, fsActions, ui, cdnSettings) },
     )
 }
+
+private fun playerFeedbackSlots(
+    playback: VideoPlaybackPlatform, bvid: String, cid: Long,
+    showFullscreenRecommendations: () -> Boolean,
+) = PlayerFeedbackSlots(
+    buffering = { modifier ->
+        TvBuffering(modifier = modifier, tvSize = 26.4.dp, transferredBytes = { playback.transferredBytes })
+    },
+    seekThumbnail = { position, modifier -> PlayerSeekThumbnail(bvid, cid, position, modifier) },
+    endedRecommendations = playerEndedRecommendationSlots,
+    showFullscreenRecommendations = showFullscreenRecommendations,
+)

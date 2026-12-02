@@ -17,7 +17,8 @@ internal fun parseFeedItem(item: JSONObject, allowOrig: Boolean = true): FeedIte
     val modules = item.optJSONObject("modules") ?: return null
     val author = modules.optJSONObject("module_author") ?: return null
     val dynamic = modules.optJSONObject("module_dynamic")
-    val desc = dynamic?.optJSONObject("desc")?.s("text").orEmpty()
+    val description = dynamic?.optJSONObject("desc")
+    val desc = description?.s("text").orEmpty()
     val major = FeedMajor(dynamic?.optJSONObject("major"))
     val pgc = major.pgc
     val ugcSeason = major.ugcSeason
@@ -48,6 +49,7 @@ internal fun parseFeedItem(item: JSONObject, allowOrig: Boolean = true): FeedIte
         ),
         time = author.s("pub_time"),
         text = text,
+        mentions = feedMentions(if (desc.isNotBlank()) description else major.opus?.optJSONObject("summary")),
         images = images.keys.toList(),
         imageAspectRatios = images,
         video = video,
@@ -83,6 +85,16 @@ internal fun parseFeedItem(item: JSONObject, allowOrig: Boolean = true): FeedIte
             liveRecommendation = liveRecommendation,
         ),
     )
+}
+
+private fun feedMentions(text: JSONObject?): Map<String, Long> = buildMap {
+    text?.optJSONArray("rich_text_nodes")?.objects()?.forEach { node ->
+        if (node.s("type") == "RICH_TEXT_NODE_TYPE_AT") {
+            val name = node.s("orig_text").trim().removePrefix("@")
+            val mid = node.l("rid")
+            if (name.isNotBlank() && mid > 0L) put(name, mid)
+        }
+    }
 }
 
 /**

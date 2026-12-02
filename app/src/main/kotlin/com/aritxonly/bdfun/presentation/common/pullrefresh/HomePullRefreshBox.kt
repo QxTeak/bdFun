@@ -79,11 +79,12 @@ internal fun HomePullRefreshBox(
         onSettledStart = {},
         animatePull = { target, duration -> session.animatePullTo(target, duration) },
     )
+    val connection = remember(session) { session.connection() }
     Box(modifier) {
         content(
             Modifier
                 .offset { IntOffset(0, offsetPx.floatValue.roundToInt()) }
-                .nestedScroll(session.connection()),
+                .nestedScroll(connection),
         )
         val offsetDp = with(density) { offsetPx.floatValue.toDp().value }
         HomePullIndicator(

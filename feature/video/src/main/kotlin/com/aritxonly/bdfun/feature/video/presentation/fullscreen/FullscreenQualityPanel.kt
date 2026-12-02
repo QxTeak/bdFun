@@ -2,6 +2,8 @@ package com.aritxonly.bdfun.ui
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -27,23 +29,17 @@ internal fun QualityPanel(
     onClose: () -> Unit,
     accentColor: Color,
 ) {
-    PanelCard(title = "画质") {
+    val qualities = playback.qualities.filter { it.id >= 64 }.ifEmpty { playback.qualities }
+    PanelCard(title = "画质", maxContentHeight = OptionRowHeight * (qualities.size + 1) + 20.dp, centerVertically = true) {
         if (playback.qualities.isEmpty()) {
             Text("暂无可用画质", color = Color.White.copy(alpha = 0.5f), fontSize = 15.sp)
         }
         Column(
-            modifier = Modifier.fillMaxSize(),
-            // 选项均分剩余高度，但每行自身保持固定高度：选中框不会跟着间距一起长高。
-            verticalArrangement = Arrangement.SpaceEvenly,
+            modifier = Modifier.fillMaxWidth().verticalScroll(rememberScrollState()),
+            verticalArrangement = Arrangement.Top,
         ) {
             AutomaticQualityRow(playback.autoQuality, actions, onClose, accentColor, Modifier.height(OptionRowHeight))
-            playback.qualities
-                .let { list ->
-                    // 和半屏播放器一致：不列 720P 以下的档位；
-                    // 视频本身最高不到 720P 时退回完整列表，避免菜单空掉。
-                    list.filter { it.id >= 64 }.ifEmpty { list }
-                }
-                .forEach { item ->
+            qualities.forEach { item ->
                     val active = !playback.autoQuality && item.id == playback.qualityId
                     QualityOptionRow(item, active, actions, onClose, accentColor, Modifier.height(OptionRowHeight))
                 }
