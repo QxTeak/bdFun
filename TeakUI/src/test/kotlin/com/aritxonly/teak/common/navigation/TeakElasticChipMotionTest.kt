@@ -12,6 +12,49 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class TeakElasticChipMotionTest {
+    @Test fun dragCanCrossEveryStop() = runBlocking {
+        val motion = TeakElasticChipMotion(this)
+        val stops = (0..4).map { TeakChipStop(it, it * 120f, 100f) }
+        motion.sync(stops, 0, dpPx = 1f, enabled = false)
+        assertTrue(motion.tryStartDrag(50f, 1f))
+        motion.dragBy(480f)
+        assertEquals(4, motion.finishDrag(0f))
+        motion.sync(stops, 4, dpPx = 1f, enabled = false)
+        assertTrue(motion.tryStartDrag(530f, -1f))
+        motion.dragBy(-480f)
+        assertEquals(0, motion.finishDrag(0f))
+    }
+
+    @Test fun longTravelIncreasesTheElasticResponseWithoutUnboundedGrowth() {
+        assertEquals(1f, chipTravelAmplitude(100f, 100f), 0.001f)
+        assertTrue(chipTravelAmplitude(400f, 100f) > chipTravelAmplitude(200f, 100f))
+        assertEquals(2.35f, chipTravelAmplitude(900f, 100f), 0.001f)
+    }
+
+    @Test fun pulledEdgeKeepsIndicatorAndCapsuleBoundsTogether() = runBlocking {
+        val frames = Channel<Long>(Channel.UNLIMITED)
+        val clock = object : MonotonicFrameClock {
+            override suspend fun <R> withFrameNanos(onFrame: (Long) -> R): R = onFrame(frames.receive())
+        }
+        val scope = CoroutineScope(coroutineContext + clock + SupervisorJob())
+        val motion = TeakElasticChipMotion(scope)
+        try {
+            motion.sync(listOf(TeakChipStop(0, 0f, 100f), TeakChipStop(1, 120f, 100f)), 0, 1f, true)
+            assertTrue(motion.tryStartDrag(45f, -1f))
+            motion.dragBy(-35f)
+            repeat(8) { count ->
+                frames.send(count * 16_666_667L)
+                yield()
+            }
+            val capsule = motion.deformation(0)
+            assertTrue(capsule.stretch > 0f)
+            assertEquals(100f * (1f + capsule.stretch), motion.indicatorWidth, 0.001f)
+            assertEquals(50f + capsule.translationPx - motion.indicatorWidth / 2f, motion.indicatorLeft, 0.001f)
+        } finally {
+            scope.cancel()
+        }
+    }
+
     @Test fun followsDragAndKeepsBothLabelSpringsUntilTheySettle() = runBlocking {
         val frames = Channel<Long>(Channel.UNLIMITED)
         val clock = object : MonotonicFrameClock {

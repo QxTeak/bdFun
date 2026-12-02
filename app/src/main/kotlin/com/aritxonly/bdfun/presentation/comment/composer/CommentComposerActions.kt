@@ -41,6 +41,10 @@ internal class CommentComposerActions(
         runCatching { focusRequester.requestFocus() }
         controller.setEditing(true); page.replyEditing = true
     }
+    fun openEditor() {
+        focusReply()
+        keyboard?.show()
+    }
     fun toggleEmoji() {
         controller.toggleEmoji()
         page.replyEditing = true

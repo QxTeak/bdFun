@@ -24,7 +24,6 @@ import top.yukonga.miuix.kmp.theme.MiuixTheme
 internal fun CommentPreviewLinks(replyCount: Int, allVisible: Boolean, actions: CommentPreviewActions, expandedProgress: () -> Float) {
     val haptics = rememberTeakHaptics()
     val open = { haptics.tap(); actions.onOpen() }
-    val toggle = { haptics.tap(); actions.onToggleReplies() }
     val tint = MiuixTheme.colorScheme.onBackgroundVariant
     Row(
         modifier = Modifier
@@ -42,17 +41,7 @@ internal fun CommentPreviewLinks(replyCount: Int, allVisible: Boolean, actions: 
             Spacer(Modifier.width(2.dp))
             AppGlyph(MiuixIcons.Basic.ArrowRight, size = 11.dp, tint = tint)
         }
-        Spacer(Modifier.weight(1f))
-        Row(Modifier.commentPreviewLink(toggle), verticalAlignment = Alignment.CenterVertically) {
-            Text(if (actions.repliesCollapsed) "展开" else "收起", color = tint, fontSize = 11.sp)
-            Spacer(Modifier.width(2.dp))
-            AppGlyph(
-                MiuixIcons.Basic.ArrowRight,
-                size = 10.dp,
-                tint = tint,
-                modifier = Modifier.graphicsLayer { rotationZ = 90f + 180f * expandedProgress() },
-            )
-        }
+
     }
 }
 

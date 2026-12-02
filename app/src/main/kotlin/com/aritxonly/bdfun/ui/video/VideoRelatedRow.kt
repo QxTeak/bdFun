@@ -4,12 +4,16 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.aritxonly.bdfun.data.VideoItem
+
+internal val LocalRelatedVideoTransition =
+    staticCompositionLocalOf<((VideoItem, android.graphics.Rect?, Float) -> Unit)?> { null }
 
 /**
  * 相关推荐 / 空间投稿共用的视频行。
@@ -29,12 +33,19 @@ internal fun RelatedRow(
 ) {
     val context = LocalContext.current
     val oneTake = rememberOneTakeAnchor()
+    val browsingTransition = LocalRelatedVideoTransition.current
     // 与搜索结果行保持一致的圆角基准。
     val radiusPx = with(LocalDensity.current) { 10.dp.toPx() }
     Box(Modifier.fillMaxWidth().padding(horizontal = horizontalPadding)) {
         SearchResultRow(
             video = item,
-            onClick = { if (animateOpen) oneTake.open(context, item, radiusPx) { onClick() } else onClick() },
+            onClick = {
+                when {
+                    !animateOpen -> onClick()
+                    browsingTransition != null -> browsingTransition(item, oneTake.screenRect(), radiusPx)
+                    else -> oneTake.open(context, item, radiusPx, fallback = onClick)
+                }
+            },
             modifier = oneTake.modifier,
             // 投稿页将日期放在作者行；相关推荐放在播放量行。
             showDate = metaLabel == null,

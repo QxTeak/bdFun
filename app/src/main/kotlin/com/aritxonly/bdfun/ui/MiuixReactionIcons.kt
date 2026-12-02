@@ -17,10 +17,40 @@ internal object MiuixReactionIcons {
     private val likeFilled get() = MiuixIcons.Glass.Light.LikeSelected
     private val dislikeFilled get() = MiuixIcons.Glass.Light.DislikeSelected
     private val likeOutline by lazy { outlineOf(likeFilled, normalizeLike = true) }
+    private val commentLikeOutline by lazy { insideOutlineOf(likeFilled) }
     private val dislikeOutline by lazy { outlineOf(dislikeFilled) }
 
     fun like(selected: Boolean): ImageVector = if (selected) likeFilled else likeOutline
+    fun commentLike(selected: Boolean): ImageVector = if (selected) likeFilled else commentLikeOutline
     fun dislike(selected: Boolean): ImageVector = if (selected) dislikeFilled else dislikeOutline
+}
+
+/** 评论区的描边裁在填充轮廓内，切换时两个状态共用像素外框。 */
+private fun insideOutlineOf(source: ImageVector): ImageVector {
+    val glyph = source.root[0] as VectorGroup
+    val contours = (glyph[0] as VectorPath).pathData
+    return ImageVector.Builder(
+        name = "${source.name}.CommentOutline",
+        defaultWidth = source.defaultWidth,
+        defaultHeight = source.defaultHeight,
+        viewportWidth = source.viewportWidth,
+        viewportHeight = source.viewportHeight,
+    ).apply {
+        group(
+            scaleX = glyph.scaleX,
+            scaleY = glyph.scaleY,
+            translationX = glyph.translationX,
+            translationY = glyph.translationY,
+            clipPathData = contours,
+        ) {
+            addPath(
+                pathData = contours,
+                stroke = SolidColor(Color.Black),
+                strokeLineWidth = 176f,
+                strokeLineJoin = StrokeJoin.Round,
+            )
+        }
+    }.build()
 }
 
 private fun outlineOf(source: ImageVector, normalizeLike: Boolean = false): ImageVector {

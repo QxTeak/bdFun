@@ -16,6 +16,7 @@ import android.view.PixelCopy
 import android.view.View
 import com.aritxonly.bdfun.core.navigation.Route
 import com.aritxonly.bdfun.data.VideoItem
+import com.aritxonly.bdfun.feature.video.application.VideoBrowsingState
 import com.aritxonly.bdfun.navigation.VivoSharedViewTransition
 import com.aritxonly.bdfun.navigation.createRouteIntent
 import java.lang.reflect.Method
@@ -61,7 +62,29 @@ object TeakOneTake {
         fallback: () -> Unit,
     ) {
         openWith(context, anchor, radiusPx, foregroundColor, fallback) { activity ->
-            Route.Video(video.bvid, video.aid, video, fromVideoPage = activity is VideoActivity)
+            createRouteIntent(activity, Route.Video(video.bvid, video.aid, video, fromVideoPage = activity is VideoActivity))
+        }
+    }
+
+    internal fun openBrowsingVideo(
+        activity: VideoActivity,
+        anchor: Rect?,
+        radiusPx: Float,
+        snapshot: VideoBrowsingState,
+        useWindowThumbnail: Boolean = false,
+        fallback: () -> Unit,
+    ) {
+        if (!useWindowThumbnail && resolveMethod() == null) {
+            BrowsingCardTransition.start(activity, anchor, radiusPx, fallback)
+            return
+        }
+        openWith(activity, anchor, radiusPx, 0, fallback,
+            addExitHandoff = false, onLaunched = activity::finishWithoutOneTake,
+        ) { source ->
+            Intent(source, VideoActivity::class.java).apply {
+                source.intent?.extras?.let { putExtras(it) }
+                VideoBrowsingHandoff.attach(this, snapshot)
+            }
         }
     }
 
@@ -75,7 +98,9 @@ object TeakOneTake {
         foregroundColor: Int = 0,
         fallback: () -> Unit,
     ) {
-        openWith(context, anchor, radiusPx, foregroundColor, fallback) { Route.Feed(dynamic.id, dynamic) }
+        openWith(context, anchor, radiusPx, foregroundColor, fallback) { activity ->
+            createRouteIntent(activity, Route.Feed(dynamic.id, dynamic))
+        }
     }
 
     private fun openWith(
@@ -84,7 +109,9 @@ object TeakOneTake {
         radiusPx: Float,
         foregroundColor: Int,
         fallback: () -> Unit,
-        route: (Activity) -> Route,
+        addExitHandoff: Boolean = true,
+        onLaunched: () -> Unit = {},
+        intentFor: (Activity) -> Intent,
     ) {
         Log.d(TAG, "openWith 进入 anchor=$anchor radius=$radiusPx")
         val activity = findActivity(context)
@@ -107,28 +134,30 @@ object TeakOneTake {
                 fail("截图失败", fallback)
                 return@captureByPixelCopy
             }
-            val intent = createRouteIntent(activity, route(activity))
+            val intent = intentFor(activity)
             val vivo = VivoSharedViewTransition.prepare(
                 intent, card.bitmap, card.screenBounds, card.windowBounds, radiusPx, foregroundColor,
             )
             if (vivo != null) {
                 trace("path=vivo-shared-view")
                 val (preparedIntent, options) = vivo
-                launch(activity, intent, options, card.screenBounds, fallback, preparedIntent)
+                launch(activity, intent, options, card.screenBounds, fallback, preparedIntent, onLaunched = onLaunched)
                 return@captureByPixelCopy
             }
             val method = resolveMethod()
             val openPublic = {
-                startPublic(activity, intent, decor, card, withExitHandoff = method == null, fallback = fallback)
+                startPublic(activity, intent, decor, card, withExitHandoff = addExitHandoff && method == null,
+                    fallback = fallback, onLaunched = onLaunched)
             }
             val xiaomi = method?.let { privateOptions(it, decor, card.screenBounds, radiusPx, foregroundColor, card.bitmap) }
-            if (xiaomi == null) openPublic() else launch(activity, intent, xiaomi, card.screenBounds, openPublic)
+            if (xiaomi == null) openPublic()
+            else launch(activity, intent, xiaomi, card.screenBounds, openPublic, onLaunched = onLaunched)
         }
     }
 
     private fun launch(
         activity: Activity, intent: Intent, options: ActivityOptions, anchor: Rect, fallback: () -> Unit,
-        preparedIntent: Intent = intent, exitHandoff: Boolean = false,
+        preparedIntent: Intent = intent, exitHandoff: Boolean = false, onLaunched: () -> Unit,
     ) {
         try {
             val bundle = options.toBundle()
@@ -141,6 +170,7 @@ object TeakOneTake {
                     "requestedOrientation=${activity.requestedOrientation} " +
                     "window=${activity.windowManager.currentWindowMetrics.bounds}")
             activity.startActivity(preparedIntent, bundle)
+            onLaunched()
         } catch (error: ActivityNotFoundException) {
             fail("系统无法解析转场路由：${error.message}", fallback)
         } catch (error: IllegalArgumentException) {
@@ -151,7 +181,7 @@ object TeakOneTake {
     /** 公开缩略图动画的起点相对启动 View；没有厂商圆角处理时，沿用设备圆角裁剪。 */
     private fun startPublic(
         activity: Activity, intent: Intent, decor: View, card: CapturedCard, withExitHandoff: Boolean,
-        fallback: () -> Unit,
+        fallback: () -> Unit, onLaunched: () -> Unit,
     ) {
         val anchor = card.screenBounds
         val options = try {
@@ -171,7 +201,7 @@ object TeakOneTake {
         // 公开缩略图转场由源页接手退场；厂商原生返回不携带通用退场标记。
         if (withExitHandoff) OneTakeExit.putExtras(intent, activity, anchor)
         trace("path=public-thumbnail")
-        launch(activity, intent, options, anchor, fallback, exitHandoff = withExitHandoff)
+        launch(activity, intent, options, anchor, fallback, exitHandoff = withExitHandoff, onLaunched = onLaunched)
     }
 
     private fun privateOptions(
@@ -210,9 +240,9 @@ object TeakOneTake {
         }
     }
 
-    private data class CapturedCard(val bitmap: Bitmap, val screenBounds: Rect, val windowBounds: Rect)
+    internal data class CapturedCard(val bitmap: Bitmap, val screenBounds: Rect, val windowBounds: Rect)
 
-    private fun captureByPixelCopy(
+    internal fun captureByPixelCopy(
         activity: Activity,
         decor: View,
         anchor: Rect,
@@ -291,7 +321,7 @@ object TeakOneTake {
     }
 
     /** Compose 里拿到的 Context 常常被包装过，要一层层剥到底。 */
-    private fun findActivity(context: Context): Activity? {
+    internal fun findActivity(context: Context): Activity? {
         var c: Context? = context
         while (c != null) {
             if (c is Activity) return c

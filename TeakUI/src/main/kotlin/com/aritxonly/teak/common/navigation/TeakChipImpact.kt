@@ -49,12 +49,14 @@ internal class TeakElasticChipMotion(private val scope: CoroutineScope) {
     private var dragStart = 0f
     private var dragMin = 0f
     private var dragMax = 0f
+    private var stretchedEdge by mutableStateOf<Any?>(null)
     private var frameJob: Job? = null
     var dragging by mutableStateOf(false)
         private set
 
-    val indicatorLeft: Float get() = center - width / 2f
-    val indicatorWidth: Float get() = width
+    private val edgeBody: Body? get() = bodies[stretchedEdge]
+    val indicatorLeft: Float get() = center + (edgeBody?.shift ?: 0f) - indicatorWidth / 2f
+    val indicatorWidth: Float get() = width * (1f + (edgeBody?.stretch ?: 0f))
 
     fun sync(stops: List<TeakChipStop>, selectedKey: Any?, dpPx: Float, enabled: Boolean) {
         val geometryChanged = this.stops != stops
@@ -71,6 +73,7 @@ internal class TeakElasticChipMotion(private val scope: CoroutineScope) {
             width = selected.width
             return
         } else if (!dragging && this.selectedKey != selectedKey) {
+            stretchedEdge = null
             changeRoute(this.selectedKey, selectedKey)
             this.selectedKey = selectedKey
             approachDirection = (selected.center - center).sign
@@ -87,15 +90,16 @@ internal class TeakElasticChipMotion(private val scope: CoroutineScope) {
         val index = stops.indexOfFirst { it.key == selectedKey }
         if (index < 0) return false
         val selected = stops[index]
-        val neighbor = stops.getOrNull(index + if (direction > 0f) 1 else -1) ?: return false
+        val neighbor = stops.getOrNull(index + if (direction > 0f) 1 else -1)
         val inSelected = pointerX in selected.left..selected.right
-        val inNeighbor = pointerX in neighbor.left..neighbor.right
+        val inNeighbor = neighbor != null && pointerX in neighbor.left..neighbor.right
         if (!inSelected && !inNeighbor) return false
         dragging = true
-        changeRoute(selected.key, neighbor.key)
+        stretchedEdge = null
+        changeRoute(selected.key, neighbor?.key ?: selected.key)
         dragStart = center
-        dragMin = min(center, stops.getOrNull(index - 1)?.center ?: selected.center)
-        dragMax = max(center, stops.getOrNull(index + 1)?.center ?: selected.center)
+        dragMin = stops.first().center
+        dragMax = stops.last().center
         centerVelocity = 0f
         if (enabled) startFrames()
         return true
@@ -104,10 +108,21 @@ internal class TeakElasticChipMotion(private val scope: CoroutineScope) {
     fun dragBy(totalDelta: Float) {
         if (!dragging) return
         center = (dragStart + totalDelta).coerceIn(dragMin, dragMax)
-        val origin = stops.firstOrNull { it.key == originKey } ?: return
-        val index = stops.indexOf(origin)
-        val target = stops.getOrNull(index + if (center >= origin.center) 1 else -1) ?: origin
+        val direction = totalDelta.sign
+        val targetIndex = if (direction >= 0f) stops.indexOfFirst { it.center >= center }.let { if (it < 0) stops.lastIndex else it }
+            else stops.indexOfLast { it.center <= center }.coerceAtLeast(0)
+        val target = stops[targetIndex]
+        val origin = stops.getOrNull(targetIndex - direction.toInt()) ?: target
         changeRoute(origin.key, target.key)
+        val excess = dragStart + totalDelta - center
+        stretchedEdge = target.key.takeIf { enabled && abs(excess) > 0f }
+        if (stretchedEdge != null) {
+            val body = bodies.getOrPut(target.key) { Body() }
+            body.shift = excess.sign * (abs(excess) * 0.18f).coerceAtMost(12f * dp)
+            body.stretch = (abs(excess) / (150f * dp)).coerceAtMost(0.12f)
+            body.shiftVelocity = 0f
+            body.stretchVelocity = 0f
+        }
         if (enabled) startFrames() else width = interpolatedWidth(center)
     }
 
@@ -118,7 +133,16 @@ internal class TeakElasticChipMotion(private val scope: CoroutineScope) {
         val projected = (center + velocity.coerceIn(-2500f * dp, 2500f * dp) * 0.10f).coerceIn(dragMin, dragMax)
         val target = stops.filter { it.center in dragMin..dragMax }.minByOrNull { abs(it.center - projected) }
         if (target != null) {
-            changeRoute(originKey, target.key)
+            changeRoute(previous, target.key)
+            if (enabled && (target.center == dragMin || target.center == dragMax)) {
+                val speed = abs(velocity)
+                if (speed >= 250f * dp && abs(center - target.center) < target.width * 0.3f) {
+                    stretchedEdge = target.key
+                }
+                val body = bodies.getOrPut(target.key) { Body() }
+                body.shiftVelocity += velocity.coerceIn(-1800f * dp, 1800f * dp) * 0.12f
+                body.stretchVelocity += abs(velocity).coerceAtMost(1800f * dp) / (1800f * dp) * 0.8f
+            }
             selectedKey = target.key
             centerVelocity = velocity.coerceIn(-1800f * dp, 1800f * dp)
             approachDirection = (target.center - center).sign.takeIf { it != 0f } ?: centerVelocity.sign
@@ -156,6 +180,7 @@ internal class TeakElasticChipMotion(private val scope: CoroutineScope) {
         centerVelocity = 0f
         widthVelocity = 0f
         resetBodies()
+        stretchedEdge = null
         changeRoute(target.key, target.key)
     }
 
@@ -188,13 +213,18 @@ internal class TeakElasticChipMotion(private val scope: CoroutineScope) {
             }
             if (center != next) centerVelocity = 0f
         }
-        val desiredWidth = interpolatedWidth(center)
+        val origin = stops.firstOrNull { it.key == originKey }
+        val destination = stops.firstOrNull { it.key == targetKey }
+        val distance = if (origin != null && destination != null) destination.center - origin.center else 0f
+        val amplitude = chipTravelAmplitude(distance, origin?.width ?: target.width)
+        val speedStretch = if (!dragging) {
+            (abs(centerVelocity) / (2800f * dp)).coerceAtMost(1f) * (amplitude - 1f) * 13f * dp
+        } else 0f
+        val desiredWidth = interpolatedWidth(center) + speedStretch
         widthVelocity += ((desiredWidth - width) * 420f - widthVelocity * 35f) * dt
         width += widthVelocity * dt
 
-        val origin = stops.firstOrNull { it.key == originKey }
-        val destination = stops.firstOrNull { it.key == targetKey }
-        val direction = if (origin != null && destination != null) (destination.center - origin.center).sign else 0f
+        val direction = distance.sign
         val departure = origin?.let { departurePressure(it, direction) } ?: 0f
         val arrival = destination?.let { arrivalPressure(it, direction) } ?: 0f
         if (origin != null) bodies.getOrPut(origin.key) { Body() }
@@ -202,8 +232,9 @@ internal class TeakElasticChipMotion(private val scope: CoroutineScope) {
         var active = dragging || abs(target.center - center) > 0.05f || abs(centerVelocity) > 0.2f ||
             abs(desiredWidth - width) > 0.05f || abs(widthVelocity) > 0.2f
         for ((key, body) in bodies) {
+            if (dragging && key == stretchedEdge) continue
             val pressure = when (key) { origin?.key -> departure; destination?.key -> arrival; else -> 0f }
-            if (stepBody(body, pressure, direction, dt)) active = true
+            if (stepBody(body, pressure, direction, amplitude, dt)) active = true
         }
         if (!active) snapTo(target)
         return active
@@ -236,9 +267,9 @@ internal class TeakElasticChipMotion(private val scope: CoroutineScope) {
         return (penetration / (destination.width * 0.48f).coerceAtLeast(1f)).coerceIn(0f, 1f)
     }
 
-    private fun stepBody(body: Body, pressure: Float, direction: Float, dt: Float): Boolean {
-        val shiftTarget = direction * 2.6f * dp * pressure
-        val stretchTarget = 0.04f * pressure
+    private fun stepBody(body: Body, pressure: Float, direction: Float, amplitude: Float, dt: Float): Boolean {
+        val shiftTarget = direction * 2.6f * dp * pressure * amplitude
+        val stretchTarget = 0.04f * pressure * amplitude
         // 接触时较紧，脱离后降低阻尼，保留惯性和轻微回弹。
         val damping = if (pressure > 0f) 30f else 21f
         body.shiftVelocity += ((shiftTarget - body.shift) * 500f - body.shiftVelocity * damping) * dt
@@ -268,3 +299,6 @@ internal class TeakElasticChipMotion(private val scope: CoroutineScope) {
         return a.width + (b.width - a.width) * fraction
     }
 }
+
+internal fun chipTravelAmplitude(distance: Float, referenceWidth: Float): Float =
+    1f + ((abs(distance) / referenceWidth.coerceAtLeast(1f) - 1f) * 0.38f).coerceIn(0f, 1.35f)

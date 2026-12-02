@@ -1,6 +1,7 @@
 package com.aritxonly.bdfun.ui
 
 
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
@@ -82,17 +83,8 @@ private fun androidx.compose.foundation.layout.BoxScope.VideoActivityReplyLayer(
             Box(
                 modifier = Modifier
                     .fillMaxSize()
-                    .pointerInput(Unit) {
-                        awaitPointerEventScope {
-                            while (true) {
-                                val event = awaitPointerEvent()
-                                val down = event.changes.firstOrNull { it.pressed }
-                                if (down != null) {
-                                    VideoPageBus.dismissReply++
-                                }
-                                event.changes.forEach { it.consume() }
-                            }
-                        }
+                    .clickable(interactionSource = null, indication = null) {
+                        VideoPageBus.dismissReply++
                     },
             )
         }

@@ -28,10 +28,9 @@ internal fun VideoActivityBody(
     isLoggedIn: () -> Boolean, settings: com.aritxonly.bdfun.feature.settings.presentation.SettingsBindings,
     scene: VideoActivityScene, layout: VideoActivityLayout, ui: VideoActivityPageStateHolder,
     pager: androidx.compose.foundation.pager.PagerState, scope: kotlinx.coroutines.CoroutineScope,
-    host: VideoActivityHostActions,
+    navigation: VideoBrowsingPageActions,
     contentBackdrop: top.yukonga.miuix.kmp.blur.LayerBackdrop? = null,
     forceAutoPlay: Boolean,
-    onPlayRelated: (com.aritxonly.bdfun.core.model.video.VideoItem) -> Unit,
 ) {
     val VideoPageBus = LocalVideoPageState.current
     val PlayerUiState = VideoPageBus.playerUi
@@ -47,7 +46,7 @@ internal fun VideoActivityBody(
     var comments by ui.comments
     // 默认清晰度按「打开这个视频时」的网络二选一：网络类型只随 bvid 变化读一次，
     // 避免组合期反复访问系统网络接口；设置值本身仍参与观察，改完后新打开的视频即时生效。
-    val cellularNetwork = remember(loadedVideo?.bvid) { host.isCellular() }
+    val cellularNetwork = remember(loadedVideo?.bvid) { navigation.isCellular() }
     val defaultQuality = com.aritxonly.bdfun.core.domain.defaultVideoQuality(
         cellular = cellularNetwork,
         wifiQuality = settings.wifiQualityPreference,
@@ -61,7 +60,7 @@ internal fun VideoActivityBody(
             request = com.aritxonly.bdfun.ui.VideoScreenRequest(
                 video = loadedVideo,
                 defaultQuality = defaultQuality,
-                openedFromVideoPage = host.openedFromVideoPage(),
+                openedFromVideoPage = navigation.hasPreviousVideo,
                 initialCommentRoot = commentRequest.first,
                 initialCommentTarget = commentRequest.second,
                 initialSeekMs = commentRequest.third,
@@ -83,8 +82,9 @@ internal fun VideoActivityBody(
                     if (paneLayout.isSplit) scope.launch { pager.animateScrollToPage(1) }
                     else comments = it
                 },
-                onBack = { host.onBack() },
-                onPlayRelated = onPlayRelated,
+                onBack = navigation.onBack,
+                onPlayRelated = { navigation.onOpenRelated(it, true) },
+                onBrowseRelated = { navigation.onOpenRelated(it, false) },
                 forceAutoPlay = forceAutoPlay,
                 // Tab 条在覆盖层，通过这个单向通道拿到详情里的 stat.reply。
                 onCommentCount = { ui.commentCount.value = it },

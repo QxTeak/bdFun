@@ -110,6 +110,10 @@ internal fun CommentSortRow(
 @Composable
 private fun CommentSortControl(text: String, onClick: () -> Unit, repliesCollapsed: Boolean? = null) {
     val haptics = rememberTeakHaptics()
+    val rotation = androidx.compose.animation.core.animateFloatAsState(
+        targetValue = if (repliesCollapsed == true) 90f else -90f,
+        animationSpec = androidx.compose.animation.core.tween(260), label = "replyArrow",
+    )
     Row(
         modifier = Modifier.clip(Capsule())
             .clickable(interactionSource = null, indication = null, onClick = { haptics.tap(); onClick() })
@@ -118,7 +122,7 @@ private fun CommentSortControl(text: String, onClick: () -> Unit, repliesCollaps
     ) {
         val tint = MiuixTheme.colorScheme.onBackgroundVariant
         AppGlyph(if (repliesCollapsed == null) MiuixIcons.Filter else MiuixIcons.ChevronForward,
-            tint, size = 11.dp, modifier = if (repliesCollapsed == null) Modifier else Modifier.graphicsLayer { rotationZ = if (repliesCollapsed) 90f else -90f })
+            tint, size = 11.dp, modifier = if (repliesCollapsed == null) Modifier else Modifier.graphicsLayer { rotationZ = rotation.value })
         Spacer(Modifier.size(3.dp))
         Text(text = text, color = tint, fontSize = 11.sp)
     }
@@ -149,8 +153,7 @@ internal fun CommentCardRow(item: CommentItem, disliked: Boolean, actions: Comme
                                 },
                                 onPreviewLike = { reply -> actions.onLike(reply) },
                                 onSeek = actions.onSeek,
-                                repliesCollapsed = actions.isRepliesCollapsed(item.rpid),
-                                onToggleReplies = { actions.onToggleReplies(item.rpid) },
+                                repliesCollapsed = actions.repliesCollapsed(),
                             ),
                         )
 }
