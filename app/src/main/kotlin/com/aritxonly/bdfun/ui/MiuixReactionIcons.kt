@@ -16,14 +16,14 @@ import top.yukonga.miuix.kmp.icon.glass.LikeSelected
 internal object MiuixReactionIcons {
     private val likeFilled get() = MiuixIcons.Glass.Light.LikeSelected
     private val dislikeFilled get() = MiuixIcons.Glass.Light.DislikeSelected
-    private val likeOutline by lazy { outlineOf(likeFilled) }
+    private val likeOutline by lazy { outlineOf(likeFilled, normalizeLike = true) }
     private val dislikeOutline by lazy { outlineOf(dislikeFilled) }
 
     fun like(selected: Boolean): ImageVector = if (selected) likeFilled else likeOutline
     fun dislike(selected: Boolean): ImageVector = if (selected) dislikeFilled else dislikeOutline
 }
 
-private fun outlineOf(source: ImageVector): ImageVector {
+private fun outlineOf(source: ImageVector, normalizeLike: Boolean = false): ImageVector {
     val glyph = source.root[0] as VectorGroup
     val contours = (glyph[0] as VectorPath).pathData
     val cuffStart = contours.indexOfLast { it is PathNode.MoveTo }
@@ -40,11 +40,19 @@ private fun outlineOf(source: ImageVector): ImageVector {
             translationX = glyph.translationX,
             translationY = glyph.translationY,
         ) {
-            group(translationX = 28f) {
-                addReactionContour(contours.subList(0, cuffStart))
-            }
-            group(translationX = -28f) {
-                addReactionContour(contours.subList(cuffStart, contours.size))
+            // 描边向外扩 48 个视口单位，且两段各偏移 28；按原图轮廓边界缩回，
+            // 避免点赞状态切换时图标尺寸跳变。仅点赞使用这一组源图坐标。
+            group(
+                scaleX = if (normalizeLike) 0.867f else 1f,
+                scaleY = if (normalizeLike) 0.906f else 1f,
+                pivotX = 675f, pivotY = 398.3f,
+            ) {
+                group(translationX = 28f) {
+                    addReactionContour(contours.subList(0, cuffStart))
+                }
+                group(translationX = -28f) {
+                    addReactionContour(contours.subList(cuffStart, contours.size))
+                }
             }
         }
     }.build()

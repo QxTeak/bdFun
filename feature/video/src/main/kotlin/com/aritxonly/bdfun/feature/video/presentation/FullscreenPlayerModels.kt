@@ -78,6 +78,7 @@ data class FullscreenVideoInfo(
     val onlineText: String,
     val onlineCount: Long,
     val cover: String,
+    val authorSummary: String = "",
 )
 
 data class FullscreenInteractionInfo(

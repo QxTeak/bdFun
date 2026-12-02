@@ -30,6 +30,8 @@ internal fun VideoActivityBody(
     pager: androidx.compose.foundation.pager.PagerState, scope: kotlinx.coroutines.CoroutineScope,
     host: VideoActivityHostActions,
     contentBackdrop: top.yukonga.miuix.kmp.blur.LayerBackdrop? = null,
+    forceAutoPlay: Boolean,
+    onPlayRelated: (com.aritxonly.bdfun.core.model.video.VideoItem) -> Unit,
 ) {
     val VideoPageBus = LocalVideoPageState.current
     val PlayerUiState = VideoPageBus.playerUi
@@ -82,6 +84,8 @@ internal fun VideoActivityBody(
                     else comments = it
                 },
                 onBack = { host.onBack() },
+                onPlayRelated = onPlayRelated,
+                forceAutoPlay = forceAutoPlay,
                 // Tab 条在覆盖层，通过这个单向通道拿到详情里的 stat.reply。
                 onCommentCount = { ui.commentCount.value = it },
             ),

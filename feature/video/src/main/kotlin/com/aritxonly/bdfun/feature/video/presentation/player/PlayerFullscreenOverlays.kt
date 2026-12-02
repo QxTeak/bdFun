@@ -65,7 +65,11 @@ internal fun PlayerFullscreenOverlay(
                 .fillMaxSize()
                 .zIndex(10f)
                 .offset(x = if (chromeVisible && !fsInputOpen) 0.dp else 10_000.dp)
-                .graphicsLayer { alpha = if (fsInputOpen) 0f else controlsAlpha },
+                .graphicsLayer {
+                    // 旧控件和推荐遮罩共用进度，避免先撤掉旧遮罩再显示推荐。
+                    val remaining = recommendationChromeOpacity(ui.recommendationDrawer.fraction)
+                    alpha = if (fsInputOpen) 0f else controlsAlpha * remaining
+                },
             scrubOnly = fsScrubbing,
             scrub = FullscreenScrubActions(
             onScrubStart = { fsScrubbing = true },
@@ -172,6 +176,7 @@ internal fun BoxScope.PlayerLockOverlay(ui: VideoPlayerUiStateHolder, fullscreen
                 .padding(end = 10.dp)
                 .size(50.dp)
                 .zIndex(20f)
+                .graphicsLayer { alpha = recommendationChromeOpacity(ui.recommendationDrawer.fraction) }
                 .clip(CircleShape)
                 .background(Color.Black.copy(alpha = 0.50f))
                 .clickable(interactionSource = null, indication = null) {

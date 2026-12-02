@@ -4,6 +4,11 @@ import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import com.aritxonly.bdfun.core.model.video.VideoItem
+import kotlinx.coroutines.launch
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
@@ -16,7 +21,9 @@ internal fun VideoActivityContent(
     pipMode: Boolean, host: VideoActivityHostActions,
 ) {
     val page = LocalVideoPageState.current
-    val video = rememberVideoActivityEntry(route?.snapshot, requestedBvid, requestedAid, host, page.dependencies.controllers) ?: return
+    val initialVideo = rememberVideoActivityEntry(route?.snapshot, requestedBvid, requestedAid, host, page.dependencies.controllers) ?: return
+    var replacement by remember(initialVideo.bvid) { mutableStateOf<VideoItem?>(null) }
+    val video = replacement ?: initialVideo
     val ui = remember { VideoActivityPageStateHolder(page.autoNextRequest) }
     BindVideoActivityQueue(video, ui, host, page.dependencies.queue) { page.autoNextRequest }
     val pipWindow = pipMode
@@ -61,17 +68,32 @@ internal fun VideoActivityContent(
                     // 全屏时评论页不可见，回到顶部控件也必须一起消失。
                     showScrollTop = !pipMode && !fullscreen,
                 ),
-                disc = ActivityDiscOptions(
-                    showBackgroundDisc = false,
-                ),
+                disc = ActivityDiscOptions(showBackgroundDisc = false),
                 slots = ActivityPageSlots(
                     overlay = { VideoActivityOverlay(layout, ui, pager, scope, contentBackdrop) },
                 ),
             ) {
                 VideoActivityBody(isLoggedIn, settings,
-                    VideoActivityScene(video, commentRequest, route?.epId ?: 0L, route?.seasonId ?: 0L),
+                    VideoActivityScene(
+                        video,
+                        if (replacement == null) commentRequest else Triple(0L, 0L, 0L),
+                        if (replacement == null) route?.epId ?: 0L else 0L,
+                        if (replacement == null) route?.seasonId ?: 0L else 0L,
+                    ),
                     layout, ui, pager, scope, host,
-                    contentBackdrop = contentBackdrop)
+                    contentBackdrop = contentBackdrop,
+                    forceAutoPlay = replacement != null,
+                    onPlayRelated = { item ->
+                        if (item.bvid.isNotBlank() && item.bvid != video.bvid) {
+                            page.pauseAll(allowResume = false)
+                            ui.comments.value = null
+                            ui.commentCount.value = 0L
+                            ui.danmakuInputOpen.value = false
+                            replacement = item
+                            scope.launch { pager.scrollToPage(0) }
+                        }
+                    },
+                )
             }
         }
     }

@@ -150,9 +150,10 @@ private fun BoxScope.InlineChromeTransport(state: InlineChromeState, actions: In
             modifier = Modifier.weight(1f),
             externalPressed = state.scrubbing,
             externalLook = state.seekLook,
-            onScrubStart = actions.onScrubStart,
-            onScrubEnd = actions.onScrubEnd,
-            onLookChanged = actions.onScrubLook,
+            onScrubStart = actions.scrub.onScrubStart,
+            onScrubEnd = actions.scrub.onScrubEnd,
+            onLookChanged = actions.scrub.onScrubLook,
+            onScrubPreview = actions.scrub.onScrubPreview,
         )
         Spacer(Modifier.width(9.dp))
         Text(

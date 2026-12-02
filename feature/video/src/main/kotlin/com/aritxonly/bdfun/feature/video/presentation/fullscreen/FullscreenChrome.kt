@@ -1,41 +1,21 @@
 package com.aritxonly.bdfun.ui
 
-import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.VectorConverter
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.BoxScope
-import androidx.compose.foundation.layout.BoxWithConstraints
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.offset
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.ui.Alignment
-import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Brush
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
-import com.kyant.shapes.Capsule
-import kotlinx.coroutines.delay
-import androidx.compose.runtime.getValue
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.graphicsLayer
+import com.aritxonly.teak.common.chrome.TeakMotion
 
 @Composable
 fun FullscreenPlayerChrome(
@@ -67,34 +47,39 @@ fun FullscreenPlayerChrome(
         return
     }
 
-    BoxWithConstraints(modifier = modifier.fillMaxSize()) {
-        val ui = rememberFullscreenPanelState(panel, onPanelHidden)
-        val lastPanel by ui.lastPanel
-        val panelVisible by ui.panelVisible
+    val ui = rememberFullscreenPanelState(panel, onPanelHidden)
+    val lastPanel by ui.lastPanel
+    val panelVisible = lastPanel != FullscreenPanel.None
+    val controlsOpacity = {
+        if (scrubOnly) 0f else if (panelVisible) ui.shade.value.x else 1f
+    }
+    val panelOpacity = { if (panelVisible) ui.shade.value.y else 0f }
+    Box(
+        modifier = modifier.fillMaxSize().fullscreenPlayerShade(
+            portrait, lastPanel == FullscreenPanel.Comments, controlsOpacity, panelOpacity,
+        ),
+    ) {
         Box(
             modifier = Modifier
                 .fillMaxSize()
-                .graphicsLayer {
-                    alpha = if (!panelVisible && !scrubOnly) 1f else 0f
-                },
+                .graphicsLayer { alpha = controlsOpacity() },
         ) {
-        FullscreenChromeMasks(appearance, portrait, slots.deviceStatus)
-        FullscreenHeader(info, actions, onPanelChanged, appearance, portrait, playback.danmakuEnabled)
-        FullscreenAuthor(info, actions, appearance, slots, portrait)
-        FullscreenTimeline(playback, actions, scrub, portrait)
-
-        FullscreenBottomControls(info, playback, actions, onPanelChanged, appearance, portrait)
+            FullscreenChromeStatus(appearance, portrait, slots.deviceStatus)
+            FullscreenHeader(info, actions, onPanelChanged, appearance, portrait, playback.danmakuEnabled)
+            FullscreenAuthor(info, actions, appearance, slots, portrait)
+            FullscreenTimeline(playback, actions, scrub, portrait)
+            FullscreenBottomControls(info, playback, actions, onPanelChanged, appearance, portrait)
         }
 
         // 二级面板：统一右侧渐变遮罩
-        if (panelVisible && lastPanel != FullscreenPanel.None) {
+        if (panelVisible) {
             FullscreenPanelHost(
                 panel = lastPanel,
                 info = info,
                 playback = playback,
                 actions = actions,
                 onClose = { onPanelChanged(FullscreenPanel.None) },
-                visible = panel != FullscreenPanel.None,
+                reveal = panelOpacity,
                 accentColor = appearance.accentColor,
                 danmakuSettings = slots.danmakuSettings,
                 slots = slots,
@@ -111,7 +96,7 @@ class FullscreenScrubActions(
 
 private class FullscreenPanelPresentationStateHolder(initial: FullscreenPanel) {
     val lastPanel = mutableStateOf(initial)
-    val panelVisible = mutableStateOf(initial != FullscreenPanel.None)
+    val shade = Animatable(Offset(1f, 0f), Offset.VectorConverter)
 }
 
 @Composable
@@ -120,15 +105,21 @@ private fun rememberFullscreenPanelState(
 ): FullscreenPanelPresentationStateHolder {
     val ui = remember { FullscreenPanelPresentationStateHolder(panel) }
     var lastPanel by ui.lastPanel
-    var panelVisible by ui.panelVisible
-    LaunchedEffect(panel) {
-        if (panel != FullscreenPanel.None) {
+    val onHidden by rememberUpdatedState(onPanelHidden)
+    val animate = TeakMotion.enabled
+    LaunchedEffect(panel, animate) {
+        val opening = panel != FullscreenPanel.None
+        if (opening) {
+            if (lastPanel == FullscreenPanel.None) ui.shade.snapTo(Offset(1f, 0f))
             lastPanel = panel
-            panelVisible = true
-        } else if (panelVisible) {
-            delay(264L)
-            panelVisible = false
-            onPanelHidden()
+        }
+        if (lastPanel == FullscreenPanel.None) return@LaunchedEffect
+        val target = if (opening) Offset(0f, 1f) else Offset.Zero
+        if (animate) ui.shade.animateTo(target, tween(180)) else ui.shade.snapTo(target)
+        // 保留面板直至退场结束，避免低帧率下结束时间早于最后一帧。
+        if (!opening) {
+            onHidden()
+            lastPanel = FullscreenPanel.None
         }
     }
     return ui

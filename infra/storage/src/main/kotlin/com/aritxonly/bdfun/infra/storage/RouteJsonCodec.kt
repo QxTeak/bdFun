@@ -109,6 +109,7 @@ class RouteJsonCodec {
     private fun dynamic(d: FeedItem): JSONObject = JSONObject().apply {
         put("id", d.id); put("name", d.name); put("face", d.face); put("mid", d.mid); put("time", d.time)
         put("text", d.text); put("images", JSONArray(d.images)); put("video", d.video?.let(::video))
+        if (d.mentions.isNotEmpty()) put("mentions", JSONObject(d.mentions))
         put("like", d.like); put("comment", d.comment); put("forward", d.forward); put("liked", d.liked)
         put("commentOid", d.commentOid); put("commentType", d.commentType); put("title", d.title)
         put("orig", d.orig?.let(::dynamic)); put("authorVip", d.authorVip); put("isCollection", d.isCollection)
@@ -132,6 +133,9 @@ class RouteJsonCodec {
         ),
         time = d.getString("time"),
         text = d.getString("text"),
+        mentions = d.optJSONObject("mentions")?.let { mentions ->
+            mentions.keys().asSequence().associateWith(mentions::optLong)
+        }.orEmpty(),
         images = d.getJSONArray("images").let { a -> List(a.length()) { a.getString(it) } },
         video = d.optJSONObject("video")?.let(::readVideo),
         counts = FeedCounts(

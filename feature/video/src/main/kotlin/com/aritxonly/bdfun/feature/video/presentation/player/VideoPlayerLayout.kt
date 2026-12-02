@@ -56,18 +56,23 @@ fun VideoPlayerLayout(
         // 新视频/分 P 首帧未出来时保持黑屏加载，不再先闪一下封面；
         // 换 CDN 和清晰度仍由播放器保留上一帧。
 
-        PlayerStatusOverlays(
-            ui, fullscreen, ended, durationMs, ports.picture.playIcon, ports.buffering,
-            onReplay = {
-                // 只 seek 回 0 并重新 play，不重建播放器/播放源，已缓冲区间继续可用。
-                playback.seekTo(0)
-                playback.play()
-            },
-        )
-
         BindPlayerOverlayBackHandling(ui, fullscreen)
 
         val fsActions = ports.fullscreenActions
+        if (ended && !presentation.pictureInPicture && !ui.fsLocked.value && !ui.fsAudioOnly.value) {
+            PlayerEndedOverlay(presentation, actions.navigation, ui, ports) {
+                playback.seekTo(0)
+                playback.play()
+            }
+            if (ui.fsPanel.value != FullscreenPanel.None) {
+                PlayerFullscreenOverlay(media, presentation, ui, fsActions, playing,
+                    positionMs, durationMs, bufferedMs, ports)
+            }
+            ports.inlineMore()
+            return@Box
+        }
+
+        PlayerStatusOverlays(ui, fullscreen, ports.picture.playIcon, ports.feedback.buffering)
 
         PlayerZoomResetOverlay(ui, fullscreen)
 
@@ -79,6 +84,9 @@ fun VideoPlayerLayout(
         val audioOnly by ui.fsAudioOnly
         if (!audioOnly) PlayerLockOverlay(ui, fullscreen, ports.page)
         PlayerScrubOverlay(ui, fullscreen, positionMs, durationMs, bufferedMs)
+        if (!audioOnly && !presentation.pictureInPicture) {
+            PlayerSeekFeedback(ui, fullscreen, durationMs, ports.feedback.seekThumbnail)
+        }
 
         PlayerSubtitleLayer(fullscreenInfo, fullscreen, ui, positionMs)
 
@@ -89,6 +97,7 @@ fun VideoPlayerLayout(
 
         ports.inlineMore()
         if (!presentation.pictureInPicture) ports.danmakuOverlays(this, danmakuVisible)
+        FullscreenRecommendations(media, presentation, actions.navigation, ui, ports)
     }
 }
 
