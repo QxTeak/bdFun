@@ -20,15 +20,16 @@ internal object BrowsingCardTransition {
             complete()
             return
         }
-        TeakOneTake.captureByPixelCopy(activity, decor, anchor) { bitmap ->
-            if (bitmap == null || activity.isFinishing || !decor.isAttachedToWindow) {
-                bitmap?.recycle()
+        TeakOneTake.captureByPixelCopy(activity, decor, anchor) { card ->
+            if (card == null || activity.isFinishing || !decor.isAttachedToWindow) {
+                card?.bitmap?.recycle()
                 complete()
                 return@captureByPixelCopy
             }
+            val bitmap = card.bitmap
             val location = IntArray(2)
             decor.getLocationOnScreen(location)
-            val from = RectF(anchor).apply { offset(-location[0].toFloat(), -location[1].toFloat()) }
+            val from = RectF(card.screenBounds).apply { offset(-location[0].toFloat(), -location[1].toFloat()) }
             val overlay = object : View(activity) {
                 var progress = 0f
                 val paint = Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG)

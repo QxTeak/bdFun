@@ -186,4 +186,5 @@ dependencies {
     implementation(libs.media3.exoplayer)
     implementation(libs.media3.ui)
     implementation(libs.zxing.core)
+    implementation(variantOf(libs.sharedview.kit) { artifactType("aar") })
 }
