@@ -2,6 +2,7 @@ package com.aritxonly.bdfun.ui
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -140,10 +141,11 @@ private fun InlineEndedContent(
     onReplay: () -> Unit,
     onMore: () -> Unit,
 ) {
+    val openStack = LocalOpenVideoStack.current
     Column(Modifier.fillMaxSize().padding(horizontal = 12.dp)) {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-            EndIconButton(MiuixIcons.ChevronBackward, "返回", navigation.onBackClick)
-            EndIconButton(MiuixIcons.Glass.HomeOutline, "返回首页", navigation.onHomeClick)
+            EndIconButton(MiuixIcons.ChevronBackward, "返回", navigation.onBackClick, openStack)
+            EndIconButton(MiuixIcons.Glass.HomeOutline, "返回首页", navigation.onHomeClick, openStack)
             Spacer(Modifier.weight(1f))
             EndIconButton(MiuixIcons.More, "更多", onMore)
         }
@@ -166,8 +168,8 @@ private fun InlineEndedContent(
 }
 
 @Composable
-private fun EndIconButton(icon: ImageVector, label: String, onClick: () -> Unit) {
-    Box(Modifier.size(36.dp).clip(Capsule()).clickable(onClick = onClick), contentAlignment = Alignment.Center) {
+private fun EndIconButton(icon: ImageVector, label: String, onClick: () -> Unit, onLongClick: (() -> Unit)? = null) {
+    Box(Modifier.size(36.dp).clip(Capsule()).combinedClickable(onClick = onClick, onLongClick = onLongClick), contentAlignment = Alignment.Center) {
         AppGlyph(icon, Color.White, size = 20.dp, contentDescription = label)
     }
 }

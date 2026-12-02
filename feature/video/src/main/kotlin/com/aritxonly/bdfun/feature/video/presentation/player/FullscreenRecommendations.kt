@@ -127,7 +127,7 @@ private fun FullscreenRecommendationDrawer(
     }
     val controlsVisible by ui.controlsVisible
     val controlsAvailable = controlsVisible && !ui.fsScrubbing.value && !ui.fsInputOpen.value &&
-        ui.fsPanel.value == FullscreenPanel.None
+        ui.fsPanel.value == FullscreenPanel.None && !ui.fsPanelTransitionVisible.value
     if (!motion.active && !controlsAvailable) return
 
     val close = {

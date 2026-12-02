@@ -33,4 +33,5 @@ class VideoScreenEvents(
     val onCommentCount: (Long) -> Unit = {},
     val onPlayRelated: (VideoItem) -> Unit = {},
     val forceAutoPlay: Boolean = false,
+    val onBrowseRelated: (VideoItem) -> Unit = onPlayRelated,
 )

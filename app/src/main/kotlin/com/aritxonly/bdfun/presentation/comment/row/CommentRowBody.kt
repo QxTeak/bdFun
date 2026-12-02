@@ -29,7 +29,7 @@ internal fun CommentRowBody(
 
             ReplyBlock(item, CommentPreviewActions(actions.onOpenReplies, actions.onReplyToReply,
                 actions.onLongPressReply, actions.onPreviewLike, actions.onSeek,
-                actions.repliesCollapsed, actions.onToggleReplies))
+                actions.repliesCollapsed))
         }
     }
 }

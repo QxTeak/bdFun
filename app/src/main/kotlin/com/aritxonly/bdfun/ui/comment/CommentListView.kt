@@ -63,11 +63,9 @@ internal class CommentListViewActions(
     val onOpenReplies: (CommentItem, Long) -> Unit,
     /** 点评论里的时间点：秒数；null 表示无播放器（例如动态详情）。 */
     val onSeek: ((Int) -> Unit)? = null,
-    /** 折叠回复总开关：默认展开；行级状态由页面状态容器按 rpid 覆盖。 */
+    /** 折叠回复总开关，默认展开。 */
     val repliesCollapsed: () -> Boolean = { false },
     val onToggleAllReplies: () -> Unit = {},
-    val isRepliesCollapsed: (Long) -> Boolean = { false },
-    val onToggleReplies: (Long) -> Unit = {},
 )
 
 @Composable

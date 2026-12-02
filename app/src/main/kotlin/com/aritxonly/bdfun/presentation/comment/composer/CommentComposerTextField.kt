@@ -41,9 +41,7 @@ internal fun CommentComposerTextField(content: CommentComposerContent, actions: 
         modifier = Modifier
             .fillMaxWidth()
             .padding(
-                top = if (expanded) 12.dp else 13.dp, bottom = 13.dp,
-                start = 16.dp,
-                end = if (expanded) 16.dp else (8f + 64f +
+                end = if (expanded) 0.dp else (8f + 64f +
                     (if (pendingPreview != null) 30f else 0f)).dp,
             ),
         contentAlignment = Alignment.CenterStart,
@@ -63,20 +61,25 @@ internal fun CommentComposerTextField(content: CommentComposerContent, actions: 
                 .onFocusChanged { actions.focusChanged(it.isFocused) },
 
             decorationBox = { inner ->
-                ComposerEmoteDecoration(transformation, textLayout, field.selection.end, placeholder = {
-                    if (field.text.isEmpty()) {
-                        Text(
-                            text = content.replyName?.let { "回复 @$it：" }
-                                ?: "发一条友善的评论",
-                            color = if (com.aritxonly.teak.common.theme.LocalTeakControlEmphasis.current) {
-                                colors.onBackground.copy(alpha = 0.78f)
-                            } else colors.onBackgroundVariant,
-                            // 和输入态使用同一套字体度量，避免一输入文字就像换了个更细的输入框。
-                            style = ComposerTextStyle,
-                            maxLines = 1,
-                        )
-                    }
-                }, inner = inner)
+                Box(Modifier.padding(
+                    top = if (expanded) 12.dp else 13.dp, bottom = 13.dp,
+                    start = 16.dp, end = if (expanded) 16.dp else 0.dp,
+                )) {
+                    ComposerEmoteDecoration(transformation, textLayout, field.selection.end, placeholder = {
+                        if (field.text.isEmpty()) {
+                            Text(
+                                text = content.replyName?.let { "回复 @$it：" }
+                                    ?: "发一条友善的评论",
+                                color = if (com.aritxonly.teak.common.theme.LocalTeakControlEmphasis.current) {
+                                    colors.onBackground.copy(alpha = 0.78f)
+                                } else colors.onBackgroundVariant,
+                                // 和输入态使用同一套字体度量，避免一输入文字就像换了个更细的输入框。
+                                style = ComposerTextStyle,
+                                maxLines = 1,
+                            )
+                        }
+                    }, inner = inner)
+                }
             },
         )
     }

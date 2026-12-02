@@ -7,6 +7,7 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -19,8 +20,10 @@ import androidx.compose.ui.unit.dp
 import com.aritxonly.teak.common.chrome.TeakComposerBackground
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 import kotlin.math.roundToInt
+import kotlinx.coroutines.delay
 
 /** 评论与私信共用固定父布局，避免切换形态时重建输入框。 */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 internal fun MorphingComposerSheet(
     expanded: Boolean, showEmoji: Boolean, bottomRaise: Dp, modifier: Modifier = Modifier,
@@ -33,17 +36,34 @@ internal fun MorphingComposerSheet(
     val density = LocalDensity.current
     val ime = with(density) { WindowInsets.ime.getBottom(density).toDp() }
     val nav = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
+    val imeTarget = with(density) { WindowInsets.imeAnimationTarget.getBottom(density).toDp() }
     var keyboardHeight by remember { mutableStateOf(260.dp) }
-    SideEffect { if (ime > nav + 40.dp) keyboardHeight = ime }
-    val bottom = if (showEmoji) nav else if (ime > nav) ime else nav + bottomRaise
-    val horizontal by animateDpAsState(if (expanded) 20.dp else 12.dp, tween(260), label = "composerInset")
-    val vertical by animateDpAsState(if (expanded) 18.dp else 8.dp, tween(260), label = "composerVertical")
+    var keepKeyboardSpace by remember { mutableStateOf(false) }
+    SideEffect {
+        if (!showEmoji && imeTarget > nav + 40.dp) keyboardHeight = imeTarget
+    }
+    LaunchedEffect(expanded, showEmoji) {
+        if (expanded && showEmoji) {
+            keepKeyboardSpace = true
+        } else {
+            if (expanded && keepKeyboardSpace) delay(550)
+            keepKeyboardSpace = false
+        }
+    }
+    val bottom = when {
+        showEmoji -> nav
+        expanded && keepKeyboardSpace -> maxOf(ime, keyboardHeight)
+        ime > nav -> ime
+        else -> nav + bottomRaise
+    }
+    val horizontal by animateDpAsState(if (expanded) 6.dp else 12.dp, tween(260), label = "composerInset")
+    val vertical = 8.dp
     val progress by animateFloatAsState(if (expanded) 1f else 0f, tween(260), label = "composerBackground")
     val colors = MiuixTheme.colorScheme
     Box(modifier.fillMaxWidth()) {
         Box(Modifier.matchParentSize().graphicsLayer { alpha = 1f - progress }) { TeakComposerBackground() }
         Box(Modifier.matchParentSize().background(colors.background.copy(alpha = progress), TopContinuousCornerShape(22.dp)))
-        Column(Modifier.fillMaxWidth().padding(bottom = bottom)) {
+        Column(Modifier.fillMaxWidth().then(if (expanded) Modifier.clickable(interactionSource = null, indication = null) {} else Modifier).padding(bottom = bottom)) {
             Column(Modifier.fillMaxWidth().padding(horizontal = horizontal, vertical = vertical)) {
                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                     Box(Modifier.weight(1f)) { field(expanded) }
@@ -70,7 +90,7 @@ internal fun MorphingComposerSheet(
                 status()
             }
             if (expanded && showEmoji) {
-                InlineCommentEmoji(onPickEmoji, Modifier.height((keyboardHeight - nav).coerceAtLeast(160.dp)))
+                InlineCommentEmoji(onPickEmoji, Modifier.height((maxOf(keyboardHeight, ime) - nav).coerceAtLeast(160.dp)))
             }
         }
     }

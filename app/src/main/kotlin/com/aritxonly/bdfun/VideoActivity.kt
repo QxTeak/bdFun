@@ -13,6 +13,7 @@ import com.aritxonly.bdfun.input.setContent
 import androidx.lifecycle.lifecycleScope
 import com.aritxonly.bdfun.ui.LocalVideoPageState
 import androidx.activity.enableEdgeToEdge
+import androidx.activity.viewModels
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.getValue
@@ -20,6 +21,7 @@ import androidx.compose.runtime.setValue
 
 /** 视频详情：独立 Activity；评论页留在本 Activity 内，避免播放器被销毁。 */
 class VideoActivity : OneTakeExitActivity() {
+    private val browsing by viewModels<com.aritxonly.bdfun.ui.VideoBrowsingViewModel>()
     private val pageState by lazy { AppGraph.videoPageState(lifecycleScope) }
     private val VideoPageBus get() = pageState
     private val PlayerUiState get() = pageState.playerUi
@@ -264,8 +266,7 @@ class VideoActivity : OneTakeExitActivity() {
 
     override fun onDestroy() {
         AppGraph.pictureInPicturePages.exit(this)
-        // 只有真正退出这个视频页才清相关推荐；从相关推荐进另一个视频时
-        // 这个 Activity 只是 stop、不会 finish，所以返回时不会重载。
+        // 会话内切片保留视频缓存，退出页面时关闭当前缓存句柄。
         pageState.readCache.close(if (isFinishing) VideoPageBus.currentBvid else null)
         super.onDestroy()
     }
@@ -322,6 +323,7 @@ class VideoActivity : OneTakeExitActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         AppGraph.ensure(applicationContext)
+        VideoBrowsingHandoff.consume(intent)?.let(browsing.stateHolder::restore)
         // 任何方式新开视频页，都先停掉后台播放器，避免两路声音。
         com.aritxonly.bdfun.ui.BackgroundPlayback.stopDetached()
         // 同理：旧视频页若还在画中画小窗里，新视频页打开时把它关掉。
@@ -378,7 +380,7 @@ class VideoActivity : OneTakeExitActivity() {
                     openedFromVideoPage = { intent?.getBooleanExtra("fromVideoPage", false) == true },
                     hasWindow = { window != null },
                     isCellular = { AppGraph.networkSource.isCellular() },
-                ))
+                ), browsing.stateHolder)
             }
             }
             }

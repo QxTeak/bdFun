@@ -51,6 +51,10 @@ internal fun PlayerFullscreenOverlay(
     val fsAudioOnly by ui.fsAudioOnly
     // 听视频模式关掉了视频轨，全屏界面不再只是"控件"，它就是画面本身：
     // 控件自动隐藏 / 进出全屏时不能把它一起藏掉，否则整屏全黑。
+    androidx.compose.runtime.SideEffect {
+        if (!fullscreen || pictureInPicture || fsAudioOnly) ui.fsPanelTransitionVisible.value = false
+        else if (fsPanel != FullscreenPanel.None) ui.fsPanelTransitionVisible.value = true
+    }
     val chromeVisible = controlsVisible || fsAudioOnly
     val controlsAlpha = if (chromeVisible && !pictureInPicture) 1f else 0f
     if (fullscreen && !pictureInPicture) {
@@ -85,6 +89,7 @@ internal fun PlayerFullscreenOverlay(
             portrait = androidx.compose.ui.platform.LocalConfiguration.current.orientation ==
                 android.content.res.Configuration.ORIENTATION_PORTRAIT,
             onPanelHidden = {
+                ui.fsPanelTransitionVisible.value = false
                 controlsVisible = false
                 PlayerUiState.controlsVisible = false
             },
@@ -168,7 +173,7 @@ internal fun BoxScope.PlayerLockOverlay(ui: VideoPlayerUiStateHolder, fullscreen
         )
     }
     if (fullscreen && ((fsLocked && fsLockHint) ||
-            (!fsLocked && controlsVisible && fsPanel == FullscreenPanel.None && !fsInputOpen))
+            (!fsLocked && controlsVisible && fsPanel == FullscreenPanel.None && !ui.fsPanelTransitionVisible.value && !fsInputOpen))
     ) {
         Box(
             modifier = Modifier

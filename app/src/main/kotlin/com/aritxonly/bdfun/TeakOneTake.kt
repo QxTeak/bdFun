@@ -81,6 +81,28 @@ object TeakOneTake {
         }
     }
 
+    internal fun openBrowsingVideo(
+        activity: VideoActivity,
+        anchor: Rect?,
+        radiusPx: Float,
+        snapshot: com.aritxonly.bdfun.feature.video.application.VideoBrowsingState,
+        useWindowThumbnail: Boolean = false,
+        fallback: () -> Unit,
+    ) {
+        if (!useWindowThumbnail && resolveMethod() == null) {
+            BrowsingCardTransition.start(activity, anchor, radiusPx, fallback)
+            return
+        }
+        openWith(activity, anchor, radiusPx, 0, fallback) { source, options ->
+            val intent = Intent(source, VideoActivity::class.java).apply {
+                source.intent?.extras?.let { putExtras(it) }
+            }
+            VideoBrowsingHandoff.attach(intent, snapshot)
+            source.startActivity(intent, options.toBundle())
+            activity.finishWithoutOneTake()
+        }
+    }
+
     /** 动态详情也用同一套系统放大动画；起点是整张动态卡片。 */
     @JvmStatic
     fun openFeed(
@@ -208,7 +230,7 @@ object TeakOneTake {
     }
 
     /** 用 PixelCopy 抓窗口里卡片那一块的像素（API 26+）。 */
-    private fun captureByPixelCopy(
+    internal fun captureByPixelCopy(
         activity: Activity,
         decor: View,
         anchor: Rect,
@@ -316,7 +338,7 @@ object TeakOneTake {
     }
 
     /** Compose 里拿到的 Context 常常被包装过，要一层层剥到底。 */
-    private fun findActivity(context: Context): Activity? {
+    internal fun findActivity(context: Context): Activity? {
         var c: Context? = context
         while (c != null) {
             if (c is Activity) return c

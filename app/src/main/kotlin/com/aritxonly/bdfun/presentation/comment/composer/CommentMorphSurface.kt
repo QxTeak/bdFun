@@ -3,6 +3,7 @@ package com.aritxonly.bdfun.ui
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
@@ -19,7 +20,7 @@ import top.yukonga.miuix.kmp.theme.MiuixTheme
 internal fun CommentMorphSurface(content: CommentComposerContent, actions: CommentComposerActions,
     material: CommentComposerMaterial, expanded: Boolean) {
     val progress by animateFloatAsState(if (expanded) 1f else 0f, tween(260), label = "composerMaterial")
-    val height by animateDpAsState(if (expanded) 100.dp else 46.dp, tween(260), label = "composerHeight")
+    val height by animateDpAsState(if (expanded) 116.dp else 46.dp, tween(260), label = "composerHeight")
     val radius by animateDpAsState(if (expanded) 18.dp else 23.dp, tween(260), label = "composerCorner")
     TeakGlassSurface(
         modifier = Modifier.fillMaxWidth().heightIn(min = height, max = 160.dp),
@@ -30,7 +31,15 @@ internal fun CommentMorphSurface(content: CommentComposerContent, actions: Comme
     ) {
         Box(Modifier.fillMaxWidth()) {
             CommentComposerTextField(content, actions, expanded)
-            if (!expanded) CommentComposerActionRow(content, actions)
+            if (!expanded) {
+                // 收起时整个胶囊都可以进入编辑，右侧按钮作为更上层的触控目标。
+                Box(
+                    Modifier.matchParentSize().clickable(
+                        interactionSource = null, indication = null, onClick = actions::openEditor,
+                    ),
+                )
+                CommentComposerActionRow(content, actions)
+            }
         }
     }
 }

@@ -79,7 +79,7 @@ data class TeakChip(val key: Any, val label: String)
  * 底色和胶囊都画在同一层 draw 里，首帧就得知道坐标，否则会先闪一帧没有底色的标签。
  *
  * [bleed] 用来抵消外层内容边距，让这一行能一直滚到屏幕边缘再被裁切（0 表示不扩）。
- * [elasticTravel] 让指示器接触时拉伸标签，并支持在相邻标签间拖动选择。
+ * [elasticTravel] 让指示器接触时拉伸标签，并支持在标签间拖动选择。
  */
 @Composable
 fun TeakSlidingChipRow(
@@ -135,17 +135,18 @@ fun TeakSlidingChipRow(
     }
     val latestChips by rememberUpdatedState(chips)
     val latestOnSelect by rememberUpdatedState(onSelect)
-    val dragModifier = if (elastic == null) Modifier else {
-        Modifier.elasticChipDrag(elastic) { key ->
-            latestChips.firstOrNull { it.key == key }?.let(latestOnSelect)
-        }
-    }
     val chipBackground = colors.surfaceContainer
     val indicatorColor = colors.primary.copy(alpha = 0.92f)
     val scrollState = rememberScrollState()
 
     BoxWithConstraints(modifier = modifier.fillMaxWidth()) {
         val viewport = maxWidth
+        val viewportPx = with(density) { (viewport + bleed * 2).toPx() }
+        val dragModifier = if (elastic == null) Modifier else {
+            Modifier.elasticChipDrag(elastic, scrollState, viewportPx, density.density) { key ->
+                latestChips.firstOrNull { it.key == key }?.let(latestOnSelect)
+            }
+        }
         Box(
             modifier = Modifier
                 .padding(vertical = verticalPadding)

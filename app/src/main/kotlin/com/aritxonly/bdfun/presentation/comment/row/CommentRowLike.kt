@@ -30,11 +30,14 @@ internal fun CommentRowLike(liked: Boolean, like: Int, onLike: () -> Unit) {
             .clickable(
                 interactionSource = interaction,
                 indication = null,
-                onClick = { press.click(); onLike() },
+                onClick = {
+                    press.click()
+                    onLike()
+                },
             ),
     ) {
         AppGlyph(
-            MiuixReactionIcons.like(liked),
+            MiuixReactionIcons.commentLike(liked),
             modifier = press.visual,
             tint = tint,
             size = 16.dp,
