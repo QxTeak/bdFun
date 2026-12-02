@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.navigationBarsIgnoringVisibility
 import androidx.compose.foundation.layout.statusBarsIgnoringVisibility
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.Dp
@@ -53,7 +54,7 @@ fun rememberVideoSheetMaxHeight(
     val density = LocalDensity.current
     val windowHeight = androidx.compose.ui.platform.LocalWindowInfo.current.containerDpSize.height
     val size = androidx.compose.ui.platform.LocalWindowInfo.current.containerDpSize
-    val smallest = LocalContext.current.resources.configuration.smallestScreenWidthDp
+    val smallest = LocalConfiguration.current.smallestScreenWidthDp
     val split = resolveVideoPaneLayout(size.width.value, size.height.value, smallest).isSplit
     val knownBottom = if (fullscreen || split || playerBottomPx <= 0f) null else with(density) { playerBottomPx.toDp() }
     return resolveVideoSheetMaxHeight(windowHeight, knownBottom, if (split) 720.dp else fallback)
