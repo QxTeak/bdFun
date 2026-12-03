@@ -79,14 +79,8 @@ private fun androidx.compose.foundation.layout.BoxScope.VideoActivityReplyLayer(
     if (!fs && commentVisible.value) {
         // 编辑中：铺一层全屏点击层，点空白处直接退出（同时杜绝点击穿透到播放器）。
         // 只在评论页真正落位后挂，避免刚滑一半就抢走 pager 的手势。
-        if (VideoPageBus.replyEditing && commentSettled.value) {
-            Box(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .clickable(interactionSource = null, indication = null) {
-                        VideoPageBus.dismissReply++
-                    },
-            )
+        if (commentSettled.value) {
+            CommentEditorScrim(VideoPageBus.replyEditing, VideoPageBus.replyAuxiliary) { VideoPageBus.dismissReply++ }
         }
         // 长按评论弹出的下拉是独立 Dialog 窗口，层级本来就在输入栏之上；
         // 不能再因为菜单打开把人输入栏淡出，否则用户会以为输入框被吞了。
@@ -121,20 +115,7 @@ private fun androidx.compose.foundation.layout.BoxScope.VideoActivityInputLayer(
     var danmakuInputOpen by ui.danmakuInputOpen
     // 发弹幕输入
     if (danmakuInputOpen && !fs) {
-        Box(
-            modifier = Modifier
-                .fillMaxSize()
-                .pointerInput(Unit) {
-                    awaitPointerEventScope {
-                        while (true) {
-                            val event = awaitPointerEvent()
-                            val down = event.changes.firstOrNull { it.pressed }
-                            if (down != null) VideoPageBus.danmakuInputClose++
-                            event.changes.forEach { it.consume() }
-                        }
-                    }
-                },
-        )
+        CommentEditorScrim(true) { VideoPageBus.danmakuInputClose++ }
         slots.inputBar(
             { danmakuInputOpen = false },
             Modifier

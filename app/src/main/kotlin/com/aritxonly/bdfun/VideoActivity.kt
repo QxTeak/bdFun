@@ -12,7 +12,6 @@ import androidx.activity.ComponentActivity
 import com.aritxonly.bdfun.input.setContent
 import androidx.lifecycle.lifecycleScope
 import com.aritxonly.bdfun.ui.LocalVideoPageState
-import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.size
@@ -35,14 +34,8 @@ class VideoActivity : OneTakeExitActivity() {
 
     private fun syncVideoSystemBars(split: Boolean = splitSystemBars) {
         splitSystemBars = split
-        val dark = when (AppGraph.settings.darkMode) {
-            1 -> false
-            2 -> true
-            else -> resources.configuration.uiMode and android.content.res.Configuration.UI_MODE_NIGHT_MASK ==
-                android.content.res.Configuration.UI_MODE_NIGHT_YES
-        }
         androidx.core.view.WindowCompat.getInsetsController(window, window.decorView)
-            .isAppearanceLightStatusBars = split && !dark
+            .isAppearanceLightStatusBars = split && !videoUsesDarkTheme()
     }
 
     private var orientationListener: android.view.OrientationEventListener? = null
@@ -265,7 +258,7 @@ class VideoActivity : OneTakeExitActivity() {
     }
 
     override fun onDestroy() {
-        if (isFinishing) discardXiaomiRelatedParents()
+        if (isFinishing) discardTransitionParents()
         AppGraph.pictureInPicturePages.exit(this)
         // 会话内切片保留视频缓存，退出页面时关闭当前缓存句柄。
         pageState.readCache.close(if (isFinishing) VideoPageBus.currentBvid else null)
@@ -277,6 +270,7 @@ class VideoActivity : OneTakeExitActivity() {
         if (hasFocus) {
             // 从评论/空间等页面返回或转场结束时，补一次图标明暗同步。
             runCatching {
+                syncVideoWindowBackground()
                 syncVideoSystemBars()
             }
         }
@@ -284,6 +278,7 @@ class VideoActivity : OneTakeExitActivity() {
 
     override fun onConfigurationChanged(newConfig: android.content.res.Configuration) {
         super.onConfigurationChanged(newConfig)
+        syncVideoWindowBackground()
         // 刚为「转屏进全屏」请求的横屏：Compose 侧会在这一帧把 fullscreen 置上，
         // 不能在这里又用 idle 竖屏把它锁回去（否则转过去立刻弹回，看起来就是"转不动"）。
         if (!PlayerUiState.fullscreen && !autoLandscapePending()) applyIdleOrientation()
@@ -297,43 +292,21 @@ class VideoActivity : OneTakeExitActivity() {
         }
     }
 
-    /**
-     * 视频页的状态栏样式：
-     * - 沉浸：状态栏透明，视频才真正铺到状态栏下面
-     * - 非沉浸：状态栏保持黑色（与旧版一致）
-     */
-    private fun applyStatusBarStyle(immersive: Boolean) {
-        enableEdgeToEdge(
-            // Content paints each pane to the window edges; system bars must not add a solid strip.
-            statusBarStyle = androidx.activity.SystemBarStyle.dark(android.graphics.Color.TRANSPARENT),
-            navigationBarStyle = androidx.activity.SystemBarStyle.auto(
-                android.graphics.Color.TRANSPARENT, android.graphics.Color.TRANSPARENT,
-            ) { resources ->
-                when (AppGraph.settings.darkMode) {
-                    1 -> false
-                    2 -> true
-                    else -> resources.configuration.uiMode and android.content.res.Configuration.UI_MODE_NIGHT_MASK ==
-                        android.content.res.Configuration.UI_MODE_NIGHT_YES
-                }
-            },
-        )
-        window.isNavigationBarContrastEnforced = false
-    }
-
     @OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         AppGraph.ensure(applicationContext)
+        syncVideoWindowBackground()
         VideoBrowsingHandoff.consume(intent)?.let {
             browsing.stateHolder.restore(it.snapshot)
-            browsing.xiaomiParent = it.xiaomiParent
-            browsing.xiaomiChildKey = it.snapshot.current?.key
+            browsing.transitionParent = it.transitionParent
+            browsing.transitionChildKey = it.snapshot.current?.key
         }
         // 任何方式新开视频页，都先停掉后台播放器，避免两路声音。
         com.aritxonly.bdfun.ui.BackgroundPlayback.stopDetached()
         // 同理：旧视频页若还在画中画小窗里，新视频页打开时把它关掉。
         AppGraph.pictureInPicturePages.closeOthers(this)
-        applyStatusBarStyle(AppGraph.settings.videoImmersiveStatusBar)
+        applyVideoEdgeToEdge()
         if (android.os.Build.VERSION.SDK_INT >= 33 && !AppGraph.settings.notifAsked) {
             val granted = checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS) ==
                 android.content.pm.PackageManager.PERMISSION_GRANTED
@@ -378,7 +351,7 @@ class VideoActivity : OneTakeExitActivity() {
                 com.aritxonly.bdfun.ui.VideoActivityHostActions(
                     onBack = ::exitVideoPage,
                     finish = ::finish,
-                    applyStatusBarStyle = ::applyStatusBarStyle,
+                    applyStatusBarStyle = { applyVideoEdgeToEdge() },
                     resyncSystemBars = { syncVideoSystemBars() },
                     syncSystemBars = { syncVideoSystemBars(it) },
                     openVideo = { navigateToVideo(this@VideoActivity, it) },
