@@ -14,6 +14,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
@@ -227,6 +228,10 @@ private fun rememberRelatedVideoTransition(
         lifecycleOwner.lifecycle.addObserver(observer)
         onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
     }
+    // 小米一镜到底会在卡片背后铺一层窗口底色：传黑色会在动画边缘看到黑边，
+    // 和首页卡片一样用页面底色。
+    val foregroundColor = top.yukonga.miuix.kmp.theme.MiuixTheme.colorScheme.background
+        .toArgb()
     return action@{ item, bounds, radius ->
         if (opening) return@action
         val from = browsing.state.value.current?.key
@@ -238,7 +243,10 @@ private fun rememberRelatedVideoTransition(
             onOpen(next)
         } else {
             opening = true
-            TeakOneTake.openBrowsingVideo(activity, bounds, radius, next, useWindowThumbnail = true) {
+            TeakOneTake.openBrowsingVideo(
+                activity, bounds, radius, next, useWindowThumbnail = true,
+                foregroundColor = foregroundColor,
+            ) {
                 opening = false
                 if (!activity.isFinishing) onOpen(next)
             }
