@@ -16,6 +16,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.aritxonly.bdfun.TeakOneTake
 import com.aritxonly.bdfun.VideoActivity
+import com.aritxonly.bdfun.discardXiaomiRelatedParents
 import com.aritxonly.bdfun.core.model.video.VideoItem
 import com.aritxonly.bdfun.core.navigation.Route
 import com.aritxonly.bdfun.feature.settings.presentation.SettingsBindings
@@ -34,22 +35,35 @@ internal fun VideoActivityContent(
     LaunchedEffect(initialVideo) { browsing.start(initialVideo) }
     val session by browsing.state.collectAsState()
     val video = session.current?.video ?: initialVideo
+    val context = androidx.compose.ui.platform.LocalContext.current
+    val activity = TeakOneTake.findActivity(context) as? VideoActivity
+    val detailList = rememberBrowsingDetailList(video, session.restoredAnchor)
+    var returning by remember { mutableStateOf(false) }
     val back = {
-        if (browsing.state.value.backStack.size > 1) {
-            page.pauseAll(allowResume = false)
-            browsing.goBack()
-        } else {
-            host.onBack()
+        val next = browsing.snapshotAfterBack()
+        if (!returning) {
+            if (next == null) {
+                activity?.discardXiaomiRelatedParents()
+                host.onBack()
+            } else {
+                returning = true
+                navigateBackInVideoSession(activity, next) {
+                    page.pauseAll(allowResume = false)
+                    browsing.restore(next)
+                    returning = false
+                }
+            }
         }
         Unit
     }
-    val context = androidx.compose.ui.platform.LocalContext.current
     val density = androidx.compose.ui.platform.LocalDensity.current
-    val activity = TeakOneTake.findActivity(context) as? VideoActivity
     val pauseAndOpen: (VideoItem, Boolean) -> Unit = { item, force ->
         if (browsing.open(item, force)) page.pauseAll(allowResume = false)
     }
-    val relatedTransition = rememberRelatedVideoTransition(activity, browsing, pauseAndOpen)
+    val relatedTransition = rememberRelatedVideoTransition(activity, browsing, detailList) { next ->
+        page.pauseAll(allowResume = false)
+        browsing.restore(next)
+    }
     val navigation = VideoBrowsingPageActions(
         onBack = back,
         onOpenRelated = pauseAndOpen,
@@ -65,19 +79,21 @@ internal fun VideoActivityContent(
         Triple(initialRoute.commentRoot, initialRoute.commentTarget, initialRoute.seekMs)
     } else Triple(0L, 0L, 0L)
     val scene = VideoActivityScene(video, commentRequest, initialRoute?.epId ?: 0L, initialRoute?.seasonId ?: 0L)
-    VideoBrowsingScene(isLoggedIn, settings, scene, pipMode, host, ui, navigation, session) { item, bounds, dismiss ->
-        val next = browsing.snapshotAfterOpen(item, forceAutoPlay = true)
-        when {
-            next == null -> dismiss()
-            activity == null -> {
-                dismiss()
-                navigation.onOpenRelated(item, true)
-            }
-            else -> {
-                val radius = with(density) { (if (settings.homeCardStyle == 1) 14.dp else 16.dp).toPx() }
-                TeakOneTake.openBrowsingVideo(activity, bounds, radius, next) {
+    CompositionLocalProvider(LocalVideoDetailListState provides detailList) {
+        VideoBrowsingScene(isLoggedIn, settings, scene, pipMode, host, ui, navigation, session) { item, bounds, dismiss ->
+            val next = browsing.snapshotAfterOpen(item, forceAutoPlay = true)
+            when {
+                next == null -> dismiss()
+                activity == null -> {
                     dismiss()
                     navigation.onOpenRelated(item, true)
+                }
+                else -> {
+                    val radius = with(density) { (if (settings.homeCardStyle == 1) 14.dp else 16.dp).toPx() }
+                    TeakOneTake.openBrowsingVideo(activity, bounds, radius, next) {
+                        dismiss()
+                        navigation.onOpenRelated(item, true)
+                    }
                 }
             }
         }
@@ -101,11 +117,12 @@ private fun VideoBrowsingScene(
         initialPage = if (scene.commentRequest.first > 0L) 1 else 0, pageCount = { 2 },
     )
     val scope = rememberCoroutineScope()
-    LaunchedEffect(pipMode, fullscreen) {
-        if (pipMode || fullscreen) stackVisible = false
-    }
+    val configuration = androidx.compose.ui.platform.LocalConfiguration.current
+    val canOpenStack = !pipMode && (!fullscreen ||
+        configuration.orientation == android.content.res.Configuration.ORIENTATION_LANDSCAPE)
+    LaunchedEffect(fullscreen, canOpenStack) { stackVisible = false }
     BindBrowsingPageChange(scene.video, session.visits.size > 1, ui, pager)
-    val smallestWidthDp = androidx.compose.ui.platform.LocalConfiguration.current.smallestScreenWidthDp
+    val smallestWidthDp = configuration.smallestScreenWidthDp
     val statusBarDp = rememberStatusBarTop()
     val playerTopInset = if (settings.videoImmersiveStatusBar) 0.dp else statusBarDp
     BindVideoActivityWindow(settings.videoImmersiveStatusBar, ui, host)
@@ -118,31 +135,31 @@ private fun VideoBrowsingScene(
         CompositionLocalProvider(
             LocalCommentThreadOverlayHost provides commentThreadOverlayHost,
             LocalRelatedVideoTransition provides navigation.playRelatedTransition,
-            LocalOpenVideoStack provides (if (!fullscreen && session.current != null) {
+            LocalOpenVideoStack provides (if (canOpenStack && session.current != null) {
                 { stackVisible = true }
             } else null),
         ) {
             TeakActivityScaffold(
                 settings = settings,
                 onBack = navigation.onBack,
-                options = ActivityPageOptions(
-                    backRevealed = false,
-                    showBackButton = false,
-                    showTopBar = false,
-                    showScrollTop = !pipMode && !fullscreen,
-                ),
+                options = ActivityPageOptions(backRevealed = false, showBackButton = false,
+                    showTopBar = false, showScrollTop = !fullscreen),
                 disc = ActivityDiscOptions(showBackgroundDisc = false),
                 slots = ActivityPageSlots(
                     overlay = { VideoActivityOverlay(layout, ui, pager, scope, contentBackdrop) },
                     topOverlay = {
                         VideoBrowsingStack(
-                            visible = stackVisible && !fullscreen,
+                            visible = stackVisible && canOpenStack,
+                            animateSelection = !fullscreen,
                             session = session,
                             largeCards = settings.homeCardStyle == 1,
                             onDismiss = { if (!stackTransitioning) stackVisible = false },
                             onRemove = navigation.onRemoveVisit,
                             onSelect = { item, bounds ->
-                                if (!stackTransitioning) {
+                                if (fullscreen) {
+                                    stackVisible = false
+                                    navigation.onOpenRelated(item, true)
+                                } else if (!stackTransitioning) {
                                     stackTransitioning = true
                                     onStackSelect(item, bounds) {
                                         stackVisible = false
@@ -190,19 +207,24 @@ private fun BindBrowsingPageChange(
 @Composable
 private fun rememberRelatedVideoTransition(
     activity: VideoActivity?, browsing: VideoBrowsingStateHolder,
-    onOpen: (VideoItem, Boolean) -> Unit,
+    detailList: androidx.compose.foundation.lazy.LazyListState,
+    onOpen: (VideoBrowsingState) -> Unit,
 ): (VideoItem, Rect?, Float) -> Unit {
     var opening by remember { mutableStateOf(false) }
     return action@{ item, bounds, radius ->
         if (opening) return@action
-        val next = browsing.snapshotAfterOpen(item) ?: return@action
+        val from = browsing.state.value.current?.key
+        val anchor = if (activity != null && from != null && bounds != null) {
+            captureVideoReturnAnchor(activity, from, bounds, detailList)
+        } else null
+        val next = browsing.snapshotAfterOpen(item, returnAnchor = anchor) ?: return@action
         if (activity == null) {
-            onOpen(item, false)
+            onOpen(next)
         } else {
             opening = true
             TeakOneTake.openBrowsingVideo(activity, bounds, radius, next, useWindowThumbnail = true) {
                 opening = false
-                if (!activity.isFinishing) onOpen(item, false)
+                if (!activity.isFinishing) onOpen(next)
             }
         }
     }
