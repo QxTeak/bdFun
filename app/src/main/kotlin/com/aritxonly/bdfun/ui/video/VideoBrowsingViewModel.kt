@@ -6,6 +6,8 @@ import com.aritxonly.bdfun.feature.video.application.VideoBrowsingStateHolder
 
 internal class VideoBrowsingViewModel : ViewModel() {
     val stateHolder = VideoBrowsingStateHolder()
+    var xiaomiParent: java.lang.ref.WeakReference<com.aritxonly.bdfun.VideoActivity>? = null
+    var xiaomiChildKey: String? = null
 
     override fun onCleared() {
         stateHolder.clear()

@@ -80,7 +80,7 @@ private fun FullscreenEndedContent(
     val inset = fullscreenRecommendationInset(width)
     Column(Modifier.fillMaxSize().padding(vertical = 8.dp)) {
         Box(Modifier.padding(start = inset)) {
-            EndIconButton(MiuixIcons.ChevronBackward, "退出全屏", navigation.onBackClick)
+            EndIconButton(MiuixIcons.ChevronBackward, "退出全屏", navigation.onBackClick, LocalOpenVideoStack.current)
         }
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.Center) {
             val author: @Composable () -> Unit = {
