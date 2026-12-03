@@ -79,7 +79,10 @@ object TeakOneTake {
             return
         }
         openWith(activity, anchor, radiusPx, 0, fallback,
-            addExitHandoff = false, onLaunched = activity::finishWithoutOneTake,
+            addExitHandoff = false, onLaunched = activity::finishBrowsingReplacement,
+            xiaomiIntent = if (useWindowThumbnail && snapshot.current?.returnAnchor != null) {
+                { intent -> Intent(intent).apply { VideoBrowsingHandoff.attach(this, snapshot, activity) } }
+            } else null,
         ) { source ->
             Intent(source, VideoActivity::class.java).apply {
                 source.intent?.extras?.let { putExtras(it) }
@@ -111,6 +114,7 @@ object TeakOneTake {
         fallback: () -> Unit,
         addExitHandoff: Boolean = true,
         onLaunched: () -> Unit = {},
+        xiaomiIntent: ((Intent) -> Intent)? = null,
         intentFor: (Activity) -> Intent,
     ) {
         Log.d(TAG, "openWith 进入 anchor=$anchor radius=$radiusPx")
@@ -150,8 +154,13 @@ object TeakOneTake {
                     fallback = fallback, onLaunched = onLaunched)
             }
             val xiaomi = method?.let { privateOptions(it, decor, card.screenBounds, radiusPx, foregroundColor, card.bitmap) }
-            if (xiaomi == null) openPublic()
-            else launch(activity, intent, xiaomi, card.screenBounds, openPublic, onLaunched = onLaunched)
+            if (xiaomi == null) {
+                openPublic()
+            } else {
+                val prepared = xiaomiIntent?.invoke(intent) ?: intent
+                launch(activity, intent, xiaomi, card.screenBounds, openPublic, prepared,
+                    onLaunched = if (xiaomiIntent != null) ({}) else onLaunched)
+            }
         }
     }
 
