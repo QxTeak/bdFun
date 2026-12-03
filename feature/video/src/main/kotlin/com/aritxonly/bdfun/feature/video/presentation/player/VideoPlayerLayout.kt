@@ -27,10 +27,10 @@ fun VideoPlayerLayout(
     val danmaku = media.danmaku
     val onToggleFullscreen = actions.navigation.onToggleFullscreen
     val playing by observed.playing
-    val ended by observed.ended
     val positionMs by observed.positionMs
     val durationMs by observed.durationMs
     val bufferedMs by observed.bufferedMs
+    BindRelatedWait(ui, actions.navigation)
     Box(
         modifier = modifier
             .background(Color.Black)
@@ -59,18 +59,7 @@ fun VideoPlayerLayout(
         BindPlayerOverlayBackHandling(ui, fullscreen)
 
         val fsActions = ports.fullscreenActions
-        if (ended && !presentation.pictureInPicture && !ui.fsLocked.value && !ui.fsAudioOnly.value) {
-            PlayerEndedOverlay(presentation, actions.navigation, ui, ports) {
-                playback.seekTo(0)
-                playback.play()
-            }
-            if (ui.fsPanel.value != FullscreenPanel.None) {
-                PlayerFullscreenOverlay(media, presentation, ui, fsActions, playing,
-                    positionMs, durationMs, bufferedMs, ports)
-            }
-            ports.inlineMore()
-            return@Box
-        }
+        if (PlayerEndState(playback, observed, media, presentation, actions.navigation, ui, ports)) return@Box
 
         PlayerStatusOverlays(ui, fullscreen, ports.picture.playIcon, ports.feedback.buffering)
 

@@ -46,10 +46,12 @@ internal fun VideoActivityContent(
     val context = androidx.compose.ui.platform.LocalContext.current
     val density = androidx.compose.ui.platform.LocalDensity.current
     val activity = TeakOneTake.findActivity(context) as? VideoActivity
-    val pauseAndOpen: (VideoItem, Boolean) -> Unit = { item, force ->
-        if (browsing.open(item, force)) page.pauseAll(allowResume = false)
+    val pauseAndOpen: (VideoItem, Boolean) -> Boolean = { item, force ->
+        val opened = browsing.open(item, force)
+        if (opened) page.pauseAll(allowResume = false)
+        opened
     }
-    val relatedTransition = rememberRelatedVideoTransition(activity, browsing, pauseAndOpen)
+    val relatedTransition = rememberRelatedVideoTransition(activity, browsing) { item, force -> pauseAndOpen(item, force); Unit }
     val navigation = VideoBrowsingPageActions(
         onBack = back,
         onOpenRelated = pauseAndOpen,
