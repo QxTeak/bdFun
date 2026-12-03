@@ -72,13 +72,14 @@ object TeakOneTake {
         radiusPx: Float,
         snapshot: VideoBrowsingState,
         useWindowThumbnail: Boolean = false,
+        foregroundColor: Int = 0,
         fallback: () -> Unit,
     ) {
         if (!useWindowThumbnail && resolveMethod() == null) {
             BrowsingCardTransition.start(activity, anchor, radiusPx, fallback)
             return
         }
-        openWith(activity, anchor, radiusPx, 0, fallback,
+        openWith(activity, anchor, radiusPx, foregroundColor, fallback,
             addExitHandoff = false, onLaunched = activity::finishBrowsingReplacement,
             xiaomiIntent = if (useWindowThumbnail && snapshot.current?.returnAnchor != null) {
                 { intent -> Intent(intent).apply { VideoBrowsingHandoff.attach(this, snapshot, activity) } }
