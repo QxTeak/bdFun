@@ -16,7 +16,7 @@ internal class VideoBrowsingViewModel : ViewModel() {
 
 internal class VideoBrowsingPageActions(
     val onBack: () -> Unit,
-    val onOpenRelated: (VideoItem, Boolean) -> Unit,
+    val onOpenRelated: (VideoItem, Boolean) -> Boolean,
     val hasPreviousVideo: Boolean,
     val isCellular: () -> Boolean,
     val onRemoveVisit: (String) -> Unit,

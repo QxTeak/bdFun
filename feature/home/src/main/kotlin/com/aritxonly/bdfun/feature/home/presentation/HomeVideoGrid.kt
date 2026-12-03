@@ -10,9 +10,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
-import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -25,7 +22,7 @@ import com.aritxonly.teak.common.theme.TeakUiStyle
 internal fun HomeVideoGrid(
     state: HomeFeedState, largeCards: Boolean, autoPlay: HomeLargeCardAutoPlay,
     width: Dp, height: Dp, statusBarTop: Dp,
-    ui: HomePresentationStateHolder, refreshConnection: NestedScrollConnection,
+    ui: HomePresentationStateHolder,
     scope: kotlinx.coroutines.CoroutineScope, onOpenVideo: (VideoItem) -> Unit, host: HomePresentationHost,
 ) {
     // 哔哩哔哩布局的分段 Tab 和首行卡片之间再多留 5dp，和原版间距对齐。
@@ -54,11 +51,7 @@ internal fun HomeVideoGrid(
     LazyVerticalGrid(
         columns = columns,
         state = state.gridState,
-        modifier = Modifier
-            .fillMaxSize()
-            // 下拉位移只改绘制层：用 offset{} 会让整张 LazyGrid 每帧重新测量/摆放。
-            .graphicsLayer { translationY = ui.pullOffset }
-            .nestedScroll(refreshConnection),
+        modifier = Modifier.fillMaxSize(),
         contentPadding = contentPadding,
         horizontalArrangement = Arrangement.spacedBy(10.dp, Alignment.CenterHorizontally),
         verticalArrangement = Arrangement.spacedBy(12.dp),

@@ -56,8 +56,6 @@ class HomeFeedState internal constructor(private val controller: HomeFeedStateHo
     private var loadMoreErrorState by mutableStateOf(controller.state.value.loadMoreError)
     private var filteredPageState by mutableStateOf(controller.state.value.filteredPage)
     private var previousState = controller.state.value
-    var pullFraction by mutableFloatStateOf(0f)
-    var pullOffsetDp by mutableFloatStateOf(0f)
     val videos get() = videosState
     val loading get() = loadingState
     val refreshing get() = refreshingState

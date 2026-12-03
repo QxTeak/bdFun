@@ -14,21 +14,6 @@ import androidx.compose.ui.unit.dp
 
 @Composable
 internal fun androidx.compose.foundation.layout.BoxScope.FeedIndicators(state: FeedState, statusTop: Dp) {
-    // 首页同款下拉小电视：只在真的下拉时出现，不压头像卡片
-    HomePullIndicator(
-        reveal = if (state.pullOffsetDp <= 1f) {
-            0f
-        } else if (state.refreshing) {
-            1f
-        } else {
-            ((state.pullOffsetDp - 58f) / 26f).coerceIn(0f, 1f)
-        },
-        animated = state.refreshing,
-        modifier = Modifier
-            .align(Alignment.TopCenter)
-            .padding(top = statusTop + FeedTopBarHeight + 4.dp),
-    )
-
     if (state.refreshing && state.items.isEmpty()) {
         Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
             TeakLoading(size = 44.dp)
