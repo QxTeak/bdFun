@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.remember
@@ -15,6 +16,9 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import com.aritxonly.bdfun.TeakOneTake
 import com.aritxonly.bdfun.VideoActivity
 import com.aritxonly.bdfun.discardXiaomiRelatedParents
@@ -58,8 +62,10 @@ internal fun VideoActivityContent(
         Unit
     }
     val density = androidx.compose.ui.platform.LocalDensity.current
-    val pauseAndOpen: (VideoItem, Boolean) -> Unit = { item, force ->
-        if (browsing.open(item, force)) page.pauseAll(allowResume = false)
+    val pauseAndOpen: (VideoItem, Boolean) -> Boolean = { item, force ->
+        val opened = browsing.open(item, force)
+        if (opened) page.pauseAll(allowResume = false)
+        opened
     }
     val relatedTransition = rememberRelatedVideoTransition(activity, browsing, detailList) { next ->
         page.pauseAll(allowResume = false)
@@ -212,6 +218,16 @@ private fun rememberRelatedVideoTransition(
     onOpen: (VideoBrowsingState) -> Unit,
 ): (VideoItem, Rect?, Float) -> Unit {
     var opening by remember { mutableStateOf(false) }
+    // 小米相关推荐转场会保留父 Activity，返回父页时组合不会重建，
+    // 这里必须在重新可见时解锁，否则父页的相关推荐再也点不动。
+    val lifecycleOwner = LocalLifecycleOwner.current
+    DisposableEffect(lifecycleOwner) {
+        val observer = LifecycleEventObserver { _, event ->
+            if (event == Lifecycle.Event.ON_RESUME) opening = false
+        }
+        lifecycleOwner.lifecycle.addObserver(observer)
+        onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
+    }
     // 小米一镜到底会在卡片背后铺一层窗口底色：传黑色会在动画边缘看到黑边，
     // 和首页卡片一样用页面底色。
     val foregroundColor = top.yukonga.miuix.kmp.theme.MiuixTheme.colorScheme.background

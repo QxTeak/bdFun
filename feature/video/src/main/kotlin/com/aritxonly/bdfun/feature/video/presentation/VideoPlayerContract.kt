@@ -30,7 +30,7 @@ class VideoInteractionActions(
 )
 class VideoNavigationActions(
     val onToggleFullscreen: () -> Unit, val onBackClick: () -> Unit, val onHomeClick: () -> Unit,
-    val onRelatedClick: (VideoItem) -> Unit = {},
+    val onRelatedClick: (VideoItem) -> Boolean = { false },
     val onAuthorClick: () -> Unit = {},
 )
 class VideoPlayerActions(

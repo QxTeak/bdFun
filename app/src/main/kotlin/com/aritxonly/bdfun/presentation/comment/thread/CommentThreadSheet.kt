@@ -76,7 +76,10 @@ internal fun CommentThreadSheet(
             layout = ThreadSheetLayout(progress, viewport.minTopPx, viewport.playerBottomDp, viewport.paneWidth,
                 imeVisible, navBottom, flatList),
             transient = thread.transient, listState = thread.listState, playerCollapseConnection = connection,
-            callbacks = ThreadSheetCallbacks(navigation.onDismiss, navigation.onToggleSort, thread::toggleLike),
+            callbacks = ThreadSheetCallbacks({
+                thread.transient.consumedFocusRpid = 0L
+                navigation.onDismiss()
+            }, navigation.onToggleSort, thread::toggleLike),
             animationsEnabled = animationsEnabled,
         )
     }
