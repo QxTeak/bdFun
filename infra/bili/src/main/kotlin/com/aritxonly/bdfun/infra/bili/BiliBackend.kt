@@ -134,6 +134,8 @@ open class BiliBackend(context: Context, debug: Boolean, log: (String, String) -
     override suspend fun dynamicPortal() = api.dynamicPortal()
     override suspend fun dynamicUpList(offset: String) = api.dynamicUpList(offset)
     suspend fun dynamicDetail(id: String) = api.dynamicDetail(id)
+    suspend fun favoriteDynamic(id: String, saved: Boolean) = api.favoriteDynamic(id, saved)
+    suspend fun repostDynamic(id: String, message: String) = api.repostDynamic(id, message)
     suspend fun likeFeed(id: String, like: Boolean) = api.likeFeed(id, like)
     suspend fun reportDynamic(
         dynamicId: String,
@@ -155,6 +157,7 @@ open class BiliBackend(context: Context, debug: Boolean, log: (String, String) -
     suspend fun hotKeywords() = api.hotKeywords()
     suspend fun searchDiscovery() = api.searchDiscovery()
     suspend fun search( keyword: String, page: Int = 1, /** totalrank 默认 / click 播放多 / pubdate 新发布 / dm 弹幕多 */ order: String = "totalrank", /** 0 不限 / 1 0-10 分钟 / 2 10-30 / 3 30-60 / 4 60 以上 */ duration: Int = 0, pubtimeBegin: Long? = null, pubtimeEnd: Long? = null, ) = api.search(keyword, page, order, duration, pubtimeBegin, pubtimeEnd)
+    suspend fun mentionUsers(keyword: String) = api.mentionUsers(keyword)
     suspend fun searchUsers(keyword: String, page: Int = 1) = api.searchUsers(keyword, page)
     suspend fun searchPgc(keyword: String, bangumi: Boolean, page: Int = 1) = api.searchPgc(keyword, bangumi, page)
     suspend fun hotSearch() = api.hotSearch()

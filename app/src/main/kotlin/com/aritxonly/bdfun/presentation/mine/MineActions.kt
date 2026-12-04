@@ -84,8 +84,9 @@ private fun QuickAction(
     icon: @Composable () -> Unit,
 ) {
     val colors = MiuixTheme.colorScheme
+    val haptics = rememberTeakHaptics()
     Column(
-        modifier = modifier.clickable(interactionSource = null, indication = null, onClick = onClick),
+        modifier = modifier.clickable(interactionSource = null, indication = null) { haptics.tap(); onClick() },
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         Box(modifier = Modifier.size(34.dp), contentAlignment = Alignment.Center) { icon() }

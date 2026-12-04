@@ -14,8 +14,12 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import com.aritxonly.bdfun.core.model.message.MessageSession
 import com.aritxonly.bdfun.ui.TeakActivityScaffold
+import com.aritxonly.bdfun.ui.LocalPageChromeState
+import com.aritxonly.bdfun.ui.MessageMoreAnchor
 import com.aritxonly.bdfun.ui.showToast
+import com.aritxonly.teak.common.navigation.TeakMorphMenuHost
 import kotlinx.coroutines.launch
+import top.yukonga.miuix.kmp.glass.GlassPopupItem
 
 @Composable
 internal fun PrivateChatRoot(session: MessageSession, onBack: (() -> Unit)? = null) {
@@ -43,10 +47,15 @@ internal fun PrivateChatRoot(session: MessageSession, onBack: (() -> Unit)? = nu
             limitContentWidth = navigation == null,
         ),
         slots = ActivityPageSlots(
-            topBarActions = {
-                com.aritxonly.bdfun.ui.MessageSettingsMenu {
-                    val route = com.aritxonly.bdfun.core.navigation.Route.MessageTools("chat", session.talkerId.toString())
-                    navigation?.route?.invoke(route) ?: context.startActivity(com.aritxonly.bdfun.navigation.createRouteIntent(context, route))
+            topBarActions = { MessageMoreAnchor() },
+            menuOverlay = {
+                TeakMorphMenuHost(LocalPageChromeState.current.moreMenu) { dismiss ->
+                    GlassPopupItem(text = "设置", onClick = {
+                        dismiss {
+                            val route = com.aritxonly.bdfun.core.navigation.Route.MessageTools("chat", session.talkerId.toString())
+                            navigation?.route?.invoke(route) ?: context.startActivity(com.aritxonly.bdfun.navigation.createRouteIntent(context, route))
+                        }
+                    })
                 }
             },
             overlay = {

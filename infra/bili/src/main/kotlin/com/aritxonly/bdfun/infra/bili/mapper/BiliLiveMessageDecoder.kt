@@ -137,7 +137,7 @@ class BiliLiveMessageDecoder : LiveMessageDecoder {
         val price = data.optInt("price", 0)
         if (uname.isBlank() || message.isBlank()) return null
         return LiveChatMessage(
-            id = id,
+            id = data.optLong("id").takeIf { it > 0 }?.let { -it } ?: id,
             kind = LiveChatKind.SUPER_CHAT,
             uname = uname,
             text = message,

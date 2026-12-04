@@ -13,6 +13,12 @@ import com.aritxonly.bdfun.core.application.PlaybackController
 import com.aritxonly.bdfun.core.domain.activeDanmakuCommand
 import com.aritxonly.bdfun.navigateToVideoByBvid
 
+internal data class CommandPlayerChrome(
+    val fullscreen: Boolean,
+    val controlsVisible: Boolean,
+    val modalVisible: Boolean,
+)
+
 /**
  * 视频互动：弹幕里的投票 / 评分 / 关注 / 跳转指令。
  *
@@ -28,6 +34,7 @@ internal fun BoxScope.DanmakuCommandOverlay(
     actions: VideoInteractionActions, videoLiked: Boolean,
     authorFace: String = "", followed: Boolean = false,
     avatar: @Composable (String, androidx.compose.ui.Modifier) -> Unit = { _, _ -> },
+    chrome: CommandPlayerChrome,
 ) {
     val controller = LocalVideoPageState.current.danmakuModeration ?: return
     val context = LocalContext.current
@@ -42,7 +49,7 @@ internal fun BoxScope.DanmakuCommandOverlay(
             activeDanmakuCommand(session.commands, session.dismissed, playbackState.value.positionMs)
         }
     }
-    active?.let { command ->
+    active?.takeUnless { chrome.modalVisible }?.let { command ->
         val snapshot = playbackState.value
         DanmakuCommandHost(
             command = command,
@@ -54,6 +61,7 @@ internal fun BoxScope.DanmakuCommandOverlay(
             authorFace = authorFace,
             followed = followed,
             avatar = avatar,
+            chrome = chrome,
         )
     }
     session.link?.let { target ->

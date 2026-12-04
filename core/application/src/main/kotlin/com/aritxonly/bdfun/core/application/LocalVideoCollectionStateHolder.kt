@@ -23,7 +23,7 @@ class LocalVideoCollectionStateHolder {
     }
 
     fun forBvid(bvid: String): LocalVideoCollection =
-        state.value.takeIf { it.bvid == bvid && it.items.size > 1 } ?: LocalVideoCollection()
+        state.value.takeIf { it.items.size > 1 && it.items.any { item -> item.bvid == bvid } } ?: LocalVideoCollection()
 
     fun clear() { mutableState.value = LocalVideoCollection() }
 }

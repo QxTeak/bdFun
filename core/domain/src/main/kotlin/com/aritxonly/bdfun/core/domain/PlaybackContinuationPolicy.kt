@@ -11,6 +11,9 @@ enum class PlaybackContinuation {
     /** 切到来源列表（稍后再看 / 历史 / 收藏夹…）里的下一个视频。 */
     NextInQueue,
 
+    /** 来源列表正在加载，等待结果后再决定是否回退。 */
+    WaitForQueue,
+
     /** 合集已经放到最后一集，回到合集的第一集重新循环。 */
     RestartCollection,
 
@@ -19,13 +22,8 @@ enum class PlaybackContinuation {
 }
 
 /**
- * 播完的走向完全由「循环播放」设置决定，自动连播只负责“要不要自动走”：
- *
- * - 单集循环：一直重播当前集；
- * - 列表循环：先播完当前稿件的分 P，再进合集的下一集；合集放到最后一集后
- *   回到合集第一集重新循环（不会跳回来源列表，也不重播分 P）；
- * - 不循环：只接着播同一稿件的分 P（同一稿件不算“下一个视频”），
- *   合集属于别的稿件，不能插队，直接回到来源列表。
+ * 单集循环独立于自动连播。其他模式开启自动连播时，来源列表优先，
+ * 没有下一项时回退到视频原有的分 P 或合集；列表循环在合集末尾回到开头。
  *
  * @param hasNextPage 分 P 或合集里还有下一项
  * @param hasNextPart 下一项仍是同一稿件的分 P（合集条目不算）
@@ -39,17 +37,21 @@ fun playbackContinuation(
     hasNextPart: Boolean,
     hasNextInQueue: Boolean,
     hasCollection: Boolean,
+    queueLoading: Boolean = false,
 ): PlaybackContinuation = when (loopMode) {
     1 -> PlaybackContinuation.RepeatSingle
     2 -> when {
+        !autoPlayNext -> PlaybackContinuation.Stop
+        hasNextInQueue -> PlaybackContinuation.NextInQueue
+        queueLoading -> PlaybackContinuation.WaitForQueue
         hasNextPage -> PlaybackContinuation.NextPage
         hasCollection -> PlaybackContinuation.RestartCollection
-        hasNextInQueue -> PlaybackContinuation.NextInQueue
         else -> PlaybackContinuation.Stop
     }
     else -> when {
-        autoPlayNext && hasNextPart -> PlaybackContinuation.NextPage
         autoPlayNext && hasNextInQueue -> PlaybackContinuation.NextInQueue
+        autoPlayNext && queueLoading -> PlaybackContinuation.WaitForQueue
+        autoPlayNext && hasNextPage -> PlaybackContinuation.NextPage
         else -> PlaybackContinuation.Stop
     }
 }

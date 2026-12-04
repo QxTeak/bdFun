@@ -20,6 +20,7 @@ internal data class LiveRoomContent(
 
 internal data class LiveRoomActions(
     val onSend: (String) -> Unit,
+    val onLike: () -> Unit,
     val onBack: () -> Unit,
     val onSelectQuality: (Int) -> Unit,
     val onTogglePlay: () -> Unit,
@@ -39,7 +40,6 @@ internal class LiveFollowStateHolder(initial: Boolean) {
 }
 internal class LiveInputStateHolder {
     var text by mutableStateOf("")
-    var inputFocused by mutableStateOf(false)
 }
 internal class LiveRoomRender(
     val content: LiveRoomContent,
@@ -58,6 +58,7 @@ internal class LiveRoomRender(
     val isPlaying get() = content.isPlaying
     val danmakuEnabled get() = content.danmakuEnabled
     val onSend get() = actions.onSend
+    val onLike get() = actions.onLike
     val onBack get() = actions.onBack
     val onSelectQuality get() = actions.onSelectQuality
     val onTogglePlay get() = actions.onTogglePlay

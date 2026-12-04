@@ -12,5 +12,7 @@ interface LiveRepository {
     suspend fun emoticons(roomId: Long): Outcome<Map<String, String>>
     suspend fun danmuInfo(roomId: Long): Outcome<Pair<String, List<String>>?>
     suspend fun playUrl(roomId: Long, qn: Int): Outcome<String?>
+    suspend fun superChats(roomId: Long): Outcome<List<com.aritxonly.bdfun.core.model.live.LiveChatMessage>>
+    suspend fun like(roomId: Long, anchorId: Long, count: Int): Outcome<Unit>
     suspend fun sendDanmaku(roomId: Long, text: String): Outcome<Unit>
 }

@@ -10,6 +10,7 @@ class BiliSearchRepository(private val backend: BiliBackend) : SearchRepository 
     override suspend fun hotKeywords() = searchOutcome { backend.hotKeywords() }
     override suspend fun discoveryKeywords() = searchOutcome { backend.searchDiscovery() }
     override suspend fun suggestions(query: String) = searchOutcome { backend.searchSuggest(query) }
+    suspend fun mentionUsers(keyword: String) = searchOutcome { backend.mentionUsers(keyword) }
     override suspend fun users(keyword: String, page: Int) = searchOutcome { backend.searchUsers(keyword, page) }
     override suspend fun videos(request: SearchRequest) = searchOutcome {
         backend.search(request.keyword, page = request.page, order = request.order, duration = request.duration,

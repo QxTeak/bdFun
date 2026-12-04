@@ -19,4 +19,5 @@ class VideoPageOverlaySlots(
     val thread: @Composable BoxScope.() -> Unit = {},
     val replyBar: @Composable (Modifier) -> Unit,
     val inputBar: @Composable (() -> Unit, Modifier) -> Unit,
+    val menu: @Composable () -> Unit = {},
 )

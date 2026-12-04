@@ -31,6 +31,19 @@ internal class FeedDetailActions(
         val next = controller.beginLike() ?: return
         scope.launch { controller.commitLike(next)?.let { context.showToast(it) } }
     }
+    fun favorite() {
+        scope.launch { controller.toggleFavorite()?.let { context.showToast(it) } }
+    }
+    fun repost(message: String, onSuccess: () -> Unit) {
+        if (controller.state.value.repostBusy) return
+        scope.launch {
+            val failure = controller.repost(message)
+            if (failure != null) context.showToast(failure) else {
+                context.showToast("已转发")
+                onSuccess()
+            }
+        }
+    }
     fun openVideo(video: VideoItem) { navigateToVideo(context, video) }
     fun openForwarded(item: FeedItem) { navigateToFeed(context, item) }
 }

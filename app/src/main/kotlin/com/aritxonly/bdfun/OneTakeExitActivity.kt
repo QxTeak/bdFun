@@ -18,6 +18,7 @@ abstract class OneTakeExitActivity : BdFunActivity() {
             return
         }
         if (handoffInFlight) return
+        OplusOneTake.prepareFinish(this)
         handoffInFlight = true
         val started = OneTakeExit.begin(this) {
             handoffInFlight = false
@@ -27,6 +28,11 @@ abstract class OneTakeExitActivity : BdFunActivity() {
             handoffInFlight = false
             finishNow()
         }
+    }
+
+    override fun onDestroy() {
+        OplusOneTake.targetDestroyed(this)
+        super.onDestroy()
     }
 
     internal fun finishWithoutOneTake() { finishNow() }

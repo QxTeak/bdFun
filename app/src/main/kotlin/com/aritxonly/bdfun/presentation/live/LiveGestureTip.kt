@@ -18,8 +18,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
-import com.aritxonly.teak.common.icons.AppGlyph
-import com.aritxonly.teak.common.icons.LucideIcons
+import com.aritxonly.teak.common.icons.LevelGlyph
 
 @Composable
 internal fun LiveGestureIconTip(
@@ -34,7 +33,7 @@ internal fun LiveGestureIconTip(
             .padding(horizontal = 18.dp, vertical = 10.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        LiveGestureSymbol(brightness)
+        LevelGlyph(brightness, value)
         Spacer(Modifier.width(8.dp))
         Box(
             modifier = Modifier
@@ -96,9 +95,3 @@ internal fun liveSetVolumeRatio(audio: AudioManager, ratio: Float) {
 /* ------------------------------------------------------------------ */
 /* 弹幕设置：复用视频播放器的 DanmakuSettingsContent                      */
 /* ------------------------------------------------------------------ */
-
-
-@Composable
-private fun LiveGestureSymbol(brightness: Boolean) {
-    AppGlyph(if (brightness) LucideIcons.Sun else LucideIcons.Volume1, Color.White, size = 24.dp)
-}

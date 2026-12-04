@@ -23,6 +23,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalViewConfiguration
 import com.aritxonly.bdfun.ui.rememberStricterSwipeConfiguration
@@ -66,13 +67,20 @@ internal fun MainTabPager(
         )
     }
     val topBarHeight = homeTopBarHeight(settings.interfaceStyle)
+    var warmAdjacentPages by remember(pager) { mutableStateOf(false) }
+    LaunchedEffect(pager) {
+        // 先让当前页出首帧，再预留相邻页，避免切换第一帧同时新建两棵页面树。
+        withFrameNanos { }
+        withFrameNanos { }
+        warmAdjacentPages = true
+    }
     CompositionLocalProvider(
         LocalViewConfiguration provides rememberStricterSwipeConfiguration(),
     ) {
         HorizontalPager(
             state = pager,
             modifier = Modifier.fillMaxSize(),
-            beyondViewportPageCount = 0,
+            beyondViewportPageCount = if (warmAdjacentPages) 1 else 0,
             // 主 tab（首页/动态/我的）只由底栏点击切换；左右滑动留给首页内部的
             // 推荐/直播/番剧分段，避免一次横划同时牵动两套分页。
             userScrollEnabled = false,
@@ -104,7 +112,8 @@ internal fun MainTabPager(
                     tabClickTick = dynamic.clickTick,
                     onTabChange = dynamic.onTabChange,
                     onTabPositionChange = dynamic.onPositionChange,
-                    onUpProgress = onDynamicUpProgress,
+                    onUpProgress = { if (pager.currentPage == 1) onDynamicUpProgress(it) },
+                    visibleInShell = pager.settledPage == 1 && !pager.isScrollInProgress,
                 )
 
                 else -> MainMineTab(session, settings, mineList)

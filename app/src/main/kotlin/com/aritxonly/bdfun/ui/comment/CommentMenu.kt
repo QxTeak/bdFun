@@ -27,6 +27,7 @@ internal class CommentMenuStateHolder(
     private val actions: CommentActionsStateHolder, private val bvid: String,
     private val onReply: (CommentItem) -> Unit, private val onDelete: (CommentItem) -> Unit,
 ) {
+    var particle: com.aritxonly.teak.common.motion.TeakParticleBurstState? = null
     var target by mutableStateOf<CommentItem?>(null)
         private set
     var morphState by mutableStateOf<TeakMorphMenuState?>(null)
@@ -126,7 +127,7 @@ internal class CommentMenuStateHolder(
         scope.launch {
             val ok = actions.delete(item.rpid)
             if (!actions.isActive) return@launch
-            if (ok) { onDelete(item); context.showToast("已删除") } else context.showToast("删除失败")
+            if (ok) { particle?.burstRecorded(item.rpid); onDelete(item); context.showToast("已删除") } else context.showToast("删除失败")
         }
     }
 }
@@ -169,3 +170,5 @@ private fun commentMorphItems(
         add(TeakMorphMenuItem("删除", danger = true) { menu.delete(target) })
     }
 }
+
+internal val LocalCommentParticles = androidx.compose.runtime.staticCompositionLocalOf<com.aritxonly.teak.common.motion.TeakParticleBurstState?> { null }

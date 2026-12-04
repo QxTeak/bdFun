@@ -51,7 +51,7 @@ class LibraryResponseMapperTest {
         assertEquals(3, folder.count)
     }
 
-    @Test fun watchLaterAndFavoriteVideosRetainDistinctFieldsAndRawFortyItemFallback() {
+    @Test fun watchLaterAndFavoriteVideosRetainDistinctFieldsAndRawPageSizeFallback() {
         val later = mapWatchLater(JSONObject("""{"list":[{}, {"bvid":"BV1orW46aEba","aid":4,
             "owner":{"name":"owner"},"add_at":8,"progress":5,"stat":{"view":7}}]}""")).single()
         assertEquals("owner", later.author)
@@ -64,7 +64,7 @@ class LibraryResponseMapperTest {
         assertEquals(11L, mapped.first.single().play)
         assertEquals(99L, mapped.first.single().pubdate)
         assertFalse(mapped.second)
-        val raw = JSONObject().put("medias", JSONArray().apply { repeat(40) { put(JSONObject()) } })
+        val raw = JSONObject().put("medias", JSONArray().apply { repeat(20) { put(JSONObject()) } })
         assertTrue(mapFavoriteVideos(raw).first.isEmpty())
         assertTrue(mapFavoriteVideos(raw).second)
         assertFalse(mapFavoriteVideos(raw.put("has_more", false)).second)

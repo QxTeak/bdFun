@@ -200,9 +200,9 @@ private const val COMMIT_DISTANCE = 0.3f
 private const val VERTICAL_VELOCITY = 2000f
 private const val HORIZONTAL_VELOCITY = 1200f
 
-private val DockSpring = spring<Float>(
-    dampingRatio = 0.9f,
-    stiffness = (2f * Math.PI.toFloat() / 0.35f) * (2f * Math.PI.toFloat() / 0.35f),
+internal val DockSpring = spring<Float>(
+    dampingRatio = 0.96f,
+    stiffness = 400f,
 )
 
 /** 统一手势入口：方向判定、拖动进度、松手提交都交给 [DockStackStateHolder]。 */

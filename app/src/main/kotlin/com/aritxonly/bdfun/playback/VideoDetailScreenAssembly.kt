@@ -1,10 +1,13 @@
 package com.aritxonly.bdfun.ui
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
 
 @Composable
 internal fun videoDetailScreenPorts(): VideoDetailScreenPorts {
     val page = LocalVideoPageState.current
+    val collection by page.dependencies.localCollection.state.collectAsState()
     return VideoDetailScreenPorts(rememberVideoDetailStatePorts(), rememberVideoCollapseHost(), page.automaticQuality,
         publishBvid = { page.currentBvid = it }, load = rememberVideoDetailLoadPorts(),
         effects = videoDetailEffectPorts(), actionHost = videoDetailActionHost(),
@@ -16,7 +19,8 @@ internal fun videoDetailScreenPorts(): VideoDetailScreenPorts {
             sheets = { ui, interaction, actions -> VideoDetailSheets(ui, interaction, actions) },
         ),
         localCollectionFor = { bvid ->
-            val local = page.dependencies.localCollection.forBvid(bvid)
+            val local = collection.takeIf { it.items.size > 1 && it.items.any { item -> item.bvid == bvid } }
+                ?: com.aritxonly.bdfun.core.application.LocalVideoCollection()
             local.items to local.title
         },
     )

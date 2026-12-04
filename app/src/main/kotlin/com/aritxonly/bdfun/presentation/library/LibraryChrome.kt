@@ -7,6 +7,8 @@ import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
@@ -38,8 +40,16 @@ fun LibraryTopActions(menuState: TeakMorphMenuState) {
 }
 
 @Composable
-fun LibraryMorphMenuContent(dismiss: (after: () -> Unit) -> Unit) {
+fun LibraryMorphMenuContent(mode: Int, dismiss: (after: () -> Unit) -> Unit) {
     val LibraryPageBus = LocalPageChromeState.current
+    val context = androidx.compose.ui.platform.LocalContext.current
+    var enabled by androidx.compose.runtime.remember(mode) { androidx.compose.runtime.mutableStateOf(libraryAutoContinue(context, mode)) }
+
+    GlassPopupItem(
+        text = "自动续播",
+        selected = enabled,
+        onClick = { dismiss { enabled = !enabled; setLibraryAutoContinue(context, mode, enabled) } },
+    )
 
     GlassPopupItem(
         text = "回到顶部",

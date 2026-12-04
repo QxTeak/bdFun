@@ -99,6 +99,7 @@ internal fun SearchUserRow(user: SearchUser, onClick: () -> Unit) {
 internal data class SearchCoverOptions(
     val onColor: ((Color) -> Unit)? = null,
     val history: com.aritxonly.bdfun.feature.library.application.HistoryProgress? = null,
+    val viewedAt: Long = 0L,
 )
 
 @OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class)
@@ -152,7 +153,7 @@ internal fun SearchResultRow(
         SearchVideoCover(video, coverWidth, coverHeight, coverOptions.onColor, coverOptions.history)
         Spacer(Modifier.width(10.dp))
         // 高度只给下限：字号放大、两行标题时右列可撑高，UP 行不会被挤出容器裁掉。
-        SearchResultInfo(video, showDate, metaLabel, Modifier.weight(1f).heightIn(min = coverHeight))
+        SearchResultInfo(video, showDate, metaLabel, Modifier.weight(1f).heightIn(min = coverHeight), coverOptions.viewedAt)
         if (onMoreClick != null || morph.state != null) {
             // 和评论行末尾同款的 Miuix More 图标，挂在整行右下角。
             VideoCardMoreButton(
@@ -184,6 +185,7 @@ private fun SearchResultInfo(
     showDate: Boolean = true,
     metaLabel: String? = null,
     modifier: Modifier = Modifier,
+    viewedAt: Long = 0L,
 ) {
     val colors = MiuixTheme.colorScheme
     // 只给下限而不是写死高度：字号放大或两行标题时右列能自己撑高，
@@ -220,7 +222,11 @@ private fun SearchResultInfo(
                     fontSize = 10.sp,
                 )
                 // 发布时间跟着播放量行一起排：不额外占一行，UP 行位置保持原样。
-                if (showDate && video.pubdate > 0L) {
+                if (viewedAt > 0L) {
+                    Spacer(Modifier.weight(1f))
+                    Text(text = com.aritxonly.bdfun.core.common.formatDateTime(viewedAt),
+                        color = colors.onBackgroundVariant, fontSize = 10.sp, maxLines = 1)
+                } else if (showDate && video.pubdate > 0L) {
                     Spacer(Modifier.width(6.dp))
                     Text(
                         text = formatDate(video.pubdate),
@@ -256,7 +262,7 @@ private fun SearchResultInfo(
 }
 
 @Composable
-private fun SearchVideoCover(
+internal fun SearchVideoCover(
     video: VideoItem,
     coverWidth: androidx.compose.ui.unit.Dp,
     coverHeight: androidx.compose.ui.unit.Dp,

@@ -150,9 +150,10 @@ private fun VideoBrowsingScene(
                 settings = settings,
                 onBack = navigation.onBack,
                 options = ActivityPageOptions(backRevealed = false, showBackButton = false,
-                    showTopBar = false, showScrollTop = !fullscreen),
+                    showTopBar = false, showScrollTop = !fullscreen, customMorphMenuHost = !fullscreen && !pipMode),
                 disc = ActivityDiscOptions(showBackgroundDisc = false),
                 slots = ActivityPageSlots(
+                    bottomShade = false,
                     overlay = { VideoActivityOverlay(layout, ui, pager, scope, contentBackdrop) },
                     topOverlay = {
                         VideoBrowsingStack(

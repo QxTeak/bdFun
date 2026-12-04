@@ -1,9 +1,12 @@
 package com.aritxonly.bdfun.ui
 
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.runtime.Composable
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
@@ -43,6 +46,7 @@ internal fun LiveRoomRender.LandscapeLiveLayout(
                 onToggleFullscreen, onToggleFullscreen,
             ),
         )
+        LiveInputBar(onSend = onSend, onLike = onLike, modifier = Modifier.align(Alignment.BottomCenter).fillMaxWidth())
     }
 }
 

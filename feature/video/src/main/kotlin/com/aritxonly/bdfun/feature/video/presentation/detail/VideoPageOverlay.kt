@@ -39,8 +39,9 @@ fun androidx.compose.foundation.layout.BoxScope.VideoPageOverlay(
         CommentThreadBackdropLayers(host.commentThreadVisible, thread = slots.thread) {
             VideoActivityReplyLayer(layout, pager, host, slots)
             VideoActivityInputLayer(layout, ui, host, slots)
+            if (!layout.fullscreen) slots.menu()
         }
-    }
+    } else if (!layout.fullscreen) slots.menu()
 }
 
 @Composable

@@ -88,7 +88,7 @@ internal fun LibraryPageShell(
             },
             menuOverlay = {
                 TeakMorphMenuHost(menuState) { dismiss ->
-                    LibraryMorphMenuContent(dismiss)
+                    LibraryMorphMenuContent(fixedMode, dismiss)
                 }
             },
         ),

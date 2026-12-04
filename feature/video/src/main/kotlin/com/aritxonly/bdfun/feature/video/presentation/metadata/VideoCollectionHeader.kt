@@ -22,9 +22,10 @@ import top.yukonga.miuix.kmp.theme.MiuixTheme
 
 @Composable
 internal fun VideoCollectionHeader(title: String, count: Int, currentIndex: Int, onClick: () -> Unit) {
+    val tapFeedback = com.aritxonly.teak.common.theme.rememberTeakTapFeedback()
     val colors = MiuixTheme.colorScheme
     Row(
-        modifier = Modifier.fillMaxWidth().clickable(interactionSource = null, indication = null, onClick = onClick)
+        modifier = Modifier.fillMaxWidth().clickable(interactionSource = null, indication = null) { tapFeedback(); onClick() }
             .padding(horizontal = 14.dp, vertical = 12.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {

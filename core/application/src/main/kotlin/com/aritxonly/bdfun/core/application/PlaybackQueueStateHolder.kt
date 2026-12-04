@@ -12,24 +12,48 @@ data class PlaybackQueueState(
      * 视频页会用它生成合成合集，选集/连播都走合集系统。
      */
     val collectionTitle: String = "",
+    val autoContinue: Boolean = true,
+    val loadingMore: Boolean = false,
 )
 
 /** 收藏/历史/稍后再看的队列由进程容器持有，顺序与旧连播规则一致。 */
 class PlaybackQueueStateHolder {
     private val mutableState = MutableStateFlow(PlaybackQueueState())
+    private var generation = 0L
     val state = mutableState.asStateFlow()
-    fun set(list: List<VideoItem>, bvid: String, collectionTitle: String = "") {
+    fun set(list: List<VideoItem>, bvid: String, collectionTitle: String = "") =
+        set(list, bvid, collectionTitle, true)
+    @Synchronized fun set(list: List<VideoItem>, bvid: String, collectionTitle: String, autoContinue: Boolean) {
+        generation++
         val snapshot = list.toList()
-        mutableState.value = PlaybackQueueState(snapshot, snapshot.indexOfFirst { it.bvid == bvid }, collectionTitle)
+        mutableState.value = PlaybackQueueState(snapshot, snapshot.indexOfFirst { it.bvid == bvid }, collectionTitle, autoContinue)
+    }
+    @Synchronized fun generation(): Long = generation
+    @Synchronized fun setLoadingMore(generation: Long, loading: Boolean) {
+        if (this.generation == generation) mutableState.value = state.value.copy(loadingMore = loading)
+    }
+    @Synchronized fun replaceItems(generation: Long, items: List<VideoItem>): Boolean {
+        if (this.generation != generation) return false
+        val current = state.value
+        val bvid = current.items.getOrNull(current.index)?.bvid ?: return false
+        val index = items.indexOfFirst { it.bvid == bvid }
+        if (index < 0) return false
+        mutableState.value = current.copy(items = items.toList(), index = index)
+        return true
     }
     fun contains(bvid: String): Boolean = state.value.items.any { it.bvid == bvid }
-    fun hasNext(): Boolean = state.value.let { it.index >= 0 && it.index + 1 < it.items.size }
-    fun next(): VideoItem? {
+    @Synchronized fun select(bvid: String) {
+        val current = state.value
+        val index = current.items.indexOfFirst { it.bvid == bvid }
+        if (index >= 0) mutableState.value = current.copy(index = index)
+    }
+    fun hasNext(): Boolean = state.value.let { it.autoContinue && it.index >= 0 && it.index + 1 < it.items.size }
+    @Synchronized fun next(): VideoItem? {
         val before = state.value
-        if (before.index < 0 || before.index + 1 >= before.items.size) return null
+        if (!before.autoContinue || before.index < 0 || before.index + 1 >= before.items.size) return null
         val next = before.copy(index = before.index + 1)
         mutableState.value = next
         return next.items[next.index]
     }
-    fun clear() { mutableState.value = PlaybackQueueState() }
+    @Synchronized fun clear() { generation++; mutableState.value = PlaybackQueueState() }
 }

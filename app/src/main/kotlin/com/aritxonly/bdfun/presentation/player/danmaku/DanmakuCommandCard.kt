@@ -5,7 +5,6 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -14,6 +13,8 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -94,22 +95,16 @@ internal fun DanmakuCommandCard(
 
     val shape = RoundedCornerShape(14.dp)
     val vote = command.kind == DanmakuCommandKind.Vote
-    BoxWithConstraints(modifier) {
-        val count = command.options.size.coerceAtLeast(1)
-        val footerSpace = if (command.participants != null) 18.dp else 0.dp
-        // 先给标题、边距和参与人数留够空间，再把剩余高度均分给选项。
-        val optionHeight = ((maxHeight - 40.dp - footerSpace) / count - 2.dp).coerceIn(1.dp, 28.dp)
-        Column(
-            modifier = Modifier
-                .clip(shape)
-                .background(Color.Black.copy(alpha = 0.68f))
-                .border(0.5.dp, Color.White.copy(alpha = 0.22f), shape)
-                .padding(if (vote) 6.dp else 10.dp),
-            verticalArrangement = Arrangement.spacedBy(if (vote) 2.dp else 6.dp),
-        ) {
-            CommandCardHeader(command, Color.White, onDismiss, if (vote) 13.sp else 12.sp)
-            CommandCardBody(command, interaction, optionHeight)
-        }
+    Column(
+        modifier = modifier
+            .clip(shape)
+            .background(Color.Black.copy(alpha = 0.68f))
+            .border(0.5.dp, Color.White.copy(alpha = 0.22f), shape)
+            .padding(if (vote) 6.dp else 10.dp),
+        verticalArrangement = Arrangement.spacedBy(if (vote) 5.dp else 6.dp),
+    ) {
+        CommandCardHeader(command, Color.White, onDismiss, if (vote) 13.sp else 12.sp)
+        CommandCardBody(command, interaction)
     }
 }
 
@@ -177,7 +172,6 @@ private fun CommandCardHeader(command: DanmakuCommand, contentColor: Color, onDi
 private fun CommandCardBody(
     command: DanmakuCommand,
     interaction: DanmakuCommandInteraction,
-    optionHeight: Dp,
 ) {
     val contentColor = Color.White
     val selected = interaction.selected
@@ -191,25 +185,27 @@ private fun CommandCardBody(
         DanmakuCommandKind.Link -> CapsuleButton("打开关联视频", enabled = true, onClick = onLink)
         DanmakuCommandKind.Vote -> {
             val total = command.options.sumOf { voteCounts[it.value] ?: it.count }
-            command.options.forEach { option ->
-                val count = voteCounts[option.value] ?: option.count
-                val ratio = if (total > 0L) (count.toFloat() / total).coerceIn(0f, 1f) else 0f
-                VoteOptionRow(
-                    height = optionHeight,
-                    label = option.label,
-                    selected = selected == option.value,
-                    showRatio = showVoteRatio,
-                    ratio = ratio,
-                    enabled = !busy && selected == null && command.interactionId > 0,
-                    onClick = { onSubmit(option.value) },
-                )
-            }
-            if (command.participants != null) {
-                Text(
-                    "${command.participants} 人参与",
-                    color = contentColor.copy(alpha = 0.7f),
-                    fontSize = 11.sp,
-                )
+            Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(5.dp)) {
+                command.options.forEach { option ->
+                    val count = voteCounts[option.value] ?: option.count
+                    val ratio = if (total > 0L) (count.toFloat() / total).coerceIn(0f, 1f) else 0f
+                    VoteOptionRow(
+                        height = 30.dp,
+                        label = option.label,
+                        selected = selected == option.value,
+                        showRatio = showVoteRatio,
+                        ratio = ratio,
+                        enabled = !busy && selected == null && command.interactionId > 0,
+                        onClick = { onSubmit(option.value) },
+                    )
+                }
+                if (command.participants != null) {
+                    Text(
+                        "${command.participants} 人参与",
+                        color = contentColor.copy(alpha = 0.7f),
+                        fontSize = 11.sp,
+                    )
+                }
             }
         }
         DanmakuCommandKind.Grade -> {

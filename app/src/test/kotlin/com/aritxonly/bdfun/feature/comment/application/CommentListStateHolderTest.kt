@@ -87,6 +87,22 @@ class CommentListStateHolderTest {
         assertEquals(9, holder.state.value.total)
     }
 
+    @Test fun lateFirstPageDoesNotMoveAheadOfNewLocalComment() = runBlocking {
+        val gate = CompletableDeferred<Unit>()
+        val fake = Fake().apply { load = { _, page ->
+            gate.await()
+            Outcome.Success(CommentPage(listOf(item(1), item(2)), page, true, 2))
+        } }
+        val holder = CommentListStateHolder(fake, query)
+        val loading = launch(start = CoroutineStart.UNDISPATCHED) { holder.reset() }
+        holder.prependLocal(item(77))
+        gate.complete(Unit); loading.join()
+        assertEquals(listOf(77L, 1L, 2L), holder.state.value.items.map { it.rpid })
+        assertEquals(3, holder.state.value.total)
+        holder.reload()
+        assertEquals(listOf(1L, 2L), holder.state.value.items.map { it.rpid })
+    }
+
     @Test fun localPreviewReplyStaysInsideItsRootAndSurvivesPagination() = runBlocking {
         val fake = Fake().apply { load = { _, page -> Outcome.Success(CommentPage(
             if (page == 1) listOf(item(1), item(2)) else listOf(item(3)), page, false, 9)) } }

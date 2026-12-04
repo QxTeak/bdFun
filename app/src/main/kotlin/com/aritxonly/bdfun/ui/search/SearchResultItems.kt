@@ -1,5 +1,8 @@
 package com.aritxonly.bdfun.ui
 
+import com.aritxonly.bdfun.core.model.library.HistoryItem
+import com.aritxonly.bdfun.feature.library.application.historyProgress
+
 import androidx.compose.runtime.remember
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -86,7 +89,7 @@ internal fun androidx.compose.foundation.lazy.grid.LazyGridScope.videoResultRows
     onVideoMorph: ((com.aritxonly.bdfun.data.VideoItem, com.aritxonly.teak.common.navigation.TeakMorphMenuState, androidx.compose.ui.geometry.Offset?) -> Unit)? = null,
     /** 删除爆炸的宿主；非空时这一行会登记自己的位置，被删掉时在卡片原位置炸粒子。 */
     particleState: com.aritxonly.teak.common.motion.TeakParticleBurstState? = null,
-    historyProgress: Map<Pair<String, Long>, com.aritxonly.bdfun.feature.library.application.HistoryProgress> = emptyMap(),
+    historyEntries: Map<Pair<String, Long>, HistoryItem> = emptyMap(),
 ) {
     // 搜索/热门接口会返回重复 bvid（同一稿件多个入口），只用 bvid 当 key 会直接崩 LazyGrid。
     // 但不能把 index 写进 key：删掉一项后后面所有 key 都会变，懒网格会当成整页换数据，
@@ -139,6 +142,7 @@ internal fun androidx.compose.foundation.lazy.grid.LazyGridScope.videoResultRows
         } else {
             androidx.compose.ui.Modifier
         }
+        val history = historyEntries[video.bvid to video.cid]
         SearchResultRow(
             video = video,
             onClick = open,
@@ -148,7 +152,8 @@ internal fun androidx.compose.foundation.lazy.grid.LazyGridScope.videoResultRows
                 .then(particleAnchor),
             coverOptions = SearchCoverOptions(
                 onColor = if (particleState != null) ({ color -> coverColor.value = color }) else null,
-                history = historyProgress[video.bvid to video.cid],
+                history = history?.historyProgress(),
+                viewedAt = history?.viewedAt ?: 0L,
             ),
             onLongClick = onLongPressVideo?.let { longPress -> { longPress(video) } },
             onLongPressRect = if (morph != null && pointMenuState != null) {

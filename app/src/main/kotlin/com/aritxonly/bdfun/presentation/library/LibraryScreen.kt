@@ -63,6 +63,7 @@ private fun LibraryContent(runtime: LibraryRuntime, searchOverlayHost: LibrarySe
 internal fun LibraryPagerPage(
     runtime: LibraryRuntime, data: LibraryUiState, interaction: LibraryInteractionState, progress: State<Float>, mode: Int,
 ) {
+    val context = androidx.compose.ui.platform.LocalContext.current
     val allowTransfer = mode == 0
     val morphMenu = rememberVideoCardMorphMenuHandler { video ->
         buildList {
@@ -87,10 +88,14 @@ internal fun LibraryPagerPage(
             removal = data.removalSeq.takeIf { it > 0 }?.let { LibraryRemoval(it, data.removedKeys) }),
         actions = LibraryModeActions(runtime.data, runtime::selectMode, runtime.interaction::toggleSelected,
             runtime::selectFolder, runtime.navigation.onOpenVideo, { runtime.loadMore(mode) },
-            runtime.dependencies.playbackQueue::set,
+            { items, bvid, title ->
+                runtime.dependencies.localCollection.clear()
+                runtime.dependencies.playbackQueue.set(items, bvid, title, libraryAutoContinue(context, mode))
+            },
             onPrepareCollection = { items, bvid, title ->
-                runtime.dependencies.playbackQueue.set(items, bvid, title)
+                runtime.dependencies.playbackQueue.set(items, bvid, title, libraryAutoContinue(context, mode))
                 runtime.dependencies.localCollection.set(bvid, items, title)
+                if (mode == 0) runtime.completeFavoritePlaylist(bvid, title)
             },
         ),
     )
@@ -112,6 +117,7 @@ internal fun LibrarySearchOverlay(
     runtime: LibraryRuntime, data: LibraryUiState, ui: LibraryInteractionState,
     windowAlpha: Float, maskAlpha: Float, contentAlpha: Float, rise: Float,
 ) {
+    val context = androidx.compose.ui.platform.LocalContext.current
     val interaction = runtime.interaction
     val mode = runtime.currentMode
     // 搜索页在动画期间每帧都会重组：按数据/关键词缓存过滤结果，
@@ -130,7 +136,16 @@ internal fun LibrarySearchOverlay(
         LibrarySearchContent(runtime.request.title, ui.searchHistory, results, data.loading[mode] == true, data.errors[mode]),
         // 搜索结果里点开的视频同样先准备队列，否则播完没有下一集可连。
         LibrarySearchActions(interaction::clearSearchHistory, interaction::submitQuery, interaction::closeSearch) { video ->
-            runtime.dependencies.playbackQueue.set(results, video.bvid)
+            val title = when (mode) { 0 -> data.favorites.folders.getOrNull(data.favorites.index)?.title ?: "收藏"; 2 -> "稍后再看"; else -> "" }
+            val queue = when (mode) {
+                0 -> data.favorites.videos
+                2 -> data.watchLater.map { it.toVideoItem() }
+                else -> results
+            }
+            runtime.dependencies.playbackQueue.set(queue, video.bvid, title, libraryAutoContinue(context, mode))
+            if (title.isNotEmpty()) runtime.dependencies.localCollection.set(video.bvid, queue, title)
+            else runtime.dependencies.localCollection.clear()
+            if (mode == 0) runtime.completeFavoritePlaylist(video.bvid, title)
             runtime.navigation.onOpenVideo(video)
         },
         windowAlpha = windowAlpha,

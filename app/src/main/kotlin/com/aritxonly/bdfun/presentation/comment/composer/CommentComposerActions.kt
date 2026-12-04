@@ -20,10 +20,17 @@ internal class CommentComposerActions(
     fun setDraft(value: String) = controller.setDraft(value)
     fun toggleSyncToDynamic() = controller.toggleSyncToDynamic()
     fun pickEmoji(value: String) = controller.appendEmoji(value)
-    fun insertMention() { controller.showMentionPicker(true) }
-    fun closeMentionPicker() { controller.showMentionPicker(false) }
+    fun insertMention() {
+        if (expandedVideoStyle && controller.state.value.showEmoji) controller.toggleEmoji()
+        if (expandedVideoStyle) controller.beginInlineMention() else controller.showMentionPicker(true)
+        if (expandedVideoStyle) { focusReply(); keyboard?.show() }
+    }
+    fun closeMentionPicker() {
+        controller.showMentionPicker(false)
+        if (expandedVideoStyle) { focusReply(); keyboard?.show() }
+    }
     fun selectMention(name: String, mid: Long) {
-        controller.selectMention(name, mid)
+        controller.selectMention(name, mid, replaceQuery = expandedVideoStyle)
         scope.launch {
             kotlinx.coroutines.delay(80)
             focusReply()
@@ -38,17 +45,17 @@ internal class CommentComposerActions(
         }
     }
     fun focusReply() {
-        runCatching { focusRequester.requestFocus() }
+        if (!expandedVideoStyle) runCatching { focusRequester.requestFocus() }
         controller.setEditing(true); page.replyEditing = true
     }
     fun openEditor() {
         focusReply()
-        keyboard?.show()
+        if (!expandedVideoStyle) keyboard?.show()
     }
     fun toggleEmoji() {
         controller.toggleEmoji()
         page.replyEditing = true
-        runCatching { focusRequester.requestFocus() }
+        if (!expandedVideoStyle) runCatching { focusRequester.requestFocus() }
     }
     fun toggleEmojiFromBar() {
         if (expandedVideoStyle) toggleVideoEmoji() else toggleEmoji()

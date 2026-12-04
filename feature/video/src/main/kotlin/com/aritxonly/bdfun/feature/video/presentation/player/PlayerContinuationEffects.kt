@@ -18,9 +18,11 @@ fun BindPlayerContinuation(
     playback: PlaybackController,
     fullscreenInfo: FullscreenPlayerInfo,
     onPageSelected: (com.aritxonly.bdfun.core.model.video.VideoPage) -> Unit,
-    ui: VideoPlayerUiStateHolder, page: PlayerPageHost, hasNext: () -> Boolean, toast: (String) -> Unit,
+    ui: VideoPlayerUiStateHolder, page: PlayerPageHost,
+    queue: kotlinx.coroutines.flow.StateFlow<com.aritxonly.bdfun.core.application.PlaybackQueueState>, toast: (String) -> Unit,
 ) {
     val state = playback.state.collectAsState()
+    val queueState by queue.collectAsState()
     val ended by remember(playback) { derivedStateOf { state.value.ended } }
     val playerViewRef by ui.playerViewRef
     val fsResizeMode by ui.fsResizeMode
@@ -45,9 +47,9 @@ fun BindPlayerContinuation(
     }
 
     // 播完往哪走由「循环播放」决定，策略在 core:domain 里单独测过。
-    LaunchedEffect(ended, fsLoopMode, fsAutoPlayNext, fsHasNext, fsHasNextPart, fsHasCollection) {
+    LaunchedEffect(ended, fsLoopMode, fsAutoPlayNext, fsHasNext, fsHasNextPart, fsHasCollection, queueState) {
         if (!ended) return@LaunchedEffect
-        val queued = hasNext()
+        val queued = queueState.autoContinue && queueState.index >= 0 && queueState.index + 1 < queueState.items.size
         when (
             playbackContinuation(
                 loopMode = fsLoopMode,
@@ -56,6 +58,7 @@ fun BindPlayerContinuation(
                 hasNextPart = fsHasNextPart,
                 hasNextInQueue = queued,
                 hasCollection = fsHasCollection,
+                queueLoading = queueState.autoContinue && queueState.index >= 0 && queueState.loadingMore,
             )
         ) {
             PlaybackContinuation.RepeatSingle -> {
@@ -75,6 +78,7 @@ fun BindPlayerContinuation(
                 page.requestAutoNext()
             }
             PlaybackContinuation.Stop -> Unit
+            PlaybackContinuation.WaitForQueue -> Unit
         }
     }
 

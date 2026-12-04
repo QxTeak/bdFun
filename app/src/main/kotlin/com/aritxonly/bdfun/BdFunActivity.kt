@@ -1,6 +1,7 @@
 package com.aritxonly.bdfun
 
 import android.content.pm.ActivityInfo
+import android.content.res.Configuration
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import com.aritxonly.bdfun.core.domain.isTabletDevice
@@ -15,17 +16,29 @@ import com.aritxonly.bdfun.core.domain.isTabletDevice
  * 所以基类只负责“非全屏”的默认值。
  */
 abstract class BdFunActivity : ComponentActivity() {
+    protected open val managesOrientationOnConfigurationChange: Boolean = false
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         applyIdleOrientation()
     }
 
+    override fun onConfigurationChanged(newConfig: Configuration) {
+        super.onConfigurationChanged(newConfig)
+        if (!managesOrientationOnConfigurationChange) applyIdleOrientation()
+    }
+
     /** 手机锁竖屏；平板/展开折叠屏不干预，保留系统旋转。 */
     protected open fun applyIdleOrientation() {
         val smallestWidthDp = resources.configuration.smallestScreenWidthDp
-        if (smallestWidthDp <= 0 || isTabletDevice(smallestWidthDp)) return
-        if (requestedOrientation != ActivityInfo.SCREEN_ORIENTATION_PORTRAIT) {
-            requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_PORTRAIT
+        if (smallestWidthDp <= 0) return
+        val orientation = if (isTabletDevice(smallestWidthDp)) {
+            ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED
+        } else {
+            ActivityInfo.SCREEN_ORIENTATION_PORTRAIT
+        }
+        if (requestedOrientation != orientation) {
+            requestedOrientation = orientation
         }
     }
 }

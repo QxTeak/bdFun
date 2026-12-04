@@ -48,6 +48,7 @@ internal fun androidx.compose.foundation.layout.BoxScope.MainShellNavigation(set
         settings, dark, wideNavigation, ui.showSearch, tabItems, destinations[selected].key,
         onBarItem = onBarItem,
         onSearch = {
+            haptics.tap()
             if (TeakStyle.fromStoredValue(settings.interfaceStyle).layout.hasBottomSearch ||
                 tabPagerState.settledPage != 0
             ) {
@@ -59,7 +60,7 @@ internal fun androidx.compose.foundation.layout.BoxScope.MainShellNavigation(set
                 ui.searchSubmitted = null
             }
         },
-        onBottomSearch = { shell.bottom.open() },
+        onBottomSearch = { haptics.tap(); shell.bottom.open() },
         onOpenVideo = { navigateToVideo(context, it) },
     )
 

@@ -4,6 +4,8 @@ import com.aritxonly.teak.common.theme.TeakUiStyle
 
 import com.aritxonly.teak.common.chrome.TeakScrollContainer
 import com.aritxonly.teak.common.chrome.TrackTeakPageScroll
+import com.aritxonly.teak.common.chrome.LocalTeakPageScrollState
+import com.aritxonly.teak.common.chrome.TeakPageScrollState
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
@@ -35,6 +37,7 @@ internal fun SearchLanding(
     style: SearchLandingStyle = SearchLandingStyle(),
     /** 首页搜索的记录编辑态；为 null 时不支持长按删除。 */
     historyEdit: HistoryEditSlots? = null,
+    pageScroll: TeakPageScrollState = LocalTeakPageScrollState.current,
 ) {
     val colors = MiuixTheme.colorScheme
     // 内容从顶栏下方开始，但整块可以滚到顶栏下面（顶部留白放 contentPadding 里），
@@ -46,7 +49,7 @@ internal fun SearchLanding(
     }
 
     val listState = rememberLazyListState()
-    TrackTeakPageScroll(listState)
+    TrackTeakPageScroll(listState, pageScroll)
     // 热搜/搜索发现是异步到的：数据插到列表最前面时，带 key 的 LazyColumn 会按「原来第一项」
     // 锚定，列表看起来就停在了热搜中间。所以打开页面后、数据到齐时各顶一次。
     // 这里用落盘的 history.size（编辑态下它不会随草稿变化），

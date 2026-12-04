@@ -31,16 +31,21 @@ internal fun MessageDetailScreen(kind: MessageFeedKind, onBack: () -> Unit, init
             backRevealed = true,
             limitContentWidth = LocalMessageNavigation.current == null,
         ),
-        slots = ActivityPageSlots(topBarActions = {
-            if (kind == MessageFeedKind.Reply || kind == MessageFeedKind.Like) {
-                val type = when {
-                    kind == MessageFeedKind.Like -> 19
-                    ui.tab == 2 -> 18
-                    else -> 17
+        slots = ActivityPageSlots(
+            topBarActions = {
+                if (kind == MessageFeedKind.Reply || kind == MessageFeedKind.Like) MessageMoreAnchor()
+            },
+            menuOverlay = {
+                if (kind == MessageFeedKind.Reply || kind == MessageFeedKind.Like) {
+                    val type = when {
+                        kind == MessageFeedKind.Like -> 19
+                        ui.tab == 2 -> 18
+                        else -> 17
+                    }
+                    MessageNotificationDropdown(type)
                 }
-                MessageNotificationDropdown(type)
-            }
-        }),
+            },
+        ),
     ) {
         RegisterScrollTop(listState, "message_detail")
         TrackTeakPageScroll(listState)

@@ -24,6 +24,8 @@ data class VideoDetailReadState(
     val loading: Boolean = true,
     val error: AppError? = null,
     val playError: AppError? = null,
+    val localItems: List<VideoItem> = emptyList(),
+    val localTitle: String = "",
 )
 
 /** 缓存与离线数据由入口提供；首屏播放就绪后，推荐和弹幕继续并行补齐。 */
@@ -37,36 +39,13 @@ class VideoDetailStateHolder(
     private var revision = 0L
     private var streamRevision = 0L
     private var danmakuRevision = 0L
-    private var localEpisodes: List<VideoEpisode> = emptyList()
-    private var localCollectionTitle: String = ""
-
-/** 本地合集（稍后再看整页）：只覆盖当前详情里的 episodes/标题，不改接口字段。 */
+    /** 本地列表独立保存，避免覆盖接口返回的原合集。 */
     fun setLocalCollection(items: List<VideoItem>, title: String) {
-        localEpisodes = items.mapIndexed { index, it ->
-            VideoEpisode(
-                bvid = it.bvid, aid = it.aid,
-                // 稍后再看接口偶尔缺 cid；用唯一占位值保证合集条目能按 cid 对上，
-                // 真正换集仍按 bvid 走。
-                cid = it.cid.takeIf { cid -> cid > 0L } ?: -(index + 1L),
-                title = it.title, cover = it.cover,
-                duration = it.duration, play = it.play, danmaku = it.danmaku, pubdate = it.pubdate,
-            )
-        }
-        localCollectionTitle = title
-        publish { it }
+        mutableState.update { it.copy(localItems = items.toList(), localTitle = title) }
     }
 
     private fun publish(transform: (VideoDetailReadState) -> VideoDetailReadState) {
-        mutableState.update { transform(it).withLocalCollection() }
-    }
-
-    private fun VideoDetailReadState.withLocalCollection(): VideoDetailReadState {
-        val current = detail ?: return this
-        if (localEpisodes.size < 2) return this
-        return copy(detail = current.copy(info = current.info.copy(
-            episodes = localEpisodes,
-            seasonTitle = localCollectionTitle,
-        )))
+        mutableState.update(transform)
     }
 
     fun restoreDetail(detail: VideoDetail) {
@@ -84,7 +63,7 @@ class VideoDetailStateHolder(
         revision++
         streamRevision++
         danmakuRevision++
-        publish { VideoDetailReadState(detail, related.toList(), playInfo, danmaku.toList(), danmakuCid, loading = false) }
+        publish { it.copy(detail = detail, related = related.toList(), playInfo = playInfo, danmaku = danmaku.toList(), danmakuCid = danmakuCid, loading = false) }
     }
 
     fun appendDanmaku(item: DanmakuItem) {

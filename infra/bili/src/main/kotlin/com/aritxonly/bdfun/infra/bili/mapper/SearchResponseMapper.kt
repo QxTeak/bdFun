@@ -11,6 +11,15 @@ import com.aritxonly.bdfun.infra.bili.biliAvatar as avatar
 import com.aritxonly.bdfun.infra.bili.parseBiliDurationText as parseDurationText
 import org.json.JSONObject
 
+internal fun mapMentionUsers(data: JSONObject): List<SearchUser> = data.optJSONArray("groups").objects()
+    .flatMap { it.optJSONArray("items").objects() }
+    .mapNotNull { item ->
+        val mid = item.optString("uid").toLongOrNull()?.takeIf { it > 0 } ?: return@mapNotNull null
+        val name = item.optString("name").takeIf { it.isNotBlank() } ?: return@mapNotNull null
+        SearchUser(mid, name, item.optString("face"), "", fans = item.optLong("fans"))
+    }
+    .distinctBy { it.mid }
+
 internal fun mapSearchSuggestions(root: JSONObject, cleanHtml: (String) -> String): List<String> =
     root.optJSONObject("result")
         ?.optJSONArray("tag")

@@ -28,6 +28,7 @@ internal class CommentListStateHolder(
     private val mutableState = MutableStateFlow(CommentListState(query = query))
     val state = mutableState.asStateFlow()
     private var revision = 0L
+    private var localInsertRevision = 0L
     private var closed = false
 
     fun close() {
@@ -71,6 +72,7 @@ internal class CommentListStateHolder(
         val query = mutableState.value.query
         val policy = CommentAiBlockPolicy(blockConfig())
         val replace = page == 1
+        val localAtRequest = localInsertRevision
         var target = page
         var skipped = 0
         while (true) {
@@ -90,8 +92,13 @@ internal class CommentListStateHolder(
                 continue
             }
             mutableState.update {
-                val items = if (replace) filtered else (it.items + filtered).distinctBy { item -> item.rpid }
-                it.copy(items = items, total = pageData.total.takeIf { count -> count > 0 } ?: items.size,
+                val items = if (replace && localAtRequest == localInsertRevision) filtered
+                    else (it.items + filtered).distinctBy { item -> item.rpid }
+                val localAdded = if (replace && localAtRequest != localInsertRevision) {
+                    val serverIds = filtered.mapTo(HashSet()) { item -> item.rpid }
+                    it.items.count { item -> item.rpid !in serverIds }
+                } else 0
+                it.copy(items = items, total = pageData.total.takeIf { count -> count > 0 }?.plus(localAdded) ?: items.size,
                     page = target, end = pageData.isEnd || filtered.isEmpty())
             }
             return
@@ -120,6 +127,7 @@ internal class CommentListStateHolder(
      */
     fun prependLocal(item: CommentItem) {
         if (closed) return
+        localInsertRevision++
         mutableState.update {
             it.copy(
                 items = listOf(item) + it.items.filterNot { row -> row.rpid == item.rpid },

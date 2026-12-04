@@ -42,6 +42,22 @@ internal class LibraryRuntime(
         }
     }
     fun selectFolder(index: Int) { interaction.selectFolder(); scope.launch { data.loadFolder(index) } }
+    fun completeFavoritePlaylist(bvid: String, title: String) {
+        val queue = dependencies.playbackQueue
+        val generation = queue.generation()
+        val revision = data.state.value.favorites.revision
+        queue.setLoadingMore(generation, data.state.value.favorites.hasMore)
+        val job = scope.launch {
+            data.completeFavoritePlaylist(revision) { items ->
+                if (!queue.replaceItems(generation, items)) false
+                else {
+                    dependencies.localCollection.set(bvid, items, title)
+                    true
+                }
+            }
+        }
+        job.invokeOnCompletion { queue.setLoadingMore(generation, false) }
+    }
     fun batchAction(key: String) {
         val selected = interaction.batchAction(key, currentMode, data.state.value) ?: return
         scope.launch {

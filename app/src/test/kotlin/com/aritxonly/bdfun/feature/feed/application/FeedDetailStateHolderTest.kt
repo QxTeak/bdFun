@@ -41,6 +41,8 @@ class FeedDetailStateHolderTest {
         var detailIds = mutableListOf<String>()
         var ipMids = mutableListOf<Long>()
         var likes = mutableListOf<Pair<String, Boolean>>()
+        override suspend fun favorite(id: String, saved: Boolean) = Outcome.Success(Unit)
+        override suspend fun repost(id: String, message: String) = Outcome.Success(Unit)
         override suspend fun detail(id: String): Outcome<FeedItem?> {
             detailIds += id; val result = full; detailGate?.await(); return result
         }

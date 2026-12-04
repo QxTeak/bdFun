@@ -65,6 +65,7 @@ internal fun VideoAuthorRow(
     onFollow: () -> Unit,
     compact: Boolean = false,
 ) {
+    val tapFeedback = com.aritxonly.teak.common.theme.rememberTeakTapFeedback()
     Row(verticalAlignment = Alignment.CenterVertically) {
         // 整块「头像 + 昵称 + 粉丝信息」都是进入 UP 主空间的热区，不再只有头像能点。
         Row(
@@ -109,6 +110,7 @@ internal fun VideoAuthorRow(
                 .clip(Capsule())
                 .background(if (identity.followed) palette.surface else palette.accent)
                 .clickable(interactionSource = null, indication = null) {
+                    tapFeedback()
                     onFollow()
                 }
                 .padding(horizontal = 14.dp, vertical = 5.dp),

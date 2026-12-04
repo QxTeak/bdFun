@@ -10,13 +10,21 @@ import androidx.compose.ui.unit.dp
 import com.aritxonly.teak.common.material.*
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 import top.yukonga.miuix.kmp.blur.Backdrop
+import com.aritxonly.teak.common.theme.TeakUiStyle
 
 @Composable
 internal fun ComposerTrigger(label: String, onClick: () -> Unit, recipe: GlassMaterialRecipe, backdrop: Backdrop?) {
-    TeakGlassSurface(modifier = Modifier.fillMaxWidth().height(46.dp).clickable(onClick = onClick),
-        shape = ContinuousCornerShape(23.dp), recipe = recipe, backdrop = backdrop,
-        contentAlignment = Alignment.CenterStart) {
-        Text(label, modifier = Modifier.padding(horizontal = 16.dp), style = ComposerTextStyle,
-            color = MiuixTheme.colorScheme.onBackgroundVariant, maxLines = 1)
+    val haptics = rememberTeakHaptics()
+    val shape = ContinuousCornerShape(23.dp)
+    // 投影挂在玻璃表面外层，不能跟内层一起裁切。
+    val shadow = if (TeakUiStyle.isClassic) Modifier else Modifier.teakGlassControlShadow(shape)
+    Box(Modifier.fillMaxWidth().then(shadow).clickable(
+        interactionSource = null, indication = null, onClick = { haptics.tap(); onClick() },
+    )) {
+        TeakGlassSurface(modifier = Modifier.fillMaxWidth().height(46.dp),
+            shape = shape, recipe = recipe, backdrop = backdrop, contentAlignment = Alignment.CenterStart) {
+            Text(label, modifier = Modifier.padding(horizontal = 16.dp), style = ComposerTextStyle,
+                color = MiuixTheme.colorScheme.onBackgroundVariant, maxLines = 1)
+        }
     }
 }

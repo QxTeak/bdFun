@@ -178,6 +178,13 @@ internal suspend fun BiliApiContext.searchUsers(keyword: String, page: Int = 1):
         mapSearchUsers(data, ::cleanHtml)
     }
 
+/** 与动态 @ 选择器相同：空关键词取推荐，输入后搜索。 */
+internal suspend fun BiliApiContext.mentionUsers(keyword: String): List<SearchUser> = withContext(Dispatchers.IO) {
+    val params = mutableMapOf("web_location" to "333.1365")
+    if (keyword.isNotBlank()) params["keyword"] = keyword
+    mapMentionUsers(dataRequest("/x/polymer/web-dynamic/v1/mention/search", params))
+}
+
 /** 番剧 / 影视搜索；类型由 B 站搜索接口的 search_type 决定。 */
 internal suspend fun BiliApiContext.searchPgc(
     keyword: String,

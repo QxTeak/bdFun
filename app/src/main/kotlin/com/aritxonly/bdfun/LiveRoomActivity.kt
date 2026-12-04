@@ -5,6 +5,7 @@ import com.aritxonly.bdfun.input.setContent
 import androidx.activity.enableEdgeToEdge
 
 class LiveRoomActivity : BdFunActivity() {
+    override val managesOrientationOnConfigurationChange = true
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()

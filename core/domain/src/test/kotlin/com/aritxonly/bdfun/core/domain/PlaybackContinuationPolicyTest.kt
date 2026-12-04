@@ -6,6 +6,19 @@ import org.junit.Test
 /** 「循环播放」决定播完往哪走：合集不能越过用户选的循环模式插队。 */
 class PlaybackContinuationPolicyTest {
 
+    @Test fun pendingQueueWaitsOnlyWhenItCanChangeContinuation() {
+        assertEquals(PlaybackContinuation.WaitForQueue,
+            playbackContinuation(0, true, true, false, false, true, queueLoading = true))
+        assertEquals(PlaybackContinuation.NextInQueue,
+            playbackContinuation(0, true, true, false, true, true, queueLoading = true))
+        assertEquals(PlaybackContinuation.NextPage,
+            playbackContinuation(0, true, true, false, false, true, queueLoading = false))
+        assertEquals(PlaybackContinuation.Stop,
+            playbackContinuation(0, false, true, false, false, true, queueLoading = true))
+        assertEquals(PlaybackContinuation.RepeatSingle,
+            playbackContinuation(1, true, true, false, false, true, queueLoading = true))
+    }
+
     @Test
     fun singleLoopAlwaysRepeats() {
         // 单集循环不看有没有下一集，也不看队列。
@@ -23,7 +36,7 @@ class PlaybackContinuationPolicyTest {
     fun listLoopPrefersPagesThenQueue() {
         // 列表循环：先分 P/合集，再回来源列表。
         assertEquals(
-            PlaybackContinuation.NextPage,
+            PlaybackContinuation.NextInQueue,
             playbackContinuation(2, autoPlayNext = true, hasNextPage = true, hasNextPart = false, hasNextInQueue = true, hasCollection = true),
         )
         assertEquals(
@@ -40,7 +53,7 @@ class PlaybackContinuationPolicyTest {
     fun listLoopRestartsCollectionAtItsEnd() {
         // 列表循环放到合集最后一集：回合集第一集，不跳回来源列表。
         assertEquals(
-            PlaybackContinuation.RestartCollection,
+            PlaybackContinuation.NextInQueue,
             playbackContinuation(2, autoPlayNext = true, hasNextPage = false, hasNextPart = false, hasNextInQueue = true, hasCollection = true),
         )
         // 没有合集（单集视频）时列表循环仍然走来源列表。
@@ -68,7 +81,7 @@ class PlaybackContinuationPolicyTest {
     fun noLoopStillContinuesOwnParts() {
         // 同一稿件的分 P 不算“下一个视频”，不循环也接着播。
         assertEquals(
-            PlaybackContinuation.NextPage,
+            PlaybackContinuation.NextInQueue,
             playbackContinuation(0, autoPlayNext = true, hasNextPage = true, hasNextPart = true, hasNextInQueue = true, hasCollection = false),
         )
         assertEquals(
@@ -84,5 +97,14 @@ class PlaybackContinuationPolicyTest {
             PlaybackContinuation.Stop,
             playbackContinuation(0, autoPlayNext = false, hasNextPage = true, hasNextPart = true, hasNextInQueue = true, hasCollection = true),
         )
+    }
+
+    @Test fun queueFallsBackToOriginalCollectionAndGlobalSwitchStopsListLoop() {
+        assertEquals(PlaybackContinuation.NextPage,
+            playbackContinuation(0, true, true, false, false, true))
+        assertEquals(PlaybackContinuation.Stop,
+            playbackContinuation(2, false, true, false, true, true))
+        assertEquals(PlaybackContinuation.RestartCollection,
+            playbackContinuation(2, true, false, false, false, true))
     }
 }

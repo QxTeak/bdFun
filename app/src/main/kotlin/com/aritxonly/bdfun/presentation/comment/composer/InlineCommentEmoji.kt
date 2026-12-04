@@ -10,6 +10,7 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -33,13 +34,10 @@ internal fun InlineCommentEmoji(onPick: (String) -> Unit, modifier: Modifier = M
     val items = packages[selectedId].orEmpty()
     Column(modifier.fillMaxWidth().background(backgroundColor)) {
         if (packages.isNotEmpty()) {
-            if (topFade) {
-                MiuixTheme(colors = com.aritxonly.bdfun.hyperLightColors()) {
-                    EmojiPackageTabs(packages, selectedId, chipBackground = Color(0xFFF0F0F0)) { selected = it }
-                }
-            } else {
-                EmojiPackageTabs(packages, selectedId) { selected = it }
-            }
+            val chipBackground = if (topFade) {
+                if (backgroundColor.luminance() > 0.5f) Color(0xFFF0F0F0) else MiuixTheme.colorScheme.surfaceVariant
+            } else null
+            EmojiPackageTabs(packages, selectedId, chipBackground = chipBackground) { selected = it }
         }
         BoxWithConstraints(Modifier.weight(1f).fillMaxWidth()) {
             val gap = 6.dp
@@ -49,7 +47,11 @@ internal fun InlineCommentEmoji(onPick: (String) -> Unit, modifier: Modifier = M
                 remember(items) { emojiCells(items) }, if (items.firstOrNull()?.size == 2) 48.dp else 40.dp,
                 if (items.firstOrNull()?.size == 2) 36.dp else 28.dp)
             EmojiGridContent(layout, onPick)
-            if (topFade) EmojiGridTopFade(backgroundColor)
+            if (topFade) {
+                EmojiGridTopFade(backgroundColor)
+                Box(Modifier.align(Alignment.BottomCenter).fillMaxWidth().height(16.dp).background(
+                    androidx.compose.ui.graphics.Brush.verticalGradient(listOf(backgroundColor.copy(alpha = 0f), backgroundColor))))
+            }
         }
     }
 }

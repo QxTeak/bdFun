@@ -10,6 +10,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import com.aritxonly.teak.common.motion.teakParticleAnchor
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.input.pointer.pointerInput
@@ -43,6 +44,7 @@ internal fun CommentRow(item: CommentItem, disliked: Boolean, actions: CommentRo
     Column(
         modifier = Modifier
             .fillMaxWidth()
+            .teakParticleAnchor(LocalCommentParticles.current, item.rpid, top.yukonga.miuix.kmp.theme.MiuixTheme.colorScheme.onBackgroundVariant)
             .onPlaced(bounds::attach)
             // 只旁听指针位置，不消费任何事件：长按由 combinedClickable 判定，
             // 我们只是把「按下的坐标」记下来，好让菜单弹在手指处。

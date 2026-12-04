@@ -54,6 +54,8 @@ data class FeedCounts(
     val comment: Int,
     val forward: Int,
     val liked: Boolean = false,
+    val favorited: Boolean = false,
+    val favoriteCount: Int? = null,
 )
 
 data class FeedAttachments(

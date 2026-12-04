@@ -17,7 +17,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.rememberVectorPainter
 import com.aritxonly.teak.common.icons.rememberAntialiasedIconPainter
-import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalWindowInfo
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.foundation.layout.size
 import com.aritxonly.teak.common.navigation.TeakFloatingTabItem
 import com.aritxonly.bdfun.ui.UiSwapDurationMs
@@ -90,7 +91,8 @@ internal fun rememberMainShellState(background: Color): MainShellState {
     }
     val tabItems = rememberMainTabItems(destinations, unreadDynamicCount)
 
-    val wideNavigation = isWideFoldTopBar() && LocalConfiguration.current.screenWidthDp >= 600
+    val windowWidthDp = LocalWindowInfo.current.containerSize.width / LocalDensity.current.density
+    val wideNavigation = isWideFoldTopBar() && windowWidthDp >= 600f
     val bottom = remember { BottomSearchShellStateHolder(ui, appScope, { searchChrome.reset() }) { AppGraph.settings.animationsEnabled } }
     return MainShellState(
         ui, MainShellNavigation(tabPagerState, destinations, tabItems, appScope),
