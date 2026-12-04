@@ -5,10 +5,20 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.activity.compose.BackHandler
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import com.aritxonly.teak.common.navigation.TeakBatchAction
+import com.aritxonly.teak.common.navigation.TeakBatchActionBar
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -16,58 +26,60 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.aritxonly.teak.common.settings.TeakSettingsCard
 import com.aritxonly.teak.common.settings.TeakSettingsPage
 import com.aritxonly.teak.common.motion.TeakParticleBurstLayer
 import com.aritxonly.teak.common.motion.TeakParticleRemovalSync
 import com.aritxonly.teak.common.motion.rememberTeakParticleBurstState
 import com.aritxonly.teak.common.motion.teakParticleAnchor
+import com.aritxonly.teak.common.chrome.TeakTopGlassButton
+import com.aritxonly.teak.common.navigation.TeakMorphMenuAnchor
+import com.aritxonly.teak.common.navigation.TeakMorphMenuHost
 import top.yukonga.miuix.kmp.theme.MiuixTheme
+import top.yukonga.miuix.kmp.glass.GlassPopupItem
 
 import com.aritxonly.bdfun.core.application.DownloadQueueStateHolder
-import androidx.compose.runtime.collectAsState
-import androidx.compose.runtime.getValue
+import com.aritxonly.bdfun.core.model.video.VideoItem
 import kotlinx.coroutines.launch
 
 @Composable
-internal fun CacheScreen(queue: DownloadQueueStateHolder, onOpen: (com.aritxonly.bdfun.core.model.video.VideoItem) -> Unit) {
+internal fun CacheScreen(queue: DownloadQueueStateHolder, batch: CacheBatchState, onOpen: (VideoItem) -> Unit) {
     val colors = MiuixTheme.colorScheme
     val context = LocalContext.current
     val entries by queue.state.collectAsState()
-    val scope = androidx.compose.runtime.rememberCoroutineScope()
+    val scope = rememberCoroutineScope()
+    BackHandler(enabled = batch.visible) { batch.cancel() }
 
-    if (entries.isEmpty()) {
-        CacheEmptyState()
-        return
-    }
-
-    val particle = com.aritxonly.teak.common.motion.rememberTeakParticleBurstState()
+    val list = rememberLazyListState()
+    RegisterScrollTop(list, "cache")
+    val particle = rememberTeakParticleBurstState()
+    CacheBatchBindings(batch, entries, particle, scope, queue)
     // 只对「删掉了一项」炸：首次加载/整批刷新时只重置基线。
-    com.aritxonly.teak.common.motion.TeakParticleRemovalSync(
+    TeakParticleRemovalSync(
         state = particle,
         generation = null,
         keys = entries.map { it.id },
     )
-    Box(modifier = Modifier.fillMaxSize()) {
-    TeakSettingsPage(
-        title = "离线缓存",
-        subtitle = "共 ${entries.size} 个 · ${formatCacheSize(entries.sumOf { it.totalBytes })}",
-    ) {
-        items(entries, key = { it.id }) { entry ->
-            val oneTake = rememberOneTakeAnchor()
-            val cacheRadiusPx = with(LocalDensity.current) { 16.dp.toPx() }
-            // 封面/播放地址要查文件是否存在；算一次记住，滚动时不再逐个查磁盘。
-            val coverUri = androidx.compose.runtime.remember(entry.id, entry.coverPath) { queue.cover(entry) }
-            val playable = androidx.compose.runtime.remember(entry.id, entry.videoPath, entry.audioPath) {
-                queue.video(entry)
-            }
-            TeakSettingsCard(
-                modifier = Modifier.padding(bottom = 10.dp).then(oneTake.modifier)
-                    .teakParticleAnchor(particle, entry.id, colors.surfaceContainerHigh),
-            ) {
+    Box(Modifier.fillMaxSize()) {
+        TeakSettingsPage(
+            title = "离线缓存",
+            subtitle = entries.takeIf { it.isNotEmpty() }?.let {
+                "共 ${it.size} 个 · ${formatCacheSize(it.sumOf { entry -> entry.totalBytes })}"
+            },
+            listState = list,
+        ) {
+            items(entries, key = { it.id }) { entry ->
+                val oneTake = rememberOneTakeAnchor()
+                val cacheRadiusPx = with(LocalDensity.current) { 10.dp.toPx() }
+                val playable = remember(entry.id, entry.coverPath, entry.videoPath, entry.audioPath) {
+                    queue.video(entry)
+                }
                 CacheRow(
                     entry = entry,
-                    cover = coverUri,
+                    selection = if (batch.visible) entry.id in batch.selected else null,
+                    onSelect = { batch.selected = if (entry.id in batch.selected) batch.selected - entry.id else batch.selected + entry.id },
+                    video = playable,
+                    modifier = Modifier.animateItem().then(oneTake.modifier)
+                        .teakParticleAnchor(particle, entry.id, colors.surfaceContainerHigh),
                     onOpen = {
                         oneTake.open(
                             context = context,
@@ -85,8 +97,9 @@ internal fun CacheScreen(queue: DownloadQueueStateHolder, onOpen: (com.aritxonly
                 )
             }
         }
-    }
-    com.aritxonly.teak.common.motion.TeakParticleBurstLayer(particle)
+        if (entries.isEmpty()) CacheEmptyState()
+        TeakParticleBurstLayer(particle)
+
     }
 }
 
@@ -94,8 +107,6 @@ internal fun CacheScreen(queue: DownloadQueueStateHolder, onOpen: (com.aritxonly
 private fun CacheEmptyState() {
     val colors = MiuixTheme.colorScheme
     Box(modifier = Modifier.fillMaxSize()) {
-        // 标题照常渲染，但空提示覆盖整屏居中，不受大标题占位影响。
-        TeakSettingsPage(title = "离线缓存", subtitle = null) {}
         Column(
             modifier = Modifier.fillMaxSize().padding(horizontal = 32.dp),
             verticalArrangement = Arrangement.Center,
@@ -113,6 +124,71 @@ private fun CacheEmptyState() {
                 color = colors.onBackgroundVariant,
                 fontSize = 12.sp,
             )
+        }
+    }
+}
+
+@Composable
+internal fun CacheTopActions() {
+    TeakMorphMenuAnchor(LocalPageChromeState.current.moreMenu) { onClick ->
+        TeakTopGlassButton(onClick = onClick) { LibraryThreeDotsGlyph() }
+    }
+}
+
+@Composable
+internal fun CachePageMenu(onBatch: () -> Unit) {
+    val chrome = LocalPageChromeState.current
+    TeakMorphMenuHost(chrome.moreMenu) { dismiss ->
+        GlassPopupItem(text = "回到顶部", onClick = { dismiss { chrome.action?.invoke() } })
+        GlassPopupItem(text = "批量管理", onClick = { dismiss { onBatch() } })
+    }
+}
+
+internal class CacheBatchState {
+    var visible by mutableStateOf(false)
+    var selected by mutableStateOf(setOf<String>())
+    var all: () -> Unit = {}
+    var delete: () -> Unit = {}
+    fun cancel() { selected = emptySet(); visible = false }
+}
+
+@Composable
+internal fun CacheBatchOverlay(batch: CacheBatchState) {
+    Box(Modifier.fillMaxSize(), contentAlignment = Alignment.BottomEnd) {
+        TeakBatchActionBar(
+            visible = batch.visible, selectedCount = batch.selected.size,
+            actions = listOf(
+                TeakBatchAction("all", "全选"),
+                TeakBatchAction("delete", "删除", enabled = batch.selected.isNotEmpty(), danger = true),
+                TeakBatchAction("cancel", "取消"),
+            ),
+            onAction = { action ->
+                when (action.key) {
+                    "all" -> batch.all()
+                    "delete" -> batch.delete()
+                    "cancel" -> batch.cancel()
+                }
+            },
+            modifier = Modifier.navigationBarsPadding().padding(end = 16.dp, bottom = 14.dp),
+        )
+    }
+}
+
+@Composable
+private fun CacheBatchBindings(
+    batch: CacheBatchState,
+    entries: List<com.aritxonly.bdfun.core.model.cache.CachedVideo>,
+    particle: com.aritxonly.teak.common.motion.TeakParticleBurstState,
+    scope: kotlinx.coroutines.CoroutineScope,
+    queue: DownloadQueueStateHolder,
+) {
+    androidx.compose.runtime.SideEffect {
+        batch.all = { batch.selected = entries.map { it.id }.toSet() }
+        batch.delete = {
+            val ids = batch.selected.intersect(entries.map { it.id }.toSet())
+            particle.expectRemoval(ids.toList())
+            scope.launch { ids.forEach { queue.delete(it) } }
+            batch.cancel()
         }
     }
 }

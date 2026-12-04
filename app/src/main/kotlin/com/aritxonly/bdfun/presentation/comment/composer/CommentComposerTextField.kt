@@ -59,7 +59,7 @@ internal fun CommentComposerTextField(content: CommentComposerContent, actions: 
             onTextLayout = { textLayout = it },
             singleLine = false,
             maxLines = 5,
-            textStyle = inputStyle.copy(color = if (expanded) androidx.compose.ui.graphics.Color(0xFF202020) else colors.onBackground),
+            textStyle = inputStyle.copy(color = colors.onBackground),
             cursorBrush = SolidColor(BrandPink),
             modifier = Modifier
                 .fillMaxWidth()
@@ -75,7 +75,7 @@ internal fun CommentComposerTextField(content: CommentComposerContent, actions: 
                         if (field.text.isEmpty()) {
                             Text(
                                 text = placeholderText,
-                                color = if (expanded) androidx.compose.ui.graphics.Color(0xFF777777)
+                                color = if (expanded) colors.onBackgroundVariant
                                 else if (com.aritxonly.teak.common.theme.LocalTeakControlEmphasis.current) {
                                     colors.onBackground.copy(alpha = 0.78f)
                                 } else colors.onBackgroundVariant,

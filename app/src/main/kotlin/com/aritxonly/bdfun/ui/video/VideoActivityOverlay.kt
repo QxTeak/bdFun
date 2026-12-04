@@ -22,6 +22,11 @@ internal fun BoxScope.VideoActivityOverlay(
         replyBar = { modifier -> CommentReplyBar(modifier = modifier, expandedVideoStyle = true) },
         thread = { CommentThreadOverlaySlot() },
         inputBar = { onDismiss, modifier -> DanmakuInputBar(onDismiss = onDismiss, modifier = modifier) },
+        menu = {
+            com.aritxonly.teak.common.navigation.LocalTeakMorphMenu.current?.let {
+                com.aritxonly.teak.common.navigation.TeakMorphMenuOverlay(it)
+            }
+        },
     ))
     }
 }

@@ -112,9 +112,9 @@ fun TeakSettingsPage(
         bottom = TeakChromeDefaults.ContentBottomPadding,
     ),
     verticalArrangement: Arrangement.Vertical = Arrangement.Top,
+    listState: androidx.compose.foundation.lazy.LazyListState = rememberLazyListState(),
     content: LazyListScope.() -> Unit,
 ) {
-    val listState = rememberLazyListState()
     TrackTeakPageScroll(listState, pageState)
     // Miuix 玻璃下拉菜单必须有它自己的 Scaffold 弹出宿主。
     // 这里用透明、无 inset 的 Scaffold，只提供 popupHost，不改变现有排版。

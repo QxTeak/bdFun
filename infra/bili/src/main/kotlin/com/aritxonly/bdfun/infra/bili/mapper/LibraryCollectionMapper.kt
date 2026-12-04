@@ -58,5 +58,5 @@ internal fun mapFavoriteVideos(data: JSONObject): Pair<List<VideoItem>, Boolean>
             pubdate = media.l("pubtime"),
         )
     }
-    return videos to data.optBoolean("has_more", medias.size >= 40)
+    return videos to data.optBoolean("has_more", medias.size >= 20)
 }

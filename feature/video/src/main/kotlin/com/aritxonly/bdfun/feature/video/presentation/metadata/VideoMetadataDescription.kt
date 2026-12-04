@@ -43,6 +43,7 @@ internal fun VideoMetadataIdentifier(
     descProgress: Float, slots: VideoMetadataSlots,
 ) {
     val colors = MiuixTheme.colorScheme
+    val tapFeedback = com.aritxonly.teak.common.theme.rememberTeakTapFeedback()
     val detail = content.detail
     val video = content.video
     val bvid = detail?.bvid ?: video.bvid
@@ -75,7 +76,7 @@ internal fun VideoMetadataIdentifier(
                     .clickable(
                         interactionSource = null,
                         indication = null,
-                    ) { description.toggle() },
+                    ) { tapFeedback(); description.toggle() },
                 contentAlignment = Alignment.Center,
             ) {
                 VideoDescriptionChevron(colors.onBackgroundVariant) { descProgress }
@@ -103,6 +104,7 @@ internal fun VideoMetadataDescription(
     mentions: List<VideoDescriptionMention> = emptyList(),
 ) {
     val colors = MiuixTheme.colorScheme
+    val tapFeedback = com.aritxonly.teak.common.theme.rememberTeakTapFeedback()
     var selecting by remember(descText) { mutableStateOf(false) }
     val tagLabels = tags.map { tag ->
         when (tag.type) {
@@ -131,7 +133,7 @@ internal fun VideoMetadataDescription(
         androidx.compose.foundation.layout.Column(
             Modifier
                 .fillMaxWidth()
-                .pointerInput(descText, description.expandable) {
+                .pointerInput(descText, description.expandable, tapFeedback) {
                     awaitEachGesture {
                         val down = awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial)
                         val released = withTimeoutOrNull(viewConfiguration.longPressTimeoutMillis) {
@@ -140,7 +142,10 @@ internal fun VideoMetadataDescription(
                                     .firstOrNull { it.id == down.id } ?: break
                                 if ((change.position - down.position).getDistance() > viewConfiguration.touchSlop) break
                                 if (!change.pressed) {
-                                    if (!change.isConsumed && !down.isConsumed) description.toggle()
+                                    if (!change.isConsumed && !down.isConsumed && description.expandable) {
+                                        tapFeedback()
+                                        description.toggle()
+                                    }
                                     break
                                 }
                             }

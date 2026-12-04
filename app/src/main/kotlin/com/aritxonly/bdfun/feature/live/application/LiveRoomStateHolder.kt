@@ -86,7 +86,7 @@ internal class LiveRoomStateHolder(
             if (closed) return@collectMessages
             if (logged < 6) { log("packet op=${packet.operation} len=${packet.body.size}"); logged++ }
             if (packet.operation != LIVE_DANMAKU_MESSAGE_OPERATION) return@collectMessages
-            if (!mutable.value.danmakuConnected) mutable.update { it.copy(messages = emptyList(), danmakuConnected = true) }
+            if (!mutable.value.danmakuConnected) mutable.update { it.copy(messages = it.messages.filter { message -> message.kind == LiveChatKind.SUPER_CHAT }, danmakuConnected = true) }
             access.decode(String(packet.body, Charsets.UTF_8), clockNanos())?.let { message ->
                 // 自己发的弹幕会先从本地回显；服务端随后再推一遍同一条时不要出现两行。
                 val echo = lastLocalEcho
@@ -96,8 +96,18 @@ internal class LiveRoomStateHolder(
                     lastLocalEcho = null
                     return@collectMessages
                 }
-                mutable.update { it.copy(messages = (it.messages + message).takeLast(300)) }
+                mutable.update { it.copy(messages = (it.messages.filterNot { old -> old.id == message.id } + message).takeLast(300)) }
             }
+        }
+    }
+
+    suspend fun loadSuperChats(roomId: Long) {
+        if (roomId <= 0 || closed) return
+        val items = read { access.superChats(roomId) } ?: return
+        if (closed || mutable.value.content.roomId != roomId) return
+        mutable.update { state ->
+            val known = state.messages.mapTo(HashSet()) { it.id }
+            state.copy(messages = (items.filterNot { it.id in known } + state.messages).takeLast(300))
         }
     }
 
@@ -151,6 +161,15 @@ internal class LiveRoomStateHolder(
                 null
             }
             is Outcome.Failure -> result.error.messageOr("发送失败")
+        }
+    }
+    suspend fun likeRoom(count: Int): String {
+        if (!access.isLoggedIn) return "请先登录"
+        val room = displayRoom
+        if (room.roomId <= 0) return "直播间还没加载好"
+        return when (val result = access.like(room.roomId, room.uid, count)) {
+            is Outcome.Success -> "点赞成功"
+            is Outcome.Failure -> result.error.messageOr("点赞失败")
         }
     }
     fun togglePlaying() {

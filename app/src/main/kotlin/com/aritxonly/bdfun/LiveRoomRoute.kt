@@ -33,6 +33,8 @@ internal fun LiveRoomRoute(activity: ComponentActivity, requestedRoomId: Long) {
     val connection = remember { AppGraph.liveDanmakuConnection(scope) }
     val controller = remember { AppGraph.liveRoomState(requestedRoomId, scope, connection, playback) }
     val state by controller.state.collectAsState()
+    var pendingLikes by remember(controller) { mutableIntStateOf(0) }
+    var likeJob by remember(controller) { mutableStateOf<kotlinx.coroutines.Job?>(null) }
     DisposableEffect(controller) { onDispose { controller.close() } }
     // 系统媒体控件：房间信息上屏后同步标题/主播/封面；离开页面关闭会话。
     val room = controller.displayRoom
@@ -48,7 +50,7 @@ internal fun LiveRoomRoute(activity: ComponentActivity, requestedRoomId: Long) {
         }
     }
     LaunchedEffect(requestedRoomId) { controller.loadRoom() }
-    LaunchedEffect(state.content.roomId) { controller.loadEmotes() }
+    LaunchedEffect(state.content.roomId) { controller.loadEmotes(); controller.loadSuperChats(state.content.roomId) }
     LaunchedEffect(state.content.roomId, state.playback.reloadTick) { controller.receiveDanmaku() }
     LaunchedEffect(state.playback.url, playback) { state.playback.url?.let(controller::startPlayback) }
     LiveRoomWindowEffects(activity, state.playback.playing)
@@ -60,7 +62,11 @@ internal fun LiveRoomRoute(activity: ComponentActivity, requestedRoomId: Long) {
             scope.launch {
                 controller.sendMessage(text)?.let(context::showToast)
             }
-        }, { activity.finish() },
+        }, { pendingLikes++; likeJob?.cancel(); likeJob = scope.launch {
+            kotlinx.coroutines.delay(800)
+            val count = pendingLikes; pendingLikes = 0
+            context.showToast(controller.likeRoom(count))
+        } }, { activity.finish() },
             { qn -> if (qn != controller.state.value.playback.quality) controller.reload(qn) },
             controller::togglePlaying, controller::toggleDanmaku,
             { toggleLiveFullscreen(activity) }, { controller.reload(controller.state.value.playback.quality) }),

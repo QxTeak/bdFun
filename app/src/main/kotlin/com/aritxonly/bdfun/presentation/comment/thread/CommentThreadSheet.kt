@@ -69,6 +69,7 @@ internal fun CommentThreadSheet(
     CommentThreadEffects(thread, input, viewport, allReplies, state.latestLocalRpid, state.localRevision, navigation)
     // 展开页里的根评论、回复行共用同一个高亮目标；定位失败时也能退化到根评论。
     androidx.compose.runtime.CompositionLocalProvider(
+        LocalCommentParticles provides runtime.menu.particle,
         LocalCommentFlashTarget provides CommentFlashTarget(
             thread.transient.flashRpid, thread.transient.flashSeq,
         ),

@@ -1,7 +1,10 @@
 package com.aritxonly.bdfun.ui
 
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -17,7 +20,8 @@ import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.layout.navigationBars
-import androidx.compose.runtime.Composable
+import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
@@ -99,11 +103,9 @@ internal fun LiveRoomRender.WideLiveLayout(
                         modifier = Modifier.fillMaxSize(),
                     )
                 }
-                LiveInputBar(
-                    onSend = onSend,
-                    modifier = Modifier.fillMaxWidth(),
-                )
+                Spacer(Modifier.height(76.dp + liveInputBottomRaise()))
             }
         }
+        LiveInputBar(onSend = onSend, onLike = onLike, modifier = Modifier.align(Alignment.BottomEnd).width(detailsWidth))
     }
 }

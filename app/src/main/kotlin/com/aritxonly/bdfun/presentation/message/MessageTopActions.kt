@@ -1,17 +1,7 @@
 package com.aritxonly.bdfun.ui
 
 import com.aritxonly.teak.common.chrome.TeakChromeDefaults
-import top.yukonga.miuix.kmp.glass.GlassPopupItem
-
 import androidx.compose.runtime.Composable
-import androidx.compose.foundation.layout.ColumnScope
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
-import androidx.compose.ui.geometry.Rect
-import androidx.compose.ui.layout.boundsInWindow
-import androidx.compose.ui.layout.onGloballyPositioned
 import com.aritxonly.bdfun.core.navigation.Route
 import com.aritxonly.teak.common.chrome.teakGlassGlyphColor
 import com.aritxonly.teak.common.icons.AppGlyph
@@ -39,14 +29,18 @@ fun MessageTopActions(showContacts: Boolean = false) {
     TeakTopGlassButton(onClick = { MessagePageBus.requestReadAll() },
         modifier = Modifier.semantics { contentDescription = "全部已读" }) { MarkReadGlyph() }
     // 省略号改成收藏页同款的玻璃形变菜单：按钮矩形被吸进玻璃，菜单从按钮位置长出来。
-    TeakMorphMenuAnchor(MessagePageBus.moreMenu) { onClick ->
+    MessageMoreAnchor("更多消息操作")
+}
+
+@Composable
+internal fun MessageMoreAnchor(label: String = "更多设置") {
+    TeakMorphMenuAnchor(LocalPageChromeState.current.moreMenu) { onClick ->
         TeakTopGlassButton(
             onClick = onClick,
-            modifier = Modifier.semantics { contentDescription = "更多消息操作" },
+            modifier = Modifier.semantics { contentDescription = label },
         ) { ThreeDotsGlyph() }
     }
 }
-
 /**
  * 消息页“更多”的形变菜单宿主，必须放在 Activity 的 menuOverlay 槽里。
  *
@@ -59,29 +53,5 @@ internal fun MessageInboxMorphMenuHost() {
     TeakMorphMenuHost(chrome.moreMenu) { dismiss ->
         val content = chrome.moreMenuContent
         if (content != null) content(dismiss)
-    }
-}
-
-
-@Composable
-internal fun MessageSettingsMenu(onSettings: () -> Unit) {
-    MessageOverflowMenu { _, dismiss ->
-        GlassPopupItem(text = "设置", onClick = { dismiss(); onSettings() })
-    }
-}
-
-@Composable
-internal fun MessageOverflowMenu(content: @Composable ColumnScope.(Boolean, () -> Unit) -> Unit) {
-    var anchor by remember { mutableStateOf(Rect.Zero) }
-    var expanded by remember { mutableStateOf(false) }
-    val dismiss = { expanded = false }
-    TeakTopGlassButton(
-        onClick = { expanded = anchor != Rect.Zero },
-        modifier = Modifier
-            .onGloballyPositioned { anchor = it.boundsInWindow() }
-            .semantics { contentDescription = "更多设置" },
-    ) { ThreeDotsGlyph() }
-    TeakGlassMenu(visible = expanded, onDismiss = dismiss, anchorInWindow = anchor) {
-        content(expanded, dismiss)
     }
 }

@@ -138,6 +138,39 @@ internal class LibraryStateHolder(
         } finally { updateFavorite(initial.revision) { it.copy(loadingMore = false) } }
     }
 
+    /** 切换收藏夹、账号或关闭页面时丢弃未完成的后台分页。 */
+    suspend fun completeFavoritePlaylist(revision: Int, onPage: (List<VideoItem>) -> Boolean) {
+        val initial = state.value.favorites
+        if (initial.revision != revision) return
+        val folder = initial.folders.getOrNull(initial.index) ?: return
+        var items = initial.videos
+        var page = initial.page
+        var more = initial.hasMore
+        while (more && page < 1000 && isActive && state.value.favorites.revision == initial.revision) {
+            when (val result = favoritePlaylistPage(folder.id, page + 1)) {
+                is Outcome.Failure -> return
+                is Outcome.Success -> {
+                    if (!isActive || state.value.favorites.revision != initial.revision) return
+                    val merged = (items + result.value.first).distinctBy { it.bvid }
+                    items = merged
+                    page++
+                    more = result.value.second
+                    if (!onPage(items)) return
+                }
+            }
+        }
+    }
+
+    private suspend fun favoritePlaylistPage(folderId: Long, page: Int): Outcome<Pair<List<VideoItem>, Boolean>> {
+        var result = request { repository.videos(folderId, page) }
+        repeat(2) { attempt ->
+            if (result !is Outcome.Failure || (result as Outcome.Failure).error !is AppError.Network) return result
+            kotlinx.coroutines.delay((attempt + 1) * 500L)
+            result = request { repository.videos(folderId, page) }
+        }
+        return result
+    }
+
     suspend fun loadHistory() {
         if (!isActive || mutable.value.loading[1] == true || mutable.value.busy) return
         val revision = mutable.value.history.revision + 1

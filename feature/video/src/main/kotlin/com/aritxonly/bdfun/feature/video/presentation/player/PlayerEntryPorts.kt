@@ -29,5 +29,5 @@ class PlayerEntryPorts(
     val bluetoothLatency: @Composable () -> Int,
     val engine: PlayerEnginePorts,
     val render: @Composable (VideoPlaybackPlatform, VideoMediaInput, VideoPlayerPresentation, VideoPlayerActions, VideoPlayerUiStateHolder) -> PlayerRenderPorts,
-    val hasNext: () -> Boolean,
+    val queue: kotlinx.coroutines.flow.StateFlow<com.aritxonly.bdfun.core.application.PlaybackQueueState>,
 )

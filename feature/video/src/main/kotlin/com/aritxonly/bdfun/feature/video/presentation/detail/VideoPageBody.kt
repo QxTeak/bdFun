@@ -18,7 +18,7 @@ import top.yukonga.miuix.kmp.blur.layerBackdrop
 
 @Composable
 fun VideoPageBody(
-    layout: VideoActivityLayout, ui: VideoActivityPageStateHolder, commentsVisible: Boolean, playerBottomPx: () -> Float,
+    layout: VideoActivityLayout, ui: VideoActivityPageStateHolder, playerBottomPx: () -> Float,
     detail: @Composable () -> Unit, comments: @Composable (VideoDetail, () -> Unit) -> Unit,
     /** Tab 玻璃专用：只录播放器以下的渐变与内容，不含视频层。 */
     contentBackdrop: LayerBackdrop? = null,
@@ -35,7 +35,7 @@ fun VideoPageBody(
         Box(modifier = contentLayer) {
             if (layout.splitPanes) VideoCommentTopFade(layout)
             VideoPageTopFade(layout, playerBottomPx)
-            if (commentsVisible) VideoCommentBottomFade(layout)
+            if (!layout.fullscreen && !layout.pictureInPicture) VideoPageBottomFade(layout)
             var current by ui.comments
             val c = if (layout.pictureInPicture) null else current
             if (c != null) {
@@ -71,8 +71,7 @@ private fun androidx.compose.foundation.layout.BoxScope.VideoCommentTopFade(layo
 }
 
 @Composable
-private fun androidx.compose.foundation.layout.BoxScope.VideoCommentBottomFade(layout: VideoActivityLayout) {
-    val pipMode = layout.pictureInPicture
+private fun androidx.compose.foundation.layout.BoxScope.VideoPageBottomFade(layout: VideoActivityLayout) {
     val pageOverlayAlpha = layout.overlayAlpha
     val paneLayout = layout.paneLayout
     val splitPanes = layout.splitPanes
@@ -82,7 +81,7 @@ private fun androidx.compose.foundation.layout.BoxScope.VideoCommentBottomFade(l
             .align(if (splitPanes) Alignment.BottomEnd else Alignment.BottomCenter)
             .then(if (splitPanes) Modifier.width(paneLayout.detailsWidthDp.dp) else Modifier.fillMaxWidth())
             .height(54.dp)
-            .graphicsLayer { alpha = if (pipMode) 0f else pageOverlayAlpha }
+            .graphicsLayer { alpha = pageOverlayAlpha }
             .background(
                 Brush.verticalGradient(
                     listOf(

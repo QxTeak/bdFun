@@ -60,6 +60,7 @@ internal fun MainHomeBarContent(settings: SettingsBindings, shell: MainShellStat
             onCancelSearch = { shell.searchInput(bottomSearch).goBack() },
             onClearQuery = { input.changeQuery("") },
             onSearch = {
+            haptics.tap()
             searchChrome.reset()
             ui.showSearch = true
             input.changeQuery("")
@@ -68,7 +69,10 @@ internal fun MainHomeBarContent(settings: SettingsBindings, shell: MainShellStat
             onFocusRequestConsumed = {
             if (bottomSearch) shell.bottom.searchFocusRequested = false else ui.searchFocusRequested = false
         },
-            onOpenSearchPage = { openSearchEditor(shell, bottomSearch, input, settings.animationsEnabled) },
+            onOpenSearchPage = {
+                haptics.tap()
+                openSearchEditor(shell, bottomSearch, input, settings.animationsEnabled)
+            },
             onOpenMessages = { haptics.tap(); navigateToMessages(context) },
             onOpenProfile = {
             if (session == null && !(AppGraph.api.isLoggedIn &&

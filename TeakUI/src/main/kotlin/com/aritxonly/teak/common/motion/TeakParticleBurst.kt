@@ -113,6 +113,12 @@ class TeakParticleBurstState internal constructor(
         pendingRemovals.retainAll(live)
     }
 
+    /** 在已登记的项目位置触发用户确认的删除效果。 */
+    fun burstRecorded(key: Any) {
+        val anchor = anchors.remove(key) ?: return
+        burstAtWindow(anchor.windowBounds, anchor.color)
+    }
+
     /** 直接在一个窗口矩形上炸一簇（给没有卡片测量的场景用）。 */
     fun burstAtWindow(windowBounds: Rect, color: Color) {
         if (!TeakMotion.enabled) return

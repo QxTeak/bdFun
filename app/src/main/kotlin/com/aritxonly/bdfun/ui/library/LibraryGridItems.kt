@@ -4,7 +4,6 @@ import androidx.compose.foundation.lazy.grid.LazyGridScope
 import androidx.compose.ui.Modifier
 import com.aritxonly.bdfun.data.VideoItem
 import com.aritxonly.bdfun.feature.library.application.HistoryCategory
-import com.aritxonly.bdfun.feature.library.application.historyProgress
 
 /**
  * 收藏/历史/稍后再看的列表项：首屏骨架、视频行、空态和分页尾巴。
@@ -24,15 +23,16 @@ internal fun LazyGridScope.libraryModeGridItems(
     }
     videoResultRows(
         videos = rows,
-        historyProgress = if (layout.mode == 1) content.historyEntries.associate { (it.bvid to it.cid) to it.historyProgress() } else emptyMap(),
+        historyEntries = if (layout.mode == 1) content.historyEntries.associateBy { it.bvid to it.cid } else emptyMap(),
         keyPrefix = "library-${layout.mode}-",
         // 队列必须在点击时、跳转前就准备好：一镜到底会由系统动画自己起 VideoActivity，
         // onOpenVideo 只是动画失败时的兜底，正常路径根本不执行，写在那里等于没准备。
         onBeforeOpen = { video ->
             if (!content.batchMode) {
-                // 稍后再看把整页当成一个本地合集；收藏/历史只保留普通连播队列。
-                if (layout.mode == 2) {
-                    actions.onPrepareCollection(queueRows, video.bvid, "稍后再看")
+                // 收藏按当前收藏夹生成本地合集，稍后再看按整页生成合集。
+                if (layout.mode == 2 || layout.mode == 0) {
+                    val title = if (layout.mode == 2) "稍后再看" else content.folders.getOrNull(content.folderIndex)?.title ?: "收藏"
+                    actions.onPrepareCollection(queueRows, video.bvid, title)
                 } else {
                     actions.onPrepareQueue(queueRows, video.bvid, "")
                 }

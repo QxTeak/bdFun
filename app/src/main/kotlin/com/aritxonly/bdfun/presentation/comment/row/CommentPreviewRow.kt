@@ -13,6 +13,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
+import com.aritxonly.teak.common.motion.teakParticleAnchor
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.geometry.Rect
@@ -39,6 +40,7 @@ internal fun CommentPreviewRow(reply: CommentItem, actions: CommentPreviewAction
     Row(
         modifier = Modifier
             .fillMaxWidth()
+            .teakParticleAnchor(LocalCommentParticles.current, reply.rpid, top.yukonga.miuix.kmp.theme.MiuixTheme.colorScheme.onBackgroundVariant)
             .bringIntoViewRequester(requester)
             .onPlaced(bounds::attach)
             .clip(RoundedCornerShape(8.dp))

@@ -43,17 +43,20 @@ internal fun BoxScope.PrivateChatComposer(content: PrivateChatComposerContent, a
     )
     val material = PrivateChatComposerMaterial(
         TeakGlassRecipes.floatingNavigation(LocalTeakMaterialSpec.current.fineTuning), LocalTeakBackdrop.current)
-    LaunchedEffect(expanded) {
-        if (expanded) {
-            requester.requestFocus()
-            if (!content.showEmoji) keyboard?.show()
-        }
-    }
     CommentEditorSheet(
         expanded = expanded, showEmoji = content.showEmoji,
         bottomRaise = if (AppGraph.settings.bottomBarRaise) TeakChromeDefaults.RaisedBottomBarExtra else 0.dp,
         trigger = { ComposerTrigger("发个消息聊聊呗", { expanded = true }, material.recipe, material.backdrop) },
-        field = { PrivateChatTextField(content, wrapped, expanded = true, fieldModifier = Modifier.focusRequester(requester)) },
+        field = {
+            PrivateChatTextField(content, wrapped, expanded = true, fieldModifier = Modifier.focusRequester(requester))
+            LaunchedEffect(expanded, content.showEmoji) {
+                if (expanded && !content.showEmoji) {
+                    withFrameNanos { }
+                    requester.requestFocus()
+                    keyboard?.show()
+                }
+            }
+        },
         collapsedAction = {
             TeakGlassIconButton(onClick = wrapped.onToggleEmoji, size = 46.dp,
                 recipe = material.recipe, backdrop = material.backdrop) {
@@ -63,7 +66,7 @@ internal fun BoxScope.PrivateChatComposer(content: PrivateChatComposerContent, a
         toolbar = { PrivateChatExpandedActions(content, wrapped) },
         onPickEmoji = wrapped.onPickEmoji,
         status = {
-            if (content.uploading) androidx.compose.material3.Text("图片上传中…", color = androidx.compose.ui.graphics.Color(0xFF666666))
+            if (content.uploading) androidx.compose.material3.Text("图片上传中…", color = MiuixTheme.colorScheme.onBackgroundVariant)
         },
     )
 }

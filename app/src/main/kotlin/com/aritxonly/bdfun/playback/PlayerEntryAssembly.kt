@@ -24,6 +24,6 @@ internal fun rememberPlayerEntryPorts(forceAutoPlay: Boolean): PlayerEntryPorts 
         render = { playback, media, presentation, actions, ui ->
             rememberPlayerRenderPorts(playback, media, presentation, actions, ui)
         },
-        hasNext = dependencies.queue::hasNext,
+        queue = dependencies.queue.state,
     )
 }

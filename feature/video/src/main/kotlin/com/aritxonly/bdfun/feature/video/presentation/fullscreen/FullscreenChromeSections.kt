@@ -162,6 +162,7 @@ private fun FullscreenHeaderPortrait(
 
 @Composable
 internal fun FullscreenHeaderActions(info: FullscreenPlayerInfo, actions: FullscreenActions, onPanelChanged: (FullscreenPanel) -> Unit, appearance: FullscreenAppearance) {
+    val tapFeedback = com.aritxonly.teak.common.theme.rememberTeakTapFeedback()
     // 「全屏显示互动按钮」只管点赞 / 评论 / 收藏 / 分享这四个互动项。
     // 「更多」是听视频、稍后再看、小窗、投屏的唯一入口，跟着一起被关掉会把这些功能一起锁死（issue #154）。
     if (appearance.showActions) {
@@ -212,6 +213,7 @@ internal fun FullscreenHeaderActions(info: FullscreenPlayerInfo, actions: Fullsc
             .size(width = 30.dp, height = 40.dp)
             .offset(y = (-7).dp)
             .clickable(interactionSource = null, indication = null) {
+                tapFeedback()
                 onPanelChanged(FullscreenPanel.More)
             },
         contentAlignment = Alignment.BottomStart,
@@ -270,6 +272,7 @@ fun UpFollowChip(
     onClick: () -> Unit = {},
 ) {
     val colors = MiuixTheme.colorScheme
+    val tapFeedback = com.aritxonly.teak.common.theme.rememberTeakTapFeedback()
     Row(
         verticalAlignment = Alignment.CenterVertically,
         modifier = Modifier
@@ -277,7 +280,7 @@ fun UpFollowChip(
             .clip(Capsule())
             // 已关注也要保持半透明，不能是一块实色底盖在视频上。
             .background(if (followed && !consistentColors) colors.surfaceContainerHigh.copy(alpha = 0.45f) else Color.Black.copy(alpha = 0.3f))
-            .clickable(interactionSource = null, indication = null, onClick = onClick),
+            .clickable(interactionSource = null, indication = null) { tapFeedback(); onClick() },
     ) {
         avatar(
             authorFace,

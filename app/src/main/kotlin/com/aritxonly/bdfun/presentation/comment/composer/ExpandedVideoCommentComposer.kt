@@ -28,7 +28,7 @@ import top.yukonga.miuix.kmp.theme.MiuixTheme
 @Composable
 internal fun ExpandedCommentActions(content: CommentComposerContent, actions: CommentComposerActions, showSyncToDynamic: Boolean) {
     val colors = MiuixTheme.colorScheme
-    val foreground = androidx.compose.ui.graphics.Color(0xFF666666)
+    val foreground = colors.onBackgroundVariant
     val enabled = (content.snapshot.draft.isNotBlank() || content.snapshot.pendingPictures != null) &&
         !content.snapshot.sending && !content.snapshot.uploading
     Row(Modifier.fillMaxWidth().padding(top = 6.dp), verticalAlignment = Alignment.CenterVertically) {

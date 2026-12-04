@@ -1,15 +1,18 @@
 package com.aritxonly.bdfun.ui
 
 import androidx.compose.runtime.*
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.unit.dp
 import com.aritxonly.bdfun.core.model.comment.CommentMention
 import com.aritxonly.bdfun.feature.comment.application.commentPostTarget
 import com.aritxonly.bdfun.feature.comment.application.threadReplyMessage
+import com.aritxonly.teak.common.chrome.TeakChromeDefaults
 import kotlinx.coroutines.*
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.distinctUntilChanged
 
 @Composable
-internal fun CommentPageEffects(runtime: CommentPageRuntime, layout: CommentScreenLayout) {
+internal fun CommentPageEffects(runtime: CommentPageRuntime, layout: CommentScreenLayout, commentSectionIndex: Int) {
     val request = runtime.request
     LaunchedEffect(runtime.actions, layout.playerFullscreen) {
         if (layout.playerFullscreen) {
@@ -26,7 +29,10 @@ internal fun CommentPageEffects(runtime: CommentPageRuntime, layout: CommentScre
         }
     }
     CommentPaginationEffect(runtime)
-    CommentSenderEffect(runtime)
+    val sectionScrollOffset = with(LocalDensity.current) {
+        if (layout.immersiveStatusBar) -(TeakChromeDefaults.TopBarHeight - 8.dp).roundToPx() else 0
+    }
+    CommentSenderEffect(runtime, commentSectionIndex, sectionScrollOffset)
     CommentFocusEffect(runtime)
 }
 
@@ -47,11 +53,11 @@ private fun CommentPaginationEffect(runtime: CommentPageRuntime) {
 }
 
 @Composable
-private fun CommentSenderEffect(runtime: CommentPageRuntime) {
+private fun CommentSenderEffect(runtime: CommentPageRuntime, sectionIndex: Int, sectionScrollOffset: Int) {
     val request = runtime.request
     val page = runtime.page
     val ui = runtime.ui
-    DisposableEffect(runtime) {
+    DisposableEffect(runtime, sectionIndex, sectionScrollOffset) {
         if (request.commentType == 1) page.aid = request.aid
         val sender: suspend (String, String?, Boolean, Map<String, Long>) -> Boolean = sender@ { text, pictures, syncToDynamic, selectedMentions ->
             val visibleRoot = ui.replySheetTarget?.rpid?.takeIf { ui.replySheetVisible } ?: 0L
@@ -77,7 +83,7 @@ private fun CommentSenderEffect(runtime: CommentPageRuntime) {
             if (root <= 0L) {
                 runtime.list.prependLocal(local)
                 runtime.scope.launch {
-                    runtime.listState.animateScrollToItem(0)
+                    runtime.listState.animateScrollToItem(sectionIndex, sectionScrollOffset)
                     runtime.flashComment(local.rpid)
                 }
             } else {

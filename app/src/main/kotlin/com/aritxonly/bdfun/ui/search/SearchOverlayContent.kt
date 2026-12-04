@@ -14,6 +14,8 @@ import com.aritxonly.bdfun.feature.search.application.SearchHistoryEditStateHold
 import com.aritxonly.bdfun.feature.settings.presentation.SettingsBindings
 import com.aritxonly.bdfun.data.VideoItem
 import com.aritxonly.teak.common.search.teakSearchForeground
+import com.aritxonly.teak.common.chrome.LocalTeakPageScrollState
+import com.aritxonly.teak.common.chrome.rememberTeakPageScrollState
 
 internal data class SearchLandingEntry(val resetKey: Int = 0, val retainedSubmitted: String? = null)
 
@@ -59,6 +61,7 @@ internal fun SearchOverlayContent(
             Modifier.teakSearchForeground({ transition.progress.value }, { transition.foregroundAlpha.value })
         } else Modifier
         Box(foreground) {
+            val suggestionsScroll = rememberTeakPageScrollState()
             SearchLanding(
                 history = if (settings.showSearchHistory) ui.history else emptyList(),
                 hot = if (settings.showHotSearch) content.hotKeywords else emptyList(),
@@ -76,6 +79,8 @@ internal fun SearchOverlayContent(
                 },
                 resetKey = landingEntry.resetKey,
                 style = SearchLandingStyle(suggestionsOnly = editingResults),
+                // 编辑页与结果页同时挂载，两个列表不能同时写入顶栏的材质进度。
+                pageScroll = if (editingResults) suggestionsScroll else LocalTeakPageScrollState.current,
                 historyEdit = if (settings.showSearchHistory) HistoryEditSlots(
                     editing = editState.editing,
                     visible = editState.visible,

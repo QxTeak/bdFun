@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.RowScope
 internal data class ActivityPageOptions(val backRevealed: Boolean? = null, val showBackButton: Boolean = true,
     val title: String? = null, val limitContentWidth: Boolean = true, val showTopBar: Boolean = true,
     val showScrollTop: Boolean = true, val titleAlwaysVisible: Boolean = false,
+    val customMorphMenuHost: Boolean = false,
     val topBarMaterialProgress: Float? = null, val barBlurFraction: Float = 1f, val topBarGlyphColor: Color? = null,
     /** 整页搜索「一镜到底」：底层内容退让进度与顶栏透明度，默认不参与。 */
     val underlay: PageUnderlayOptions = PageUnderlayOptions())
@@ -36,6 +37,7 @@ internal data class ActivityDiscOptions(val showBackgroundDisc: Boolean = true,
 internal val BackgroundDiscDockLift = 74.dp
 @Immutable
 internal data class ActivityPageSlots(
+    val bottomShade: Boolean = true,
     val topBarLeading: @Composable RowScope.() -> Unit = {},
     val topBarCenter: @Composable BoxScope.() -> Unit = {},
     val topBarActions: @Composable RowScope.() -> Unit = {},

@@ -50,6 +50,7 @@ internal fun PlayerEndedOverlay(
     onReplay: () -> Unit,
     onRelated: (com.aritxonly.bdfun.core.model.video.VideoItem) -> Unit,
 ) {
+    val tapFeedback = com.aritxonly.teak.common.theme.rememberTeakTapFeedback()
     BoxWithConstraints(
         Modifier.fillMaxSize().zIndex(8f).background(Color(0xDA121216))
             .then(if (presentation.immersiveStatusBar || presentation.fullscreen) Modifier.statusBarsPadding() else Modifier),
@@ -58,6 +59,7 @@ internal fun PlayerEndedOverlay(
             FullscreenEndedContent(presentation, navigation, ui, ports, maxWidth, onReplay, onRelated)
         } else {
             InlineEndedContent(presentation, navigation, ports, onReplay, onRelated) {
+                tapFeedback()
                 ui.halfMoreOpen.value = true
             }
         }

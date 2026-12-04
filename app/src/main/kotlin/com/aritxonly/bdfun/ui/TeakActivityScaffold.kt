@@ -1,6 +1,7 @@
 package com.aritxonly.bdfun.ui
 
 import com.aritxonly.bdfun.navigateToVideo
+import com.aritxonly.bdfun.PageBottomShade
 import androidx.compose.foundation.background
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.navigationBarsPadding
@@ -84,6 +85,7 @@ internal fun TeakActivityScaffold(
             topBarMaterialProgress = options.topBarMaterialProgress,
             topBarGlyphColor = topBarGlyphColor,
             overlay = {
+                if (slots.bottomShade) PageBottomShade(settings)
                 if (showScrollTop) ScrollTopButton(settings)
                 overlay()
                 BackgroundDiscOverlay(settings, showBackgroundDisc, discLift, discEndPadding, showScrollTop)
@@ -92,7 +94,7 @@ internal fun TeakActivityScaffold(
                 menuOverlay()
                 // 全局形变菜单宿主放在页面骨架里：能拿到当前页 Backdrop（玻璃材质），
                 // 又在录制层之外，不会让页面采样到自己。
-                com.aritxonly.teak.common.navigation.LocalTeakMorphMenu.current?.let {
+                if (!options.customMorphMenuHost) com.aritxonly.teak.common.navigation.LocalTeakMorphMenu.current?.let {
                     com.aritxonly.teak.common.navigation.TeakMorphMenuOverlay(it)
                 }
             },

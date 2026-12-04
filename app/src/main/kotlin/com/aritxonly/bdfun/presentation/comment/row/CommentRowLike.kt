@@ -19,6 +19,7 @@ import top.yukonga.miuix.kmp.theme.MiuixTheme
 
 @Composable
 internal fun CommentRowLike(liked: Boolean, like: Int, onLike: () -> Unit) {
+    val haptics = rememberTeakHaptics()
     val interaction = remember { MutableInteractionSource() }
     val press = rememberTeakReactionPress(interaction)
     val colors = MiuixTheme.colorScheme
@@ -32,6 +33,7 @@ internal fun CommentRowLike(liked: Boolean, like: Int, onLike: () -> Unit) {
                 indication = null,
                 onClick = {
                     press.click()
+                    haptics.tap()
                     onLike()
                 },
             ),

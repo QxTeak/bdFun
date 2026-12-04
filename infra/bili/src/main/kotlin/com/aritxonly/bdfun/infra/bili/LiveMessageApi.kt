@@ -48,3 +48,28 @@ internal suspend fun BiliApiContext.sendLiveDanmaku(roomId: Long, text: String):
         val code = root.optInt("code", 0)
         if (code != 0) throw BiliException(code, apiMessage(code, root.optString("message")))
     }
+
+/** PiliPlus 使用 WBI 签名表单提交点赞次数。 */
+internal suspend fun BiliApiContext.likeLiveRoom(roomId: Long, anchorId: Long, count: Int) = withContext(Dispatchers.IO) {
+    if (!isLoggedIn || csrf.isBlank() || mid <= 0) throw BiliException(-101, "请先登录")
+    val params = mutableMapOf("click_time" to count.toString(), "room_id" to roomId.toString(), "uid" to mid.toString(),
+        "web_location" to "444.8", "csrf" to csrf)
+    if (anchorId > 0) params["anchor_id"] = anchorId.toString()
+    val root = rawRequest("/xlive/app-ucenter/v1/like_info_v3/like/likeReportV3", params,
+        signed = true, base = liveSendBase, method = "POST", referer = "https://live.bilibili.com/$roomId",
+        tolerateEmptyBody = false)
+    val code = root.optInt("code", 0)
+    if (code != 0) throw BiliException(code, apiMessage(code, root.optString("message")))
+}
+
+internal suspend fun BiliApiContext.liveSuperChats(roomId: Long): List<com.aritxonly.bdfun.core.model.live.LiveChatMessage> {
+    val root = rawRequest("/av/v1/SuperChat/getMessageList", mapOf("room_id" to roomId.toString()), base = liveSendBase)
+    val code = root.optInt("code", 0)
+    if (code != 0) throw BiliException(code, apiMessage(code, root.optString("message")))
+    val list = root.optJSONObject("data")?.optJSONArray("list") ?: return emptyList()
+    val decoder = com.aritxonly.bdfun.infra.bili.mapper.BiliLiveMessageDecoder()
+    return (0 until list.length()).mapNotNull { index ->
+        val data = list.optJSONObject(index) ?: return@mapNotNull null
+        decoder.decode(org.json.JSONObject().put("cmd", "SUPER_CHAT_MESSAGE").put("data", data).toString(), -(index + 1L))
+    }
+}

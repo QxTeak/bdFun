@@ -7,7 +7,6 @@ import android.content.Context
 import android.content.ContextWrapper
 import android.content.Intent
 import android.graphics.Bitmap
-import android.graphics.Canvas
 import android.graphics.Rect
 import android.os.Handler
 import android.os.Looper
@@ -19,6 +18,7 @@ import com.aritxonly.bdfun.data.VideoItem
 import com.aritxonly.bdfun.feature.video.application.VideoBrowsingState
 import com.aritxonly.bdfun.navigation.VivoSharedViewTransition
 import com.aritxonly.bdfun.navigation.createRouteIntent
+import com.aritxonly.bdfun.ui.OneTakeAnchors
 import java.lang.reflect.Method
 
 /**
@@ -141,6 +141,7 @@ object TeakOneTake {
             fail("卡片位置还没算出来", fallback)
             return
         }
+        val realAnchor = if (OplusOneTake.isSupported) OneTakeAnchors.find(anchor, decor.windowToken) else null
         // Compose 卡片没有独立的原生 View，用同一次 PixelCopy 的像素和坐标描述它。
         captureByPixelCopy(activity, decor, anchor) { card ->
             if (card == null) {
@@ -150,6 +151,8 @@ object TeakOneTake {
             val intent = intentFor(activity)
             val method = resolveMethod()
             val prepared = nativeReturnIntent?.invoke(intent) ?: intent
+            OplusOneTake.clearIntent(intent)
+            OplusOneTake.clearIntent(prepared)
             val openPublic = {
                 if (onUnsupported != null) {
                     onUnsupported(prepared, card)
@@ -159,21 +162,26 @@ object TeakOneTake {
                 }
             }
             val afterNativeLaunch = if (nativeReturnIntent != null) ({}) else onLaunched
-            val vivo = VivoSharedViewTransition.isVivoDevice
-            fun openSharedView(): Boolean {
-                val (sharedIntent, options) = VivoSharedViewTransition.prepare(
-                    prepared, card.bitmap, card.screenBounds, card.windowBounds, radiusPx, foregroundColor,
-                ) ?: return false
-                trace(if (vivo) "path=vivo-shared-view" else "path=alliance-shared-view")
-                launch(activity, intent, options, card.screenBounds, openPublic, sharedIntent, onLaunched = afterNativeLaunch)
-                return true
+            fun openExistingPaths() {
+                val vivo = VivoSharedViewTransition.isVivoDevice
+                fun openSharedView(): Boolean {
+                    val (sharedIntent, options) = VivoSharedViewTransition.prepare(
+                        prepared, card.bitmap, card.screenBounds, card.windowBounds, radiusPx, foregroundColor,
+                    ) ?: return false
+                    trace(if (vivo) "path=vivo-shared-view" else "path=alliance-shared-view")
+                    launch(activity, intent, options, card.screenBounds, openPublic, sharedIntent, onLaunched = afterNativeLaunch)
+                    return true
+                }
+                if (vivo && openSharedView()) return
+                val xiaomi = method?.let { privateOptions(it, decor, card.screenBounds, radiusPx, foregroundColor, card.bitmap) }
+                if (xiaomi != null) {
+                    launch(activity, intent, xiaomi, card.screenBounds, openPublic, prepared, onLaunched = afterNativeLaunch)
+                } else if (vivo || !openSharedView()) {
+                    openPublic()
+                }
             }
-            if (vivo && openSharedView()) return@captureByPixelCopy
-            val xiaomi = method?.let { privateOptions(it, decor, card.screenBounds, radiusPx, foregroundColor, card.bitmap) }
-            if (xiaomi != null) {
-                launch(activity, intent, xiaomi, card.screenBounds, openPublic, prepared, onLaunched = afterNativeLaunch)
-            } else if (vivo || !openSharedView()) {
-                openPublic()
+            if (!OplusOneTake.start(activity, prepared, card, radiusPx, foregroundColor, realAnchor, Rect(anchor), afterNativeLaunch, ::openExistingPaths)) {
+                openExistingPaths()
             }
         }
     }
@@ -304,34 +312,6 @@ object TeakOneTake {
         } catch (t: Throwable) {
             Log.w(TAG, "PixelCopy 抛错", t)
             onDone(null)
-        }
-    }
-
-    /**
-     * 把截图裁成和设备屏幕一致的圆角。
-     *
-     * 系统放大动画会把这张位图按比例铺到全屏，所以这里按「全屏时圆角 = 设备圆角」
-     * 反算截图上的半径（设备半径 × 截图宽 / 屏宽），放大过程中圆角会跟着一起长，
-     * 落地时正好贴住屏幕圆角，而不是四角直角。
-     */
-    private fun Bitmap.withDisplayCorners(deviceRadiusPx: Int, screenWidthPx: Int): Bitmap {
-        if (deviceRadiusPx <= 0 || screenWidthPx <= 0 || width <= 0 || height <= 0) return this
-        val radius = deviceRadiusPx.toFloat() * width / screenWidthPx
-        if (radius < 0.5f) return this
-        return try {
-            val out = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888)
-            val canvas = Canvas(out)
-            val path = android.graphics.Path()
-            path.addRoundRect(
-                android.graphics.RectF(0f, 0f, width.toFloat(), height.toFloat()),
-                radius, radius, android.graphics.Path.Direction.CW,
-            )
-            canvas.clipPath(path)
-            canvas.drawBitmap(this, 0f, 0f, null)
-            out
-        } catch (t: Throwable) {
-            Log.w(TAG, "圆角裁剪失败", t)
-            this
         }
     }
 

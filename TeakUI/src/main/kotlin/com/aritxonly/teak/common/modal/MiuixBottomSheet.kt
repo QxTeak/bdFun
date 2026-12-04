@@ -24,7 +24,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Brush
@@ -38,9 +37,6 @@ import androidx.compose.ui.geometry.Rect
 import com.aritxonly.teak.common.modal.sheet.LocalSheetExpansionProgress
 import com.aritxonly.teak.common.modal.sheet.SheetExpansionMotion
 import androidx.compose.ui.input.pointer.pointerInput
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.aritxonly.teak.common.material.TeakModalKind
@@ -54,7 +50,6 @@ import com.aritxonly.teak.common.modal.sheet.ScaffoldSheetOverlay
 import com.aritxonly.teak.common.modal.sheet.LocalSheetHeaderDragModifier
 import top.yukonga.miuix.kmp.blur.layerBackdrop
 import top.yukonga.miuix.kmp.blur.rememberLayerBackdrop
-import top.yukonga.miuix.kmp.basic.Text
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 import androidx.compose.material3.LocalContentColor as MaterialContentColor
 import top.yukonga.miuix.kmp.theme.LocalContentColor as MiuixContentColor
@@ -153,7 +148,8 @@ fun MiuixBottomSheet(
                             MiuixContentColor provides contentColor,
                         ) {
                             Column(Modifier.fillMaxWidth().then(LocalSheetHeaderDragModifier.current)) {
-                                Box(
+                                SheetTitleRow(
+                                    title = title.orEmpty(), startAction = startAction, endAction = endAction,
                                     modifier = Modifier.fillMaxWidth()
                                         .height(56.dp)
                                         .pointerInput(Unit) {
@@ -161,21 +157,7 @@ fun MiuixBottomSheet(
                                             detectTapGestures { }
                                         }
                                         .padding(horizontal = 20.dp),
-                                ) {
-                                    Text(
-                                        text = title.orEmpty(),
-                                        modifier = Modifier.align(Alignment.Center).padding(
-                                            horizontal = if (startAction != null || endAction != null) 56.dp else 12.dp,
-                                        ),
-                                        style = MiuixTheme.textStyles.title4,
-                                        fontWeight = FontWeight.Medium,
-                                        textAlign = TextAlign.Center,
-                                        maxLines = 2,
-                                        overflow = TextOverflow.Ellipsis,
-                                    )
-                                    Box(Modifier.align(Alignment.CenterStart)) { startAction?.invoke() }
-                                    Box(Modifier.align(Alignment.CenterEnd)) { endAction?.invoke() }
-                                }
+                                )
                                 headerContent()
                             }
                         }

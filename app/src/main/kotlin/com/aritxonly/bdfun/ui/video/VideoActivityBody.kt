@@ -53,7 +53,7 @@ internal fun VideoActivityBody(
         cellularQuality = settings.cellularQualityPreference,
     )
 
-    VideoPageBody(layout, ui, commentsVisible = pager.currentPage == 1, playerBottomPx = { VideoPageBus.playerBottomPx },
+    VideoPageBody(layout, ui, playerBottomPx = { VideoPageBus.playerBottomPx },
         contentBackdrop = contentBackdrop, detail = {
         VideoScreen(
             isLoggedIn = isLoggedIn,

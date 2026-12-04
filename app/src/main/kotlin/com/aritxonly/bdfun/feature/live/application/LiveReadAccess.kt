@@ -15,6 +15,8 @@ internal class LiveReadAccess(
     suspend fun liveEmoticons(id: Long) = repository.emoticons(id)
     suspend fun liveDanmuInfo(id: Long) = repository.danmuInfo(id)
     suspend fun livePlayUrl(id: Long, qn: Int) = repository.playUrl(id, qn)
+    suspend fun superChats(id: Long) = repository.superChats(id)
+    suspend fun like(id: Long, anchorId: Long, count: Int) = repository.like(id, anchorId, count)
     suspend fun sendDanmaku(id: Long, text: String) = repository.sendDanmaku(id, text)
     fun decode(raw: String, id: Long) = decoder.decode(raw, id)
 }

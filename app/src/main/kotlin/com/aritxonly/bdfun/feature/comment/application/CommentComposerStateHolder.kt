@@ -11,6 +11,14 @@ import kotlinx.coroutines.flow.update
 
 internal typealias CommentSender = suspend (String, String?) -> Boolean
 internal data class CommentSendRequest(val text: String, val sender: CommentSender)
+
+private fun retainedMentionStart(previous: String, edited: String, start: Int): Int? {
+    val sharedPrefix = previous.commonPrefixWith(edited).length
+    if (start < sharedPrefix) return start
+    val sharedSuffix = previous.drop(sharedPrefix).commonSuffixWith(edited.drop(sharedPrefix)).length
+    if (start < previous.length - sharedSuffix) return null
+    return start + edited.length - previous.length
+}
 internal data class CommentComposerUiState(
     val draft: String = "",
     val showEmoji: Boolean = false,
@@ -23,7 +31,10 @@ internal data class CommentComposerUiState(
     val syncToDynamic: Boolean = false,
     val showMentionPicker: Boolean = false,
     val mentions: Map<String, Long> = emptyMap(),
-)
+    val inlineMentionStart: Int? = null,
+) {
+    val inlineMentionQuery get() = inlineMentionStart?.let { draft.substring(it + 1) }
+}
 
 /** 页面实例拥有草稿；附件与发送使用旧入口的读取/清空顺序，不改成乐观草稿合并。 */
 internal class CommentComposerStateHolder(private val images: CommentImageRepository) {
@@ -35,13 +46,33 @@ internal class CommentComposerStateHolder(private val images: CommentImageReposi
         closed = true
         mutable.update { it.copy(sending = false, uploading = false) }
     }
-    fun setDraft(value: String) { if (!closed) mutable.update { it.copy(draft = value) } }
+    fun setDraft(value: String) {
+        if (closed) return
+        mutable.update { current ->
+            val start = current.inlineMentionStart
+                ?: return@update current.copy(draft = value)
+            val moved = retainedMentionStart(current.draft, value, start)
+            current.copy(draft = value, showMentionPicker = moved != null, inlineMentionStart = moved)
+        }
+    }
     fun appendEmoji(value: String) { if (!closed) mutable.update { it.copy(draft = it.draft + value) } }
     fun setEditing(value: Boolean) { if (!closed) mutable.update { it.copy(editing = value) } }
-    fun showMentionPicker(show: Boolean) { if (!closed) mutable.update { it.copy(showMentionPicker = show) } }
-    fun selectMention(name: String, mid: Long) {
+    fun showMentionPicker(show: Boolean) {
+        if (!closed) mutable.update { it.copy(showMentionPicker = show, inlineMentionStart = null) }
+    }
+    fun beginInlineMention() {
+        if (!closed) mutable.update {
+            if (it.inlineMentionQuery != null) it
+            else it.copy(draft = it.draft + "@", showMentionPicker = true, inlineMentionStart = it.draft.length)
+        }
+    }
+    fun selectMention(name: String, mid: Long, replaceQuery: Boolean = false) {
         if (closed || name.isBlank() || mid <= 0) return
-        mutable.update { it.copy(draft = it.draft + "@$name ", mentions = it.mentions + (name to mid), showMentionPicker = false, showEmoji = false) }
+        mutable.update {
+            val prefix = if (replaceQuery) it.inlineMentionStart?.let(it.draft::take) ?: it.draft else it.draft
+            it.copy(draft = "$prefix@$name ", mentions = it.mentions + (name to mid),
+                showMentionPicker = false, showEmoji = false, inlineMentionStart = null)
+        }
     }
     fun toggleSyncToDynamic() { if (!closed) mutable.update { it.copy(syncToDynamic = !it.syncToDynamic) } }
     fun toggleEmoji() { if (!closed) mutable.update { it.copy(showEmoji = !it.showEmoji, editing = true) } }
@@ -58,7 +89,8 @@ internal class CommentComposerStateHolder(private val images: CommentImageReposi
         activeKey?.let { drafts[it] = mutable.value.draft to mutable.value.mentions }
         activeKey = key
         val saved = drafts[key]
-        mutable.update { it.copy(draft = saved?.first.orEmpty(), mentions = saved?.second.orEmpty(), syncToDynamic = false, showMentionPicker = false) }
+        mutable.update { it.copy(draft = saved?.first.orEmpty(), mentions = saved?.second.orEmpty(),
+            syncToDynamic = false, showMentionPicker = false, inlineMentionStart = null) }
     }
 
     /** 退出输入栏：先把当前草稿记在它对应的回复对象下面，再把界面状态清干净。 */
@@ -69,7 +101,8 @@ internal class CommentComposerStateHolder(private val images: CommentImageReposi
             it.copy(
                 showEmoji = false, editing = false,
                 pendingPictures = null, pendingPreview = null,
-                uploading = false, failed = false, syncToDynamic = false, showMentionPicker = false,
+                uploading = false, failed = false, syncToDynamic = false,
+                showMentionPicker = false, inlineMentionStart = null,
             )
         }
     }
@@ -93,7 +126,8 @@ internal class CommentComposerStateHolder(private val images: CommentImageReposi
 
     fun dismiss(onDismissEditor: () -> Unit, onClearTarget: () -> Unit) {
         if (closed) return
-        mutable.update { it.copy(showEmoji = false, editing = false, syncToDynamic = false, showMentionPicker = false) }
+        mutable.update { it.copy(showEmoji = false, editing = false, syncToDynamic = false,
+            showMentionPicker = false, inlineMentionStart = null) }
         onDismissEditor()
         // 焦点/IME 的同步回调可能刚提交文本，沿用原入口在收键盘后判断草稿的时机。
         val current = mutable.value
@@ -149,7 +183,8 @@ internal class CommentComposerStateHolder(private val images: CommentImageReposi
             mutable.update { it.copy(sending = false) }
             if (ok) {
                 forgetActiveDraft()
-                mutable.update { it.copy(draft = "", pendingPictures = null, pendingPreview = null, mentions = emptyMap(), syncToDynamic = false, showMentionPicker = false) }
+                mutable.update { it.copy(draft = "", pendingPictures = null, pendingPreview = null,
+                    mentions = emptyMap(), syncToDynamic = false, showMentionPicker = false, inlineMentionStart = null) }
             } else mutable.update { it.copy(failed = true) }
             return ok
         } finally {

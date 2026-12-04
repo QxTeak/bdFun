@@ -14,6 +14,7 @@ import androidx.compose.ui.unit.sp
 import com.aritxonly.bdfun.AppGraph
 import com.aritxonly.bdfun.core.model.message.ImSetting
 import com.aritxonly.bdfun.feature.message.application.MessageTool
+import com.aritxonly.teak.common.navigation.TeakMorphMenuHost
 import kotlinx.coroutines.launch
 import top.yukonga.miuix.kmp.glass.GlassPopupItem
 import top.yukonga.miuix.kmp.theme.MiuixTheme
@@ -25,8 +26,9 @@ internal fun MessageNotificationDropdown(type: Int) {
     val scope = rememberMessageTaskScope(controller, controller::close)
     val state by controller.state.collectAsState()
     val context = LocalContext.current
-    MessageOverflowMenu { expanded, _ ->
-        LaunchedEffect(controller, expanded) { if (expanded) controller.load() }
+    val menu = LocalPageChromeState.current.moreMenu
+    LaunchedEffect(controller, menu.isOpen) { if (menu.isOpen) controller.load() }
+    TeakMorphMenuHost(menu) {
         val available = state.settings.filter { it.choices.isNotEmpty() || it.enabled != null }
         when {
             state.error != null -> GlassPopupItem(

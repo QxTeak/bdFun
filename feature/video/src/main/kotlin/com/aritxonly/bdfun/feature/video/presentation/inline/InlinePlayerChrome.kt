@@ -92,6 +92,7 @@ private fun BoxScope.InlineChromeMasks() {
 
 @Composable
 private fun BoxScope.InlineChromeTopActions(state: InlineChromeState, actions: InlineChromeActions) {
+    val tapFeedback = com.aritxonly.teak.common.theme.rememberTeakTapFeedback()
     val openStack = LocalOpenVideoStack.current
     Row(
         modifier = Modifier
@@ -122,7 +123,7 @@ private fun BoxScope.InlineChromeTopActions(state: InlineChromeState, actions: I
     ) {
         InlineTopIcon(size = 34.dp, onClick = actions.onListen) { InlineHeadphoneGlyph() }
         InlineTopIcon(size = 34.dp, onClick = actions.onCast) { InlineCastGlyph() }
-        InlineTopIcon(size = 38.dp, onClick = actions.onMore) {
+        InlineTopIcon(size = 38.dp, onClick = { tapFeedback(); actions.onMore() }) {
             InlineMoreGlyph(tint = Color.White)
         }
     }

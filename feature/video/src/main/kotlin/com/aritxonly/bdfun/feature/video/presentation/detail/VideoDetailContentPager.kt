@@ -75,6 +75,7 @@ private fun androidx.compose.foundation.lazy.LazyListScope.videoScreenTail(
     val currentCid = content.selection.cid
     val error = content.read.error?.messageOr("加载失败")
     val related = content.read.related
+    videoLocalCollection(content.read.localItems, content.read.localTitle, detail, metaReady, tailSlots, maxSheetHeight, actions.onRelated)
     videoDetailTail(detail, metaReady, currentCid, error, related,
         textColor, actions.onPage,
         onRelated = actions.onRelated, slots = tailSlots, maxSheetHeight = maxSheetHeight)

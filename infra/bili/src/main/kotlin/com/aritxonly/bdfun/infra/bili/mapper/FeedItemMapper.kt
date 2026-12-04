@@ -58,6 +58,10 @@ internal fun parseFeedItem(item: JSONObject, allowOrig: Boolean = true): FeedIte
             comment = stat?.optJSONObject("comment")?.optInt("count", 0) ?: 0,
             forward = stat?.optJSONObject("forward")?.optInt("count", 0) ?: 0,
             liked = stat?.optJSONObject("like")?.optBoolean("status", false) ?: false,
+            favorited = stat?.optJSONObject("favorite")?.optBoolean("status", false) ?: false,
+            favoriteCount = stat?.optJSONObject("favorite")?.let { favorite ->
+                if (favorite.has("count") && !favorite.isNull("count")) favorite.optInt("count") else null
+            },
         ),
         commentOid = basic?.s("comment_id_str").orEmpty()
             .ifBlank { item.s("id_str") },

@@ -33,7 +33,7 @@ fun BindVideoActivityQueue(
     LaunchedEffect(video.bvid) {
         if (!queue.contains(video.bvid)) {
             queue.clear()
-        }
+        } else queue.select(video.bvid)
     }
     var consumedAutoNext by ui.consumedAutoNext
     LaunchedEffect(autoNextRequest()) {

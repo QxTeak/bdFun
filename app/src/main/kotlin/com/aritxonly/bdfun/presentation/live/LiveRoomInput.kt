@@ -2,145 +2,117 @@ package com.aritxonly.bdfun.ui
 
 import android.content.Context
 import android.content.ContextWrapper
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.WindowInsets
-import androidx.compose.foundation.layout.asPaddingValues
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.ime
-import androidx.compose.foundation.layout.navigationBars
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
+import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.Text
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
+import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
-import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.aritxonly.bdfun.BrandPink
+import com.aritxonly.bdfun.feature.settings.presentation.LocalSettingsBindings
+import com.aritxonly.teak.common.chrome.TeakChromeDefaults
 import com.aritxonly.teak.common.icons.AppGlyph
-import com.aritxonly.teak.common.icons.LucideIcons
 import com.kyant.shapes.Capsule
 
 @Composable
-internal fun LiveInputBar(
+internal fun liveInputBottomRaise() =
+    if (LocalSettingsBindings.current.bottomBarRaise) TeakChromeDefaults.RaisedBottomBarExtra else 0.dp
+
+@Composable
+internal fun BoxScope.LiveInputBar(
     onSend: (String) -> Unit,
-    onFocusChanged: (Boolean) -> Unit = {},
+    onLike: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val inputState = remember { LiveInputStateHolder() }
     var text by inputState::text
-    val focusManager = LocalFocusManager.current
-
-    // 和视频页输入条一致：底部让出「输入法高度 / 导航栏高度」里较大的那个
-    val density = LocalDensity.current
-    val imeDp = with(density) { WindowInsets.ime.getBottom(density).toDp().value }
-    val navDp = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding().value
-    val bottomDp = if (imeDp > navDp) imeDp else navDp
-
+    var editing by remember { mutableStateOf(false) }
+    var emoji by remember { mutableStateOf(false) }
+    val requester = remember { FocusRequester() }
+    val focus = LocalFocusManager.current
+    val keyboard = LocalSoftwareKeyboardController.current
+    fun close() { editing = false; emoji = false; focus.clearFocus(); keyboard?.hide() }
     fun send() {
         val value = text.trim()
         if (value.isEmpty()) return
         onSend(value)
         text = ""
-        focusManager.clearFocus()
+        close()
     }
-
-    Row(
-        modifier = modifier
-            .padding(bottom = bottomDp.dp, start = 12.dp, end = 12.dp)
-            .padding(vertical = 8.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Box(
-            modifier = Modifier
-                .weight(1f)
-                .height(44.dp)
-                .clip(Capsule())
-
-        ) {
-            Box(
-                Modifier
-                    .fillMaxSize()
-                    .padding(start = 16.dp, end = 46.dp),
-                contentAlignment = Alignment.CenterStart,
-            ) {
-                BasicTextField(
-                    value = text,
-                    onValueChange = { text = it },
-                    singleLine = true,
-                    textStyle = ComposerTextStyle.copy(color = Color.White),
-                    cursorBrush = SolidColor(BrandPink),
-                    keyboardOptions = KeyboardOptions(imeAction = ImeAction.Send),
-                    keyboardActions = KeyboardActions(onSend = { send() }),
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .onFocusChanged { onFocusChanged(it.isFocused) },
-                    decorationBox = { inner -> LiveInputDecoration(text, inner) },
-                )
-            }
-            Row(
-                modifier = Modifier.align(Alignment.CenterEnd).padding(end = 8.dp),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                ComposerIconButton(
-                    kind = ComposerIcon.Send,
-                    tint = if (text.isNotBlank()) BrandPink else Color.White.copy(alpha = 0.45f),
-                    onClick = { send() },
-                )
-            }
+    BackHandler(enabled = editing, onBack = ::close)
+    ComposerImeDismissEffect(editing, emoji, ::close)
+    LaunchedEffect(editing, emoji) {
+        if (editing && !emoji) {
+            withFrameNanos { }
+            runCatching { requester.requestFocus() }
+            keyboard?.show()
         }
-        Spacer(Modifier.width(8.dp))
-        Box(
-            modifier = Modifier
-                .size(44.dp)
-                .clip(CircleShape),
-            contentAlignment = Alignment.Center,
-        ) {
-            AppGlyph(LucideIcons.FaceGrinning, size = 18.dp, tint = androidx.compose.ui.graphics.Color.White.copy(alpha = 0.85f))
-        }
+    }
+    FullscreenCommentTheme {
+        CommentEditorScrim(editing, emoji, ::close)
+        CommentEditorSheet(
+            expanded = editing, showEmoji = emoji, bottomRaise = liveInputBottomRaise(), modifier = modifier,
+            trigger = {
+                Box(Modifier.fillMaxWidth().height(44.dp).clip(Capsule())
+                    .background(Color.Black.copy(alpha = 0.48f))
+                    .clickable(interactionSource = null, indication = null) { editing = true }
+                    .padding(horizontal = 16.dp), contentAlignment = Alignment.CenterStart) {
+                    Text("发一条友善的弹幕", color = Color.White.copy(alpha = 0.45f), style = ComposerTextStyle)
+                }
+            },
+            collapsedAction = {
+                Box(Modifier.size(44.dp).clip(CircleShape).background(Color.Black.copy(alpha = 0.48f))
+                    .clickable(onClick = onLike), contentAlignment = Alignment.Center) {
+                    AppGlyph(MiuixReactionIcons.commentLike(false), size = 18.dp,
+                        tint = Color.White.copy(alpha = 0.85f), contentDescription = "点赞")
+                }
+            },
+            field = {
+                Box(Modifier.fillMaxWidth().heightIn(min = 116.dp, max = 160.dp)
+                    .background(composerSurfaceColor(), ContinuousCornerShape(18.dp))) {
+                    BasicTextField(value = text, onValueChange = { text = it }, singleLine = true,
+                        textStyle = ComposerTextStyle.copy(color = Color.White), cursorBrush = SolidColor(BrandPink),
+                        keyboardOptions = KeyboardOptions(imeAction = ImeAction.Send),
+                        keyboardActions = KeyboardActions(onSend = { send() }),
+                        modifier = Modifier.fillMaxWidth().focusRequester(requester).padding(16.dp),
+                        decorationBox = { inner -> Box {
+                            if (text.isEmpty()) Text("发一条友善的弹幕", color = Color.White.copy(alpha = 0.45f), style = ComposerTextStyle)
+                            inner()
+                        } })
+                }
+            },
+            toolbar = {
+                Row(Modifier.fillMaxWidth().padding(horizontal = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+                    ComposerIconButton(kind = ComposerIcon.Emoji, tint = Color.White.copy(alpha = 0.75f), onClick = {
+                        emoji = !emoji
+                        if (emoji) keyboard?.hide()
+                    })
+                    Spacer(Modifier.weight(1f))
+                    ComposerIconButton(kind = ComposerIcon.Send, tint = if (text.isNotBlank()) BrandPink else Color.White.copy(alpha = 0.45f), onClick = ::send)
+                }
+            },
+            onPickEmoji = { text += it }, status = {},
+        )
     }
 }
-
-/* ------------------------------------------------------------------ */
-/* 小零件                                                              */
-/* ------------------------------------------------------------------ */
-
 
 internal tailrec fun Context.findLiveActivity(): android.app.Activity? = when (this) {
     is android.app.Activity -> this
     is ContextWrapper -> baseContext.findLiveActivity()
     else -> null
-}
-
-@Composable
-private fun LiveInputDecoration(text: String, inner: @Composable () -> Unit) {
-                        Box(contentAlignment = Alignment.CenterStart) {
-                            if (text.isEmpty()) {
-                                Text(
-                                    text = "发一条友善的弹幕",
-                                    color = Color.White.copy(alpha = 0.45f),
-                                    fontSize = 13.sp,
-                                )
-                            }
-                            inner()
-                        }
 }

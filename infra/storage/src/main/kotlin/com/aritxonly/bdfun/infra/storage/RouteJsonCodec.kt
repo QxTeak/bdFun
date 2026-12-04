@@ -111,6 +111,7 @@ class RouteJsonCodec {
         put("text", d.text); put("images", JSONArray(d.images)); put("video", d.video?.let(::video))
         if (d.mentions.isNotEmpty()) put("mentions", JSONObject(d.mentions))
         put("like", d.like); put("comment", d.comment); put("forward", d.forward); put("liked", d.liked)
+        put("favorited", d.counts.favorited); d.counts.favoriteCount?.let { put("favoriteCount", it) }
         put("commentOid", d.commentOid); put("commentType", d.commentType); put("title", d.title)
         put("orig", d.orig?.let(::dynamic)); put("authorVip", d.authorVip); put("isCollection", d.isCollection)
         put("isCharge", d.isCharge)
@@ -143,6 +144,8 @@ class RouteJsonCodec {
             comment = d.getInt("comment"),
             forward = d.getInt("forward"),
             liked = d.optBoolean("liked"),
+            favorited = d.optBoolean("favorited"),
+            favoriteCount = if (d.has("favoriteCount") && !d.isNull("favoriteCount")) d.optInt("favoriteCount") else null,
         ),
         commentOid = d.getString("commentOid"),
         commentType = d.getInt("commentType"),

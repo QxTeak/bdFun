@@ -11,5 +11,6 @@ internal class CommentDependencies(
     val session: SessionPresentationStateHolder,
     val likes: CommentLikePresentationState,
     val likeGeneration: StateFlow<Long>,
+    val mentionUsers: suspend (String) -> com.aritxonly.bdfun.core.common.Outcome<List<com.aritxonly.bdfun.core.model.user.SearchUser>>,
     val searchUsers: suspend (String) -> com.aritxonly.bdfun.core.common.Outcome<List<com.aritxonly.bdfun.core.model.user.SearchUser>>,
 )

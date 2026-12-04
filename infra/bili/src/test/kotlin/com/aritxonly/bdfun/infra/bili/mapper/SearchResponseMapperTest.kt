@@ -6,6 +6,16 @@ import org.junit.Assert.*
 import org.junit.Test
 
 class SearchResponseMapperTest {
+    @Test fun mentionGroupsPreserveFirstMatchAndLongUserIds() {
+        val data = JSONObject("""{"groups":[{"items":[{"uid":9007199254740993,"name":"甲","fans":5},{}]},
+            {"items":[{"uid":"9007199254740993","name":"重复"},{"uid":2,"name":"乙"}]}]}""")
+        val users = mapMentionUsers(data)
+        assertEquals(listOf(9007199254740993L, 2L), users.map { it.mid })
+        assertEquals(listOf("甲", "乙"), users.map { it.name })
+        assertEquals(5L, users.first().fans)
+        assertTrue(mapMentionUsers(JSONObject()).isEmpty())
+    }
+
     @Test fun realSuggestionsRetainTermPriorityDistinctOrderAndEightItemLimit() {
         val data = javaClass.classLoader!!.getResourceAsStream("json/search-suggest-anonymous.json")!!
             .bufferedReader().use { JSONObject(it.readText()) }

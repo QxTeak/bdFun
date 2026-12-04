@@ -20,9 +20,11 @@ class LibraryStateHolderTest {
         val added = mutableListOf<Pair<Long, Long>>()
         var requestedCursor: Triple<Long, Long, String>? = null
         var loadingVideo: (suspend (Long) -> Unit)? = null
+        var videoPage: ((Int) -> Outcome<Pair<List<VideoItem>, Boolean>>)? = null
         override suspend fun folders() = Outcome.Success(listOf(FavoriteFolder(1, "原夹", 2, ""), FavoriteFolder(2, "目标夹", 2, "")))
         override suspend fun videos(folderId: Long, page: Int): Outcome<Pair<List<VideoItem>, Boolean>> {
             loadingVideo?.invoke(folderId)
+            videoPage?.let { return it(page) }
             return Outcome.Success(videos to (page == 1))
         }
         override suspend fun history(max: Long, viewAt: Long, business: String): Outcome<HistoryPage> {
@@ -38,6 +40,38 @@ class LibraryStateHolderTest {
         }
         override suspend fun deleteHistory(aid: Long) = Outcome.Success(success)
         override suspend fun deleteWatchLater(aid: Long) = Outcome.Success(success)
+    }
+
+    @Test fun favoritePlaylistContinuesPastHundredAndAnEmptyMappedPage() = runBlocking {
+        val source = Fake()
+        val requested = mutableListOf<Int>()
+        source.videoPage = { page ->
+            requested += page
+            val items = if (page == 6) emptyList() else (0 until 20).map { video((page * 100 + it).toLong()) }
+            Outcome.Success(items to (page < 8))
+        }
+        val holder = LibraryStateHolder(source)
+        holder.loadFavorites()
+        var result = emptyList<VideoItem>()
+        holder.completeFavoritePlaylist(holder.state.value.favorites.revision) { result = it; true }
+        assertEquals((1..8).toList(), requested)
+        assertEquals(140, result.size)
+        assertEquals("BV800", result[120].bvid)
+    }
+
+    @Test fun favoritePlaylistRetriesFailedPageWithoutLosingOrder() = runBlocking {
+        val source = Fake()
+        var attempts = 0
+        source.videoPage = { page ->
+            if (page == 2 && attempts++ == 0) Outcome.Failure(AppError.Network("offline"))
+            else Outcome.Success(listOf(video(page.toLong())) to (page < 3))
+        }
+        val holder = LibraryStateHolder(source)
+        holder.loadFavorites()
+        var result = emptyList<VideoItem>()
+        holder.completeFavoritePlaylist(holder.state.value.favorites.revision) { result = it; true }
+        assertEquals(listOf("BV1", "BV2", "BV3"), result.map { it.bvid })
+        assertEquals(2, attempts)
     }
 
     @Test fun failedDeletesStayVisibleAcrossAllThreeTabs() = runBlocking {

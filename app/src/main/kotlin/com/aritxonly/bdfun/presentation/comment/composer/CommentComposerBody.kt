@@ -25,6 +25,7 @@ import top.yukonga.miuix.kmp.theme.MiuixTheme
 internal fun CommentComposerBody(
     content: CommentComposerContent, actions: CommentComposerActions,
     material: CommentComposerMaterial, modifier: Modifier, expandedVideoStyle: Boolean, showSyncToDynamic: Boolean,
+    collapsedAction: (@Composable () -> Unit)?,
     field: @Composable (Boolean) -> Unit,
 ) {
     if (expandedVideoStyle) {
@@ -32,8 +33,14 @@ internal fun CommentComposerBody(
             TeakChromeDefaults.RaisedBottomBarExtra else 0.dp
         CommentEditorSheet(
             expanded = content.snapshot.editing, showEmoji = content.snapshot.showEmoji, bottomRaise = raise,
-            modifier = modifier, trigger = { ComposerTrigger("发一条友善的评论", actions::openEditor, material.recipe, material.backdrop) }, field = { field(true) },
-            collapsedAction = {
+            modifier = modifier,
+            trigger = { ComposerTrigger("发一条友善的评论", actions::openEditor, material.recipe, material.backdrop) },
+            field = { field(true) },
+            header = {
+                val query = content.snapshot.inlineMentionQuery
+                InlineCommentMentionArea(query != null, query.orEmpty(), actions::selectMention)
+            },
+            collapsedAction = collapsedAction ?: {
                 com.aritxonly.teak.common.material.TeakGlassIconButton(
                     onClick = actions::toggleEmojiFromBar, size = 46.dp,
                     recipe = material.recipe, backdrop = material.backdrop,

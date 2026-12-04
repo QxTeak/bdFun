@@ -26,6 +26,7 @@ internal fun ActionStat(
     onClick: () -> Unit,
     onLongPress: (() -> Unit)? = null,
 ) {
+    val tapFeedback = com.aritxonly.teak.common.theme.rememberTeakTapFeedback()
     val colors = MiuixTheme.colorScheme
     val state = remember { VideoActionPressStateHolder() }
     VideoActionPressDecay(state, kind)
@@ -40,7 +41,7 @@ internal fun ActionStat(
     )
     VideoActionLongPress(state, onLongPress)
     VideoActionVisual(
-        modifier, label, value, iconRes, onClick, onLongPress != null, state, animatedTint, activity,
+        modifier, label, value, iconRes, { tapFeedback(); onClick() }, onLongPress != null, state, animatedTint, activity,
         blurPress = kind != ActionKind.ThumbUp,
     )
 }

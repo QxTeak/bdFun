@@ -246,7 +246,7 @@ internal class AppContainer(
         return com.aritxonly.bdfun.ui.InlinePlaybackRuntime(controller, controller::bindSurface)
     }
     private val dynamicDetailRepository by lazy {
-        com.aritxonly.bdfun.infra.bili.BiliFeedDetailRepository(api::dynamicDetail, api::userIpLocation, api::likeFeed)
+        com.aritxonly.bdfun.infra.bili.BiliFeedDetailRepository(api)
     }
     fun dynamicDetailStateHolder(initial: com.aritxonly.bdfun.data.FeedItem) =
         com.aritxonly.bdfun.feature.feed.application.FeedDetailStateHolder(dynamicDetailRepository, initial)
@@ -350,7 +350,7 @@ internal class AppContainer(
             com.aritxonly.bdfun.ui.CommentDependencies(
                 com.aritxonly.bdfun.feature.comment.application.CommentStateFactory(
                     commentContentRepository, commentImageRepository, commentLikesStore, ::commentAiBlockConfig),
-                session, commentLikes, commentLikesStore.generationState, { keyword -> searchRepository.users(keyword) }),
+                session, commentLikes, commentLikesStore.generationState, { keyword -> searchRepository.mentionUsers(keyword) }, { keyword -> searchRepository.users(keyword) }),
             danmakuSegmentFeed)
     }
     fun close() { closed = true; homeSlot.close(); dynamicFeedSlots.close(); videoReadCache.close(); settings.close(); presentationScope.cancel() }

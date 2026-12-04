@@ -16,6 +16,31 @@ class CommentComposerStateHolderTest {
         assertTrue(holder.selectImage(reference)); holder.upload(reference)
     }
 
+    @Test fun deletingInlineMentionClosesSuggestionsEvenWhenAnEarlierMentionRemains() {
+        val holder = CommentComposerStateHolder(Images())
+        holder.selectMention("旧用户", 42L)
+        holder.beginInlineMention()
+        holder.setDraft("@旧用户 @新")
+        assertEquals("新", holder.state.value.inlineMentionQuery)
+        holder.setDraft("@旧用户 @")
+        assertEquals("", holder.state.value.inlineMentionQuery)
+        holder.setDraft("@旧用户 ")
+        assertNull(holder.state.value.inlineMentionQuery)
+        assertFalse(holder.state.value.showMentionPicker)
+    }
+
+    @Test fun editBeforeInlineMentionKeepsItsQueryAndCorrectReplacementRange() {
+        val holder = CommentComposerStateHolder(Images())
+        holder.setDraft("先说 ")
+        holder.beginInlineMention()
+        holder.setDraft("先说 @新")
+        holder.setDraft("你好 先说 @新")
+        assertEquals("新", holder.state.value.inlineMentionQuery)
+        holder.selectMention("新用户", 43L, replaceQuery = true)
+        assertEquals("你好 先说 @新用户 ", holder.state.value.draft)
+        assertFalse(holder.state.value.showMentionPicker)
+    }
+
     @Test fun mentionsFollowReplyDraftAndClearAfterSending() = runBlocking {
         val holder = CommentComposerStateHolder(Images())
         holder.bindTarget("a")

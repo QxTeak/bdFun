@@ -23,6 +23,8 @@ class LiveRoomStateHolderTest {
         override suspend fun emoticons(roomId: Long) = Outcome.Success(emptyMap<String, String>())
         override suspend fun danmuInfo(roomId: Long) = Outcome.Success("token" to listOf("wss://fixture"))
         override suspend fun playUrl(roomId: Long, qn: Int): Outcome<String?> { calls += "play:$qn"; return url }
+        override suspend fun superChats(roomId: Long) = Outcome.Success(emptyList<LiveChatMessage>())
+        override suspend fun like(roomId: Long, anchorId: Long, count: Int): Outcome<Unit> { calls += "like:$roomId:$anchorId"; return Outcome.Success(Unit) }
         override suspend fun sendDanmaku(roomId: Long, text: String): Outcome<Unit> {
             calls += "send:$roomId:$text"
             return Outcome.Success(Unit)
@@ -124,6 +126,13 @@ class LiveRoomStateHolderTest {
             assertNull(f.holder.state.value.content.room)
             assertEquals(1, f.playback.releases)
             assertEquals(1, f.connection.disconnects)
+        }
+    }
+    @Test fun likeReportsSelectedRoomAndAnchor() = runBlocking {
+        Fixture(9).use { f ->
+            f.holder.loadRoom()
+            assertEquals("点赞成功", f.holder.likeRoom(3))
+            assertTrue(f.source.calls.contains("like:9:7"))
         }
     }
 }

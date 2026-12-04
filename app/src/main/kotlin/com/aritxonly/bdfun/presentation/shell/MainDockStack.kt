@@ -14,6 +14,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.GraphicsLayerScope
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.Dp
@@ -52,6 +53,18 @@ private val SHADOW_ROOM = DiscShadowRoom
 private fun backFade(progress: Float): Float {
     val t = ((progress - 0.55f) / 0.45f).coerceIn(0f, 1f)
     return t * t * (3f - 2f * t)
+}
+
+internal fun GraphicsLayerScope.applyDockCardStack(progress: Float, slotPx: Float, incoming: Boolean) {
+    val p = progress.coerceIn(0f, 1f)
+    val depth = if (incoming) 1f - p else p
+    translationX = STACK_BACK_LEFT.toPx() * depth
+    translationY = STACK_BACK_TOP.toPx() * depth
+    if (!incoming) translationY += slotPx * 1.4f * p * (1f - p)
+    rotationZ = STACK_BACK_ROTATION * depth
+    scaleX = 1f - (1f - STACK_BACK_SCALE) * depth
+    scaleY = scaleX
+    alpha = if (incoming) p else 1f - backFade(p)
 }
 
 @Composable
@@ -137,14 +150,8 @@ private fun DockFrontCard(
                     } else {
                         // 下滑切换：先跟手下沉一点，再收进后层（缩小、旋转、移到后层偏移位）并淡出；
                         // 后层卡同时升到前层。这样被划走的卡是“跑到后面”，不会在底边直接消失。
-                        val p = state.switch.coerceIn(0f, 1f)
-                        translationX = STACK_BACK_LEFT.toPx() * p + horizontalShift
-                        translationY = slotPx * 1.4f * p * (1f - p) + STACK_BACK_TOP.toPx() * p
-                        rotationZ = STACK_BACK_ROTATION * p
-                        val s = 1f - (1f - STACK_BACK_SCALE) * p
-                        scaleX = s
-                        scaleY = s
-                        alpha = (1f - backFade(p)).coerceIn(0f, 1f)
+                        applyDockCardStack(state.switch, slotPx, incoming = false)
+                        translationX += horizontalShift
                     }
                 },
             contentAlignment = Alignment.Center,
@@ -169,14 +176,7 @@ private fun DockBackCard(
                 .requiredSize(slot + SHADOW_ROOM * 2)
                 .graphicsLayer {
                     // 后层卡从后层偏移位升到前层；同样给阴影留出图层空间。
-                    val p = state.transition.coerceIn(0f, 1f)
-                    val s = STACK_BACK_SCALE + (1f - STACK_BACK_SCALE) * p
-                    scaleX = s
-                    scaleY = s
-                    rotationZ = STACK_BACK_ROTATION * (1f - p)
-                    translationX = STACK_BACK_LEFT.toPx() * (1f - p)
-                    translationY = STACK_BACK_TOP.toPx() * (1f - p)
-                    alpha = p
+                    applyDockCardStack(state.transition, slot.toPx(), incoming = true)
                 },
             contentAlignment = Alignment.Center,
         ) {

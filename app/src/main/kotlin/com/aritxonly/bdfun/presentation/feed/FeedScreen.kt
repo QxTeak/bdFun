@@ -52,6 +52,7 @@ fun FeedScreen(
     /** UP 页一镜到底进度：主壳顶部「全部/视频/番剧」分段要跟同一条时间线淡出。 */
     onUpProgress: (Float) -> Unit = {},
     sessionLoading: Boolean = false,
+    visibleInShell: Boolean = true,
 ) {
     val settings = LocalSettingsBindings.current
     val tabs = remember(settings.dynamicFeedTabs, settings.dynamicFeedTabOrder) {
@@ -83,7 +84,7 @@ fun FeedScreen(
                 onOpenFeed = onOpenFeed,
                 refreshTick = refreshTick,
                 onUpProgress = onUpProgress,
-                active = pager.settledPage == page && !pager.isScrollInProgress,
+                active = visibleInShell && pager.settledPage == page && !pager.isScrollInProgress,
             )
         }
     }

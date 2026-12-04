@@ -54,5 +54,6 @@ private fun androidx.compose.foundation.layout.ColumnScope.CommentThreadPane(
         CommentThreadList(render)
 
         CommentThreadFades(background, headerHeight, transient, callbacks)
+        render.runtime.menu.particle?.let { com.aritxonly.teak.common.motion.TeakParticleBurstLayer(it) }
     }
 }

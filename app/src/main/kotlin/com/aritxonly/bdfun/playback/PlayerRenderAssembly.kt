@@ -1,6 +1,8 @@
 package com.aritxonly.bdfun.ui
 
+import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import com.aritxonly.bdfun.BrandPink
@@ -78,16 +80,35 @@ internal fun rememberPlayerRenderPorts(
             if (visible && !settings.danmakuBlockAdvanced && !ui.fsAudioOnly.value) {
                 SpecialVideoDanmakuOverlay(media.danmaku, playback, ui, page.aid, presentation.fullscreenInfo.currentCid)
                 if (settings.videoInteraction) {
-                    DanmakuCommandOverlay(playback, page.aid, presentation.fullscreenInfo.currentCid,
-                        actions.interaction, presentation.fullscreenInfo.liked,
-                        authorFace = presentation.fullscreenInfo.authorFace,
-                        followed = presentation.fullscreenInfo.followed,
-                        avatar = fullscreenChrome.slots.avatar)
+                    PlayerCommandOverlays(playback, page.aid, presentation, actions.interaction, ui, fullscreenChrome.slots.avatar)
                 }
             }
             DanmakuSelectionActions(playback, presentation.fullscreenInfo.currentCid)
         },
         inlineMore = { PlayerInlineMore(playback, media, presentation, actions, fsActions, ui, cdnSettings) },
+    )
+}
+
+@Composable
+private fun BoxScope.PlayerCommandOverlays(
+    playback: VideoPlaybackPlatform,
+    aid: Long,
+    presentation: VideoPlayerPresentation,
+    interaction: VideoInteractionActions,
+    ui: VideoPlayerUiStateHolder,
+    avatar: @Composable (String, Modifier) -> Unit,
+) {
+    val info = presentation.fullscreenInfo
+    DanmakuCommandOverlay(
+        playback, aid, info.currentCid, interaction, info.liked,
+        authorFace = info.authorFace,
+        followed = info.followed,
+        avatar = avatar,
+        chrome = CommandPlayerChrome(
+            fullscreen = presentation.fullscreen,
+            controlsVisible = ui.controlsVisible.value,
+            modalVisible = ui.fsPanelTransitionVisible.value || ui.fsInputOpen.value,
+        ),
     )
 }
 

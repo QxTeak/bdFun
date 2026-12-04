@@ -54,6 +54,7 @@ internal fun VideoPagesSection(
     cover: @Composable (String, Modifier) -> Unit,
     maxBodyHeight: androidx.compose.ui.unit.Dp,
 ) {
+    val tapFeedback = com.aritxonly.teak.common.theme.rememberTeakTapFeedback()
     var open by remember { mutableStateOf(false) }
     val colors = MiuixTheme.colorScheme
     // 必须自己套一层 Column：调用方把本组件放在 Box 里，Row / Spacer / VideoPageStrip
@@ -64,7 +65,7 @@ internal fun VideoPagesSection(
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .clickable(interactionSource = null, indication = null) { open = true }
+                .clickable(interactionSource = null, indication = null) { tapFeedback(); open = true }
                 .padding(vertical = 4.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
@@ -76,7 +77,7 @@ internal fun VideoPagesSection(
                 modifier = Modifier.weight(1f),
             )
             Text(
-                text = "${detail.pages.size} 个",
+                text = "共${detail.pages.size}P",
                 color = colors.onBackgroundVariant,
                 fontSize = 12.sp,
             )
