@@ -76,7 +76,7 @@ internal fun LiveChromeRender.LiveChromePrimaryControls() {
                         },
                     ) {
                         Icon(
-                            imageVector = MiuixIcons.Refresh,
+                            imageVector = MiuixIcons.Regular.Refresh,
                             contentDescription = "直播重载",
                             tint = Color.White,
                             modifier = Modifier.size(21.dp),

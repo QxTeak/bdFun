@@ -12,6 +12,11 @@ private val AcPink = Color(0xFFFB7299)
 private val AcPinkDeep = Color(0xFFE45C82)
 private val HyperBlue = Color(0xFF3482FF)
 private val HyperBlueDeep = Color(0xFF1D63D8)
+private val LightPageBackground = Color(0xFFF3F3F3)
+private val DarkPageBackground = Color.Black
+
+internal fun appPageBackground(dark: Boolean): Color =
+    if (dark) DarkPageBackground else LightPageBackground
 
 /** 色板不再复制一份全局style；读取本容器的设置，Compose观察同一个来源。 */
 internal class AppThemePalette(private val currentStyle: () -> Int) {
@@ -29,7 +34,7 @@ internal fun hyperLightColors() = miuixLightColorScheme(
     onPrimaryVariant = Color(0xFF5A2735),
     secondaryVariant = BrandPink,
     onSecondaryVariant = Color.White,
-    background = Color(0xFFF3F3F3),
+    background = LightPageBackground,
     onBackground = Color(0xFF191919),
     onBackgroundVariant = Color(0xFF6F6F6F),
     surface = Color(0xFFF3F3F3),
@@ -56,7 +61,7 @@ internal fun hyperDarkColors() = miuixDarkColorScheme(
     onPrimaryVariant = Color(0xFFFFD9E3),
     secondaryVariant = BrandPinkDeep,
     onSecondaryVariant = Color.White,
-    background = Color(0xFF000000),
+    background = DarkPageBackground,
     onBackground = Color(0xFFF2F2F2),
     onBackgroundVariant = Color(0xFFA6A6A6),
     surface = Color(0xFF000000),

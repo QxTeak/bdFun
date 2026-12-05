@@ -7,4 +7,5 @@ data class SpaceInfo(
     val videos: List<VideoItem>,
     val videoCount: Int = 0,
     val isFollowed: Boolean = false,
+    val liveRoomId: Long = 0L,
 )

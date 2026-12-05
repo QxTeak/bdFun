@@ -26,6 +26,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.font.FontWeight
@@ -82,7 +83,7 @@ internal fun VideoPagesSection(
                 fontSize = 12.sp,
             )
             Spacer(Modifier.width(4.dp))
-            AppGlyph(MiuixIcons.ChevronForward, colors.onBackgroundVariant, size = 17.dp)
+            AppGlyph(MiuixIcons.Regular.ChevronForward, colors.onBackgroundVariant, size = 17.dp)
         }
         // 原来的横向分 P 卡片保留；上面的行只负责打开完整列表。
         Spacer(Modifier.height(6.dp))
@@ -176,13 +177,13 @@ internal fun VideoPagesSheet(
 private fun PageScrollButton(icon: Int, onClick: () -> Unit) {
     Box(
         modifier = Modifier
-            // 和合集标题栏的「回顶/回底/定位」同尺寸（24dp 圆 + 14dp 图标）。
+            // 合集和分 P 共用 24dp 按钮。
             .size(24.dp)
             .clip(CircleShape)
             .clickable(interactionSource = null, indication = null, onClick = onClick),
         contentAlignment = Alignment.Center,
     ) {
-        AppGlyph(icon, MiuixTheme.colorScheme.onBackgroundVariant, size = 14.dp)
+        AppGlyph(icon, Color.Black, size = 15.dp)
     }
 }
 

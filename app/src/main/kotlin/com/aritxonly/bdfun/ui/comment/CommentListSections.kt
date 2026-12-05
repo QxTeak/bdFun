@@ -24,10 +24,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.aritxonly.teak.common.icons.AppGlyph
-import top.yukonga.miuix.kmp.icon.MiuixIcons
-import top.yukonga.miuix.kmp.icon.extended.ChevronForward
-import top.yukonga.miuix.kmp.icon.extended.Filter
-import androidx.compose.ui.graphics.graphicsLayer
+import com.aritxonly.teak.common.icons.LucideIcons
 import com.aritxonly.bdfun.data.CommentItem
 import com.aritxonly.teak.common.theme.TeakUiStyle
 import com.kyant.shapes.Capsule
@@ -110,10 +107,11 @@ internal fun CommentSortRow(
 @Composable
 private fun CommentSortControl(text: String, onClick: () -> Unit, repliesCollapsed: Boolean? = null) {
     val haptics = rememberTeakHaptics()
-    val rotation = androidx.compose.animation.core.animateFloatAsState(
-        targetValue = if (repliesCollapsed == true) 90f else -90f,
-        animationSpec = androidx.compose.animation.core.tween(260), label = "replyArrow",
-    )
+    val icon = when (repliesCollapsed) {
+        null -> LucideIcons.Filter
+        false -> LucideIcons.ArchiveArrowDown
+        true -> LucideIcons.ArchiveArrowUp
+    }
     Row(
         modifier = Modifier.clip(Capsule())
             .clickable(interactionSource = null, indication = null, onClick = { haptics.tap(); onClick() })
@@ -121,8 +119,7 @@ private fun CommentSortControl(text: String, onClick: () -> Unit, repliesCollaps
         verticalAlignment = Alignment.CenterVertically,
     ) {
         val tint = MiuixTheme.colorScheme.onBackgroundVariant
-        AppGlyph(if (repliesCollapsed == null) MiuixIcons.Filter else MiuixIcons.ChevronForward,
-            tint, size = 11.dp, modifier = if (repliesCollapsed == null) Modifier else Modifier.graphicsLayer { rotationZ = rotation.value })
+        AppGlyph(icon, tint, size = 11.dp)
         Spacer(Modifier.size(3.dp))
         Text(text = text, color = tint, fontSize = 11.sp)
     }

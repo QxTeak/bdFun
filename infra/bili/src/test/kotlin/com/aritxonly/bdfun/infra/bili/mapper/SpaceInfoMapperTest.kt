@@ -7,6 +7,15 @@ import org.junit.Assert.*
 import org.junit.Test
 
 class SpaceInfoMapperTest {
+    @Test fun liveRoomOnlyExposedWhileBroadcasting() {
+        val p = payloads()
+        val room = p.info.getJSONObject("live_room")
+        assertEquals(0L, map(p).liveRoomId)
+        room.put("liveStatus", 1)
+        assertEquals(418619L, map(p).liveRoomId)
+        room.put("roomid", 0)
+        assertEquals(0L, map(p).liveRoomId)
+    }
     private fun data(label: String): JSONObject = javaClass.classLoader!!
         .getResourceAsStream("json/space-$label-2283296.json")!!.bufferedReader().use {
             val root = JSONObject(it.readText()); assertEquals(0, root.getInt("code")); root.getJSONObject("data")

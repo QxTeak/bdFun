@@ -17,7 +17,6 @@ internal fun CommentRowDislike(disliked: Boolean, onDislike: () -> Unit) {
     Row(
         verticalAlignment = Alignment.CenterVertically,
         modifier = Modifier
-            .offset(y = 1.5.dp)
             .clickable(
                 interactionSource = null,
                 indication = null,
@@ -25,7 +24,8 @@ internal fun CommentRowDislike(disliked: Boolean, onDislike: () -> Unit) {
             ),
     ) {
         AppGlyph(
-            MiuixReactionIcons.dislike(disliked),
+            TeakIcon.dislike(disliked),
+            modifier = Modifier.offset(y = 3.dp),
             tint = tint,
             size = 16.dp,
             contentDescription = if (disliked) "取消点踩" else "点踩",

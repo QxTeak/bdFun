@@ -66,7 +66,7 @@ internal fun LiveTopBar(
             contentAlignment = Alignment.Center,
         ) {
             Icon(
-                imageVector = MiuixIcons.ChevronBackward,
+                imageVector = MiuixIcons.Regular.ChevronBackward,
                 contentDescription = "返回",
                 tint = Color.White,
                 modifier = Modifier.size(TeakChromeDefaults.TopBarIconSize),
@@ -100,7 +100,7 @@ internal fun LiveTopBar(
                 contentAlignment = Alignment.Center,
             ) {
                 Icon(
-                    imageVector = MiuixIcons.More,
+                    imageVector = MiuixIcons.Regular.More,
                     contentDescription = "更多",
                     tint = Color.White,
                     modifier = Modifier.size(TeakChromeDefaults.TopBarIconSize),

@@ -30,6 +30,9 @@ internal fun mapSpaceInfo(
         videos = vlist.mapNotNull(parseVideo),
         videoCount = nav?.optInt("video", 0) ?: vlist.size,
         isFollowed = info.optBoolean("is_followed", false),
+        liveRoomId = info.optJSONObject("live_room")?.let {
+            if (it.optInt("liveStatus") == 1) it.optLong("roomid").coerceAtLeast(0L) else 0L
+        } ?: 0L,
     )
 }
 

@@ -11,7 +11,7 @@ import androidx.compose.ui.unit.dp
 import com.aritxonly.bdfun.core.model.feed.FeedItem
 import com.aritxonly.teak.common.icons.AppGlyph
 import top.yukonga.miuix.kmp.icon.MiuixIcons
-import top.yukonga.miuix.kmp.icon.extended.Forward
+import top.yukonga.miuix.kmp.icon.extended.Share
 import top.yukonga.miuix.kmp.icon.extended.Reply
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 
@@ -29,14 +29,14 @@ internal fun FeedActionsRow(
     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
         FeedAction(
             modifier = Modifier.weight(1f),
-            icon = { AppGlyph(MiuixIcons.Forward, tint, size = iconSize, contentDescription = "转发") },
+            icon = { AppGlyph(MiuixIcons.Medium.Share, tint, size = iconSize, contentDescription = "转发") },
             count = item.forward,
             tint = tint,
             onClick = onRepost,
         )
         FeedAction(
             modifier = Modifier.weight(1f),
-            icon = { AppGlyph(MiuixIcons.Reply, tint, size = iconSize, contentDescription = "评论") },
+            icon = { AppGlyph(MiuixIcons.Regular.Reply, tint, size = iconSize, contentDescription = "评论") },
             count = item.comment,
             tint = tint,
             onClick = onComment,
@@ -44,7 +44,7 @@ internal fun FeedActionsRow(
         FeedAction(
             modifier = Modifier.weight(1f),
             icon = {
-                AppGlyph(MiuixReactionIcons.like(liked), likeTint, size = iconSize,
+                AppGlyph(TeakIcon.like(liked), likeTint, size = iconSize * 0.90f,
                     contentDescription = if (liked) "取消点赞" else "点赞")
             },
             count = item.like,

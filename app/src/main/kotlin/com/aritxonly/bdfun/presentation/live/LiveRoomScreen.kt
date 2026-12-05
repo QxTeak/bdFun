@@ -3,15 +3,22 @@ package com.aritxonly.bdfun.ui
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.EnterTransition
+import androidx.compose.animation.ExitTransition
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.slideOutHorizontally
+import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.slideOutVertically
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalConfiguration
@@ -20,6 +27,7 @@ import androidx.compose.ui.platform.LocalView
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
+import com.aritxonly.bdfun.feature.settings.presentation.LocalSettingsBindings
 import com.aritxonly.teak.common.navigation.TeakMorphMenuHost
 import com.aritxonly.teak.common.navigation.TeakMorphMenuState
 import com.aritxonly.teak.common.chrome.LocalTeakPageScrollState
@@ -87,28 +95,37 @@ internal fun LiveRoomScreen(
 }
 
 @Composable
-internal fun LiveRoomRender.LiveRoomPanels(landscape: Boolean, danmakuFullscreen: Boolean) {
-        if (ui.settingsOpen) {
-            LiveSettingsOverlay(
-                landscape = landscape,
-                qualities = qualities,
-                currentQuality = currentQuality,
-                onSelectQuality = { qn ->
-                    ui.settingsOpen = false
-                    onSelectQuality(qn)
-                },
-                onDismiss = { ui.settingsOpen = false },
-            )
-        }
-
-        if (ui.danmakuSettingsOpen) {
-            LiveDanmakuSettingsOverlay(
-                landscape = landscape,
-                fullscreen = danmakuFullscreen,
-                onDismiss = { ui.danmakuSettingsOpen = false },
-            )
-        }
-
+private fun LiveRoomRender.LiveRoomPanels(landscape: Boolean, danmakuFullscreen: Boolean) {
+    val animationsEnabled = LocalSettingsBindings.current.animationsEnabled
+    val enter = when {
+        !animationsEnabled -> EnterTransition.None
+        landscape -> fadeIn() + slideInHorizontally { it / 4 }
+        else -> fadeIn() + slideInVertically { it / 4 }
+    }
+    val exit = when {
+        !animationsEnabled -> ExitTransition.None
+        landscape -> fadeOut() + slideOutHorizontally { it / 4 }
+        else -> fadeOut() + slideOutVertically { it / 4 }
+    }
+    AnimatedVisibility(visible = ui.settingsOpen, enter = enter, exit = exit) {
+        LiveSettingsOverlay(
+            landscape = landscape,
+            qualities = qualities,
+            currentQuality = currentQuality,
+            onSelectQuality = { qn ->
+                ui.settingsOpen = false
+                onSelectQuality(qn)
+            },
+            onDismiss = { ui.settingsOpen = false },
+        )
+    }
+    AnimatedVisibility(visible = ui.danmakuSettingsOpen, enter = enter, exit = exit) {
+        LiveDanmakuSettingsOverlay(
+            landscape = landscape,
+            fullscreen = danmakuFullscreen,
+            onDismiss = { ui.danmakuSettingsOpen = false },
+        )
+    }
 }
 
 @Composable

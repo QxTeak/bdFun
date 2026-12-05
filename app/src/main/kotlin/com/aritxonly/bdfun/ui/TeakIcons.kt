@@ -8,18 +8,14 @@ import com.aritxonly.bdfun.R
  * 只暴露 drawable 契约，让播放器与输入框继续沿用原尺寸、按压和 tint。
  */
 internal object TeakIcon {
-    val Dislike = R.drawable.act_dislike
+    val Dislike get() = dislike(false)
     val Coin = com.aritxonly.teak.common.icons.LucideIcons.CoinsFilled
     val Star = R.drawable.act_star
     val Share = R.drawable.act_share
 
     val CommentBubble = R.drawable.comment_bubble
-    fun like(liked: Boolean): Int = if (liked) R.drawable.comment_like_filled else R.drawable.comment_like
-    val CommentDislike = R.drawable.comment_dislike
-    val CommentDislikeFilled = R.drawable.comment_dislike_filled
-
-    val MetricPlay = R.drawable.ic_metric_play
-    val MetricDanmaku = R.drawable.ic_metric_danmaku
+    fun like(liked: Boolean): Int = if (liked) com.aritxonly.teak.common.icons.LucideIcons.ThumbsUpFilled else com.aritxonly.teak.common.icons.LucideIcons.ThumbsUp
+    fun dislike(disliked: Boolean): Int = if (disliked) com.aritxonly.teak.common.icons.LucideIcons.ThumbsDownFilled else com.aritxonly.teak.common.icons.LucideIcons.ThumbsDown
 
     val Fullscreen = R.drawable.ic_fullscreen
     val Play = R.drawable.fs_play

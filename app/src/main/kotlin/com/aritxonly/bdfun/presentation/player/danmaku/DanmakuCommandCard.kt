@@ -86,7 +86,7 @@ internal fun DanmakuCommandCard(
                 Box(Modifier.align(Alignment.TopEnd).padding(4.dp).size(24.dp)
                     .clip(CircleShape).background(Color.Black.copy(alpha = 0.6f))
                     .clickable(onClick = onDismiss), contentAlignment = Alignment.Center) {
-                    AppGlyph(MiuixIcons.Close, Color.White, size = 12.dp, contentDescription = "关闭")
+                    AppGlyph(MiuixIcons.Regular.Close, Color.White, size = 12.dp, contentDescription = "关闭")
                 }
             }
             return
@@ -135,10 +135,10 @@ private fun FollowCommandStrip(
             CapsuleIconButton(LucideIcons.CoinsFilled, Color.White, "投币", actions.onCommandCoin)
             CapsuleIconButton(LucideIcons.Star, Color.White, "收藏", actions.onCommandFavorite)
             if (type == 2) {
-                CapsuleIconButton(MiuixIcons.Add, if (interaction.followed) accent else Color.White,
+                CapsuleIconButton(MiuixIcons.Regular.Add, if (interaction.followed) accent else Color.White,
                     if (interaction.followed) "已关注" else "关注", interaction.onFollow)
             }
-            CapsuleIconButton(MiuixIcons.Close, Color.White.copy(alpha = 0.75f), "关闭", onDismiss)
+            CapsuleIconButton(MiuixIcons.Regular.Close, Color.White.copy(alpha = 0.75f), "关闭", onDismiss)
         }
     }
 }
@@ -163,7 +163,7 @@ private fun CommandCardHeader(command: DanmakuCommand, contentColor: Color, onDi
                 .clickable(interactionSource = null, indication = null, onClick = onDismiss),
             contentAlignment = Alignment.Center,
         ) {
-            AppGlyph(MiuixIcons.Close, contentColor.copy(alpha = 0.75f), size = 12.dp, contentDescription = "关闭")
+            AppGlyph(MiuixIcons.Regular.Close, contentColor.copy(alpha = 0.75f), size = 12.dp, contentDescription = "关闭")
         }
     }
 }

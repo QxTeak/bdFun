@@ -78,7 +78,7 @@ internal fun BoxScope.LiveInputBar(
             collapsedAction = {
                 Box(Modifier.size(44.dp).clip(CircleShape).background(Color.Black.copy(alpha = 0.48f))
                     .clickable(onClick = onLike), contentAlignment = Alignment.Center) {
-                    AppGlyph(MiuixReactionIcons.commentLike(false), size = 18.dp,
+                    AppGlyph(TeakIcon.like(false), size = 18.dp,
                         tint = Color.White.copy(alpha = 0.85f), contentDescription = "点赞")
                 }
             },
@@ -103,7 +103,7 @@ internal fun BoxScope.LiveInputBar(
                         if (emoji) keyboard?.hide()
                     })
                     Spacer(Modifier.weight(1f))
-                    ComposerIconButton(kind = ComposerIcon.Send, tint = if (text.isNotBlank()) BrandPink else Color.White.copy(alpha = 0.45f), onClick = ::send)
+                    ComposerPublishButton("发送", text.isNotBlank(), ::send)
                 }
             },
             onPickEmoji = { text += it }, status = {},

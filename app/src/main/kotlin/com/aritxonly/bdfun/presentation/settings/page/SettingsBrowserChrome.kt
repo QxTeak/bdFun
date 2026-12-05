@@ -34,7 +34,7 @@ import top.yukonga.miuix.kmp.theme.MiuixTheme
 internal fun SettingsCategorySearchButton(onSearch: () -> Unit) {
     // 和页面左上角返回键同尺寸的圆形钮；经典样式由 TeakGlassIconButton 自动退化为平面圆底。
     TeakGlassIconButton(onClick = onSearch, size = TeakChromeDefaults.TopBarButtonSize) {
-        Icon(MiuixIcons.Search, "搜索当前分类", tint = MiuixTheme.colorScheme.onSurface, modifier = Modifier.size(TeakChromeDefaults.TopBarIconSize))
+        Icon(MiuixIcons.Regular.Search, "搜索当前分类", tint = MiuixTheme.colorScheme.onSurface, modifier = Modifier.size(TeakChromeDefaults.TopBarIconSize))
     }
 }
 
@@ -53,7 +53,7 @@ internal fun BoxScope.SettingsSearchDock(session: SettingsBrowserSession) {
                     .then(if (!searching) Modifier.clickable(role = Role.Button) { session.browser.search() } else Modifier)
                     .padding(horizontal = 4.dp),
                     horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Icon(MiuixIcons.Search, null, tint = colors.onSurface, modifier = Modifier.size(20.dp))
+                    Icon(MiuixIcons.Regular.Search, null, tint = colors.onSurface, modifier = Modifier.size(20.dp))
                     if (searching) SettingsSearchInput(session)
                     else Text("搜索设置", color = colors.onSurfaceVariantSummary)
                 }
@@ -68,7 +68,7 @@ internal fun BoxScope.SettingsSearchDock(session: SettingsBrowserSession) {
             .then(if (!searching) Modifier.clickable(role = Role.Button) { session.browser.search() } else Modifier)) {
             Row(Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 12.dp),
                 horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
-                Icon(MiuixIcons.Search, null, tint = MiuixTheme.colorScheme.onSurface, modifier = Modifier.size(20.dp))
+                Icon(MiuixIcons.Regular.Search, null, tint = MiuixTheme.colorScheme.onSurface, modifier = Modifier.size(20.dp))
                 if (searching) SettingsSearchInput(session)
                 else Text("搜索设置", color = MiuixTheme.colorScheme.onSurfaceVariantSummary)
             }

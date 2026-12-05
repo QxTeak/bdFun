@@ -2,8 +2,19 @@ package com.aritxonly.teak.common.icons
 
 import com.aritxonly.teak.common.R
 
-/** å›ºå®šçš„å·²å®¡é˜…ç´ æï¼›ç”± tools/icons/generate_lucide.py ç”Ÿæˆï¼Œè°ƒç”¨æ–¹å…±ç”¨åŒä¸€èµ„æºã€‚ */
+/** ¹Ì¶¨µÄÒÑÉóÔÄËØ²Ä£»ÓÉ tools/icons/generate_lucide.py Éú³É£¬µ÷ÓÃ·½¹²ÓÃÍ¬Ò»×ÊÔ´¡£ */
 object LucideIcons {
+    val ArchiveArrowDown = R.drawable.hybrid_archive_arrow_down
+    val ArchiveArrowUp = R.drawable.hybrid_archive_arrow_up
+    val Filter = R.drawable.hybrid_filter
+    val CirclePlay = R.drawable.hybrid_circle_play
+    val SquareText = R.drawable.hybrid_square_text
+    val SquarePlay = R.drawable.hybrid_square_play
+    val AtSign = R.drawable.hybrid_at_sign
+    val ThumbsUp = R.drawable.hybrid_thumbs_up
+    val ThumbsUpFilled = R.drawable.hybrid_thumbs_up_filled
+    val ThumbsDown = R.drawable.hybrid_thumbs_down
+    val ThumbsDownFilled = R.drawable.hybrid_thumbs_down_filled
     val BookHeadphonesFilled = R.drawable.hybrid_book_headphones_filled
     val CoinsFilled = R.drawable.hybrid_coins_filled
     val SendHorizontalFilled = R.drawable.hybrid_send_horizontal_filled
@@ -28,6 +39,7 @@ object LucideIcons {
     val Repeat2 = R.drawable.hybrid_repeat_2
     val Send = R.drawable.hybrid_send
     val Star = R.drawable.hybrid_star
+    val StarFilled = R.drawable.hybrid_star_filled
     val Sun = R.drawable.hybrid_sun
     val Timer = R.drawable.hybrid_timer
     val Users = R.drawable.hybrid_users

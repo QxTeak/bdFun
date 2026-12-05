@@ -2,7 +2,14 @@ package com.aritxonly.bdfun
 
 import com.aritxonly.bdfun.ui.AvatarAccent
 import com.aritxonly.bdfun.ui.rememberImageRequest
+import com.aritxonly.bdfun.ui.LiveBadge
+import com.aritxonly.bdfun.feature.settings.presentation.LocalSettingsBindings
 
+import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -10,7 +17,6 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
@@ -55,11 +61,15 @@ internal fun SpaceProfileAvatar(
 ) {
     val colors = MiuixTheme.colorScheme
     val profile = content.snapshot.profile.space?.profile
+    val liveRoomId = content.snapshot.profile.space?.liveRoomId ?: 0L
     val avatarModel = rememberCachedAvatarModel(content.mid, profile?.face.orEmpty())
     Box(
         modifier = Modifier
             .offset(y = (-38).dp)
             .size(96.dp)
+            .then(if (liveRoomId > 0L) Modifier.clickable(onClickLabel = "进入直播间") {
+                navigateToLiveRoom(actions.context, liveRoomId)
+            } else Modifier)
             // 描边画在外侧，头像缩到 86dp：外径仍是原来的 96dp。
             .drawBehind {
                 drawCircle(
@@ -80,7 +90,20 @@ internal fun SpaceProfileAvatar(
                 .background(Color.White),
         )
         // 头像右侧的浅色弧线 + 小圆点：与「我的」页共用同一份等比点缀。
-        AvatarAccent(outerSize = 96.dp)
+        if (liveRoomId > 0L) {
+            val progress = if (LocalSettingsBindings.current.animationsEnabled) {
+                rememberInfiniteTransition(label = "直播头像").animateFloat(
+                    initialValue = 0f,
+                    targetValue = 1f,
+                    animationSpec = infiniteRepeatable(tween(1650, easing = LinearEasing)),
+                    label = "弧线亮段进度",
+                )
+            } else null
+            AvatarAccent(outerSize = 96.dp, liveProgress = progress)
+            LiveBadge()
+        } else {
+            AvatarAccent(outerSize = 96.dp)
+        }
     }
 }
 

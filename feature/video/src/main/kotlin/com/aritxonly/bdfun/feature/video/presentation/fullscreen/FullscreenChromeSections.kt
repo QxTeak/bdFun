@@ -31,18 +31,20 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.vector.rememberVectorPainter
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.aritxonly.teak.common.icons.AppGlyph
+import com.aritxonly.teak.common.icons.LucideIcons
 import com.kyant.shapes.Capsule
 import top.yukonga.miuix.kmp.icon.MiuixIcons
 import top.yukonga.miuix.kmp.icon.extended.Add
 import top.yukonga.miuix.kmp.icon.extended.Reply
-import top.yukonga.miuix.kmp.icon.extended.Forward
-import top.yukonga.miuix.kmp.icon.glass.StarOutline
+import top.yukonga.miuix.kmp.icon.extended.Share
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 import kotlinx.coroutines.delay
 import androidx.compose.runtime.getValue
@@ -169,19 +171,21 @@ internal fun FullscreenHeaderActions(info: FullscreenPlayerInfo, actions: Fullsc
         Spacer(Modifier.width(12.dp))
         BadgeStatAction(
             accentColor = appearance.accentColor,
-            icon = if (info.liked) appearance.icons.likeFilled else appearance.icons.likeOutline,
+            icon = painterResource(if (info.liked) appearance.icons.likeFilled else appearance.icons.likeOutline),
             count = info.likeCount,
             active = info.liked,
             animatePress = true,
-            yOffset = (-10).dp,
+            glyphScale = 0.92f,
+            glyphYOffset = (-1).dp,
+            yOffset = (-7).dp,
             xOffset = (-7).dp,
-            countYOffset = 11.dp,
+            countYOffset = 8.dp,
             onClick = actions.onLike,
         )
         Spacer(Modifier.width(16.dp))
         BadgeStatAction(
             accentColor = appearance.accentColor,
-            icon = MiuixIcons.Reply,
+            icon = rememberVectorPainter(MiuixIcons.Regular.Reply),
             count = info.replyCount,
             xOffset = (-4).dp,
             countYOffset = 8.dp,
@@ -190,7 +194,7 @@ internal fun FullscreenHeaderActions(info: FullscreenPlayerInfo, actions: Fullsc
         Spacer(Modifier.width(16.dp))
         BadgeStatAction(
             accentColor = appearance.accentColor,
-            icon = MiuixIcons.Glass.StarOutline,
+            icon = painterResource(if (info.favorited) LucideIcons.StarFilled else LucideIcons.Star),
             count = info.favoriteCount,
             active = info.favorited,
             xOffset = 0.dp,
@@ -202,7 +206,7 @@ internal fun FullscreenHeaderActions(info: FullscreenPlayerInfo, actions: Fullsc
         )
         Spacer(Modifier.width(16.dp))
         IconOnlyAction(
-            icon = MiuixIcons.Forward,
+            icon = MiuixIcons.Medium.Share,
             xOffset = 1.dp,
             onClick = actions.onShare,
         )
@@ -292,7 +296,7 @@ fun UpFollowChip(
         )
         Spacer(Modifier.width(7.dp))
         if (!followed) {
-            AppGlyph(MiuixIcons.Add, Color.White, size = 11.dp)
+            AppGlyph(MiuixIcons.Regular.Add, Color.White, size = 11.dp)
             Spacer(Modifier.width(2.dp))
         }
         Text(

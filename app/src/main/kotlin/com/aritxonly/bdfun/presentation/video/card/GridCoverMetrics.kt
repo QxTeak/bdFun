@@ -39,7 +39,7 @@ internal fun androidx.compose.foundation.layout.BoxScope.GridCoverMetrics(video:
                             fontWeight = FontWeight.Normal,
                         )
                         Spacer(Modifier.width(6.dp))
-                        MetricGlyph(play = false)
+                        MetricGlyph(play = false, size = 12.5.dp)
                         Spacer(Modifier.width(3.dp))
                         Text(
                             text = if (reserveMeta && video.danmaku <= 0) "—" else formatCount(video.danmaku),

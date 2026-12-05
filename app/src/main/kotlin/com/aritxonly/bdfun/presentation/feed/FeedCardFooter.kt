@@ -12,7 +12,7 @@ import com.aritxonly.bdfun.core.model.feed.FeedItem
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 
 @Composable
-internal fun FeedCardFooter(item: FeedItem, liked: Boolean, actions: FeedCardActions) {
+internal fun FeedCardFooter(item: FeedItem, presentation: FeedCardPresentation, actions: FeedCardActions) {
     val colors = MiuixTheme.colorScheme
 
     if (item.ipLocation.isNotBlank()) {
@@ -24,6 +24,8 @@ internal fun FeedCardFooter(item: FeedItem, liked: Boolean, actions: FeedCardAct
         )
     }
 
-    Spacer(Modifier.height(6.dp))
-    FeedActionsRow(item, liked, actions.onLike, actions.onComment, actions.onRepost)
+    if (presentation.showActions) {
+        Spacer(Modifier.height(6.dp))
+        FeedActionsRow(item, presentation.liked, actions.onLike, actions.onComment, actions.onRepost)
+    }
 }

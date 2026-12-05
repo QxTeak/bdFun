@@ -24,13 +24,14 @@ import kotlinx.coroutines.withContext
 private const val LIVE_DM_POLL_MS = 100L
 @Composable
 internal fun LiveDanmakuMessages(engine: com.android.purebilibili.danmaku.engine.DanmakuEngine, messages: List<LiveChatMessage>, playing: Boolean,
-    textSizePx: Float, roomEmotes: Map<String, String>, ui: LiveDanmakuUiStateHolder) {
+    textSizePx: Float, strokeWidthPx: Float, roomEmotes: Map<String, String>, ui: LiveDanmakuUiStateHolder) {
     val context = LocalContext.current
     val settings = LocalSettingsBindings.current
     var lastSeenId by ui::lastSeenId
     val latestMessages by rememberUpdatedState(messages)
     val latestPlaying by rememberUpdatedState(playing)
     val latestTextSizePx by rememberUpdatedState(textSizePx)
+    val latestStrokeWidthPx by rememberUpdatedState(strokeWidthPx)
     val latestRoomEmotes by rememberUpdatedState(roomEmotes)
     val scope = rememberCoroutineScope()
     val emoteLoadBudget = remember { Semaphore(4) }
@@ -70,23 +71,18 @@ internal fun LiveDanmakuMessages(engine: com.android.purebilibili.danmaku.engine
                                             text = message.text,
                                             textColor = textColor,
                                             textSizePx = latestTextSizePx,
+                                            strokeWidthPx = latestStrokeWidthPx,
                                             emotes = roomEmotes,
                                             emoteHeights = message.emoteHeights,
                                             extraEmotes = message.emotes,
                                             extraEmote = extraEmote,
                                         )
                                     }
-                                    if (item != null) engine.addImmediate(item)
+                                    engine.addImmediate(item ?: plainLiveDanmaku(message.text, textColor))
                                 }
                             }
                         } else {
-                            engine.addImmediate(
-                                DanmakuItem().apply {
-                                    text = message.text
-                                    layerType = DANMAKU_LAYER_SCROLL
-                                    this.textColor = textColor
-                                },
-                            )
+                            engine.addImmediate(plainLiveDanmaku(message.text, textColor))
                         }
                     }
                 }
@@ -98,4 +94,10 @@ internal fun LiveDanmakuMessages(engine: com.android.purebilibili.danmaku.engine
             delay(LIVE_DM_POLL_MS)
         }
     }
+}
+
+private fun plainLiveDanmaku(text: String, textColor: Int): DanmakuItem = DanmakuItem().apply {
+    this.text = text
+    layerType = DANMAKU_LAYER_SCROLL
+    this.textColor = textColor
 }

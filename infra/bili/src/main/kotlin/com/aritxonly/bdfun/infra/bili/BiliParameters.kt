@@ -62,11 +62,13 @@ internal fun biliAvatar(url: String, size: Int): String {
     return result
 }
 
+private val HtmlTagPattern = Regex("<[^>]+>")
+
 internal fun cleanBiliHtml(text: String): String {
     if (text.isBlank()) return ""
     return runCatching {
         Html.fromHtml(text, Html.FROM_HTML_MODE_LEGACY).toString()
-    }.getOrDefault(text.replace(Regex("<[^>]+>"), ""))
+    }.getOrElse { text.replace(HtmlTagPattern, "") }
 }
 
 /** App 推荐接口只给 aid，不给 bvid；用 AV/BV 官方换算规则在本地转。 */

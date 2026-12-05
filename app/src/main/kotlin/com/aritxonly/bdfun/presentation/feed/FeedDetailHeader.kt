@@ -28,7 +28,7 @@ internal fun LazyListScope.dynamicDetailHeader(snapshot: FeedDetailUiState, acti
                         like = likeCount,
                     ),
                 ),
-                presentation = FeedCardPresentation(liked, expanded = true, animatedOpen = false),
+                presentation = FeedCardPresentation(liked, expanded = true, animatedOpen = false, showActions = false),
                 actions = FeedCardActions(
                     onOpen = {},
                     onOpenVideo = actions::openVideo,

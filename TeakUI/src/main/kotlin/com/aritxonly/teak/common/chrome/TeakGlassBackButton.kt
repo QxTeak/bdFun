@@ -90,7 +90,7 @@ fun TeakGlassBackButton(
         }
         // 统一使用 Miuix 的 ChevronBackward 图标，替代原来手画的折线。
         Icon(
-            imageVector = MiuixIcons.ChevronBackward,
+            imageVector = MiuixIcons.Regular.ChevronBackward,
             contentDescription = "返回",
             tint = glyph,
             modifier = Modifier

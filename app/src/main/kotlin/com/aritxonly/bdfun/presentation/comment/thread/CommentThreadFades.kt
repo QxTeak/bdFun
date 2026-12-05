@@ -74,7 +74,7 @@ internal fun androidx.compose.foundation.layout.BoxScope.CommentThreadFades(
             contentAlignment = Alignment.Center,
         ) {
             Icon(
-                imageVector = MiuixIcons.Close,
+                imageVector = MiuixIcons.Regular.Close,
                 contentDescription = "关闭",
                 tint = colors.onBackgroundVariant,
                 modifier = Modifier.size(22.dp),

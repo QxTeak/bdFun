@@ -2,7 +2,6 @@ package com.aritxonly.bdfun
 
 import com.aritxonly.bdfun.navigation.readRouteIntent
 import com.aritxonly.bdfun.navigation.finishForMissingRoute
-import android.content.res.Configuration
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import com.aritxonly.bdfun.input.setContent
@@ -18,14 +17,7 @@ import com.aritxonly.bdfun.ui.syncSystemBarIcons
 class FeedDetailActivity : OneTakeExitActivity() {
     /** 状态栏背景是页面本身（浅色/深色），图标明暗必须跟着实际页面底色走。 */
     private fun syncStatusBarIcons() {
-        val systemDark = (resources.configuration.uiMode and
-            Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES
-        val appDark = when (AppGraph.settings.darkMode) {
-            1 -> false
-            2 -> true
-            else -> systemDark
-        }
-        syncSystemBarIcons(appDark)
+        syncSystemBarIcons(usesDarkPageTheme())
     }
 
     override fun onResume() {
@@ -44,7 +36,6 @@ class FeedDetailActivity : OneTakeExitActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        AppGraph.ensure(applicationContext)
         // 动态详情是沉浸式渐变页：状态栏透明，让页面背景透上去。
         // 必须自己接管，否则 One UI 等系统会按主题默认值画成白条。
         enableEdgeToEdge(

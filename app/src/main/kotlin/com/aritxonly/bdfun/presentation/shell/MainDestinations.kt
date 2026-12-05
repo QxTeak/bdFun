@@ -18,9 +18,9 @@ internal data class Destination(
 internal fun rememberMainDestinations(): List<Destination> {
     return remember {
         listOf(
-            Destination("home", "首页", MiuixIcons.Home),
-            Destination("dynamics", "动态", MiuixIcons.Album),
-            Destination("mine", "我的", MiuixIcons.ContactsCircle),
+            Destination("home", "首页", MiuixIcons.Regular.Home),
+            Destination("dynamics", "动态", MiuixIcons.Regular.Album),
+            Destination("mine", "我的", MiuixIcons.Regular.ContactsCircle),
         )
     }
 }

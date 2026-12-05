@@ -6,7 +6,6 @@ import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.platform.LocalContext
-import com.aritxonly.teak.common.navigation.animateReactionRelease
 import kotlinx.coroutines.delay
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
@@ -28,10 +27,6 @@ internal fun VideoActionPressDecay(state: VideoActionPressStateHolder, kind: Act
         } else {
             // 首帧 press 本来就是 0，别把它“回弹”成 1 再落回去
             if (state.press <= 0.01f) return@LaunchedEffect
-            if (kind == ActionKind.ThumbUp) {
-                animateReactionRelease(state.press) { state.press = it }
-                return@LaunchedEffect
-            }
             val startNanos = System.nanoTime()
             while (true) {
                 val t = ((System.nanoTime() - startNanos) / 1_000_000f / pressDecayMs)

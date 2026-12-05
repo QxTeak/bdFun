@@ -24,7 +24,7 @@ internal fun rememberFullscreenChromeAssembly(): FullscreenChromeAssembly {
     val deviceStatusFlow = remember(deviceStatusSource) { deviceStatusSource.observe() }
     val icons = remember {
         FullscreenIconAssets(TeakIcon.PlayerPlay, TeakIcon.PlayerNext, TeakIcon.PlayerDanmakuOn,
-            TeakIcon.PlayerDanmakuOff, TeakIcon.PlayerDanmakuSettings, MiuixReactionIcons.like(false), MiuixReactionIcons.like(true))
+            TeakIcon.PlayerDanmakuOff, TeakIcon.PlayerDanmakuSettings, TeakIcon.like(false), TeakIcon.like(true))
     }
     val slots = remember {
         FullscreenChromeSlots(

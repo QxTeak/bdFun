@@ -7,7 +7,8 @@ import xml.etree.ElementTree as ET
 ROOT = Path(__file__).resolve().parents[2]
 ANDROID = 'http://schemas.android.com/apk/res/android'
 ET.register_namespace('android', ANDROID)
-STROKE = 1.8
+# 项目线重 350 按 Lucide 的 2 单位常规描边等比换算。
+STROKE = 1.75
 
 
 def shape_path(node):
@@ -47,6 +48,12 @@ def drawable(icon):
             'pivotX': 12, 'pivotY': 12, 'scaleX': .92, 'scaleY': .92,
         }.items()})
 
+    if icon.get('fillClosedPaths') and (cutout := icon.get('filledCutout')):
+        # 袖口使用反向闭合轮廓裁成透明缝，换主题色后仍然可见。
+        parent = ET.SubElement(parent, 'group')
+        viewport = f"M0,0 H{icon['width']} V{icon['height']} H0 Z"
+        ET.SubElement(parent, 'clip-path', {f'{{{ANDROID}}}pathData': f'{viewport} {cutout}'})
+
     def visit(node, inherited):
         attrs = inherited | node.attrib
         if 'transform' in attrs:
@@ -56,12 +63,16 @@ def drawable(icon):
                 visit(child, attrs)
             return
         props = {'pathData': shape_path(node)}
-        if attrs.get('fill', 'currentColor') != 'none':
+        filled_selection = icon.get('fillClosedPaths') and node.tag == 'path' and node.get('d', '').rstrip().lower().endswith('z')
+        if filled_selection or attrs.get('fill', 'currentColor') != 'none':
             props['fillColor'] = '#FF000000'
         if attrs.get('stroke', 'none') != 'none':
-            props.update(strokeColor='#FF000000', strokeWidth=str(STROKE),
+            props.update(strokeColor='#FF000000', strokeWidth=str(icon.get('strokeWidth', STROKE)),
                          strokeLineCap=attrs.get('stroke-linecap', 'butt'),
                          strokeLineJoin=attrs.get('stroke-linejoin', 'miter'))
+        elif 'fillColor' in props and icon.get('expandFillStroke'):
+            props.update(strokeColor='#FF000000', strokeWidth=str(icon['expandFillStroke']),
+                         strokeLineJoin='round')
         props['fillType'] = 'evenOdd' if attrs.get('fill-rule') == 'evenodd' else 'nonZero'
         ET.SubElement(parent, 'path', {f'{{{ANDROID}}}{k}': v for k, v in props.items()})
     visit(ET.fromstring('<svg>' + icon['body'] + '</svg>'), {})
@@ -69,12 +80,20 @@ def drawable(icon):
     return '<?xml version="1.0" encoding="utf-8"?>\n' + ET.tostring(root, encoding='unicode') + '\n'
 
 
-def generate():
+def selected_drawables():
     icons = json.loads((ROOT / 'tools/icons/lucide-selected.json').read_text())['icons']
+    for icon in icons:
+        yield icon
+        if icon.get('filledVariant'):
+            # 选中和未选中沿用同一条轮廓和视口，状态切换时外形不抖动。
+            yield dict(icon, name=icon['name'] + '-filled', fillClosedPaths=True)
+
+
+def generate():
     output = ROOT / 'TeakUI/src/main/res/drawable'
     output.mkdir(parents=True, exist_ok=True)
     props = []
-    for icon in icons:
+    for icon in selected_drawables():
         name = 'hybrid_' + icon['name'].replace('-', '_')
         (output / (name + '.xml')).write_text(drawable(icon))
         prop = ''.join(p.capitalize() for p in icon['name'].split('-'))

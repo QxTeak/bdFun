@@ -20,6 +20,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -53,14 +55,22 @@ internal fun LiveChatList(
         return
     }
     val listState = rememberLazyListState()
+    var followingLatest by remember { mutableStateOf(true) }
     // 直播间唯一可滚动的就是聊天列表：把它登记给页面壳，状态栏点击才有回顶目标。
     BindTeakPageScrollState(listState)
-    LaunchedEffect(messages.size) {
+    LaunchedEffect(listState) {
+        var wasScrolling = false
+        snapshotFlow { listState.isScrollInProgress }.collect { scrolling ->
+            if (wasScrolling && !scrolling) {
+                followingLatest = !listState.canScrollForward
+            }
+            wasScrolling = scrolling
+        }
+    }
+    LaunchedEffect(messages.lastOrNull()?.id, followingLatest) {
         if (messages.isEmpty()) return@LaunchedEffect
-        // 刷屏时每条消息都 animate 一次会被不停取消重来；直接跳到底，且用户往上翻时不打扰。
-        val lastVisible = listState.layoutInfo.visibleItemsInfo.lastOrNull()?.index ?: -1
-        if (lastVisible < 0 || lastVisible >= messages.lastIndex - 2) {
-            listState.scrollToItem(messages.lastIndex)
+        if (followingLatest && !listState.isScrollInProgress) {
+            listState.requestScrollToItem(messages.lastIndex)
         }
     }
     LazyColumn(

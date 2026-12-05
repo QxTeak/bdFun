@@ -46,5 +46,5 @@ internal fun DanmakuPanelReset(runtime: DanmakuPanelRuntime) {
 
 @Composable
 internal fun ResetGlyph() {
-    AppGlyph(MiuixIcons.Reset, DmSecondary, size = 13.dp)
+    AppGlyph(MiuixIcons.Regular.Reset, DmSecondary, size = 13.dp)
 }

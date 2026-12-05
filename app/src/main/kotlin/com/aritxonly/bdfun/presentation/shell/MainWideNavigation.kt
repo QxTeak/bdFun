@@ -59,7 +59,7 @@ internal fun androidx.compose.foundation.layout.BoxScope.MainWideNavigation(
                 size = TeakFloatingTabBarDefaults.CurrentHeight,
                 modifier = Modifier.graphicsLayer { alpha = searchAlpha },
             ) {
-                androidx.compose.material3.Icon(MiuixIcons.Search, contentDescription = "搜索",
+                androidx.compose.material3.Icon(MiuixIcons.Regular.Search, contentDescription = "搜索",
                     tint = MaterialTheme.colorScheme.onSurface,
                     modifier = Modifier.size(TeakFloatingTabBarDefaults.DetachedIconSize))
             }

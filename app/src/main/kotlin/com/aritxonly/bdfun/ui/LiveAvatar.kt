@@ -124,7 +124,7 @@ internal fun LiveAvatar(
 
 /** 头像底部的「直播中」胶囊：白边是往外加的一圈，不是往胶囊里描边。 */
 @Composable
-private fun androidx.compose.foundation.layout.BoxScope.LiveBadge() {
+internal fun androidx.compose.foundation.layout.BoxScope.LiveBadge() {
     val colors = MiuixTheme.colorScheme
     Box(
         modifier = Modifier

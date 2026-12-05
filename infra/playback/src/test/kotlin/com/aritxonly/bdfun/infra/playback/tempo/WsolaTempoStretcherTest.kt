@@ -125,13 +125,21 @@ class WsolaTempoStretcherTest {
 
     @Test
     fun chunkSizeDoesNotChangeOutput() {
-        val input = sine(20_000, 523.25, channels = 2)
-        val single = render(input, speed = 1.5f, channels = 2, chunkFrames = 20_000)
-        val splitted = render(input, speed = 1.5f, channels = 2, chunkFrames = 333)
-        assertEquals(single.size, splitted.size)
-        var maxDiff = 0f
-        for (index in single.indices) maxDiff = maxOf(maxDiff, abs(single[index] - splitted[index]))
-        assertEquals(0f, maxDiff, 1e-5f)
+        val frames = 20_000
+        val input = sine(frames, 523.25, channels = 2)
+        for (speed in listOf(0.5f, 1.5f, 2f, 3f)) {
+            val single = render(input, speed, channels = 2, chunkFrames = frames)
+            val split = render(input, speed, channels = 2, chunkFrames = 333)
+            assertEquals(frames / speed.toDouble(), single.size / 2.0, 0.5)
+            assertTrue("speed=$speed", single.contentEquals(split))
+        }
+    }
+
+    @Test
+    fun constantSignalDoesNotDropToZeroAtDecoderBoundaries() {
+        val output = render(FloatArray(12000) { 0.5f }, speed = 2f, chunkFrames = 1764)
+        assertEquals(6000, output.size)
+        output.forEach { assertEquals(0.5f, it, 1e-6f) }
     }
 
     @Test

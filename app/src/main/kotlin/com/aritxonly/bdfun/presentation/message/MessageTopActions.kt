@@ -24,7 +24,7 @@ fun MessageTopActions(showContacts: Boolean = false) {
         TeakTopGlassButton(
             onClick = { navigate(Route.MessageTools("contacts")) },
             modifier = Modifier.semantics { contentDescription = "联系人" },
-        ) { AppGlyph(MiuixIcons.ContactsBook, teakGlassGlyphColor(), size = TeakChromeDefaults.TopBarIconSize) }
+        ) { AppGlyph(MiuixIcons.Regular.ContactsBook, teakGlassGlyphColor(), size = TeakChromeDefaults.TopBarIconSize) }
     }
     TeakTopGlassButton(onClick = { MessagePageBus.requestReadAll() },
         modifier = Modifier.semantics { contentDescription = "全部已读" }) { MarkReadGlyph() }

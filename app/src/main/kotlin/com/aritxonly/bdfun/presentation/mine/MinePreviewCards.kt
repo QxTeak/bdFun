@@ -99,36 +99,6 @@ private fun MinePreviewBody(kind: MinePreviewKind, section: MinePreviewSection, 
 }
 
 @Composable
-private fun MinePreviewSkeleton(kind: MinePreviewKind, videoWidth: Dp, folderRow: Dp) {
-    val fill = MiuixTheme.colorScheme.surfaceContainerHigh
-    if (kind == MinePreviewKind.Favorites) {
-        Column(Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(14.dp)) {
-            repeat(MineFolderPreviewLimit) {
-                Row(Modifier.fillMaxWidth().height(folderRow), verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                    Box(Modifier.size(88.dp, 55.dp).clip(RoundedCornerShape(12.dp)).background(fill))
-                    Box(Modifier.fillMaxWidth(0.55f).height(14.dp).clip(RoundedCornerShape(4.dp)).background(fill))
-                }
-            }
-        }
-    } else {
-        val density = LocalDensity.current
-        LazyRow(Modifier.fillMaxSize(), horizontalArrangement = Arrangement.spacedBy(12.dp), userScrollEnabled = false) {
-            items(MineVideoPreviewLimit) {
-                Column(Modifier.width(videoWidth), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                    Box(Modifier.fillMaxWidth().aspectRatio(16f / 9f).clip(RoundedCornerShape(12.dp)).background(fill))
-                    Box(Modifier.fillMaxWidth().height(with(density) { 18.sp.toDp() * 2 })) {
-                        Box(Modifier.fillMaxWidth(0.85f).height(12.dp).clip(RoundedCornerShape(4.dp)).background(fill))
-                    }
-                    Box(Modifier.fillMaxWidth(0.5f).height(with(density) { 16.sp.toDp() })
-                        .clip(RoundedCornerShape(4.dp)).background(fill))
-                }
-            }
-        }
-    }
-}
-
-@Composable
 private fun MineFolderPreviews(section: MinePreviewSection, openAll: () -> Unit) {
     if (section.folders.isEmpty()) MinePreviewMessage("还没有收藏夹")
     section.folders.forEach { folder ->

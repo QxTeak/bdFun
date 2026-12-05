@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.painterResource
 
 @Composable
 internal fun VideoMetadataInteractions(interaction: com.aritxonly.bdfun.feature.video.application.VideoInteractionState, actions: VideoMetadataActions, appearance: VideoMetadataAppearance, slots: VideoMetadataSlots) {
@@ -25,7 +26,7 @@ internal fun VideoMetadataInteractions(interaction: com.aritxonly.bdfun.feature.
             label = "点赞",
             value = likedCount,
             kind = ActionKind.ThumbUp,
-            iconRes = appearance.icons.like,
+            icon = painterResource(appearance.icons.like),
             accentColor = appearance.accentColor,
             activity = slots.activity,
             active = liked,
@@ -37,7 +38,7 @@ internal fun VideoMetadataInteractions(interaction: com.aritxonly.bdfun.feature.
             label = "不喜欢",
             value = 0,
             kind = ActionKind.ThumbDown,
-            iconRes = appearance.icons.dislike,
+            icon = painterResource(appearance.icons.dislike),
             accentColor = appearance.accentColor,
             activity = slots.activity,
             active = disliked,
@@ -48,7 +49,7 @@ internal fun VideoMetadataInteractions(interaction: com.aritxonly.bdfun.feature.
             label = "投币",
             value = coinCount,
             kind = ActionKind.Coin,
-            iconRes = appearance.icons.coin,
+            icon = painterResource(appearance.icons.coin),
             accentColor = appearance.accentColor,
             activity = slots.activity,
             active = coined,
@@ -59,7 +60,7 @@ internal fun VideoMetadataInteractions(interaction: com.aritxonly.bdfun.feature.
             label = "收藏",
             value = favoriteCount,
             kind = ActionKind.Star,
-            iconRes = appearance.icons.favorite,
+            icon = painterResource(appearance.icons.favorite),
             accentColor = appearance.accentColor,
             activity = slots.activity,
             active = favorited,
@@ -70,7 +71,7 @@ internal fun VideoMetadataInteractions(interaction: com.aritxonly.bdfun.feature.
             label = "分享",
             value = shareCount,
             kind = ActionKind.Share,
-            iconRes = appearance.icons.share,
+            icon = painterResource(appearance.icons.share),
             accentColor = appearance.accentColor,
             activity = slots.activity,
             active = false,

@@ -251,7 +251,7 @@ private fun PhotoViewerRotateButton(onClick: () -> Unit) {
         contentAlignment = Alignment.Center,
     ) {
         Icon(
-            imageVector = MiuixIcons.RotateLeft,
+            imageVector = MiuixIcons.Regular.RotateLeft,
             contentDescription = "旋转图片",
             tint = Color.White,
             modifier = Modifier.size(TeakChromeDefaults.TopBarIconSize),
@@ -275,7 +275,7 @@ private fun PhotoViewerTopBar(onDismiss: () -> Unit) {
             contentAlignment = Alignment.Center,
         ) {
             Icon(
-                imageVector = MiuixIcons.Close,
+                imageVector = MiuixIcons.Regular.Close,
                 contentDescription = "关闭",
                 tint = Color.White,
                 modifier = Modifier.size(TeakChromeDefaults.TopBarIconSize),

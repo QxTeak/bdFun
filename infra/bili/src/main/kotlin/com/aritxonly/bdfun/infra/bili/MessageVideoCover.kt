@@ -2,16 +2,17 @@ package com.aritxonly.bdfun.infra.bili
 
 import com.aritxonly.bdfun.core.model.message.MessageItem
 
+private val videoUriPattern = Regex("(?:bilibili://video/|bilibili\\.com/video/)")
+private val videoBvidPattern = Regex("BV[0-9A-Za-z]{10}")
+
 /** 只有明确的视频来源才补封面：动态评论（businessId=17）之类不猜。 */
-private fun messagePointsAtVideo(item: MessageItem): Boolean {
-    val videoUri = Regex("(?:bilibili://video/|bilibili\\.com/video/)").containsMatchIn(item.nativeUri)
-    return item.bvid.isNotBlank() || videoUri ||
-        item.businessId == 1 || item.videoSubject || item.aid > 0 && videoUri
-}
+private fun messagePointsAtVideo(item: MessageItem): Boolean =
+    item.bvid.isNotBlank() || item.businessId == 1 || item.videoSubject ||
+        videoUriPattern.containsMatchIn(item.nativeUri)
 
 /** 消息里明确带出来的 BV：native_uri 或 detail.bvid。 */
 internal fun messageVideoExplicitBvid(item: MessageItem): String =
-    Regex("BV[0-9A-Za-z]{10}").find(item.nativeUri)?.value.orEmpty().ifBlank { item.bvid }
+    videoBvidPattern.find(item.nativeUri)?.value.orEmpty().ifBlank { item.bvid }
 
 /** 消息只给 aid 时，用 view?aid= 让服务器换 BV（64 位新 av 号不能本地换算）。 */
 internal fun messageVideoCoverAid(item: MessageItem): Long =

@@ -16,7 +16,7 @@ import top.yukonga.miuix.kmp.icon.extended.Search
 internal fun MainBottomSearchButton(alpha: Float, onClick: () -> Unit) {
     TeakGlassIconButton(onClick = onClick, size = TeakFloatingTabBarDefaults.CurrentHeight,
         modifier = Modifier.graphicsLayer { this.alpha = alpha }) {
-        Icon(MiuixIcons.Search, contentDescription = "搜索", tint = MaterialTheme.colorScheme.onSurface,
+        Icon(MiuixIcons.Regular.Search, contentDescription = "搜索", tint = MaterialTheme.colorScheme.onSurface,
             modifier = Modifier.size(TeakFloatingTabBarDefaults.DetachedIconSize))
     }
 }

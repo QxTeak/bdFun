@@ -1,10 +1,11 @@
 package com.aritxonly.bdfun.ui
 
 import com.aritxonly.bdfun.core.common.formatCount
-import com.aritxonly.teak.common.icons.ResourceGlyph
+import com.aritxonly.teak.common.icons.rememberAntialiasedIconPainter
 import com.aritxonly.teak.common.navigation.reactionPressVisual
 
 import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -19,8 +20,11 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.ColorFilter
+import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
@@ -57,9 +61,9 @@ internal fun Modifier.videoActionPressInput(
 
 @Composable
 internal fun VideoActionVisual(
-    modifier: Modifier, label: String, value: Long, iconRes: Int,
+    modifier: Modifier, label: String, value: Long, icon: Painter,
     onClick: () -> Unit, hasLongPress: Boolean, state: VideoActionPressStateHolder, animatedTint: Color, activity: android.app.Activity?,
-    blurPress: Boolean,
+    iconSize: Dp,
 ) {
     Column(
         modifier = modifier
@@ -83,13 +87,14 @@ internal fun VideoActionVisual(
             Box(
                 modifier = Modifier
                     .size(30.dp)
-                    .reactionPressVisual(blur = blurPress) { state.press },
+                    .reactionPressVisual(blur = true) { state.press },
                 contentAlignment = Alignment.Center,
             ) {
-                ResourceGlyph(
-                    res = iconRes,
-                    tint = animatedTint,
-                    size = 27.dp,
+                Image(
+                    painter = rememberAntialiasedIconPainter(icon),
+                    contentDescription = null,
+                    colorFilter = ColorFilter.tint(animatedTint),
+                    modifier = Modifier.size(iconSize),
                 )
             }
         }

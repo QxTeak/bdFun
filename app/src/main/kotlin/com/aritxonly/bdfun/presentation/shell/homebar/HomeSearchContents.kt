@@ -35,7 +35,7 @@ internal fun androidx.compose.foundation.layout.BoxScope.HomeSearchContents(sear
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Icon(
-            imageVector = MiuixIcons.Search,
+            imageVector = MiuixIcons.Regular.Search,
             contentDescription = "搜索",
             tint = MiuixTheme.colorScheme.onBackgroundVariant,
             modifier = Modifier.size(16.dp),

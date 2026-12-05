@@ -14,24 +14,24 @@ import top.yukonga.miuix.kmp.icon.extended.ChevronBackward
 
 @Composable
 fun BackChevron(tint: Color = Color.White) {
-    AppGlyph(MiuixIcons.ChevronBackward, tint, size = 23.5.dp)
+    AppGlyph(MiuixIcons.Regular.ChevronBackward, tint, size = 23.5.dp)
 }
 
 @Composable
 internal fun MoreGlyph(tint: Color = Color.White) {
-    AppGlyph(MiuixIcons.More, tint, size = 20.dp)
+    AppGlyph(MiuixIcons.Regular.More, tint, size = 20.dp)
 }
 
 @Composable
 internal fun CloseGlyph(tint: Color = Color.White.copy(alpha = 0.7f)) {
-    AppGlyph(MiuixIcons.Close, tint, size = 18.dp)
+    AppGlyph(MiuixIcons.Regular.Close, tint, size = 18.dp)
 }
 
 /** 选中勾直接用 Miuix 的图标（Medium 字重和系统列表选中态一致），不再自绘。 */
 @Composable
 internal fun CheckGlyph(tint: Color = Color.White) {
     androidx.compose.material3.Icon(
-        painter = androidx.compose.ui.graphics.vector.rememberVectorPainter(MiuixIcons.Medium.Ok),
+        painter = androidx.compose.ui.graphics.vector.rememberVectorPainter(MiuixIcons.Regular.Ok),
         contentDescription = null,
         modifier = Modifier.size(16.dp),
         tint = tint,

@@ -7,6 +7,39 @@ import org.junit.Assert.*
 import org.junit.Test
 
 class CommentComposerStateHolderTest {
+    @Test fun pickedMentionIsAtomicAndSavedPerTarget() {
+        val holder = CommentComposerStateHolder(Images())
+        holder.selectMention("用户", 42)
+        assertEquals(CommentDraftMention(0, 3, "用户", 42), holder.state.value.mentionTokens.single())
+        holder.bindTarget("other")
+        holder.setDraft("@用户")
+        assertTrue(holder.state.value.mentions.isEmpty())
+        holder.bindTarget("root")
+        assertEquals(mapOf("用户" to 42L), holder.state.value.mentions)
+        assertEquals(0, holder.setDraft("@用户", previousSelectionStart = 4, cursor = 3))
+        assertEquals("", holder.state.value.draft)
+        assertTrue(holder.state.value.mentionTokens.isEmpty())
+    }
+
+    @Test fun deletingInsideMentionRemovesWholeTokenAndPreservesSurroundingText() {
+        val holder = CommentComposerStateHolder(Images())
+        holder.setDraft("前 ")
+        holder.selectMention("用户", 42)
+        holder.setDraft("前 @用户 后")
+        assertEquals(2, holder.setDraft("前 @户 后", previousSelectionStart = 4, cursor = 3))
+        assertEquals("前  后", holder.state.value.draft)
+        assertTrue(holder.state.value.mentions.isEmpty())
+    }
+
+    @Test fun replacingPartOfMentionInsertsReplacementAndKeepsNextMention() {
+        val holder = CommentComposerStateHolder(Images())
+        holder.selectMention("用户", 42)
+        holder.selectMention("朋友", 43)
+        assertEquals(1, holder.setDraft("@新户 @朋友 ", previousSelectionStart = 1, cursor = 2))
+        assertEquals("新 @朋友 ", holder.state.value.draft)
+        assertEquals(CommentDraftMention(2, 5, "朋友", 43), holder.state.value.mentionTokens.single())
+    }
+
     private class Images : CommentImageRepository {
         val calls = mutableListOf<String>()
         var action: suspend (String) -> Outcome<String?> = { Outcome.Success("pictures:$it") }

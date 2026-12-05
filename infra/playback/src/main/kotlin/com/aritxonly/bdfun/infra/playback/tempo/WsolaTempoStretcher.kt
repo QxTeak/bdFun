@@ -18,7 +18,7 @@ import kotlin.math.sqrt
  * 这里按 mpv / ffmpeg 那一类实现来做，但全程 float、状态可改速不重建：
  * - 每个输出 grain 只在开头与上一段尾巴做互相关对齐，再按互补权重交叉淡化；
  * - 输入位置用 Double 累计，长时间播放不会因为逐次取整产生音画漂移；
- * - 输出帧数严格等于 输入帧数 / speed（保留 double 精度）。
+ * - 流结束时按剩余输入时长和当前倍速补齐最后一个 hop。
  *
  * 纯 Kotlin、无 Android 依赖，纯 JVM 单测可直接跑。
  */
@@ -92,10 +92,16 @@ internal class WsolaTempoStretcher(
         while (true) {
             val start = floor(readFrame).toLong()
             if (start >= totalFrames) break
-            if (!endOfStream && start + frameFrames > totalFrames) break
-            val remaining = (totalFrames - start).toInt()
-            emitGrain(start, out, if (endOfStream) min(hopFrames, remaining) else hopFrames)
-            readFrame += hopFrames.toDouble() * speed
+            val nextReadFrame = readFrame + hopFrames.toDouble() * speed
+            // 完整搜索窗到齐后才比对，避免解码块边缘的零填充参与匹配或混入音频。
+            val lookAhead = frameFrames + if (tailValid) searchFrames else 0
+            if (!endOfStream && (start + lookAhead > totalFrames || nextReadFrame > totalFrames)) break
+            val framesToEmit = if (endOfStream) {
+                ((totalFrames - readFrame) / speed).roundToInt().coerceIn(0, hopFrames)
+            } else hopFrames
+            if (framesToEmit == 0) break
+            emitGrain(start, out, framesToEmit)
+            readFrame = nextReadFrame
             trimConsumed()
         }
     }
@@ -127,8 +133,10 @@ internal class WsolaTempoStretcher(
     }
 
     private fun emitGrain(start: Long, out: FloatAccumulator, frames: Int) {
-        val maxBack = if (tailValid) min(searchFrames.toLong(), start).toInt() else 0
-        val bestOffset = findBestOffset(start, maxBack)
+        val minOffset = -min(searchFrames.toLong(), start - baseFrame).toInt()
+        val maxOffset = (totalFrames - start - max(frames, overlapFrames))
+            .coerceIn(minOffset.toLong(), searchFrames.toLong()).toInt()
+        val bestOffset = if (tailValid) findBestOffset(start, minOffset, maxOffset) else 0
         val candidate = start + bestOffset
 
         val at = out.begin(frames * channels)
@@ -160,19 +168,19 @@ internal class WsolaTempoStretcher(
     }
 
     /**
-     * 在 [-maxBack, searchFrames] 内找与 [tail] 最相似的候选起点。
+     * 在已到达的样本中找与 [tail] 最相似的候选起点。
      *
      * 先粗搜再细搜，最后对 0 偏移做一次「足够好就不动」的判定：
      * 周期性内容（音乐、长音）如果每次都换偏移，听感会颤。
      */
-    private fun findBestOffset(start: Long, maxBack: Int): Int {
-        val minOffset = -maxBack
-        val maxOffset = searchFrames
-        if (tailEnergy() < SILENCE_ENERGY) return 0
+    private fun findBestOffset(start: Long, minOffset: Int, maxOffset: Int): Int {
+        val nominalOffset = 0.coerceIn(minOffset, maxOffset)
+        if (tailEnergy() < SILENCE_ENERGY) return nominalOffset
 
         val coarseStep = max(1, searchFrames / 16)
-        var bestOffset = 0
-        var bestScore = score(start, 0)
+        var bestOffset = nominalOffset
+        val nominalScore = score(start, nominalOffset)
+        var bestScore = nominalScore
 
         var offset = minOffset
         while (offset <= maxOffset) {
@@ -196,8 +204,8 @@ internal class WsolaTempoStretcher(
             offset++
         }
 
-        if (bestOffset != 0 && score(start, 0) >= bestScore * ZERO_OFFSET_TOLERANCE) {
-            return 0
+        if (bestOffset != nominalOffset && nominalScore >= bestScore * ZERO_OFFSET_TOLERANCE) {
+            return nominalOffset
         }
         return bestOffset
     }
@@ -225,7 +233,7 @@ internal class WsolaTempoStretcher(
         return energy
     }
 
-    /** 越界读零：流末尾允许零填充，流开头由 [findBestOffset] 的 maxBack 挡住。 */
+    /** 流末尾的尾巴允许零填充。 */
     private fun sample(frame: Long, channel: Int): Float {
         val index = frame - baseFrame
         if (index < 0 || index >= pendingFrames) return 0f

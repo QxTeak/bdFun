@@ -21,7 +21,7 @@ internal fun MineSettingsCard(onSettings: () -> Unit) {
         colors = CardDefaults.defaultColors(color = colors.surfaceContainer, contentColor = colors.onSurfaceContainer)) {
         ArrowPreference(title = "设置", onClick = { haptics.tap(); onSettings() },
             startAction = {
-                Icon(MiuixIcons.Settings, contentDescription = null,
+                Icon(MiuixIcons.Regular.Settings, contentDescription = null,
                     tint = MiuixTheme.colorScheme.onSurfaceContainer, modifier = Modifier.size(22.dp))
             })
     }
