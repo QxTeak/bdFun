@@ -43,3 +43,20 @@ fun formatDate(epochSeconds: Long): String =
 /** 秒级时间戳 → yyyy-MM-dd HH:mm（详情页显示具体发布时间）。 */
 fun formatDateTime(epochSeconds: Long): String =
     dateTimeFormatter.get()!!.format(Date(epochSeconds * 1000))
+
+/**
+ * 历史记录的观看时间：今天 → 「今天」，昨天 → 「昨天」，更早 → yyyy-MM-dd HH:mm。
+ *
+ * [nowSeconds] 由调用方传入，保证同一帧里多条记录用同一个「今天」，
+ * 也让纯 JVM 测试不必依赖真实时钟。
+ */
+fun formatViewedAt(epochSeconds: Long, nowSeconds: Long = System.currentTimeMillis() / 1000): String {
+    val zone = java.time.ZoneId.systemDefault()
+    val viewed = java.time.Instant.ofEpochSecond(epochSeconds).atZone(zone).toLocalDate()
+    val today = java.time.Instant.ofEpochSecond(nowSeconds).atZone(zone).toLocalDate()
+    return when (viewed) {
+        today -> "今天"
+        today.minusDays(1) -> "昨天"
+        else -> dateTimeFormatter.get()!!.format(Date(epochSeconds * 1000))
+    }
+}
