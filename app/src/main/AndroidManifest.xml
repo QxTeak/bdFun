@@ -71,6 +71,7 @@
             android:exported="false" />
         <activity
             android:name=".LibraryActivity"
+            android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|density"
             android:exported="false" />
         <activity
             android:name=".MessageActivity"
@@ -132,9 +133,11 @@
             android:configChanges="orientation|screenSize|screenLayout|keyboardHidden|uiMode|smallestScreenSize|density" />
         <activity
             android:name=".HistoryActivity"
+            android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|density"
             android:exported="false" />
         <activity
             android:name=".WatchLaterActivity"
+            android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|density"
             android:exported="false" />
         <activity
             android:name=".CacheActivity"

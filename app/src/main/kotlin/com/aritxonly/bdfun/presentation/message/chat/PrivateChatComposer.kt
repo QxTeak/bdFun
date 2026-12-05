@@ -2,7 +2,6 @@ package com.aritxonly.bdfun
 
 import androidx.compose.runtime.*
 import androidx.compose.foundation.layout.BoxScope
-import com.aritxonly.bdfun.ui.CommentEditorScrim
 import com.aritxonly.bdfun.ui.ComposerImeDismissEffect
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
@@ -32,7 +31,7 @@ internal fun BoxScope.PrivateChatComposer(content: PrivateChatComposerContent, a
         keyboard?.hide()
     }
     ComposerImeDismissEffect(expanded, content.showEmoji || imagePickerOpen, dismiss)
-    CommentEditorScrim(expanded, content.showEmoji || imagePickerOpen, dismiss)
+    // 私信不压暗页面：输入框展开时保持原亮度，点击空白仍由 DismissOnBlank 负责收起。
     androidx.activity.compose.BackHandler(enabled = expanded, onBack = dismiss)
     DismissOnBlank(expanded, dismiss)
     LaunchedEffect(content.pendingImage) { if (content.pendingImage != null) expanded = true }

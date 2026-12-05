@@ -155,7 +155,7 @@ private fun VideoBrowsingScene(
                 disc = ActivityDiscOptions(showBackgroundDisc = false),
                 slots = ActivityPageSlots(
                     bottomShade = false,
-                    overlay = { VideoActivityOverlay(layout, ui, pager, scope, contentBackdrop) },
+                    overlay = { VideoActivityOverlay(layout, ui, pager, scope) },
                     topOverlay = {
                         VideoBrowsingStack(
                             visible = stackVisible && canOpenStack,

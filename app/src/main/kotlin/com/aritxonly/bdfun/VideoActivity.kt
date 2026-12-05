@@ -276,11 +276,15 @@ class VideoActivity : OneTakeExitActivity() {
         }
     }
 
+    override fun onFoldPostureChanged() {
+        if (!PlayerUiState.fullscreen && !autoLandscapePending()) applyIdleOrientation()
+    }
+
     override fun onConfigurationChanged(newConfig: android.content.res.Configuration) {
         super.onConfigurationChanged(newConfig)
         // 刚为「转屏进全屏」请求的横屏：Compose 侧会在这一帧把 fullscreen 置上，
         // 不能在这里又用 idle 竖屏把它锁回去（否则转过去立刻弹回，看起来就是"转不动"）。
-        if (!PlayerUiState.fullscreen && !autoLandscapePending()) applyIdleOrientation()
+        if (!PlayerUiState.fullscreen && !autoLandscapePending()) applyIdleOrientation(newConfig)
         if (BuildConfig.DEBUG) {
             android.util.Log.d(
                 "ROTDBG",

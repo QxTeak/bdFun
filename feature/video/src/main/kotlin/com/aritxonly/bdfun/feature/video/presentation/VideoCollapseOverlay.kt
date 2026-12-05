@@ -29,7 +29,7 @@ import androidx.compose.ui.unit.sp
 fun androidx.compose.foundation.layout.BoxScope.VideoCollapseOverlay(
     fullscreen: Boolean, collapseProgress: Float, playerBlockHeight: Dp, statusTop: Dp,
     accentColor: Color, playIcon: Int, onRestorePlay: () -> Unit, onBack: () -> Unit,
-    onHome: () -> Unit,
+    onHome: () -> Unit, onMore: () -> Unit,
 ) {
     // 随着收起进度给整个播放器盖一层粉色遮罩；收满时完全不透明。
     // 遮罩高度就是播放器块高度，所以状态栏那一条也会一起变粉。
@@ -46,15 +46,15 @@ fun androidx.compose.foundation.layout.BoxScope.VideoCollapseOverlay(
     // 粉色遮罩快盖满时，在顶部 56dp 里显示播放入口（接近到顶才出现）。
     val collapsedPlayAlpha = ((collapseProgress - 0.85f) / 0.15f).coerceIn(0f, 1f)
     if (!fullscreen && collapsedPlayAlpha > 0.01f) {
-        CollapsedChromeBar(statusTop, collapsedPlayAlpha, playIcon, onRestorePlay, onBack, onHome)
+        CollapsedChromeBar(statusTop, collapsedPlayAlpha, playIcon, onRestorePlay, onBack, onHome, onMore)
     }
 }
 
-/** 收起态顶栏：中间恢复播放，左侧返回 + 回首页，三个入口共用同一行。 */
+/** 收起态顶栏：左侧返回和首页，中间恢复播放，右侧打开播放器更多。 */
 @Composable
 private fun androidx.compose.foundation.layout.BoxScope.CollapsedChromeBar(
     statusTop: Dp, alpha: Float, playIcon: Int,
-    onRestorePlay: () -> Unit, onBack: () -> Unit, onHome: () -> Unit,
+    onRestorePlay: () -> Unit, onBack: () -> Unit, onHome: () -> Unit, onMore: () -> Unit,
 ) {
     val openStack = LocalOpenVideoStack.current
     Box(
@@ -114,6 +114,16 @@ private fun androidx.compose.foundation.layout.BoxScope.CollapsedChromeBar(
             ) {
                 InlineHomeGlyph(tint = Color.White)
             }
+        }
+        Box(
+            modifier = Modifier
+                .align(Alignment.CenterEnd)
+                .padding(end = 8.dp)
+                .size(44.dp)
+                .clickable(interactionSource = null, indication = null, onClick = onMore),
+            contentAlignment = Alignment.Center,
+        ) {
+            InlineMoreGlyph()
         }
     }
 }

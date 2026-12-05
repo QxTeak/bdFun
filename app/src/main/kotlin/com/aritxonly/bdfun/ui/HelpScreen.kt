@@ -17,7 +17,6 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.aritxonly.bdfun.BdFunQqGroup
 import com.aritxonly.bdfun.openSettingsQqGroup
 import com.aritxonly.teak.common.settings.TeakSettingsCard
 import com.aritxonly.teak.common.settings.TeakSettingsPage
@@ -44,6 +43,10 @@ fun HelpScreen() {
                 HelpQaRow(
                     question = "为什么功能这么少？",
                     answer = "bdFun无意对标其他任何第三方哔哩哔哩客户端，仅为个人学习研究项目，一切功能与视觉上的设计，均从个人角度出发，以简洁美观为核心，提供所见即所得的直观体验。",
+                )
+                HelpQaRow(
+                    question = "可以加入从动态页顶部头像处进入直播间吗？",
+                    answer = "bdFun 一直具有这个功能，只需要长按该主播头像。",
                 )
                 HelpFeedbackRow()
             }
@@ -99,13 +102,6 @@ private fun HelpFeedbackRow() {
             color = colors.onBackground,
             fontSize = 15.sp,
             fontWeight = FontWeight.Medium,
-        )
-        Spacer(Modifier.height(4.dp))
-        Text(
-            text = "请加入 Telegram 群组或 QQ 群（$BdFunQqGroup），也可以在 GitHub 上提交 Issue。",
-            color = colors.onBackgroundVariant,
-            fontSize = 13.sp,
-            lineHeight = 19.sp,
         )
         Spacer(Modifier.height(8.dp))
         FlowRow(horizontalArrangement = Arrangement.spacedBy(10.dp)) {

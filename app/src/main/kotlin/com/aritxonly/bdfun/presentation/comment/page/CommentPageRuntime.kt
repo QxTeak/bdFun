@@ -73,7 +73,7 @@ internal class CommentPageRuntime(
         ui.replySheetTarget = target
         ui.replySheetFocusRpid = focusRpid
         ui.replySheetVisible = true
-        scope.launch { replies.reset(request.query(target.rpid)) }
+        scope.launch { replies.reset(request.query(target.rpid, sortHot = false)) }
     }
     fun loadReplySheetPage(target: CommentItem, next: Int, sortHot: Boolean) {
         scope.launch {

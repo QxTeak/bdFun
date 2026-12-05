@@ -15,6 +15,12 @@ import top.yukonga.miuix.kmp.icon.extended.*
 /** 快捷入口三个图标统一按这个尺寸绘制，视觉大小保持一致。 */
 internal val ShortcutGlyphSize = 28.dp
 
+/**
+ * 「收到喜欢」用的是位图化资源，绘制时铺满整个尺寸；Miuix 矢量图标自带内边距，
+ * 同样 28dp 时实心拇指看起来会大一圈，这里单独收小到视觉一致。
+ */
+internal val ShortcutLikeGlyphSize = 26.dp
+
 @Composable
 internal fun MarkReadGlyph() {
     AppGlyph(MiuixIcons.Regular.Community, teakGlassGlyphColor(), size = TeakChromeDefaults.TopBarIconSize)

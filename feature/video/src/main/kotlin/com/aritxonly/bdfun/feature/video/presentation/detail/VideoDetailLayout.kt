@@ -64,6 +64,7 @@ fun VideoDetailLayout(
             },
             onBack = slots.onBack,
             onHome = slots.onHome,
+            onMore = { pageUi.halfMoreOpen.value = true },
         )
     }
 

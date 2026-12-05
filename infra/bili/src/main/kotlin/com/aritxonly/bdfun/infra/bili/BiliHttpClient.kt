@@ -98,6 +98,10 @@ class BiliHttpClient(
         if (isRetryableHttpStatus(response.code)) {
             throw RetryableHttpException(response.code)
         }
+        if (response.code == 412) {
+            log("API", "risk control path=${request.url.encodedPath} http=412")
+            throw BiliException(-412, apiMessage(-412, ""))
+        }
         if (response.code >= 400) {
             throw BiliException(response.code, "网络错误 HTTP ${response.code}")
         }
