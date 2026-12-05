@@ -5,10 +5,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.vector.rememberVectorPainter
 import androidx.compose.ui.res.painterResource
-import top.yukonga.miuix.kmp.icon.MiuixIcons
-import top.yukonga.miuix.kmp.icon.extended.Share
 
 @Composable
 internal fun VideoMetadataInteractions(interaction: com.aritxonly.bdfun.feature.video.application.VideoInteractionState, actions: VideoMetadataActions, appearance: VideoMetadataAppearance, slots: VideoMetadataSlots) {
@@ -74,7 +71,7 @@ internal fun VideoMetadataInteractions(interaction: com.aritxonly.bdfun.feature.
             label = "分享",
             value = shareCount,
             kind = ActionKind.Share,
-            icon = rememberVectorPainter(MiuixIcons.Demibold.Share),
+            icon = painterResource(appearance.icons.share),
             accentColor = appearance.accentColor,
             activity = slots.activity,
             active = false,
