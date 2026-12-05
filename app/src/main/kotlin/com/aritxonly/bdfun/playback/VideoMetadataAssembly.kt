@@ -19,7 +19,13 @@ internal class VideoMetadataAssembly(val appearance: VideoMetadataAppearance, va
 internal fun rememberVideoMetadataAssembly(): VideoMetadataAssembly {
     val context = LocalContext.current
     val icons = remember {
-        VideoActionIcons(TeakIcon.like(true), TeakIcon.dislike(true), TeakIcon.Coin, LucideIcons.StarFilled)
+        VideoActionIcons(
+            like = TeakIcon.like(true),
+            dislike = TeakIcon.dislike(true),
+            coin = TeakIcon.Coin,
+            favorite = LucideIcons.StarFilled,
+            share = TeakIcon.Share,
+        )
     }
     val slots = remember(context) {
         VideoMetadataSlots(

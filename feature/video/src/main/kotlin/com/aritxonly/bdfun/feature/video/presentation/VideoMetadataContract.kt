@@ -8,7 +8,7 @@ import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.unit.Dp
 import com.aritxonly.bdfun.core.model.video.VideoDescriptionMention
 
-data class VideoActionIcons(val like: Int, val dislike: Int, val coin: Int, val favorite: Int)
+data class VideoActionIcons(val like: Int, val dislike: Int, val coin: Int, val favorite: Int, val share: Int)
 data class VideoMetadataAppearance(val accentColor: Color, val icons: VideoActionIcons)
 
 /** 缓存键沿用原标题映射，保留原remember失效边界，注解与导航策略由app装配。 */
