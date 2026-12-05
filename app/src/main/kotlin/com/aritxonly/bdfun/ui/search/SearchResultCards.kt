@@ -178,6 +178,53 @@ internal fun SearchResultRow(
     }
 }
 
+/** 播放/弹幕/发布时间；历史记录（viewedAt > 0）只显示观看时间。 */
+@Composable
+private fun SearchResultMetrics(video: VideoItem, showDate: Boolean, viewedAt: Long) {
+    val colors = MiuixTheme.colorScheme
+    Row(
+        modifier = Modifier.fillMaxWidth().padding(start = 1.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        if (viewedAt > 0L) {
+            // 历史记录只保留观看时间：播放量/弹幕数在这页没有参考价值，
+            // 也别和时间挤在同一行。
+            Text(
+                text = com.aritxonly.bdfun.core.common.formatViewedAt(viewedAt),
+                color = colors.onBackgroundVariant,
+                fontSize = 10.sp,
+                maxLines = 1,
+            )
+        } else {
+            MetricGlyph(play = true, color = colors.onBackgroundVariant, size = 11.dp)
+            Spacer(Modifier.width(2.dp))
+            Text(
+                text = formatCount(video.play),
+                color = colors.onBackgroundVariant,
+                fontSize = 10.sp,
+            )
+            Spacer(Modifier.width(6.dp))
+            MetricGlyph(play = false, color = colors.onBackgroundVariant, size = 11.dp)
+            Spacer(Modifier.width(2.dp))
+            Text(
+                text = formatCount(video.danmaku),
+                color = colors.onBackgroundVariant,
+                fontSize = 10.sp,
+            )
+            // 发布时间跟着播放量行一起排：不额外占一行，UP 行位置保持原样。
+            if (showDate && video.pubdate > 0L) {
+                Spacer(Modifier.width(6.dp))
+                Text(
+                    text = formatDate(video.pubdate),
+                    color = colors.onBackgroundVariant,
+                    fontSize = 10.sp,
+                    maxLines = 1,
+                )
+            }
+        }
+    }
+}
+
 /** 标题 + 播放/弹幕 + UP：右列高度不低于封面，标题与数据贴顶、UP 贴底。 */
 @Composable
 private fun SearchResultInfo(
@@ -202,40 +249,7 @@ private fun SearchResultInfo(
                 overflow = TextOverflow.Ellipsis,
             )
             Spacer(Modifier.height(3.dp))
-            Row(
-                modifier = Modifier.fillMaxWidth().padding(start = 1.dp),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                MetricGlyph(play = true, color = colors.onBackgroundVariant, size = 11.dp)
-                Spacer(Modifier.width(2.dp))
-                Text(
-                    text = formatCount(video.play),
-                    color = colors.onBackgroundVariant,
-                    fontSize = 10.sp,
-                )
-                Spacer(Modifier.width(6.dp))
-                MetricGlyph(play = false, color = colors.onBackgroundVariant, size = 11.dp)
-                Spacer(Modifier.width(2.dp))
-                Text(
-                    text = formatCount(video.danmaku),
-                    color = colors.onBackgroundVariant,
-                    fontSize = 10.sp,
-                )
-                // 发布时间跟着播放量行一起排：不额外占一行，UP 行位置保持原样。
-                if (viewedAt > 0L) {
-                    Spacer(Modifier.weight(1f))
-                    Text(text = com.aritxonly.bdfun.core.common.formatDateTime(viewedAt),
-                        color = colors.onBackgroundVariant, fontSize = 10.sp, maxLines = 1)
-                } else if (showDate && video.pubdate > 0L) {
-                    Spacer(Modifier.width(6.dp))
-                    Text(
-                        text = formatDate(video.pubdate),
-                        color = colors.onBackgroundVariant,
-                        fontSize = 10.sp,
-                        maxLines = 1,
-                    )
-                }
-            }
+            SearchResultMetrics(video, showDate, viewedAt)
         }
         if (!metaLabel.isNullOrBlank()) {
             // 个人主页投稿页：底部换成发布时间，不再显示 UP 名字。

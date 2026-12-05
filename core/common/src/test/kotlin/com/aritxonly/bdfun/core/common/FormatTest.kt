@@ -36,6 +36,17 @@ class FormatTest {
         assertEquals("2100-01-01 00:00", formatDateTime(4102444800))
     }
 
+    @Test fun viewedAtUsesRelativeDayThenExactTime() = withDefaults {
+        // 2024-01-01 00:00 UTC 当作「现在」。
+        val now = 1704067200L
+        assertEquals("今天", formatViewedAt(now, now))
+        assertEquals("今天", formatViewedAt(now + 60, now))
+        // 前一秒还在昨天（跨天边界），不能算成今天。
+        assertEquals("昨天", formatViewedAt(now - 1, now))
+        assertEquals("昨天", formatViewedAt(1703980800, now))
+        assertEquals("2023-12-30 00:00", formatViewedAt(1703894400, now))
+    }
+
     private fun withDefaults(block: () -> Unit) {
         val locale = Locale.getDefault()
         val zone = TimeZone.getDefault()
