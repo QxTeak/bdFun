@@ -78,21 +78,11 @@ internal fun LiveDanmakuMessages(engine: com.android.purebilibili.danmaku.engine
                                             extraEmote = extraEmote,
                                         )
                                     }
-                                    engine.addImmediate(item ?: DanmakuItem().apply {
-                                        text = message.text
-                                        layerType = DANMAKU_LAYER_SCROLL
-                                        this.textColor = textColor
-                                    })
+                                    engine.addImmediate(item ?: plainLiveDanmaku(message.text, textColor))
                                 }
                             }
                         } else {
-                            engine.addImmediate(
-                                DanmakuItem().apply {
-                                    text = message.text
-                                    layerType = DANMAKU_LAYER_SCROLL
-                                    this.textColor = textColor
-                                },
-                            )
+                            engine.addImmediate(plainLiveDanmaku(message.text, textColor))
                         }
                     }
                 }
@@ -104,4 +94,10 @@ internal fun LiveDanmakuMessages(engine: com.android.purebilibili.danmaku.engine
             delay(LIVE_DM_POLL_MS)
         }
     }
+}
+
+private fun plainLiveDanmaku(text: String, textColor: Int): DanmakuItem = DanmakuItem().apply {
+    this.text = text
+    layerType = DANMAKU_LAYER_SCROLL
+    this.textColor = textColor
 }
