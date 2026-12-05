@@ -54,7 +54,8 @@ internal fun VideoActivityBody(
     )
 
     VideoPageBody(layout, ui, playerBottomPx = { VideoPageBus.playerBottomPx },
-        contentBackdrop = contentBackdrop, detail = {
+        contentBackdrop = contentBackdrop,
+        detail = {
         VideoScreen(
             isLoggedIn = isLoggedIn,
             request = com.aritxonly.bdfun.ui.VideoScreenRequest(

@@ -1,7 +1,5 @@
 package com.aritxonly.bdfun.ui
 
-import com.aritxonly.bdfun.PageBottomShade
-
 import android.content.res.Configuration
 import androidx.activity.compose.LocalOnBackPressedDispatcherOwner
 import androidx.compose.animation.*
@@ -145,7 +143,7 @@ private fun SettingsPaneScaffold(runtime: SettingsPageRuntime, pane: SettingsPan
             contentModifier = Modifier.background(MiuixTheme.colorScheme.surface).smartRefresh(runtime.settings.smartRefresh),
             topBarActions = { if (search != null) SettingsCategorySearchButton(search) },
             searchTitle = searchTitle, searchTitleProgress = searchTitleProgress,
-            overlay = { PageBottomShade(runtime.settings, background = MiuixTheme.colorScheme.surface); ScrollTopButton(runtime.settings) }, content = content)
+            overlay = { ScrollTopButton(runtime.settings) }, content = content)
     }
 }
 
