@@ -37,13 +37,13 @@ internal fun MineTopAppBar(showSettings: Boolean, onSettings: () -> Unit) {
                         },
                     contentAlignment = Alignment.Center,
                 ) {
-                    Icon(MiuixIcons.Settings, "设置", tint = MiuixTheme.colorScheme.primary,
+                    Icon(MiuixIcons.Regular.Settings, "设置", tint = MiuixTheme.colorScheme.primary,
                         modifier = Modifier.size(TeakChromeDefaults.TopBarIconSize))
                 }
             } else {
                 TeakGlassIconButton(onClick = { haptics.tap(); onSettings() }, size = TeakChromeDefaults.TopBarButtonSize, recipe = recipe,
                     backdrop = LocalTeakBackdrop.current, materialAlpha = 1f, materialAlphaProvider = null) {
-                    Icon(MiuixIcons.Settings, "设置", tint = MiuixTheme.colorScheme.onSurfaceContainer,
+                    Icon(MiuixIcons.Regular.Settings, "设置", tint = MiuixTheme.colorScheme.onSurfaceContainer,
                         modifier = Modifier.size(TeakChromeDefaults.TopBarIconSize))
                 }
             }

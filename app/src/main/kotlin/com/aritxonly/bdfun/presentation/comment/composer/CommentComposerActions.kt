@@ -3,6 +3,8 @@ package com.aritxonly.bdfun.ui
 import androidx.compose.ui.focus.FocusManager
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.platform.SoftwareKeyboardController
+import androidx.compose.ui.text.TextRange
+import androidx.compose.ui.text.input.TextFieldValue
 import com.aritxonly.bdfun.feature.comment.application.CommentComposerStateHolder
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
@@ -17,7 +19,12 @@ internal class CommentComposerActions(
     private val expandedVideoStyle: Boolean = false,
     val pickImage: () -> Unit,
 ) {
-    fun setDraft(value: String) = controller.setDraft(value)
+    fun editDraft(previous: TextFieldValue, proposed: TextFieldValue): TextFieldValue {
+        if (previous.text == proposed.text) return proposed
+        val correctedCursor = controller.setDraft(proposed.text, previous.selection.min, proposed.selection.end)
+            ?: return proposed
+        return TextFieldValue(controller.state.value.draft, selection = TextRange(correctedCursor))
+    }
     fun toggleSyncToDynamic() = controller.toggleSyncToDynamic()
     fun pickEmoji(value: String) = controller.appendEmoji(value)
     fun insertMention() {

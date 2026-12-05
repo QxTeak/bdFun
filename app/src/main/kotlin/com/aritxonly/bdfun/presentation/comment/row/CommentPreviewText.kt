@@ -10,6 +10,8 @@ import androidx.compose.ui.unit.sp
 import com.aritxonly.bdfun.core.model.comment.CommentItem
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 
+private val ReplyMentionPrefix = Regex("^回复\\s*@")
+
 @Composable
 internal fun androidx.compose.foundation.layout.RowScope.CommentPreviewText(
     reply: CommentItem, liked: Boolean, likeCount: Int, actions: CommentPreviewActions,
@@ -25,7 +27,7 @@ internal fun androidx.compose.foundation.layout.RowScope.CommentPreviewText(
     // 名字和「回复」之间要有和「回复 @」一样的空隙；顺手把「回复@」规范成「回复 @」。
     val displayMessage = remember(reply.message, trimmedMessage, replyPrefix) {
         if (replyPrefix) {
-            " " + trimmedMessage.replaceFirst(Regex("^回复\\s*@"), "回复 @")
+            " " + trimmedMessage.replaceFirst(ReplyMentionPrefix, "回复 @")
         } else {
             reply.message
         }

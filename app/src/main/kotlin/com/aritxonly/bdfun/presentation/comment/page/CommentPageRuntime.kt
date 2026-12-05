@@ -64,6 +64,9 @@ internal class CommentPageRuntime(
     fun toggleLike(target: CommentItem) {
         scope.launch { actions.toggleLike(target)?.let { context.showToast(it) } }
     }
+    fun toggleDislike(target: CommentItem) {
+        scope.launch { actions.toggleDislike(target)?.let { context.showToast(it) } }
+    }
     fun openReplySheet(target: CommentItem, focusRpid: Long = 0L) {
         if (!actions.isActive) return
         threadController?.clearLocal()

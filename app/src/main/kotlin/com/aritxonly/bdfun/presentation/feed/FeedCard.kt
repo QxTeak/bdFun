@@ -55,7 +55,7 @@ internal fun FeedCard(
         )
         FeedCardText(item, presentation.expanded)
         FeedCardMedia(item, actions, presentation, photo, oneTake, cardRadiusPx)
-        FeedCardFooter(item, presentation.liked, actions)
+        FeedCardFooter(item, presentation, actions)
     }
 }
 

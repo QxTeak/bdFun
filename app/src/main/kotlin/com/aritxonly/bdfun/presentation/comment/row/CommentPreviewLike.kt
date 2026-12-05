@@ -40,7 +40,7 @@ internal fun CommentPreviewLike(liked: Boolean, likeCount: Int, onLike: () -> Un
     ) {
         Spacer(Modifier.width(2.dp))
         AppGlyph(
-            MiuixReactionIcons.commentLike(liked),
+            TeakIcon.like(liked),
             modifier = press.visual,
             tint = tint,
             size = 12.dp,

@@ -50,10 +50,10 @@ fun ComposerIconButton(
     ) {
         when (kind) {
             ComposerIcon.Send -> AppGlyph(TeakIcon.Send, color, size = 19.dp)
-            ComposerIcon.Image -> AppGlyph(MiuixIcons.Image, color, size = 19.dp)
+            ComposerIcon.Image -> AppGlyph(MiuixIcons.Regular.Image, color, size = 21.dp)
             // 楼中楼输入栏的表情入口：和主评论区用同一个笑脸图标。
             ComposerIcon.Emoji -> AppGlyph(LucideIcons.FaceGrinning, color, size = 19.dp)
-            ComposerIcon.Mention -> AppGlyph(com.aritxonly.bdfun.R.drawable.ic_composer_at, color, size = 19.dp)
+            ComposerIcon.Mention -> AppGlyph(LucideIcons.AtSign, color, size = 19.dp)
         }
     }
 }

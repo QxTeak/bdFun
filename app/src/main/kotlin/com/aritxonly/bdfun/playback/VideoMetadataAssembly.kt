@@ -10,6 +10,7 @@ import coil.compose.AsyncImage
 import com.aritxonly.bdfun.BrandPink
 import com.aritxonly.bdfun.navigateToVideoByBvid
 import com.aritxonly.bdfun.navigateToSpace
+import com.aritxonly.teak.common.icons.LucideIcons
 
 internal class VideoMetadataAssembly(val appearance: VideoMetadataAppearance, val slots: VideoMetadataSlots)
 
@@ -18,7 +19,7 @@ internal class VideoMetadataAssembly(val appearance: VideoMetadataAppearance, va
 internal fun rememberVideoMetadataAssembly(): VideoMetadataAssembly {
     val context = LocalContext.current
     val icons = remember {
-        VideoActionIcons(TeakIcon.like(true), TeakIcon.Dislike, TeakIcon.Coin, TeakIcon.Star, TeakIcon.Share)
+        VideoActionIcons(TeakIcon.like(true), TeakIcon.dislike(true), TeakIcon.Coin, LucideIcons.StarFilled)
     }
     val slots = remember(context) {
         VideoMetadataSlots(

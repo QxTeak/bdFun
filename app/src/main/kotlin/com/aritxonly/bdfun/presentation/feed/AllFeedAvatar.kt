@@ -64,7 +64,7 @@ internal fun AllFeedAvatar(
                     ),
                 contentAlignment = Alignment.Center,
             ) {
-                AppGlyph(MiuixIcons.All, Color.White, size = 20.dp)
+                AppGlyph(MiuixIcons.Regular.All, Color.White, size = 20.dp)
             }
         }
         Text(

@@ -53,7 +53,7 @@ private fun FullscreenMoreQuickActions(actions: FullscreenActions, onClose: () -
             actions.onAudioOnlyChanged(true)
             onClose()
         }
-        QuickAction("稍后再看", Modifier.weight(1f), { androidx.compose.material3.Icon(MiuixIcons.SearchDevice, null, Modifier.size(24.dp), tint = Color.White) }) {
+        QuickAction("稍后再看", Modifier.weight(1f), { androidx.compose.material3.Icon(MiuixIcons.Regular.SearchDevice, null, Modifier.size(24.dp), tint = Color.White) }) {
             actions.onAddWatchLater()
             onClose()
         }

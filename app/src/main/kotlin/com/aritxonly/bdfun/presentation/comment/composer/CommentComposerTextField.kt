@@ -17,10 +17,12 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.input.TextFieldValue
 import com.aritxonly.bdfun.BrandPink
+import com.aritxonly.bdfun.navigateToSpace
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 
 @Composable
@@ -28,6 +30,7 @@ internal fun CommentComposerTextField(content: CommentComposerContent, actions: 
     expanded: Boolean = false) {
     val inputStyle = if (expanded) ComposerTextStyle.copy(fontSize = CommentTypography.bodySize, lineHeight = CommentTypography.bodyLineHeight) else ComposerTextStyle
     val colors = MiuixTheme.colorScheme
+    val context = LocalContext.current
     val draft = content.snapshot.draft
     val emotes = LocalRichTextDependencies.current.emotes
     LaunchedEffect(emotes) { emotes.ensure() }
@@ -42,7 +45,10 @@ internal fun CommentComposerTextField(content: CommentComposerContent, actions: 
     LaunchedEffect(draft) {
         if (field.text != draft) field = TextFieldValue(draft, selection = TextRange(draft.length))
     }
-    val transformation = remember(field.text, emotes.byText) { ComposerEmoteTransformation(field.text, emotes.byText) }
+    val mentions = content.snapshot.mentionTokens
+    val transformation = remember(field.text, emotes.byText, mentions, colors.primary) {
+        ComposerEmoteTransformation(field.text, emotes.byText, mentions, colors.primary)
+    }
     Box(
         modifier = Modifier
             .fillMaxWidth()
@@ -54,7 +60,7 @@ internal fun CommentComposerTextField(content: CommentComposerContent, actions: 
     ) {
         BasicTextField(
             value = field,
-            onValueChange = { field = it; actions.setDraft(it.text) },
+            onValueChange = { field = actions.editDraft(field, it) },
             visualTransformation = transformation,
             onTextLayout = { textLayout = it },
             singleLine = false,
@@ -84,7 +90,7 @@ internal fun CommentComposerTextField(content: CommentComposerContent, actions: 
                                 maxLines = if (expanded) 3 else 1,
                             )
                         }
-                    }, inner = inner)
+                    }, inner = inner, onMention = { navigateToSpace(context, it) })
                 }
             },
         )

@@ -14,7 +14,6 @@ internal class CommentPagePresentationStateHolder {
     var replySheetVisible by mutableStateOf(false)
     var replySheetFocusRpid by mutableStateOf(0L)
     var threadController: CommentThreadStateHolder? = null
-    val disliked = mutableStateMapOf<Long, Boolean>()
 
     /**
      * 主评论区「折叠回复」的总开关：默认展开，保持原来的浏览习惯。

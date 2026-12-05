@@ -52,7 +52,7 @@ fun TeakAvatar(
             )
         } else {
             Icon(
-                imageVector = MiuixIcons.ContactsCircle,
+                imageVector = MiuixIcons.Regular.ContactsCircle,
                 contentDescription = "未登录",
                 tint = colors.onBackgroundVariant,
                 modifier = Modifier.size(size * 0.58f),

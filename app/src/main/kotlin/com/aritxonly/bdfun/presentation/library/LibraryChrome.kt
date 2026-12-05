@@ -111,7 +111,7 @@ fun LibraryBatchOverlay() {
 @Composable
 internal fun LibrarySearchGlyph() {
     top.yukonga.miuix.kmp.basic.Icon(
-        imageVector = top.yukonga.miuix.kmp.icon.MiuixIcons.Search,
+        imageVector = top.yukonga.miuix.kmp.icon.MiuixIcons.Regular.Search,
         contentDescription = "搜索",
         tint = teakGlassGlyphColor(),
         modifier = Modifier.size(TeakChromeDefaults.TopBarIconSize),
@@ -121,7 +121,7 @@ internal fun LibrarySearchGlyph() {
 @Composable
 internal fun LibraryThreeDotsGlyph() {
     top.yukonga.miuix.kmp.basic.Icon(
-        imageVector = top.yukonga.miuix.kmp.icon.MiuixIcons.More,
+        imageVector = top.yukonga.miuix.kmp.icon.MiuixIcons.Regular.More,
         contentDescription = "更多",
         tint = teakGlassGlyphColor(),
         modifier = Modifier.size(TeakChromeDefaults.TopBarIconSize),

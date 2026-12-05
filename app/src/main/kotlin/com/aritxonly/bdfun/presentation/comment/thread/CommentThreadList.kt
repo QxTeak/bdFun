@@ -20,7 +20,6 @@ internal fun CommentThreadList(render: CommentThreadRender) {
     val allReplies = content.allReplies
     val end = content.end
     val loading = content.loading
-    val transient = render.transient
     val callbacks = render.callbacks
     val runtime = render.runtime
     val listState = render.listState
@@ -43,7 +42,7 @@ internal fun CommentThreadList(render: CommentThreadRender) {
         ),
     ) {
         item(key = "thread-op") {
-            CommentThreadParentCard(content.comment, content.comment, runtime, transient, callbacks)
+            CommentThreadParentCard(content.comment, content.comment, runtime, callbacks)
         }
 
         item(key = "thread-head") {
@@ -54,7 +53,7 @@ internal fun CommentThreadList(render: CommentThreadRender) {
             val placement = if (TeakMotion.enabled) Modifier.animateItem(fadeInSpec = null, fadeOutSpec = null)
                 else Modifier
             Box(placement) {
-                CommentThreadReplyCard(reply, content.comment, runtime, transient, callbacks)
+                CommentThreadReplyCard(reply, content.comment, runtime, callbacks)
             }
         }
 

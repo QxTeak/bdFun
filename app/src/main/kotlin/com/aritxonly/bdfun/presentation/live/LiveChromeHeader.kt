@@ -125,7 +125,7 @@ internal fun BoxScope.LiveChromeLandscapeHeader(render: LiveChromeRender) {
                             contentAlignment = Alignment.Center,
                         ) {
                             Icon(
-                                imageVector = MiuixIcons.ChevronBackward,
+                                imageVector = MiuixIcons.Regular.ChevronBackward,
                                 contentDescription = "返回",
                                 tint = Color.White,
                                 modifier = Modifier.size(TeakChromeDefaults.TopBarIconSize),

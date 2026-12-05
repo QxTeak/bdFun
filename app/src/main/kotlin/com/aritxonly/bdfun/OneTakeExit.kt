@@ -275,7 +275,8 @@ object OneTakeExit {
         val overlay = ExitOverlay(activity)
         overlay.isClickable = true
         overlay.isFocusable = true
-        overlay.applyFrame(frame.bitmap, RectF(start), frame.radiusPx, start.width(), 1f)
+        val rect = RectF(start)
+        overlay.applyFrame(frame.bitmap, rect, frame.radiusPx, start.width(), 1f)
         decor.addView(
             overlay,
             ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT),
@@ -287,7 +288,7 @@ object OneTakeExit {
             addUpdateListener { animation ->
                 val raw = animation.animatedFraction
                 val motion = MOTION.getInterpolation(raw)
-                val rect = RectF(
+                rect.set(
                     start.left + (target.left - start.left) * motion,
                     start.top + (target.top - start.top) * motion,
                     start.right + (target.right - start.right) * motion,

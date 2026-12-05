@@ -35,10 +35,10 @@ import com.aritxonly.teak.common.navigation.teakPressScale
 import com.kyant.shapes.Capsule
 import top.yukonga.miuix.kmp.icon.MiuixIcons
 import top.yukonga.miuix.kmp.icon.extended.ChevronBackward
-import top.yukonga.miuix.kmp.icon.extended.Forward
+import top.yukonga.miuix.kmp.icon.extended.Share
 import top.yukonga.miuix.kmp.icon.extended.More
 import top.yukonga.miuix.kmp.icon.glass.HomeOutline
-import top.yukonga.miuix.kmp.icon.glass.Refresh
+import top.yukonga.miuix.kmp.icon.extended.Refresh
 import top.yukonga.miuix.kmp.icon.glass.StarOutline
 
 @Composable
@@ -84,7 +84,7 @@ private fun FullscreenEndedContent(
     val inset = fullscreenRecommendationInset(width)
     Column(Modifier.fillMaxSize().padding(vertical = 8.dp)) {
         Box(Modifier.padding(start = inset)) {
-            EndIconButton(MiuixIcons.ChevronBackward, "退出全屏", navigation.onBackClick, LocalOpenVideoStack.current)
+            EndIconButton(MiuixIcons.Regular.ChevronBackward, "退出全屏", navigation.onBackClick, LocalOpenVideoStack.current)
         }
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.Center) {
             val author: @Composable () -> Unit = {
@@ -99,7 +99,7 @@ private fun FullscreenEndedContent(
             }
             val social: @Composable () -> Unit = {
                 Row(horizontalArrangement = Arrangement.spacedBy(if (narrow) 2.dp else 8.dp)) {
-                    EndAction(MiuixIcons.Glass.Refresh, "重播", onReplay)
+                    EndAction(MiuixIcons.Regular.Refresh, "重播", onReplay)
                     EndAction(if (info.liked) chrome.appearance.icons.likeFilled else chrome.appearance.icons.likeOutline,
                         "点赞", actions.onLike, if (info.liked) accent else Color.White, scaleOnPress = true)
                     EndAction(
@@ -110,7 +110,7 @@ private fun FullscreenEndedContent(
                             actions.onRequestFavorites()
                         }, if (info.favorited) accent else Color.White,
                     )
-                    EndAction(MiuixIcons.Forward, "分享", actions.onShare)
+                    EndAction(MiuixIcons.Medium.Share, "分享", actions.onShare)
                 }
             }
             Column(Modifier.padding(horizontal = inset)) {
@@ -149,10 +149,10 @@ private fun InlineEndedContent(
     val openStack = LocalOpenVideoStack.current
     Column(Modifier.fillMaxSize().padding(horizontal = 12.dp)) {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-            EndIconButton(MiuixIcons.ChevronBackward, "返回", navigation.onBackClick, openStack)
+            EndIconButton(MiuixIcons.Regular.ChevronBackward, "返回", navigation.onBackClick, openStack)
             EndIconButton(MiuixIcons.Glass.HomeOutline, "返回首页", navigation.onHomeClick, openStack)
             Spacer(Modifier.weight(1f))
-            EndIconButton(MiuixIcons.More, "更多", onMore)
+            EndIconButton(MiuixIcons.Regular.More, "更多", onMore)
         }
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.Center) {
             val video = presentation.related.firstOrNull()
@@ -166,8 +166,8 @@ private fun InlineEndedContent(
             }
         }
         Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-            EndAction(MiuixIcons.Glass.Refresh, "重播", onReplay)
-            EndAction(MiuixIcons.Forward, "分享", ports.fullscreenActions.onShare)
+            EndAction(MiuixIcons.Regular.Refresh, "重播", onReplay)
+            EndAction(MiuixIcons.Medium.Share, "分享", ports.fullscreenActions.onShare)
         }
     }
 }
@@ -182,6 +182,16 @@ private fun EndIconButton(icon: ImageVector, label: String, onClick: () -> Unit,
 @Composable
 private fun EndAction(
     icon: ImageVector, label: String, onClick: () -> Unit, tint: Color = Color.White, scaleOnPress: Boolean = false,
+) = EndAction(label, onClick, tint, scaleOnPress) { AppGlyph(icon, tint, size = 18.dp) }
+
+@Composable
+private fun EndAction(
+    icon: Int, label: String, onClick: () -> Unit, tint: Color = Color.White, scaleOnPress: Boolean = false,
+) = EndAction(label, onClick, tint, scaleOnPress) { AppGlyph(icon, tint, size = 18.dp) }
+
+@Composable
+private fun EndAction(
+    label: String, onClick: () -> Unit, tint: Color, scaleOnPress: Boolean, icon: @Composable () -> Unit,
 ) {
     val interaction = remember { MutableInteractionSource() }
     val scale = if (scaleOnPress) Modifier.teakPressScale(interaction) else Modifier
@@ -193,7 +203,7 @@ private fun EndAction(
         horizontalArrangement = Arrangement.spacedBy(4.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        AppGlyph(icon, tint, size = 18.dp)
+        icon()
         Text(label, color = tint, fontSize = 12.sp, maxLines = 1)
     }
 }

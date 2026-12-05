@@ -54,7 +54,7 @@ internal fun MessageSessionSheets(
     )
     TeakActionSheet(menu.confirmClear, onDismiss = { if (!busy) menu.confirmClear = false }, title = "清空列表") {
         Text("清空后所有消息将被删除，无法恢复。", Modifier.padding(18.dp), color = colors.onBackgroundVariant)
-        ActionSheetRow("确认清空", !busy && !loading, MiuixIcons.Delete) { onClearList() }
+        ActionSheetRow("确认清空", !busy && !loading, MiuixIcons.Regular.Delete) { onClearList() }
     }
     MessagePrivateSessionMenu(menu, enabled = !busy && !loading, onMutate = onMutate)
 }

@@ -20,7 +20,7 @@ fun describeMediaUrl(url: String?): String {
 /** Fullscreen lock glyph: shackle closed when locked, open when unlocked. */
 @Composable
 fun LockGlyph(locked: Boolean) {
-    AppGlyph(if (locked) MiuixIcons.Lock else MiuixIcons.Unlock, Color.White, size = 23.dp)
+    AppGlyph(if (locked) MiuixIcons.Regular.Lock else MiuixIcons.Regular.Unlock, Color.White, size = 23.dp)
 }
 
 internal fun sponsorCategoryLabel(category: String): String = when (category) {

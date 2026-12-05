@@ -239,7 +239,7 @@ internal class FeedStateHolder(
             offset = cursor
             hasMore = more
             started = true // Empty successful feeds must not refetch on every visit.
-            cache[requestKey] = CachedPage(collected.toList(), cursor, more)
+            cache[requestKey] = CachedPage(items, cursor, more)
         } catch (cancel: CancellationException) {
             throw cancel
         } catch (failure: Exception) {

@@ -65,7 +65,7 @@ private fun CommentPageList(
     val seek = LocalVideoPageState.current.seekAction
     CommentListView(
         state = CommentListViewState(state.items, state.total, state.loading, state.loadingMore, state.end,
-            state.error?.messageOr("评论加载失败"), state.query.sortHot, ui.highlightRpid, ui.disliked,
+            state.error?.messageOr("评论加载失败"), state.query.sortHot, ui.highlightRpid, LocalVideoPageState.current.dependencies.comments.likes.dislikedMap,
             ui.flashSeq),
         layout = CommentListViewLayout(layout.bare, runtime.request.title, layout.topInset,
             layout.bottomPadding, layout.showLoading, header, layout.flatList, layout.compactHeaderSpacing,
@@ -73,7 +73,7 @@ private fun CommentPageList(
         actions = CommentListViewActions(
             onSort = { runtime.scope.launch { runtime.list.reset(state.query.copy(sortHot = !state.query.sortHot)) } },
             onLike = runtime::toggleLike,
-            onDislike = { ui.disliked[it.rpid] = ui.disliked[it.rpid] != true },
+            onDislike = runtime::toggleDislike,
             onReply = runtime::startReply,
             onMenu = { item, state, point -> runtime.menu.open(item, state, point) },
             onOpenReplies = runtime::openReplySheet,

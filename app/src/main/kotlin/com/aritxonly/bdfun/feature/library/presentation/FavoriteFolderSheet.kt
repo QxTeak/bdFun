@@ -73,7 +73,7 @@ internal fun FavoriteFolderSheet(
         show = show, title = displayed.title, onDismissRequest = onDismiss, allowDismiss = !busy,
         maxBodyHeight = maxBodyHeight,
         startAction = {
-            IconButton(onClick = onDismiss, enabled = !busy) { Icon(MiuixIcons.Close, "关闭") }
+            IconButton(onClick = onDismiss, enabled = !busy) { Icon(MiuixIcons.Regular.Close, "关闭") }
         },
         bottomBar = {
             Button(onClick = onConfirm ?: onDismiss, enabled = !busy,
@@ -121,7 +121,7 @@ private fun FolderRow(folder: FavoriteFolderOption, pending: Boolean, enabled: B
     Row(Modifier.fillMaxWidth().squircleSurface(colors.surface.copy(alpha = 0.65f), 24.dp)
         .then(input).heightIn(min = 64.dp).padding(horizontal = 14.dp, vertical = 10.dp),
         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-        Icon(MiuixIcons.Folder, null, Modifier.size(24.dp), tint = if (selected) colors.primary else colors.onSurfaceVariantSummary)
+        Icon(MiuixIcons.Regular.Folder, null, Modifier.size(24.dp), tint = if (selected) colors.primary else colors.onSurfaceVariantSummary)
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
             Text(folder.title, color = colors.onSurfaceContainer, fontWeight = FontWeight.Medium,
                 maxLines = 2, overflow = TextOverflow.Ellipsis)
@@ -138,7 +138,7 @@ private fun FolderRow(folder: FavoriteFolderOption, pending: Boolean, enabled: B
 private fun FolderPlaceholder(message: String) {
     Column(Modifier.fillMaxWidth().padding(vertical = 48.dp),
         horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(16.dp)) {
-        Icon(MiuixIcons.Folder, null, Modifier.size(40.dp), tint = MiuixTheme.colorScheme.onSurfaceVariantSummary)
+        Icon(MiuixIcons.Regular.Folder, null, Modifier.size(40.dp), tint = MiuixTheme.colorScheme.onSurfaceVariantSummary)
         Text(message, color = MiuixTheme.colorScheme.onSurfaceVariantSummary)
     }
 }

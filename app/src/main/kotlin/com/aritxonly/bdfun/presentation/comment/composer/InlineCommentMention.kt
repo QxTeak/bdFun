@@ -85,7 +85,12 @@ private fun InlineCommentMention(query: String, visible: Boolean, onSelect: (Str
             horizontalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             items(users, key = { it.mid }) { user ->
-                Column(Modifier.width(58.dp).clickable { onSelect(user.name, user.mid) }, horizontalAlignment = Alignment.CenterHorizontally) {
+                Column(
+                    Modifier.width(58.dp).clickable(interactionSource = null, indication = null) {
+                        onSelect(user.name, user.mid)
+                    },
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                ) {
                     AsyncImage(user.face, contentDescription = null, modifier = Modifier.size(38.dp).clip(CircleShape).background(colors.surfaceVariant))
                     Spacer(Modifier.height(2.dp))
                     Text(user.name, color = colors.onBackground, style = TextStyle(fontSize = 11.sp, lineHeight = 16.sp),

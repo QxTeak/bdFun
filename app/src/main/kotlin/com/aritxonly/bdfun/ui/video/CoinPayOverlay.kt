@@ -350,7 +350,7 @@ private fun CoinBottomRow(
             )
         }
         Icon(
-            imageVector = MiuixIcons.Close,
+            imageVector = MiuixIcons.Regular.Close,
             contentDescription = "关闭",
             tint = Color.White,
             modifier = Modifier

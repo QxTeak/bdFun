@@ -26,14 +26,14 @@ internal fun SettingsCategoryIcon(entry: SettingsEntry) {
 @Composable
 internal fun SettingsCategoryIcon(iconName: String, color: String) {
     val icon = when (iconName) {
-        "Background" -> MiuixIcons.Background
-        "Play" -> MiuixIcons.Play
-        "Messages" -> MiuixIcons.Messages
-        "Home" -> MiuixIcons.Home
-        "ContactsCircle" -> MiuixIcons.ContactsBook
-        "Info" -> MiuixIcons.Info
-        "BankCards" -> MiuixIcons.BankCards
-        else -> MiuixIcons.Settings
+        "Background" -> MiuixIcons.Regular.Background
+        "Play" -> MiuixIcons.Regular.Play
+        "Messages" -> MiuixIcons.Regular.Messages
+        "Home" -> MiuixIcons.Regular.Home
+        "ContactsCircle" -> MiuixIcons.Regular.ContactsBook
+        "Info" -> MiuixIcons.Regular.Info
+        "BankCards" -> MiuixIcons.Regular.BankCards
+        else -> MiuixIcons.Regular.Settings
     }
     Box(Modifier.padding(end = 16.dp).size(32.dp)
         .background(Color(0xFF000000 or color.removePrefix("#").toLong(16)), RoundedCornerShape(9.dp)),

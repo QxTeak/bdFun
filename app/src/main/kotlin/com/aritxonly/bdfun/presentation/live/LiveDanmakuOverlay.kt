@@ -71,5 +71,5 @@ fun LiveDanmakuOverlay(
     }
 
     LiveDanmakuClock(engine, playing)
-    LiveDanmakuMessages(engine, messages, playing, textSizePx, roomEmotes, ui)
+    LiveDanmakuMessages(engine, messages, playing, textSizePx, config.strokeWidthPx, roomEmotes, ui)
 }

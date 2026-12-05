@@ -25,6 +25,32 @@ class CommentActionsStateHolderTest {
         override suspend fun delete(query: CommentQuery, rpid: Long): Outcome<Unit> { mutations++; return mutation() }
         override suspend fun block(mid: Long): Outcome<Unit> { mutations++; return mutation() }
     }
+    @Test fun reactionsAreExclusiveAndRollbackAcrossControllers() = runBlocking {
+        val likes = CommentLikeStore(); val fake = Fake()
+        val first = CommentActionsStateHolder(fake, query, likes)
+        val second = CommentActionsStateHolder(fake, query, likes)
+        first.toggleLike(item)
+        fake.likeAction = { Outcome.Failure(AppError.Network("offline")) }
+        second.toggleDislike(item)
+        assertTrue(likes.state.value[1]!!.liked)
+        assertFalse(likes.state.value[1]!!.disliked)
+        fake.likeAction = { Outcome.Success(Unit) }
+        second.toggleDislike(item)
+        assertFalse(likes.state.value[1]!!.liked)
+        assertTrue(likes.state.value[1]!!.disliked)
+        fake.likeAction = { Outcome.Failure(AppError.Network("offline")) }
+        first.toggleLike(item)
+        assertTrue(likes.state.value[1]!!.disliked)
+    }
+    @Test fun pendingReactionBlocksOtherController() = runBlocking {
+        val gate = CompletableDeferred<Unit>(); val likes = CommentLikeStore()
+        val fake = Fake().apply { likeAction = { gate.await(); Outcome.Success(Unit) } }
+        val first = CommentActionsStateHolder(fake, query, likes)
+        val second = CommentActionsStateHolder(fake, query, likes)
+        val job = launch(start = CoroutineStart.UNDISPATCHED) { first.toggleLike(item) }
+        assertNull(second.toggleDislike(item)); assertFalse(likes.state.value[1]!!.disliked)
+        gate.complete(Unit); job.join()
+    }
     @Test fun cancelledLikeRestoresOriginalCountAndUnlocks() = runBlocking {
         val likes = CommentLikeStore()
         val fake = Fake().apply { likeAction = { awaitCancellation() } }

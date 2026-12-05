@@ -75,7 +75,7 @@ private fun MoreButtonContent(
         contentAlignment = Alignment.Center,
     ) {
         top.yukonga.miuix.kmp.basic.Icon(
-            imageVector = MiuixIcons.More,
+            imageVector = MiuixIcons.Regular.More,
             contentDescription = "更多",
             tint = if (onCover) Color.White else colors.onBackgroundVariant,
             modifier = Modifier.size(iconSize),

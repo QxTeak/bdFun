@@ -1,13 +1,11 @@
 package com.aritxonly.bdfun.ui
 
-import androidx.compose.foundation.Image
-import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
+import com.aritxonly.teak.common.icons.AppGlyph
+import com.aritxonly.teak.common.icons.LucideIcons
 
 @Composable
 internal fun MetricGlyph(
@@ -16,12 +14,5 @@ internal fun MetricGlyph(
     color: Color = Color.White,
     size: androidx.compose.ui.unit.Dp = 13.dp,
 ) {
-    Image(
-        painter = com.aritxonly.teak.common.icons.rememberAntialiasedIconPainter(androidx.compose.ui.res.painterResource(
-            if (play) TeakIcon.MetricPlay else TeakIcon.MetricDanmaku,
-        )),
-        contentDescription = null,
-        colorFilter = androidx.compose.ui.graphics.ColorFilter.tint(color),
-        modifier = modifier.size(size),
-    )
+    AppGlyph(if (play) LucideIcons.SquarePlay else LucideIcons.SquareText, color, modifier = modifier, size = size)
 }

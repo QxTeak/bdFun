@@ -19,7 +19,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.withLink
 import androidx.compose.ui.unit.sp
 import com.aritxonly.bdfun.core.application.*
-import com.aritxonly.teak.common.player.PlayGlyph
+import com.aritxonly.teak.common.icons.AppGlyph
+import com.aritxonly.teak.common.icons.LucideIcons
 
 internal fun AnnotatedString.Builder.appendRichLink(runtime: RichTextRenderContext, inline: MutableMap<String, InlineTextContent>, hit: RichTextHit) {
     val url = hit.linkUrl.orEmpty()
@@ -52,8 +53,7 @@ internal fun AnnotatedString.Builder.appendRichLink(runtime: RichTextRenderConte
 }
 
 /**
- * 视频链接标题前的播放符号：直接复用播放器的播放图标，
- * 尺寸跟随当前文字字号，点击行为和标题本身一致。
+ * 视频链接标题前的 CirclePlay 随文字字号缩放，点击行为和标题一致。
  */
 private fun AnnotatedString.Builder.appendVideoPlayGlyph(
     runtime: RichTextRenderContext,
@@ -75,7 +75,7 @@ private fun AnnotatedString.Builder.appendVideoPlayGlyph(
                     .clickable(interactionSource = null, indication = null, onClick = open),
                 contentAlignment = Alignment.Center,
             ) {
-                PlayGlyph(TeakIcon.PlayerPlay, tint = tint, size = glyphSize)
+                AppGlyph(LucideIcons.CirclePlay, tint = tint, size = glyphSize)
             }
         }
     }

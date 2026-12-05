@@ -44,16 +44,16 @@ internal fun MineQuickActions(cardShape: androidx.compose.ui.graphics.Shape, nav
         verticalAlignment = Alignment.CenterVertically,
     ) {
         QuickAction("离线缓存", Modifier.weight(1f), onClick = navigation.onOpenCache) {
-            androidx.compose.material3.Icon(MiuixIcons.Download, null, Modifier.size(26.dp), tint = MineBlue)
+            androidx.compose.material3.Icon(MiuixIcons.Regular.Download, null, Modifier.size(26.dp), tint = MineBlue)
         }
         QuickAction("历史记录", Modifier.weight(1f), onClick = navigation.onOpenHistory) {
-            androidx.compose.material3.Icon(MiuixIcons.Recent, null, Modifier.size(26.dp), tint = MineBlue)
+            androidx.compose.material3.Icon(MiuixIcons.Regular.Recent, null, Modifier.size(26.dp), tint = MineBlue)
         }
         QuickAction("我的收藏", Modifier.weight(1f), onClick = navigation.onOpenLibrary) {
             ResourceGlyph(res = TeakIcon.Star, tint = MineBlue, size = 26.dp)
         }
         QuickAction("稍后再看", Modifier.weight(1f), onClick = navigation.onOpenWatchLater) {
-            androidx.compose.material3.Icon(MiuixIcons.SearchDevice, null, Modifier.size(26.dp), tint = MineBlue)
+            androidx.compose.material3.Icon(MiuixIcons.Regular.SearchDevice, null, Modifier.size(26.dp), tint = MineBlue)
         }
     }
 }

@@ -195,11 +195,11 @@ internal fun LiveSettingsContent(
 
 @Composable
 internal fun LiveCloseGlyph(tint: Color = Color.White.copy(alpha = 0.7f)) {
-    AppGlyph(MiuixIcons.Close, tint, size = 18.dp)
+    AppGlyph(MiuixIcons.Regular.Close, tint, size = 18.dp)
 }
 
 
 @Composable
 internal fun LiveCheckGlyph(tint: Color = Color.White) {
-    AppGlyph(MiuixIcons.Ok, tint, size = 15.dp)
+    AppGlyph(MiuixIcons.Regular.Ok, tint, size = 15.dp)
 }

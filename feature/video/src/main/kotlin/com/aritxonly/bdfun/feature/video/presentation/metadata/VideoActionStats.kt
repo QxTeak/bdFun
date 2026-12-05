@@ -10,6 +10,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import top.yukonga.miuix.kmp.theme.MiuixTheme
@@ -21,7 +22,7 @@ internal fun ActionStat(
     label: String,
     value: Long,
     kind: ActionKind,
-    iconRes: Int, accentColor: Color, activity: android.app.Activity?,
+    icon: Painter, accentColor: Color, activity: android.app.Activity?,
     active: Boolean = false,
     onClick: () -> Unit,
     onLongPress: (() -> Unit)? = null,
@@ -41,8 +42,8 @@ internal fun ActionStat(
     )
     VideoActionLongPress(state, onLongPress)
     VideoActionVisual(
-        modifier, label, value, iconRes, { tapFeedback(); onClick() }, onLongPress != null, state, animatedTint, activity,
-        blurPress = kind != ActionKind.ThumbUp,
+        modifier, label, value, icon, { tapFeedback(); onClick() }, onLongPress != null, state, animatedTint, activity,
+        iconSize = if (kind == ActionKind.Share) 28.dp else 27.dp,
     )
 }
 

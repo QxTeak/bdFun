@@ -70,7 +70,7 @@ internal fun CoinArrow(
     onClick: () -> Unit,
 ) {
     Icon(
-        imageVector = if (forward) MiuixIcons.ChevronForward else MiuixIcons.ChevronBackward,
+        imageVector = if (forward) MiuixIcons.Regular.ChevronForward else MiuixIcons.Regular.ChevronBackward,
         contentDescription = if (forward) "下一档" else "上一档",
         tint = Color.White.copy(alpha = if (enabled) 0.92f else 0.30f),
         modifier = modifier

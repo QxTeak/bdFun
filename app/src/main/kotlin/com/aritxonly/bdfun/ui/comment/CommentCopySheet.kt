@@ -48,7 +48,7 @@ internal fun CommentCopySheet(item: CommentItem?, onDismiss: () -> Unit) {
         title = "自由复制",
         onDismissRequest = onDismiss,
         startAction = {
-            IconButton(onClick = onDismiss) { Icon(MiuixIcons.Close, "关闭") }
+            IconButton(onClick = onDismiss) { Icon(MiuixIcons.Regular.Close, "关闭") }
         },
         bottomBar = {
             Button(

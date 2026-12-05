@@ -124,7 +124,7 @@ private fun androidx.compose.foundation.layout.BoxScope.LargeVideoUndoLayer(
         contentAlignment = Alignment.Center,
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            AppGlyph(MiuixIcons.Undo, tint = colors.primary, size = 16.dp)
+            AppGlyph(MiuixIcons.Regular.Undo, tint = colors.primary, size = 16.dp)
             Spacer(Modifier.width(4.dp))
             Text(
                 text = "撤销",

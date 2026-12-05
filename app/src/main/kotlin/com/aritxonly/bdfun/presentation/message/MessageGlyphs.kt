@@ -17,10 +17,10 @@ internal val ShortcutGlyphSize = 28.dp
 
 @Composable
 internal fun MarkReadGlyph() {
-    AppGlyph(MiuixIcons.Community, teakGlassGlyphColor(), size = TeakChromeDefaults.TopBarIconSize)
+    AppGlyph(MiuixIcons.Regular.Community, teakGlassGlyphColor(), size = TeakChromeDefaults.TopBarIconSize)
 }
 
 @Composable
 internal fun ThreeDotsGlyph() {
-    AppGlyph(MiuixIcons.More, teakGlassGlyphColor(), size = TeakChromeDefaults.TopBarIconSize)
+    AppGlyph(MiuixIcons.Regular.More, teakGlassGlyphColor(), size = TeakChromeDefaults.TopBarIconSize)
 }

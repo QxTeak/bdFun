@@ -118,7 +118,7 @@ internal fun SpaceOfficialProfile(
     if (verify.isNotBlank()) {
         Spacer(Modifier.height(10.dp))
         Row(verticalAlignment = Alignment.CenterVertically) {
-            AppGlyph(MiuixIcons.Ok, size = 11.dp, tint = Color(0xFF3B82F6))
+            AppGlyph(MiuixIcons.Regular.Ok, size = 11.dp, tint = Color(0xFF3B82F6))
             Spacer(Modifier.width(4.dp))
             Text(
                 text = verify,

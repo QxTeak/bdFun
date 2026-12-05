@@ -30,7 +30,7 @@ internal fun androidx.compose.foundation.layout.BoxScope.SpaceSignToggle(
     ) {
         // 视频页同款 ChevronForward：向下 90°，展开过程中再转 180°；尺寸比视频页小。
         AppGlyph(
-            MiuixIcons.ChevronForward,
+            MiuixIcons.Regular.ChevronForward,
             tint = colors.onBackgroundVariant,
             size = 12.dp,
             modifier = Modifier.graphicsLayer { rotationZ = 90f + 180f * progress },

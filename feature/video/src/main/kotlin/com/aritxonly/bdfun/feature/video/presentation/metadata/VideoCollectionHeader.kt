@@ -29,7 +29,7 @@ internal fun VideoCollectionHeader(title: String, count: Int, currentIndex: Int,
             .padding(horizontal = 14.dp, vertical = 12.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        AppGlyph(MiuixIcons.Playlist, colors.onBackground, size = 18.dp)
+        AppGlyph(MiuixIcons.Regular.Playlist, colors.onBackground, size = 18.dp)
         Spacer(Modifier.width(8.dp))
         Text("合集 · $title", color = colors.onBackground, fontSize = 13.sp,
             maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
@@ -38,6 +38,6 @@ internal fun VideoCollectionHeader(title: String, count: Int, currentIndex: Int,
             maxLines = 1, softWrap = false, textAlign = androidx.compose.ui.text.style.TextAlign.End,
             modifier = Modifier.widthIn(min = 52.dp))
         Spacer(Modifier.width(4.dp))
-        AppGlyph(MiuixIcons.ChevronForward, colors.onBackgroundVariant, size = 17.dp)
+        AppGlyph(MiuixIcons.Regular.ChevronForward, colors.onBackgroundVariant, size = 17.dp)
     }
 }

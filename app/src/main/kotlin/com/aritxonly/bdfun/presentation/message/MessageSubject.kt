@@ -49,7 +49,7 @@ internal fun MessageCardHeader(item: MessageItem, aggregate: Boolean = false) {
                     )
                 } else {
                     AppGlyph(
-                        icon = MiuixIcons.Play,
+                        icon = MiuixIcons.Regular.Play,
                         tint = colors.onBackgroundVariant.copy(alpha = 0.4f),
                         size = 20.dp,
                         contentDescription = "暂无封面",

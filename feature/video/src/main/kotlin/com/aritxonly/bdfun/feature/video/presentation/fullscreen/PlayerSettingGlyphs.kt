@@ -34,7 +34,7 @@ fun BackgroundListenGlyph(tint: Color = Color.White) {
 
 @Composable
 internal fun ResizeGlyph(tint: Color = Color.White) {
-    AppGlyph(MiuixIcons.ExpandMore, tint, size = 22.dp)
+    AppGlyph(MiuixIcons.Regular.ExpandMore, tint, size = 22.dp)
 }
 
 @Composable
@@ -59,7 +59,7 @@ fun SubtitleGlyph(tint: Color = Color.White) {
 
 @Composable
 fun DanmakuSettingGlyph(tint: Color = Color.White) {
-    AppGlyph(MiuixIcons.Tune, tint, size = 22.dp)
+    AppGlyph(MiuixIcons.Regular.Tune, tint, size = 22.dp)
 }
 
 /** CDN 设置入口：和设置页的测速同义，用仪表盘图标。 */
@@ -80,5 +80,5 @@ fun PipGlyphSmall(tint: Color = Color.White, sizeDp: androidx.compose.ui.unit.Dp
 
 @Composable
 fun CastGlyphSmall(tint: Color = Color.White, sizeDp: androidx.compose.ui.unit.Dp = 24.dp) {
-    AppGlyph(MiuixIcons.ScreenMirroring, tint, size = sizeDp)
+    AppGlyph(MiuixIcons.Regular.ScreenMirroring, tint, size = sizeDp)
 }

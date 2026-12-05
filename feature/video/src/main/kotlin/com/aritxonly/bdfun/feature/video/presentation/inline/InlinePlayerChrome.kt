@@ -106,7 +106,6 @@ private fun BoxScope.InlineChromeTopActions(state: InlineChromeState, actions: I
         InlineTopIcon(size = 34.dp, onClick = actions.onBack, onLongClick = openStack) {
             InlineBackGlyph()
         }
-        // 和其他 34dp 图标同盒、同间距；玻璃图标按 28dp 画布设计，24dp 的视觉才和 24dp 画布的图标齐平。
         InlineTopIcon(size = 34.dp, onClick = actions.onHome, onLongClick = openStack) {
             InlineHomeGlyph(tint = Color.White)
         }

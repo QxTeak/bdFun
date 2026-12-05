@@ -126,7 +126,7 @@ private fun OrderArrow(up: Boolean, enabled: Boolean, onClick: () -> Unit) {
         contentAlignment = Alignment.Center,
     ) {
         top.yukonga.miuix.kmp.basic.Icon(
-            imageVector = MiuixIcons.ChevronForward,
+            imageVector = MiuixIcons.Regular.ChevronForward,
             contentDescription = if (up) "上移" else "下移",
             tint = if (enabled) tint else tint.copy(alpha = 0.24f),
             modifier = Modifier.size(18.dp).rotate(if (up) -90f else 90f),

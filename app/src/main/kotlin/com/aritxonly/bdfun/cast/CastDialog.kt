@@ -198,7 +198,7 @@ private fun CastSheet(
         onDismissRequest = onDismiss,
         // 右上角不再重复放「重新搜索」：空状态/失败状态的内容区已经有同一个动作。
         startAction = {
-            IconButton(onClick = onDismiss) { Icon(MiuixIcons.Close, "关闭") }
+            IconButton(onClick = onDismiss) { Icon(MiuixIcons.Regular.Close, "关闭") }
         },
         maxBodyHeight = maxBodyHeight,
     ) { padding ->
@@ -218,17 +218,17 @@ private fun CastSheet(
             val failure = error
             when {
                 failure != null -> CastPlaceholder(
-                    icon = MiuixIcons.SearchDevice,
+                    icon = MiuixIcons.Regular.SearchDevice,
                     message = failure,
                     actionLabel = "重新搜索",
                     onAction = onResearch,
                 )
                 devices.isEmpty() && searching -> CastPlaceholder(
-                    icon = MiuixIcons.SearchDevice,
+                    icon = MiuixIcons.Regular.SearchDevice,
                     message = "正在搜索附近的投屏设备…",
                 )
                 devices.isEmpty() -> CastPlaceholder(
-                    icon = MiuixIcons.SearchDevice,
+                    icon = MiuixIcons.Regular.SearchDevice,
                     message = "没有找到投屏设备",
                     actionLabel = "重新搜索",
                     onAction = onResearch,
@@ -269,7 +269,7 @@ private fun CastDeviceRow(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(14.dp),
     ) {
-        Icon(MiuixIcons.Phone, null, Modifier.size(26.dp), tint = colors.primary)
+        Icon(MiuixIcons.Regular.Phone, null, Modifier.size(26.dp), tint = colors.primary)
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
             Text(
                 text = device.friendlyName,

@@ -40,8 +40,8 @@ internal fun ExpandedCommentActions(content: CommentComposerContent, actions: Co
             Text("转到动态", color = foreground, fontSize = 12.sp)
         }
         Spacer(Modifier.weight(1f))
-        ComposerIconButton(ComposerIcon.Emoji, foreground, actions::toggleVideoEmoji)
         ComposerIconButton(ComposerIcon.Mention, foreground, actions::insertMention)
+        ComposerIconButton(ComposerIcon.Emoji, foreground, actions::toggleVideoEmoji)
         ComposerIconButton(ComposerIcon.Image, foreground, actions.pickImage)
         Spacer(Modifier.width(4.dp))
         ComposerPublishButton("发布", enabled, actions::send)

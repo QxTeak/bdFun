@@ -44,7 +44,7 @@ internal fun androidx.compose.foundation.layout.BoxScope.LargeCoverMetrics(video
                 fontSize = 10.sp,
             )
             Spacer(Modifier.width(9.dp))
-            MetricGlyph(play = false, size = 13.dp)
+            MetricGlyph(play = false, size = 12.5.dp)
             Spacer(Modifier.width(3.dp))
             Text(
                 text = formatCount(video.danmaku),

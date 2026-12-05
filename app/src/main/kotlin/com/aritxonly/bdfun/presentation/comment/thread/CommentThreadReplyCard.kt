@@ -10,7 +10,7 @@ import com.aritxonly.bdfun.core.model.comment.CommentItem
 @Composable
 internal fun CommentThreadReplyCard(
     reply: CommentItem, threadRoot: CommentItem, runtime: CommentPageRuntime,
-    transient: CommentThreadPresentationStateHolder, callbacks: ThreadSheetCallbacks,
+    callbacks: ThreadSheetCallbacks,
 ) {
     val page = LocalVideoPageState.current
     val likes = page.dependencies.comments.likes
@@ -27,13 +27,10 @@ internal fun CommentThreadReplyCard(
                 liked = likes.isLiked(reply),
                 like = likes.likeCount(reply),
             ),
-            disliked = transient.dislikedIds[reply.rpid] == true,
+            disliked = likes.dislikedMap[reply.rpid] == true,
             actions = CommentRowActions(
                 onLike = { callbacks.onLike(reply) },
-                onDislike = {
-                    transient.dislikedIds[reply.rpid] =
-                        transient.dislikedIds[reply.rpid] != true
-                },
+                onDislike = { runtime.toggleDislike(reply) },
                 onReply = { replyToThread(page, threadRoot.rpid, reply) },
                 onLongPress = { bounds, state ->
                     runtime.menu.open(menuTarget, state, Offset(bounds.left, bounds.top))

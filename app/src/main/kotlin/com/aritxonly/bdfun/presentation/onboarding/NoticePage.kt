@@ -68,7 +68,7 @@ private fun NoticeHeading() {
         contentAlignment = Alignment.Center,
     ) {
         Icon(
-            imageVector = MiuixIcons.Info,
+            imageVector = MiuixIcons.Regular.Info,
             contentDescription = null,
             modifier = Modifier.size(64.dp),
             tint = colors.primary,

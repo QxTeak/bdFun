@@ -145,6 +145,13 @@ infra:playback         ExoPlayer 适配、后台播放 Service、媒体通知、
 
 ---
 
+### 图标规范
+
+- 界面图标只使用官方 MIUIX 和项目内的 Lucide 350。MIUIX 有同语义的 `MiuixIcons.Regular.*` 时，显式选用 Regular。Regular 缺少该语义或状态时，可使用官方 MIUIX 的 Basic、Glass 等图标。
+- Lucide 统一从 `LucideIcons` 获取，通过 `tools/icons/generate_lucide.py` 生成。Lucide 上游以描边宽度调线重，本项目将 350 固定为 24×24 视口上的 1.75 单位描边。拓展图标须登记固定来源并沿用同一生成流程。
+- 新增或更换按钮时，复用同语义的图标，保持状态、点击范围和无障碍文案。应用标识、第三方品牌标识和用户内容按各自来源展示。
+- 首页顶栏的消息入口保留原有 `MiuixIcons.Messages`、尺寸和配色。
+
 ## 5. 常见任务手册
 
 ### 5.1 新增一个 B 站接口
@@ -651,7 +658,7 @@ UPD-01 页面无更新默认展示当前版本日志，历史日志由同一仓�
 
 ### 2026-11-16 ICON-16 图标预设
 
-图标选择依据 docs/icon-presets/issue-16.json。Miuix 扩展图标只用 MiuixIcons.Name 的默认 Regular，不显式指定其他字重；Basic 系列没有字重 API，沿用预设选中的 Basic 图形。Lucide / Extended 仅打包已选择的32项矢量，来源固定在 tools/icons/lucide-selected.json，经 generate_lucide.py 生成 TeakUI 共享 drawable 与 LucideIcons 资源索引。线框使用24视口/1.8描边、填充图形92%光学收边；页面通过 AppGlyph 显式传入原场景尺寸和颜色，不改变触摸区域。相同语义与图形共用资源；预设明确不同的半屏/全屏投屏、后台听音频等不强行合并。预设不是运行时动态配置，不读取 Downloads；图标改动仍需视频旋转/画中画/后台及登录页面手动回归。
+原始预设保存在 `docs/icon-presets/issue-16.json`。当前 UI 依照 §4「图标规范」选型。预设用到的 Lucide / Extended 素材固定在 `tools/icons/lucide-selected.json`，生成到 TeakUI 的共享 drawable 与 `LucideIcons` 索引。实心图形使用 92% 光学收边，页面通过 `AppGlyph` 传入场景尺寸和颜色。半屏和全屏投屏等不同语义按各自入口选图标。
 
 ICON-16 的 AppGlyph 与主底栏 VectorPainter 使用双倍采样缓存，保持布局尺寸不变；不要通过加粗、改图或移除原底栏缩放来掩盖低分辨率缓存。原字符预设 currentId 保持稳定，implementation/legacyName 记录矢量实现；本地提交的源码位置在工作台标为本地，不指向不存在的远端提交。
 

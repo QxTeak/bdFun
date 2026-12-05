@@ -35,7 +35,7 @@ internal fun androidx.compose.foundation.layout.BoxScope.GridCoverSelection(sele
                     contentAlignment = Alignment.Center,
                 ) {
                     if (selected) {
-                        AppGlyph(MiuixIcons.Ok, size = 13.dp, tint = Color.White)
+                        AppGlyph(MiuixIcons.Regular.Ok, size = 13.dp, tint = Color.White)
                     }
                 }
             }

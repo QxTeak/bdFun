@@ -39,7 +39,7 @@ internal fun MessageCircleButton(onClick: () -> Unit) {
         contentAlignment = Alignment.Center,
     ) {
         Icon(
-            imageVector = MiuixIcons.Messages,
+            imageVector = MiuixIcons.Regular.Messages,
             contentDescription = "私信",
             tint = BrandPink,
             modifier = Modifier.size(18.dp),

@@ -248,7 +248,7 @@ private fun BoxScope.FullscreenAudioTopBar(title: String, onBack: () -> Unit) {
             contentAlignment = Alignment.Center,
         ) {
             Icon(
-                imageVector = MiuixIcons.Close,
+                imageVector = MiuixIcons.Regular.Close,
                 contentDescription = "退出听视频",
                 tint = Color.White.copy(alpha = 0.9f),
                 modifier = Modifier.size(20.dp),

@@ -30,7 +30,7 @@ fun TeakActionSheet(
         maxBodyHeight = maxBodyHeight,
         startAction = {
             IconButton(onClick = onDismiss, enabled = allowDismiss) {
-                Icon(MiuixIcons.Close, contentDescription = "关闭")
+                Icon(MiuixIcons.Regular.Close, contentDescription = "关闭")
             }
         },
     ) { padding ->

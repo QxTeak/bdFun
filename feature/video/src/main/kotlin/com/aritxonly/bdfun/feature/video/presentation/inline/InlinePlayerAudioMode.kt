@@ -150,7 +150,7 @@ private fun BoxScope.HalfAudioExit(onExit: () -> Unit) {
         contentAlignment = Alignment.Center,
     ) {
         Icon(
-            imageVector = MiuixIcons.Close,
+            imageVector = MiuixIcons.Regular.Close,
             contentDescription = "退出听视频",
             tint = Color.White.copy(alpha = 0.85f),
             modifier = Modifier.size(19.dp),

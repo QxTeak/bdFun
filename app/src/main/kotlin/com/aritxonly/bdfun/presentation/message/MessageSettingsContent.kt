@@ -56,7 +56,7 @@ internal fun MessageSettingRow(setting: ImSetting, busy: Boolean, onSet: (Boolea
             ) {
                 Box(Modifier.width(24.dp)) {
                     if (choice.selected) {
-                        AppGlyph(MiuixIcons.Ok, colors.primary, size = 18.dp)
+                        AppGlyph(MiuixIcons.Regular.Ok, colors.primary, size = 18.dp)
                     }
                 }
                 Text(choice.text, color = if (choice.selected) colors.primary else colors.onBackground)

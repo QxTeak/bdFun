@@ -67,7 +67,7 @@ object TeakOneTake {
         radiusPx: Float,
         snapshot: VideoBrowsingState,
         useWindowThumbnail: Boolean = false,
-        foregroundColor: Int = 0,
+        foregroundColor: Int = activity.oneTakeWindowBackgroundColor(),
         drawFallback: Boolean = false,
         fallback: () -> Unit,
     ) {

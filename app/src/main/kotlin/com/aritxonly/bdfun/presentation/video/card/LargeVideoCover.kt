@@ -71,7 +71,7 @@ private fun BoxScope.LargeCoverMuteButton(muted: Boolean, onToggleMute: () -> Un
         contentAlignment = Alignment.Center,
     ) {
         Icon(
-            imageVector = if (muted) MiuixIcons.VolumeOff else MiuixIcons.VolumeUp,
+            imageVector = if (muted) MiuixIcons.Regular.VolumeOff else MiuixIcons.Regular.VolumeUp,
             contentDescription = if (muted) "大卡自动播放静音" else "大卡自动播放声音",
             tint = Color.White,
             modifier = Modifier.size(18.dp),

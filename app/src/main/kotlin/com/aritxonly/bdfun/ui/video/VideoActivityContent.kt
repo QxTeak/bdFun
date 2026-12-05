@@ -1,6 +1,7 @@
 package com.aritxonly.bdfun.ui
 
 import android.graphics.Rect
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
@@ -14,13 +15,13 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import com.aritxonly.bdfun.TeakOneTake
 import com.aritxonly.bdfun.VideoActivity
+import com.aritxonly.bdfun.appPageBackground
 import com.aritxonly.bdfun.discardTransitionParents
 import com.aritxonly.bdfun.core.model.video.VideoItem
 import com.aritxonly.bdfun.core.navigation.Route
@@ -133,7 +134,7 @@ private fun VideoBrowsingScene(
     val statusBarDp = rememberStatusBarTop()
     val playerTopInset = if (settings.videoImmersiveStatusBar) 0.dp else statusBarDp
     BindVideoActivityWindow(settings.videoImmersiveStatusBar, ui, host)
-    val contentBackdrop = rememberVideoBrowsingContentBackdrop()
+    val contentBackdrop = rememberVideoBrowsingContentBackdrop(settings)
     val commentThreadOverlayHost = remember { CommentThreadOverlayHost() }
     BoxWithConstraints(Modifier.fillMaxSize()) {
         val paneLayout = resolveVideoPaneLayout(maxWidth.value, maxHeight.value, smallestWidthDp)
@@ -189,9 +190,14 @@ private fun VideoBrowsingScene(
 }
 
 @Composable
-private fun rememberVideoBrowsingContentBackdrop(): top.yukonga.miuix.kmp.blur.LayerBackdrop {
+private fun rememberVideoBrowsingContentBackdrop(settings: SettingsBindings): top.yukonga.miuix.kmp.blur.LayerBackdrop {
     // Tab 只采播放器下方的内容，避免整个视频层参与离屏合成。
-    val contentBackground = com.aritxonly.teak.common.theme.LocalTeakContentColors.current.background
+    val dark = when (settings.darkMode) {
+        1 -> false
+        2 -> true
+        else -> isSystemInDarkTheme()
+    }
+    val contentBackground = appPageBackground(dark)
     return top.yukonga.miuix.kmp.blur.rememberLayerBackdrop {
         drawRect(contentBackground)
         drawContent()
@@ -229,7 +235,6 @@ private fun rememberRelatedVideoTransition(
         lifecycleOwner.lifecycle.addObserver(observer)
         onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
     }
-    val detailBackground = top.yukonga.miuix.kmp.theme.MiuixTheme.colorScheme.background.toArgb()
     return action@{ item, bounds, radius, fromPlaybackEnd ->
         if (opening) return@action
         val from = browsing.state.value.current?.key
@@ -244,7 +249,7 @@ private fun rememberRelatedVideoTransition(
             TeakOneTake.openBrowsingVideo(
                 activity, bounds, radius, next, useWindowThumbnail = true,
                 // 播完推荐叠在黑色播放器上，普通相关推荐则叠在详情页底色上。
-                foregroundColor = if (fromPlaybackEnd) android.graphics.Color.BLACK else detailBackground,
+                foregroundColor = if (fromPlaybackEnd) android.graphics.Color.BLACK else activity.oneTakeWindowBackgroundColor(),
                 drawFallback = fromPlaybackEnd,
             ) {
                 opening = false

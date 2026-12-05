@@ -3,48 +3,78 @@ package com.aritxonly.bdfun.ui
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
+import androidx.compose.foundation.gestures.waitForUpOrCancellation
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clipToBounds
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.input.pointer.PointerEventPass
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.TextLayoutResult
+import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.input.OffsetMapping
 import androidx.compose.ui.text.input.TransformedText
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.IntOffset
 import coil.compose.AsyncImage
+import com.aritxonly.bdfun.feature.comment.application.CommentDraftMention
 import kotlin.math.roundToInt
 
 private data class ComposerEmote(val start: Int, val end: Int, val display: Int, val url: String)
 
 /** 只在显示时替换表情名，输入法和发送仍使用原始文本。 */
-internal class ComposerEmoteTransformation(private val text: String, emotes: Map<String, String>) : VisualTransformation {
+internal class ComposerEmoteTransformation(
+    private val text: String,
+    emotes: Map<String, String>,
+    mentions: List<CommentDraftMention> = emptyList(),
+    mentionColor: Color = Color.Unspecified,
+) : VisualTransformation {
     private val matches: List<ComposerEmote>
-    private val displayText: String
+    private val displayText: AnnotatedString
+    private val displayMentions: List<DisplayMention>
     init {
-        val result = StringBuilder()
+        val mentionStarts = mentions.filter { text.startsWith("@${it.name}", it.start) }.associateBy { it.start }
         val found = mutableListOf<ComposerEmote>()
-        var i = 0
-        while (i < text.length) {
-            val end = if (text[i] == '[') text.indexOf(']', i + 1) else -1
-            val token = if (end >= 0) text.substring(i, end + 1) else ""
-            val url = emotes[token] ?: emotes[token.removePrefix("[").removeSuffix("]")]
-            if (url != null) {
-                found += ComposerEmote(i, end + 1, result.length, url)
-                result.append('\u2003')
-                i = end + 1
-            } else {
-                result.append(text[i++])
+        val displayed = mutableListOf<DisplayMention>()
+        displayText = buildAnnotatedString {
+            var i = 0
+            while (i < text.length) {
+                val mention = mentionStarts[i]
+                if (mention != null) {
+                    val end = mention.endExclusive
+                    val displayStart = length
+                    append(text.substring(i, end))
+                    addStyle(SpanStyle(color = mentionColor), displayStart, length)
+                    displayed += DisplayMention(displayStart, length, mention.mid)
+                    i = end
+                    continue
+                }
+                val end = if (text[i] == '[') text.indexOf(']', i + 1) else -1
+                val token = if (end >= 0) text.substring(i, end + 1) else ""
+                val url = emotes[token] ?: emotes[token.removePrefix("[").removeSuffix("]")]
+                if (url != null) {
+                    found += ComposerEmote(i, end + 1, length, url)
+                    append('\u2003')
+                    i = end + 1
+                } else {
+                    append(text[i++])
+                }
             }
         }
         matches = found
-        displayText = result.toString()
+        displayMentions = displayed
     }
     private val offsets = object : OffsetMapping {
         override fun originalToTransformed(offset: Int): Int {
@@ -66,11 +96,21 @@ internal class ComposerEmoteTransformation(private val text: String, emotes: Map
         }
     }
     override fun filter(text: AnnotatedString) =
-        if (text.text == this.text) TransformedText(AnnotatedString(displayText), offsets)
+        if (text.text == this.text) TransformedText(displayText, offsets)
         else VisualTransformation.None.filter(text)
     fun cursor(offset: Int) = offsets.originalToTransformed(offset)
+
+    fun mentionAt(layout: TextLayoutResult?, position: Offset): Long? {
+        if (displayMentions.isEmpty() || layout == null || layout.layoutInput.text.text != displayText.text) return null
+        val textOffset = layout.getOffsetForPosition(position)
+        return displayMentions.firstOrNull { mention ->
+            (textOffset in mention.start until mention.end && layout.getBoundingBox(textOffset).contains(position)) ||
+                (textOffset - 1 in mention.start until mention.end && layout.getBoundingBox(textOffset - 1).contains(position))
+        }?.mid
+    }
+
     @Composable fun Images(layout: TextLayoutResult?, scroll: Float) {
-        if (matches.isEmpty() || layout == null || layout.layoutInput.text.text != displayText) return
+        if (matches.isEmpty() || layout == null || layout.layoutInput.text.text != displayText.text) return
         val density = LocalDensity.current
         val loader = emoteImageLoader()
         matches.forEach { m ->
@@ -83,12 +123,15 @@ internal class ComposerEmoteTransformation(private val text: String, emotes: Map
     }
 }
 
+private data class DisplayMention(val start: Int, val end: Int, val mid: Long)
+
 /** 用文本排版给表情留位，图片绘制在可见输入区域内。 */
 @Composable
 internal fun ComposerEmoteDecoration(
     transformation: ComposerEmoteTransformation,
     layout: TextLayoutResult?, selection: Int,
     placeholder: @Composable () -> Unit, inner: @Composable () -> Unit,
+    onMention: ((Long) -> Unit)? = null,
 ) {
     var height by remember { mutableStateOf(0) }
     var scroll by remember { mutableStateOf(0f) }
@@ -103,7 +146,25 @@ internal fun ComposerEmoteDecoration(
             else -> scroll
         }.coerceIn(0f, maxScroll)
     }
-    Box(Modifier.clipToBounds().onSizeChanged { height = it.height }) {
+    val hitTest by rememberUpdatedState { point: Offset ->
+        transformation.mentionAt(currentLayout, point + Offset(0f, scroll))
+    }
+    val openMention by rememberUpdatedState(onMention)
+    val mentionClicks = if (onMention == null) Modifier else Modifier.pointerInput(Unit) {
+        awaitEachGesture {
+            val down = awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial)
+            val mid = hitTest(down.position) ?: return@awaitEachGesture
+            val up = waitForUpOrCancellation(PointerEventPass.Initial) ?: return@awaitEachGesture
+            if (up.uptimeMillis - down.uptimeMillis < viewConfiguration.longPressTimeoutMillis &&
+                (up.position - down.position).getDistance() < viewConfiguration.touchSlop &&
+                hitTest(up.position) == mid
+            ) {
+                up.consume()
+                openMention?.invoke(mid)
+            }
+        }
+    }
+    Box(Modifier.clipToBounds().onSizeChanged { height = it.height }.then(mentionClicks)) {
         placeholder()
         inner()
         transformation.Images(currentLayout, scroll)

@@ -95,7 +95,7 @@ internal fun GridVideoContent(
                 contentAlignment = Alignment.Center,
             ) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                        AppGlyph(MiuixIcons.Undo, tint = colors.primary, size = 15.dp)
+                        AppGlyph(MiuixIcons.Regular.Undo, tint = colors.primary, size = 15.dp)
                         Spacer(Modifier.width(4.dp))
                         Text(
                             text = "撤销",

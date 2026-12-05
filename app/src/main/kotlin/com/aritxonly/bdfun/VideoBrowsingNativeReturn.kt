@@ -11,6 +11,8 @@ internal fun VideoActivity.returnToTransitionParent(
     ) return false
     browsing.transitionParent = null
     parent.browsing.stateHolder.restore(snapshot)
+    // 厂商在恢复父页焦点前就开始合成退出动画。
+    parent.syncOneTakeWindowBackground()
     finish()
     return true
 }

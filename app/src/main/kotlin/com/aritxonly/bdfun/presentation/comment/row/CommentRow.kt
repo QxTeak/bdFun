@@ -71,6 +71,6 @@ internal fun CommentRow(item: CommentItem, disliked: Boolean, actions: CommentRo
                 vertical = 10.dp,
             ),
     ) {
-        CommentRowBody(item, disliked, liked, like, bounds, actions, menuState)
+        CommentRowBody(item, disliked && !liked, liked, like, bounds, actions, menuState)
     }
 }

@@ -115,7 +115,7 @@ internal fun VideoAuthorRow(
                 }
                 .padding(horizontal = 14.dp, vertical = 5.dp),
         ) {
-            if (!identity.followed) AppGlyph(MiuixIcons.Add, Color.White, size = 12.dp)
+            if (!identity.followed) AppGlyph(MiuixIcons.Regular.Add, Color.White, size = 12.dp)
             Text(
                 text = if (identity.followed) "已关注" else "关注",
                 color = if (identity.followed) palette.secondary else Color.White,

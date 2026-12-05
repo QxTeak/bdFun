@@ -39,7 +39,7 @@ import top.yukonga.miuix.kmp.theme.MiuixTheme
 
 @Composable
 internal fun SearchSuggestGlyph() {
-    AppGlyph(MiuixIcons.Search, MiuixTheme.colorScheme.onBackgroundVariant, size = 16.dp)
+    AppGlyph(MiuixIcons.Regular.Search, MiuixTheme.colorScheme.onBackgroundVariant, size = 16.dp)
 }
 
 /** 历史胶囊最多展示的字数，超出部分用省略号。 */

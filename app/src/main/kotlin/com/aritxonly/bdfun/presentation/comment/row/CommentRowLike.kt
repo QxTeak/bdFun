@@ -27,7 +27,6 @@ internal fun CommentRowLike(liked: Boolean, like: Int, onLike: () -> Unit) {
     Row(
         verticalAlignment = Alignment.CenterVertically,
         modifier = Modifier
-            .offset(y = (-1).dp)
             .clickable(
                 interactionSource = interaction,
                 indication = null,
@@ -39,7 +38,7 @@ internal fun CommentRowLike(liked: Boolean, like: Int, onLike: () -> Unit) {
             ),
     ) {
         AppGlyph(
-            MiuixReactionIcons.commentLike(liked),
+            TeakIcon.like(liked),
             modifier = press.visual,
             tint = tint,
             size = 16.dp,

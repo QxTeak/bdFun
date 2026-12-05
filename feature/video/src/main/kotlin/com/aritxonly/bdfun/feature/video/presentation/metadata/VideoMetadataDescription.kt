@@ -89,7 +89,7 @@ internal fun VideoMetadataIdentifier(
 @Composable
 fun VideoDescriptionChevron(tint: Color, progress: () -> Float) {
     AppGlyph(
-        MiuixIcons.ChevronForward,
+        MiuixIcons.Regular.ChevronForward,
         tint = tint,
         modifier = Modifier.graphicsLayer { rotationZ = 90f + 180f * progress() },
         size = 15.dp,

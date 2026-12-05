@@ -36,7 +36,7 @@ class VideoActivity : OneTakeExitActivity() {
     private fun syncVideoSystemBars(split: Boolean = splitSystemBars) {
         splitSystemBars = split
         androidx.core.view.WindowCompat.getInsetsController(window, window.decorView)
-            .isAppearanceLightStatusBars = split && !videoUsesDarkTheme()
+            .isAppearanceLightStatusBars = split && !usesDarkPageTheme()
     }
 
     private var orientationListener: android.view.OrientationEventListener? = null
@@ -271,7 +271,6 @@ class VideoActivity : OneTakeExitActivity() {
         if (hasFocus) {
             // 从评论/空间等页面返回或转场结束时，补一次图标明暗同步。
             runCatching {
-                syncVideoWindowBackground()
                 syncVideoSystemBars()
             }
         }
@@ -279,7 +278,6 @@ class VideoActivity : OneTakeExitActivity() {
 
     override fun onConfigurationChanged(newConfig: android.content.res.Configuration) {
         super.onConfigurationChanged(newConfig)
-        syncVideoWindowBackground()
         // 刚为「转屏进全屏」请求的横屏：Compose 侧会在这一帧把 fullscreen 置上，
         // 不能在这里又用 idle 竖屏把它锁回去（否则转过去立刻弹回，看起来就是"转不动"）。
         if (!PlayerUiState.fullscreen && !autoLandscapePending()) applyIdleOrientation()
@@ -296,8 +294,6 @@ class VideoActivity : OneTakeExitActivity() {
     @OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        AppGraph.ensure(applicationContext)
-        syncVideoWindowBackground()
         VideoBrowsingHandoff.consume(intent)?.let {
             browsing.stateHolder.restore(it.snapshot)
             browsing.transitionParent = it.transitionParent

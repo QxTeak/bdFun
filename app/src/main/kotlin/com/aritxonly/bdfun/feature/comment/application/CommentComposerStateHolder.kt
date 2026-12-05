@@ -12,13 +12,8 @@ import kotlinx.coroutines.flow.update
 internal typealias CommentSender = suspend (String, String?) -> Boolean
 internal data class CommentSendRequest(val text: String, val sender: CommentSender)
 
-private fun retainedMentionStart(previous: String, edited: String, start: Int): Int? {
-    val sharedPrefix = previous.commonPrefixWith(edited).length
-    if (start < sharedPrefix) return start
-    val sharedSuffix = previous.drop(sharedPrefix).commonSuffixWith(edited.drop(sharedPrefix)).length
-    if (start < previous.length - sharedSuffix) return null
-    return start + edited.length - previous.length
-}
+internal data class CommentDraftMention(val start: Int, val endExclusive: Int, val name: String, val mid: Long)
+
 internal data class CommentComposerUiState(
     val draft: String = "",
     val showEmoji: Boolean = false,
@@ -30,9 +25,10 @@ internal data class CommentComposerUiState(
     val failed: Boolean = false,
     val syncToDynamic: Boolean = false,
     val showMentionPicker: Boolean = false,
-    val mentions: Map<String, Long> = emptyMap(),
+    val mentionTokens: List<CommentDraftMention> = emptyList(),
     val inlineMentionStart: Int? = null,
 ) {
+    val mentions: Map<String, Long> get() = mentionTokens.associate { it.name to it.mid }
     val inlineMentionQuery get() = inlineMentionStart?.let { draft.substring(it + 1) }
 }
 
@@ -46,14 +42,58 @@ internal class CommentComposerStateHolder(private val images: CommentImageReposi
         closed = true
         mutable.update { it.copy(sending = false, uploading = false) }
     }
-    fun setDraft(value: String) {
-        if (closed) return
-        mutable.update { current ->
-            val start = current.inlineMentionStart
-                ?: return@update current.copy(draft = value)
-            val moved = retainedMentionStart(current.draft, value, start)
-            current.copy(draft = value, showMentionPicker = moved != null, inlineMentionStart = moved)
+    fun setDraft(value: String, previousSelectionStart: Int? = null, cursor: Int? = null): Int? {
+        if (closed) return null
+        val current = mutable.value
+        val old = current.draft
+        if (old == value) return null
+        var start = old.commonPrefixWith(value).length
+        var suffix = old.drop(start).commonSuffixWith(value.drop(start)).length
+        // 光标可消除相同字符连续出现时前后缀匹配的歧义。
+        if (previousSelectionStart != null && cursor != null && cursor in 0..value.length) {
+            val candidateStart = minOf(previousSelectionStart, cursor)
+            val candidateSuffix = value.length - cursor
+            val candidateOldEnd = old.length - candidateSuffix
+            if (candidateStart >= 0 && previousSelectionStart in candidateStart..candidateOldEnd &&
+                old.regionMatches(0, value, 0, candidateStart) &&
+                old.regionMatches(candidateOldEnd, value, cursor, candidateSuffix)
+            ) {
+                start = candidateStart
+                suffix = candidateSuffix
+            }
         }
+        val oldEnd = old.length - suffix
+        val newEnd = value.length - suffix
+        val affected = current.mentionTokens.filter { token ->
+            (start < token.endExclusive && oldEnd > token.start) ||
+                (start == oldEnd && start > token.start && start < token.endExclusive) ||
+                (oldEnd - start == 1 && newEnd == start && start == token.endExclusive &&
+                    previousSelectionStart == token.endExclusive + 1 && old.getOrNull(start) == ' ')
+        }
+        val finalStart = affected.minOfOrNull { it.start }?.let { minOf(start, it) } ?: start
+        val finalOldEnd = affected.maxOfOrNull { it.endExclusive }?.let { maxOf(oldEnd, it) } ?: oldEnd
+        val normalized = if (finalStart == start && finalOldEnd == oldEnd) value
+            else old.replaceRange(finalStart, finalOldEnd, value.substring(start, newEnd))
+        val delta = normalized.length - old.length
+        val tokens = current.mentionTokens.mapNotNull { token ->
+            when {
+                token in affected -> null
+                token.endExclusive <= finalStart -> token
+                token.start >= finalOldEnd -> token.copy(start = token.start + delta, endExclusive = token.endExclusive + delta)
+                else -> null
+            }
+        }
+        val inlineStart = current.inlineMentionStart?.let { offset ->
+            when {
+                offset < finalStart -> offset
+                offset >= finalOldEnd -> offset + delta
+                else -> null
+            }
+        }
+        mutable.value = current.copy(draft = normalized, mentionTokens = tokens,
+            showMentionPicker = if (current.inlineMentionStart != null) inlineStart != null else current.showMentionPicker,
+            inlineMentionStart = inlineStart)
+        return (finalStart + newEnd - start).takeIf { normalized != value }
     }
     fun appendEmoji(value: String) { if (!closed) mutable.update { it.copy(draft = it.draft + value) } }
     fun setEditing(value: Boolean) { if (!closed) mutable.update { it.copy(editing = value) } }
@@ -70,7 +110,8 @@ internal class CommentComposerStateHolder(private val images: CommentImageReposi
         if (closed || name.isBlank() || mid <= 0) return
         mutable.update {
             val prefix = if (replaceQuery) it.inlineMentionStart?.let(it.draft::take) ?: it.draft else it.draft
-            it.copy(draft = "$prefix@$name ", mentions = it.mentions + (name to mid),
+            it.copy(draft = "$prefix@$name ", mentionTokens = it.mentionTokens.filter { token -> token.endExclusive <= prefix.length } +
+                CommentDraftMention(prefix.length, prefix.length + name.length + 1, name, mid),
                 showMentionPicker = false, showEmoji = false, inlineMentionStart = null)
         }
     }
@@ -81,22 +122,22 @@ internal class CommentComposerStateHolder(private val images: CommentImageReposi
      * 按「回复对象」记住草稿（issue #144）：同一个视频里给 A 打了一半的话，
      * 走开去回复 B、再回来找 A，输入框要把上次对 A 写的内容捞回来。
      */
-    private val drafts = mutableMapOf<String, Pair<String, Map<String, Long>>>()
+    private val drafts = mutableMapOf<String, Pair<String, List<CommentDraftMention>>>()
     private var activeKey: String? = "root"
 
     fun bindTarget(key: String) {
         if (closed || activeKey == key) return
-        activeKey?.let { drafts[it] = mutable.value.draft to mutable.value.mentions }
+        activeKey?.let { drafts[it] = mutable.value.draft to mutable.value.mentionTokens }
         activeKey = key
         val saved = drafts[key]
-        mutable.update { it.copy(draft = saved?.first.orEmpty(), mentions = saved?.second.orEmpty(),
+        mutable.update { it.copy(draft = saved?.first.orEmpty(), mentionTokens = saved?.second.orEmpty(),
             syncToDynamic = false, showMentionPicker = false, inlineMentionStart = null) }
     }
 
     /** 退出输入栏：先把当前草稿记在它对应的回复对象下面，再把界面状态清干净。 */
     fun saveAndDetach() {
         if (closed) return
-        activeKey?.let { drafts[it] = mutable.value.draft to mutable.value.mentions }
+        activeKey?.let { drafts[it] = mutable.value.draft to mutable.value.mentionTokens }
         mutable.update {
             it.copy(
                 showEmoji = false, editing = false,
@@ -121,7 +162,7 @@ internal class CommentComposerStateHolder(private val images: CommentImageReposi
         saveAndDetach()
         drafts.clear()
         activeKey = "root"
-        mutable.update { it.copy(draft = "", mentions = emptyMap()) }
+        mutable.update { it.copy(draft = "", mentionTokens = emptyList()) }
     }
 
     fun dismiss(onDismissEditor: () -> Unit, onClearTarget: () -> Unit) {
@@ -184,7 +225,7 @@ internal class CommentComposerStateHolder(private val images: CommentImageReposi
             if (ok) {
                 forgetActiveDraft()
                 mutable.update { it.copy(draft = "", pendingPictures = null, pendingPreview = null,
-                    mentions = emptyMap(), syncToDynamic = false, showMentionPicker = false, inlineMentionStart = null) }
+                    mentionTokens = emptyList(), syncToDynamic = false, showMentionPicker = false, inlineMentionStart = null) }
             } else mutable.update { it.copy(failed = true) }
             return ok
         } finally {

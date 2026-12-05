@@ -13,29 +13,36 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.aritxonly.teak.common.icons.rememberAntialiasedIconPainter
 import com.kyant.shapes.Capsule
+
+private val FullscreenActionGlyphSize = 22.dp
 
 @Composable
 internal fun BadgeStatAction(
-    icon: ImageVector,
+    icon: Painter,
     count: Long,
     accentColor: Color,
     active: Boolean = false,
     yOffset: androidx.compose.ui.unit.Dp = (-7).dp,
     xOffset: androidx.compose.ui.unit.Dp = 0.dp,
-    countXOffset: androidx.compose.ui.unit.Dp = 22.dp,
     countYOffset: androidx.compose.ui.unit.Dp = 6.dp,
     animatePress: Boolean = false,
+    glyphScale: Float = 1f,
+    glyphYOffset: androidx.compose.ui.unit.Dp = 0.dp,
     onClick: () -> Unit,
 ) {
     val interaction = remember { MutableInteractionSource() }
@@ -51,12 +58,20 @@ internal fun BadgeStatAction(
             },
         contentAlignment = Alignment.BottomStart,
     ) {
-        AppGlyph(
-            icon = icon,
-            modifier = press?.visual ?: Modifier,
-            tint = if (active) accentColor else Color.White,
-            size = 22.dp,
-        )
+        Box(Modifier.size(24.dp), contentAlignment = Alignment.Center) {
+            Icon(
+                painter = rememberAntialiasedIconPainter(icon),
+                contentDescription = null,
+                modifier = (press?.visual ?: Modifier)
+                    .size(FullscreenActionGlyphSize)
+                    .offset(y = glyphYOffset)
+                    .graphicsLayer {
+                        scaleX = glyphScale
+                        scaleY = glyphScale
+                    },
+                tint = if (active) accentColor else Color.White,
+            )
+        }
         if (count > 0L) {
             val countText = compactCount(count)
             Text(
@@ -68,7 +83,7 @@ internal fun BadgeStatAction(
                 maxLines = 1,
                 modifier = Modifier
                     .align(Alignment.TopStart)
-                    .offset(x = countXOffset, y = countYOffset),
+                    .offset(x = 23.dp, y = countYOffset),
             )
         }
     }
@@ -88,7 +103,9 @@ internal fun IconOnlyAction(
             .clickable(interactionSource = null, indication = null, onClick = onClick),
         contentAlignment = Alignment.BottomStart,
     ) {
-        AppGlyph(icon, Color.White, size = 22.dp)
+        Box(Modifier.size(24.dp), contentAlignment = Alignment.Center) {
+            AppGlyph(icon, Color.White, size = FullscreenActionGlyphSize)
+        }
     }
 }
 

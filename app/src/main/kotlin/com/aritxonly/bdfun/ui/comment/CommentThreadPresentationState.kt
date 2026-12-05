@@ -12,7 +12,6 @@ internal class CommentThreadPresentationStateHolder {
     var flashRpid by mutableLongStateOf(0L)
     /** 高亮序号；同一条回复再次定位/发送时也要重新闪灰。 */
     var flashSeq by mutableIntStateOf(0)
-    val dislikedIds = mutableStateMapOf<Long, Boolean>()
     var consumedFocusRpid by mutableLongStateOf(0L)
 }
 

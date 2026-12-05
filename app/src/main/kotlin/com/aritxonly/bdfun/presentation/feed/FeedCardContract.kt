@@ -27,4 +27,5 @@ internal data class FeedCardPresentation(
     val muted: Boolean = true,
     val expanded: Boolean = false,
     val animatedOpen: Boolean = true,
+    val showActions: Boolean = true,
 )

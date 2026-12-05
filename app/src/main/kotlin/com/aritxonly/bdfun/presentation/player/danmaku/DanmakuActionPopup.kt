@@ -63,9 +63,9 @@ internal fun DanmakuActionPopup(
                 DanmakuLikeGlyph(liked, tint, outlineInset = 0.25.dp)
                 if (count > 0) Text(count.toString(), color = tint, fontSize = 10.sp)
             }
-            DanmakuCapsuleButton("复制弹幕", onCopy) { AppGlyph(MiuixIcons.Copy, Color.White, size = 15.dp) }
+            DanmakuCapsuleButton("复制弹幕", onCopy) { AppGlyph(MiuixIcons.Regular.Copy, Color.White, size = 15.dp) }
             onReport?.let {
-                DanmakuCapsuleButton("举报弹幕", it) { AppGlyph(MiuixIcons.Report, Color.White, size = 15.dp) }
+                DanmakuCapsuleButton("举报弹幕", it) { AppGlyph(MiuixIcons.Regular.Report, Color.White, size = 15.dp) }
             }
             DanmakuCapsuleButton("更多弹幕操作", { if (moreAnchor != null) expanded = true },
                 modifier = Modifier.onGloballyPositioned { coordinates ->
@@ -77,7 +77,7 @@ internal fun DanmakuActionPopup(
                         moreAnchor = Rect(screen - origin, Size(coordinates.size.width.toFloat(), coordinates.size.height.toFloat()))
                     }
                 }) {
-                AppGlyph(MiuixIcons.More, Color.White, size = 15.dp)
+                AppGlyph(MiuixIcons.Regular.More, Color.White, size = 15.dp)
             }
         }
     }
@@ -119,11 +119,11 @@ private fun DanmakuMoreDropdown(
             .width(IntrinsicSize.Max).danmakuPopupSurface(RoundedCornerShape(13.dp)).padding(vertical = 3.dp)) {
             actions.forEach { action ->
                 val icon = when (action) {
-                    DanmakuMenuAction.Seek -> MiuixIcons.Play
-                    DanmakuMenuAction.Timestamp -> MiuixIcons.Link
-                    DanmakuMenuAction.Recall -> MiuixIcons.Undo
-                    DanmakuMenuAction.Block -> MiuixIcons.Blocklist
-                    DanmakuMenuAction.FollowSend -> MiuixIcons.Send
+                    DanmakuMenuAction.Seek -> MiuixIcons.Regular.Play
+                    DanmakuMenuAction.Timestamp -> MiuixIcons.Regular.Link
+                    DanmakuMenuAction.Recall -> MiuixIcons.Regular.Undo
+                    DanmakuMenuAction.Block -> MiuixIcons.Regular.Blocklist
+                    DanmakuMenuAction.FollowSend -> MiuixIcons.Regular.Send
                 }
                 Row(Modifier.fillMaxWidth().heightIn(min = 30.dp)
                     .clickable(role = Role.Button) { onDismiss(); onSelect(action) }

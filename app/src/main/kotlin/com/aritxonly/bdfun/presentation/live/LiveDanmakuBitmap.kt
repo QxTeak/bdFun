@@ -5,6 +5,7 @@ import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.RectF
 import android.graphics.Typeface
+import android.graphics.Paint
 import android.graphics.drawable.BitmapDrawable
 import android.text.TextPaint
 import androidx.core.graphics.drawable.toBitmap
@@ -31,6 +32,7 @@ internal suspend fun buildLiveEmoteDanmaku(
     text: String,
     textColor: Int,
     textSizePx: Float,
+    strokeWidthPx: Float,
     emotes: Map<String, String>,
     emoteHeights: Map<String, Int> = emptyMap(),
     extraEmotes: Map<String, String> = emptyMap(),
@@ -46,12 +48,6 @@ internal suspend fun buildLiveEmoteDanmaku(
         this.color = textColor
         this.typeface = Typeface.create("sans-serif-medium", Typeface.NORMAL)
         this.isAntiAlias = true
-        this.setShadowLayer(
-            (textSizePx / 8f).coerceIn(2f, 5f),
-            0f,
-            0f,
-            android.graphics.Color.BLACK,
-        )
     }
     val metrics = paint.fontMetrics
     val textHeight = metrics.descent - metrics.ascent
@@ -90,7 +86,7 @@ internal suspend fun buildLiveEmoteDanmaku(
     }
     if (totalWidth <= 0f) return null
 
-    return rasterizeLiveEmote(rendered, paint, textHeight, defaultEmoteHeight, totalWidth)
+    return rasterizeLiveEmote(rendered, paint, textHeight, defaultEmoteHeight, totalWidth, strokeWidthPx)
 }
 
 private suspend fun loadLiveEmoteBitmap(context: Context, url: String, targetHeightPx: Int): Bitmap? {
@@ -201,7 +197,7 @@ private data class Rendered(
 
 
 private fun rasterizeLiveEmote(rendered: List<Rendered>, paint: TextPaint, textHeight: Float,
-    defaultEmoteHeight: Float, totalWidth: Float): DanmakuItem {
+    defaultEmoteHeight: Float, totalWidth: Float, strokeWidthPx: Float): DanmakuItem {
     val width = totalWidth.toInt().coerceIn(1, 2048)
     val height = (maxOf(textHeight, defaultEmoteHeight) * 1.25f)
         .toInt()
@@ -221,6 +217,15 @@ private fun rasterizeLiveEmote(rendered: List<Rendered>, paint: TextPaint, textH
             )
             x += part.width + 4f
         } else {
+            val textColor = paint.color
+            if (strokeWidthPx > 0f) {
+                paint.style = Paint.Style.STROKE
+                paint.strokeWidth = strokeWidthPx
+                paint.color = 0xE6000000.toInt()
+                canvas.drawText(part.text.orEmpty(), x, baseline, paint)
+                paint.style = Paint.Style.FILL
+                paint.color = textColor
+            }
             canvas.drawText(part.text.orEmpty(), x, baseline, paint)
             x += part.width
         }

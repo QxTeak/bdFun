@@ -15,7 +15,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -25,8 +24,6 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import top.yukonga.miuix.kmp.icon.MiuixIcons
-import top.yukonga.miuix.kmp.icon.extended.ChevronBackward
 
 @Composable
 fun androidx.compose.foundation.layout.BoxScope.VideoCollapseOverlay(
@@ -106,12 +103,7 @@ private fun androidx.compose.foundation.layout.BoxScope.CollapsedChromeBar(
                     .combinedClickable(interactionSource = null, indication = null, onLongClick = openStack, onClick = onBack),
                 contentAlignment = Alignment.Center,
             ) {
-                Icon(
-                    imageVector = MiuixIcons.ChevronBackward,
-                    contentDescription = "返回",
-                    tint = Color.White,
-                    modifier = Modifier.size(20.dp),
-                )
+                InlineBackGlyph()
             }
             // 回首页：直接复用半屏播放器左上角那颗首页图标，不另画一套。
             Box(
