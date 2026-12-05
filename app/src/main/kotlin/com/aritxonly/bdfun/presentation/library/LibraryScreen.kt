@@ -50,6 +50,7 @@ private fun LibraryContent(runtime: LibraryRuntime, searchOverlayHost: LibrarySe
     Box(modifier = Modifier.fillMaxSize()) {
         CompositionLocalProvider(LocalViewConfiguration provides rememberStricterSwipeConfiguration()) {
             HorizontalPager(state = pagerState, modifier = Modifier.fillMaxSize(),
+                userScrollEnabled = runtime.request.fixedMode == null,
                 beyondViewportPageCount = 0, overscrollEffect = null, pageSpacing = 12.dp) { page ->
                 LibraryPagerPage(runtime, data, interaction, progress, runtime.request.fixedMode ?: page)
             }
@@ -132,8 +133,14 @@ internal fun LibrarySearchOverlay(
             else -> interaction.visibleEntries(data.watchLater).take(ui.watchLaterVisibleCount).map { it.toVideoItem() }
         }
     }
+    val historyEntries = remember(mode, data.history.entries) {
+        if (mode == 1) data.history.entries.associateBy { it.bvid to it.cid } else emptyMap()
+    }
     LibrarySearchPage(
-        LibrarySearchContent(runtime.request.title, ui.searchHistory, results, data.loading[mode] == true, data.errors[mode]),
+        LibrarySearchContent(
+            runtime.request.title, ui.searchHistory, results, data.loading[mode] == true, data.errors[mode],
+            historyEntries,
+        ),
         // 搜索结果里点开的视频同样先准备队列，否则播完没有下一集可连。
         LibrarySearchActions(interaction::clearSearchHistory, interaction::submitQuery, interaction::closeSearch) { video ->
             val title = when (mode) { 0 -> data.favorites.folders.getOrNull(data.favorites.index)?.title ?: "收藏"; 2 -> "稍后再看"; else -> "" }

@@ -38,5 +38,5 @@ internal fun InlineCastGlyph() {
 
 @Composable
 internal fun InlineMoreGlyph(tint: Color = Color.White) {
-    AppGlyph(MiuixIcons.Regular.More, tint, size = InlineTopGlyphSize)
+    AppGlyph(MiuixIcons.Regular.More, tint, size = InlineTopGlyphSize, contentDescription = "更多")
 }

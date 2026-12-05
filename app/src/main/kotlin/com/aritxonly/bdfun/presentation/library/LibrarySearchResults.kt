@@ -57,6 +57,7 @@ internal fun LibrarySearchResults(
             }
             videoResultRows(
                 videos = results,
+                historyEntries = content.historyEntries,
                 keyPrefix = "library-search-",
                 onOpenVideo = actions.onOpenVideo,
             )

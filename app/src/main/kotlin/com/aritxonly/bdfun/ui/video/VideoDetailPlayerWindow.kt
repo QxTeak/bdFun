@@ -46,6 +46,7 @@ internal fun androidx.compose.foundation.layout.BoxScope.VideoDetailPlayerWindow
                 if (mid > 0L) navigateToSpace(context, mid)
             }, onRelated = events.onPlayRelated),
             forceAutoPlay = events.forceAutoPlay,
+            halfMoreOpen = pageUi.halfMoreOpen,
             modifier = Modifier.fillMaxSize(),
         )
     }

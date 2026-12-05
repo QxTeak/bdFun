@@ -120,7 +120,9 @@ fun TeakGlassSurface(
                 .graphicsLayer {
                     alpha = resolvedAlpha()
                 }
-                .background(resolvedTint.copy(alpha = baseAlpha.coerceIn(0f, 1f)))
+                // 底色用 tint 自身的透明度：模糊正常时它被盖住，模糊不可用时
+                // 至少还是半透明的玻璃感，而不是一块纯白板。
+                .background(resolvedTint.copy(alpha = (resolvedTint.alpha * baseAlpha).coerceIn(0f, 1f)))
                 .teakGlassMaterial(
                     advancedMaterial = advancedMaterial,
                     backdrop = backdrop,

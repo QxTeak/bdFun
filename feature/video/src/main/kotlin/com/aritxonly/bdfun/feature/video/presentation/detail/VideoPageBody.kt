@@ -13,8 +13,13 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.unit.dp
 import com.aritxonly.bdfun.core.model.video.VideoDetail
+import com.aritxonly.teak.common.chrome.TeakChromeDefaults
+import com.aritxonly.teak.common.navigation.TeakFloatingTabBarDefaults
 import top.yukonga.miuix.kmp.blur.LayerBackdrop
 import top.yukonga.miuix.kmp.blur.layerBackdrop
+
+private val VideoTabShadeHeight = VideoTabRowHeight *
+    (1f + TeakChromeDefaults.BottomShadeTail / TeakFloatingTabBarDefaults.Height)
 
 @Composable
 fun VideoPageBody(
@@ -57,13 +62,12 @@ private fun androidx.compose.foundation.layout.BoxScope.VideoCommentTopFade(layo
         modifier = Modifier
             .align(Alignment.TopEnd)
             .width(paneLayout.detailsWidthDp.dp)
-            .height(layout.statusBarTop + 52.dp)
+            .height(layout.statusBarTop + VideoTabShadeHeight)
             .graphicsLayer { alpha = if (pipMode) 0f else pageOverlayAlpha }
             .background(
                 Brush.verticalGradient(
                     0f to fadeColor,
-                    0.55f to fadeColor.copy(alpha = 0.88f),
-                    1f to androidx.compose.ui.graphics.Color.Transparent,
+                    1f to fadeColor.copy(alpha = 0f),
                 ),
             ),
     )
@@ -83,7 +87,7 @@ private fun androidx.compose.foundation.layout.BoxScope.VideoPageTopFade(layout:
         modifier = Modifier
             .align(if (splitPanes) Alignment.TopEnd else Alignment.TopStart)
             .then(if (splitPanes) Modifier.width(paneLayout.detailsWidthDp.dp) else Modifier.fillMaxWidth())
-            .height(54.dp)
+            .height(VideoTabShadeHeight)
             .graphicsLayer {
                 alpha = if (pipMode) 0f else pageOverlayAlpha
                 // 渐变紧贴播放器真实底边。
@@ -92,8 +96,6 @@ private fun androidx.compose.foundation.layout.BoxScope.VideoPageTopFade(layout:
             .background(
                 Brush.verticalGradient(
                     0f to fadeColor,
-                    0.5f to fadeColor.copy(alpha = 0.94f),
-                    0.8f to fadeColor.copy(alpha = 0.48f),
                     1f to fadeColor.copy(alpha = 0f),
                 ),
             ),

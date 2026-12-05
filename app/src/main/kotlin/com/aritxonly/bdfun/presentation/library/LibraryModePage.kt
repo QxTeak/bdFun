@@ -22,6 +22,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
@@ -76,25 +77,27 @@ private fun LibraryGridBody(
     statusBarTop: androidx.compose.ui.unit.Dp,
     particle: TeakParticleBurstState,
 ) {
-    var historyCategory by remember { mutableStateOf(HistoryCategory.All) }
+    var historyCategory by rememberSaveable { mutableStateOf(HistoryCategory.All) }
     // 收藏夹/历史分类切换的滑动方向：按标签索引差给出，内容从切换那一侧滑进来。
     var switchDirection by remember { mutableStateOf(1) }
     val switch = rememberContentSwitch(
         Triple(layout.mode, content.folderIndex, historyCategory), switchDirection,
     )
-    // 列表滚动时 LazyGrid 的内容 lambda 会反复执行，过滤/映射放在外面只算一次。
-    val rows = remember(
-        content.folderVideos, content.historyEntries, content.watchLaterEntries,
-        layout.mode, historyCategory,
-    ) {
-        when (layout.mode) {
-            0 -> content.folderVideos
-            1 -> content.historyEntries
-                .filter { historyCategory == HistoryCategory.All || it.historyCategory() == historyCategory }
-                .map { it.toVideoItem() }
-            else -> content.watchLaterEntries.map { it.toVideoItem() }
+    val selectCategory: (HistoryCategory) -> Unit = { category ->
+        if (category != historyCategory) {
+            switchDirection = if (category.ordinal > historyCategory.ordinal) 1 else -1
+            historyCategory = category
+            gridState.requestScrollToItem(0)
         }
     }
+    val selectFolder: (Int) -> Unit = { index ->
+        if (index != content.folderIndex) {
+            switchDirection = if (index > content.folderIndex) 1 else -1
+            actions.onFolderSelect(index)
+            gridState.requestScrollToItem(0)
+        }
+    }
+    val rows = rememberLibraryRows(content, layout.mode, historyCategory)
     // 稍后再看进视频时用完整列表建队列，历史/收藏仍按当前可见结果。
     val queueRows = if (layout.mode == 2 && content.allWatchLater.isNotEmpty()) content.allWatchLater else rows
     // 只对「用户手动删除」炸：切页签/收藏夹/历史分类是整页换内容，generation 一变只重置基线。
@@ -113,28 +116,30 @@ private fun LibraryGridBody(
         val switchItem = Modifier.contentSwitchItem()
         LazyVerticalGrid(
             state = gridState,
+            modifier = libraryTabSwipe(content, layout, historyCategory, selectCategory, selectFolder),
             columns = if (wide) BoundedVideoGridCells(280.dp, 420.dp) else GridCells.Fixed(1),
             contentPadding = PaddingValues(start = 12.dp, end = 12.dp,
                 top = statusBarTop + TeakChromeDefaults.ContentTopPadding,
                 bottom = if (content.batchMode) 92.dp else TeakChromeDefaults.ContentBottomPadding),
             horizontalArrangement = Arrangement.spacedBy(10.dp), verticalArrangement = Arrangement.spacedBy(4.dp),
         ) {
-            libraryGridHeader(content, layout, actions, historyCategory,
-                onHistoryCategory = { category ->
-                    val from = HistoryCategory.entries.indexOf(historyCategory)
-                    val to = HistoryCategory.entries.indexOf(category)
-                    switchDirection = if (to >= from) 1 else -1
-                    historyCategory = category
-                },
-                onFolderSelect = { index ->
-                    switchDirection = if (index >= content.folderIndex) 1 else -1
-                    actions.onFolderSelect(index)
-                },
-            )
+            libraryGridHeader(content, layout, actions, historyCategory, selectCategory, selectFolder)
             libraryModeGridItems(content, layout, actions, historyCategory, rows, queueRows, switchItem, particle)
         }
     }
 }
+
+@Composable
+private fun rememberLibraryRows(content: LibraryModeContent, mode: Int, category: HistoryCategory) =
+    remember(content.folderVideos, content.historyEntries, content.watchLaterEntries, mode, category) {
+        when (mode) {
+            0 -> content.folderVideos
+            1 -> content.historyEntries
+                .filter { category == HistoryCategory.All || it.historyCategory() == category }
+                .map { it.toVideoItem() }
+            else -> content.watchLaterEntries.map { it.toVideoItem() }
+        }
+    }
 
 /** 空列表提示：放在内容区中间，而不是缩在左上角。 */
 internal fun androidx.compose.foundation.lazy.grid.LazyGridScope.libraryEmptyItem(

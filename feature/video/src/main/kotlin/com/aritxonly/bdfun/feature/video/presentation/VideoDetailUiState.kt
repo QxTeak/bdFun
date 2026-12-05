@@ -9,4 +9,5 @@ class VideoDetailUiStateHolder {
     val metaReady = mutableStateOf(false)
     val coinSheet = mutableStateOf(false)
     val favSheet = mutableStateOf(false)
+    val halfMoreOpen = mutableStateOf(false)
 }

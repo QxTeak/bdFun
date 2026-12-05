@@ -18,6 +18,8 @@ import androidx.compose.ui.unit.dp
 import com.aritxonly.teak.common.navigation.TeakPagerTabs
 import kotlinx.coroutines.launch
 
+internal val VideoTabRowHeight = 52.dp
+
 @Composable
 fun androidx.compose.foundation.layout.BoxScope.VideoPageTabs(
     layout: VideoActivityLayout, playerBottomPx: () -> Float,
@@ -66,7 +68,7 @@ fun androidx.compose.foundation.layout.BoxScope.VideoPageTabs(
         Row(
             modifier = Modifier.fillMaxWidth()
                 .padding(top = if (splitPanes) statusBarDp else 0.dp)
-                .height(52.dp)
+                .height(VideoTabRowHeight)
                 .padding(horizontal = if (splitPanes) 8.dp else 16.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
