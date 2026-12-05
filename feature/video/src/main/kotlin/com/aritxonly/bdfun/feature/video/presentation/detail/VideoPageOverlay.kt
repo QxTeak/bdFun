@@ -19,7 +19,9 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.dp
 import com.aritxonly.teak.common.interaction.blockTouches
+import com.aritxonly.teak.common.chrome.TeakPageBottomShade
 import com.aritxonly.teak.common.chrome.rememberManualProgress
+import com.aritxonly.teak.common.theme.LocalTeakContentColors
 
 @Composable
 fun androidx.compose.foundation.layout.BoxScope.VideoPageOverlay(
@@ -78,6 +80,15 @@ private fun androidx.compose.foundation.layout.BoxScope.VideoActivityReplyLayer(
     }
     // 评论回复栏属于详情栏；只有独占全屏才隐藏。
     if (!fs && commentVisible.value) {
+        // 有底部回复输入框时才画内容渐隐：和首页共用同一份参数，画在输入栏下面、
+        // 跟手进度一起渐显，详情页（没有输入框）不再留一层光秃秃的渐变。
+        TeakPageBottomShade(
+            modifier = if (splitPanes) Modifier.width(paneLayout.detailsWidthDp.dp) else Modifier,
+            alpha = { pageOverlayAlpha * commentProgress.value.coerceIn(0f, 1f) },
+            background = LocalTeakContentColors.current.background,
+            alignment = if (splitPanes) Alignment.BottomEnd else Alignment.BottomCenter,
+            fillWidth = !splitPanes,
+        )
         // 编辑中：铺一层全屏点击层，点空白处直接退出（同时杜绝点击穿透到播放器）。
         // 只在评论页真正落位后挂，避免刚滑一半就抢走 pager 的手势。
         if (commentSettled.value) {

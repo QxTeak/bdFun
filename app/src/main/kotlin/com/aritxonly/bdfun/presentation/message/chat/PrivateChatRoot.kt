@@ -47,6 +47,8 @@ internal fun PrivateChatRoot(session: MessageSession, onBack: (() -> Unit)? = nu
             limitContentWidth = navigation == null,
         ),
         slots = ActivityPageSlots(
+            // 底部常驻输入框：内容渐隐跟着一起画。
+            bottomShade = true,
             topBarActions = { MessageMoreAnchor() },
             menuOverlay = {
                 TeakMorphMenuHost(LocalPageChromeState.current.moreMenu) { dismiss ->

@@ -35,7 +35,6 @@ fun VideoPageBody(
         Box(modifier = contentLayer) {
             if (layout.splitPanes) VideoCommentTopFade(layout)
             VideoPageTopFade(layout, playerBottomPx)
-            if (!layout.fullscreen && !layout.pictureInPicture) VideoPageBottomFade(layout)
             var current by ui.comments
             val c = if (layout.pictureInPicture) null else current
             if (c != null) {
@@ -65,29 +64,6 @@ private fun androidx.compose.foundation.layout.BoxScope.VideoCommentTopFade(layo
                     0f to fadeColor,
                     0.55f to fadeColor.copy(alpha = 0.88f),
                     1f to androidx.compose.ui.graphics.Color.Transparent,
-                ),
-            ),
-    )
-}
-
-@Composable
-private fun androidx.compose.foundation.layout.BoxScope.VideoPageBottomFade(layout: VideoActivityLayout) {
-    val pageOverlayAlpha = layout.overlayAlpha
-    val paneLayout = layout.paneLayout
-    val splitPanes = layout.splitPanes
-    // 页面底部反向渐变：顶部透明，越往下越接近页面底色。
-    Box(
-        modifier = Modifier
-            .align(if (splitPanes) Alignment.BottomEnd else Alignment.BottomCenter)
-            .then(if (splitPanes) Modifier.width(paneLayout.detailsWidthDp.dp) else Modifier.fillMaxWidth())
-            .height(54.dp)
-            .graphicsLayer { alpha = pageOverlayAlpha }
-            .background(
-                Brush.verticalGradient(
-                    listOf(
-                        LocalTeakContentColors.current.background.copy(alpha = 0f),
-                        LocalTeakContentColors.current.background,
-                    ),
                 ),
             ),
     )

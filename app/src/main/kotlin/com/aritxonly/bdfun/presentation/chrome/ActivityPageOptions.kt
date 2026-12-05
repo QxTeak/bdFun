@@ -37,7 +37,8 @@ internal data class ActivityDiscOptions(val showBackgroundDisc: Boolean = true,
 internal val BackgroundDiscDockLift = 74.dp
 @Immutable
 internal data class ActivityPageSlots(
-    val bottomShade: Boolean = true,
+    /** 页面底部有常驻控件（输入框、底栏、tab）时才打开内容渐隐；纯内容页不要。 */
+    val bottomShade: Boolean = false,
     val topBarLeading: @Composable RowScope.() -> Unit = {},
     val topBarCenter: @Composable BoxScope.() -> Unit = {},
     val topBarActions: @Composable RowScope.() -> Unit = {},

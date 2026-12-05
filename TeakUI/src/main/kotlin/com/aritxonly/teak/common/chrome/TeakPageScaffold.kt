@@ -140,6 +140,12 @@ object TeakChromeDefaults {
 
     /** 未开启系统导航条时，底栏/视频页回复框额外抬高的距离。 */
     val RaisedBottomBarExtra: Dp = 16.dp
+
+    /** 页面底部内容渐隐与底栏之间的间隙。 */
+    val BottomShadeSpacing: Dp = 4.dp
+
+    /** 页面底部内容渐隐在底栏之外再多压的收尾留白。 */
+    val BottomShadeTail: Dp = 24.dp
 }
 
 internal val TeakBarProgressiveBlur = ProgressiveBlur.Top.copy(
