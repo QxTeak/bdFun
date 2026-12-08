@@ -1052,4 +1052,4 @@ D
 
 ### 2026-12-09 AdaptiveTeakUI 接入检查点
 
-`:TeakUI` 是宿主的设计系统边界。固定提交存放在 `gradle/adaptive-teakui/revision`，首次同步源码运行 `python3 tools/setup-adaptive-teakui.py`。组合构建编译外部 adapter 和 COUI 模块，公共主题入口和 Hyper 渲染器在宿主模块内链接 bdFun 自己的材质、导航和手势实现。升级提交时检查 `tools/adaptive-teakui-hyper.patch` 和 Miuix 对齐情况，并验证 Hyper、Color 两种模式及 PR 头提交的签名产物。
+`:TeakUI` 是宿主的设计系统边界。固定提交存放在 `gradle/adaptive-teakui/revision`，首次同步源码运行 `python3 tools/setup-adaptive-teakui.py`。组合构建编译外部 adapter、COUI 模块和检查 `maxDisplay` 正奇数常量的 Kotlin 编译器插件。公共主题入口和 Hyper 渲染器在宿主模块内链接 bdFun 自己的材质、导航和手势实现。升级提交时核对 `tools/adaptive-teakui-*.patch` 和 Miuix 版本，运行 `:adaptive-teakui:segment-compiler:test`，并验证 Hyper、Color 两种模式及 PR 头提交的签名产物。

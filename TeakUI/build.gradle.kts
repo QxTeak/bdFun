@@ -54,6 +54,7 @@ kotlin {
 }
 
 dependencies {
+    add("kotlinCompilerPluginClasspath", libs.adaptive.segment.compiler)
     api(libs.adaptive.adapter)
     implementation(libs.adaptive.theme.color)
     implementation(libs.coui.ui)

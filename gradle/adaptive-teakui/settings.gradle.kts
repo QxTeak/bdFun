@@ -15,7 +15,7 @@ val source = file("../../.local/AdaptiveTeakUI-$revision")
 check(source.resolve("teakui/build.gradle.kts").isFile) {
     "Run python3 tools/setup-adaptive-teakui.py from the bdFun checkout"
 }
-listOf("adapter", "theme-color").forEach { module ->
+listOf("adapter", "theme-color", "segment-compiler").forEach { module ->
     include(":$module")
     project(":$module").projectDir = source.resolve(module)
 }

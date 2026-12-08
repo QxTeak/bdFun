@@ -62,7 +62,7 @@ bash ./gradlew :app:assembleDebug
 gradlew.bat :app:assembleDebug
 ```
 
-AdaptiveTeakUI 的提交固定在 `gradle/adaptive-teakui/revision`。准备脚本检出源码到 `.local/`，可传入 `--source /path/to/AdaptiveTeakUI` 从本地 Git 仓库离线准备。应用、PR 校验和发布共用同一版本目录和 Miuix 快照。外部 adapter、Color 渲染器参与组合构建；:TeakUI 编译公共入口和上游 Hyper 渲染器，复用 bdFun 的玻璃材质实现。
+AdaptiveTeakUI 的提交固定在 `gradle/adaptive-teakui/revision`。准备脚本检出源码到 `.local/`，可传入 `--source /path/to/AdaptiveTeakUI` 从本地 Git 仓库离线准备。应用、PR 校验和发布共用同一版本目录和 Miuix 快照。外部 adapter、Color 渲染器参与组合构建；:TeakUI 编译公共入口和上游 Hyper 渲染器，复用 bdFun 的玻璃材质实现。该模块的 Kotlin 编译使用同一提交的 segment-compiler，在调用处检查 maxDisplay 常量必须是正奇数。
 
 > Note: this project builds against a local Miuix source snapshot.
 > Place it at `../miuix-src/miuix-bc1024d78a154f5167efff262ae5ed66264c481e`

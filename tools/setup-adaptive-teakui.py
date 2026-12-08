@@ -9,16 +9,20 @@ import tempfile
 ROOT = Path(__file__).resolve().parents[1]
 REVISION = (ROOT / 'gradle/adaptive-teakui/revision').read_text().strip()
 TARGET = ROOT / '.local' / f'AdaptiveTeakUI-{REVISION}'
-PATCH = ROOT / 'tools/adaptive-teakui-hyper.patch'
+PATCHES = [
+    ROOT / 'tools/adaptive-teakui-hyper.patch',
+    ROOT / 'tools/adaptive-teakui-compiler-test.patch',
+]
 UPSTREAM = 'https://github.com/AritxOnly/AdaptiveTeakUI.git'
 
 
-def apply_host_patch(checkout):
-    # 宿主顶栏的材质进度是 State<Float>。重复准备时先判断补丁是否已经应用。
+def apply_host_patches(checkout):
+    # 固定快照复用时逐个检查，已有补丁与本次新增的补丁可以共存。
     command = ['git', '-C', checkout, 'apply']
-    applied = subprocess.run([*command, '--reverse', '--check', PATCH], capture_output=True)
-    if applied.returncode != 0:
-        subprocess.run([*command, PATCH], check=True)
+    for patch in PATCHES:
+        applied = subprocess.run([*command, '--reverse', '--check', patch], capture_output=True)
+        if applied.returncode != 0:
+            subprocess.run([*command, patch], check=True)
 
 
 def sync_sdk_location():
@@ -40,7 +44,7 @@ def main():
         head = subprocess.check_output(['git', '-C', TARGET, 'rev-parse', 'HEAD'], text=True).strip()
         if head != REVISION:
             raise SystemExit(f'已有目录 {TARGET} 的 HEAD 不匹配 {REVISION}')
-        apply_host_patch(TARGET)
+        apply_host_patches(TARGET)
         return
     TARGET.parent.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory(dir=TARGET.parent) as directory:
@@ -49,7 +53,7 @@ def main():
         remote = args.source.resolve() if args.source else UPSTREAM
         subprocess.run(['git', '-C', checkout, 'fetch', '--quiet', '--depth=1', remote, REVISION], check=True)
         subprocess.run(['git', '-C', checkout, 'checkout', '--quiet', '--detach', REVISION], check=True)
-        apply_host_patch(checkout)
+        apply_host_patches(checkout)
         checkout.rename(TARGET)
     print(f'AdaptiveTeakUI {REVISION}: {TARGET}')
 
