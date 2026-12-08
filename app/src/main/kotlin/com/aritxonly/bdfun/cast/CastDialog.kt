@@ -46,7 +46,7 @@ import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import top.yukonga.miuix.kmp.basic.Button
+import com.aritxonly.teak.common.material.TeakSlotButton
 import top.yukonga.miuix.kmp.basic.CircularProgressIndicator
 import top.yukonga.miuix.kmp.basic.Icon
 import top.yukonga.miuix.kmp.basic.IconButton
@@ -305,7 +305,7 @@ private fun CastPlaceholder(
         Icon(icon, null, Modifier.size(44.dp), tint = MiuixTheme.colorScheme.onSurfaceVariantSummary)
         Text(message, color = MiuixTheme.colorScheme.onSurfaceVariantSummary, fontSize = 14.sp)
         if (actionLabel != null && onAction != null) {
-            Button(
+            TeakSlotButton(
                 onClick = onAction,
                 cornerRadius = 999.dp,
                 colors = top.yukonga.miuix.kmp.basic.ButtonDefaults.buttonColors(

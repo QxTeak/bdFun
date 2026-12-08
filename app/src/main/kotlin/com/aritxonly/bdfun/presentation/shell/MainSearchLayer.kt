@@ -6,6 +6,7 @@ import com.aritxonly.teak.common.chrome.LocalTeakPageScrollState
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
+import com.aritxonly.teak.common.chrome.TeakPageSourceBox
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -46,7 +47,7 @@ internal fun MainSearchLayer(settings: SettingsBindings, shell: MainShellState, 
     if (input.active || searchReveal > 0.01f) {
         // 搜索页复刻首页结构：内容先录进 searchBackdrop，
         // 顶栏的渐变模糊和筛选菜单都采样同一块。
-        Box(
+        TeakPageSourceBox(
             modifier = Modifier
                 .fillMaxSize()
                 .layerBackdrop(searchBackdrop),

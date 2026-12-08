@@ -56,6 +56,16 @@ internal fun MiuixDialogSurface(
     request: MiuixDialogRequest,
     onDismissFinished: () -> Unit,
 ) {
+    if (com.aritxonly.teak.common.settings.isColorTheme()) {
+        val blur = com.aritxonly.teakui.color.panelBlur(io.github.suqi8.coui.kmp.blur.MaterialBlurDefaults::dialog)
+        io.github.suqi8.coui.kmp.window.WindowDialog(
+            show = show, title = request.title, summary = request.summary, modifier = request.modifier,
+            maxWidth = request.maxWidth, onDismissRequest = request.onDismiss, onDismissFinished = onDismissFinished,
+            backgroundModifier = blur?.backgroundModifier ?: Modifier, materialStroke = blur != null,
+            backgroundColor = blur?.backgroundColor ?: io.github.suqi8.coui.kmp.theme.COUITheme.colorScheme.cardBackground,
+        ) { DialogBody(show, request) }
+        return
+    }
     val advanced = LocalTeakMaterialSpec.current
     // A separate window may safely sample the full underlying window, including Sheets.
     val backdrop = LocalWindowGlassBackdrop.current
@@ -82,22 +92,27 @@ internal fun MiuixDialogSurface(
         cornerRadius = TeakModalDefaults.DialogCornerRadius,
         maxWidth = request.maxWidth,
     ) {
-        // A detached caller's actions remain painted during exit, but can no longer fire.
-        val closing = if (show) Modifier else Modifier.clearAndSetSemantics {}.pointerInput(Unit) {
-            awaitPointerEventScope {
-                while (true) awaitPointerEvent(PointerEventPass.Initial).changes.forEach { it.consume() }
-            }
+        DialogBody(show, request)
+    }
+}
+
+@Composable
+private fun DialogBody(show: Boolean, request: MiuixDialogRequest) {
+    // A detached caller's actions remain painted during exit, but can no longer fire.
+    val closing = if (show) Modifier else Modifier.clearAndSetSemantics {}.pointerInput(Unit) {
+        awaitPointerEventScope {
+            while (true) awaitPointerEvent(PointerEventPass.Initial).changes.forEach { it.consume() }
         }
-        // The caller scope is restored before creating WindowDialog. Keep its new Android
-        // window locals here (especially LocalView), instead of restoring the Sheet's View.
-        val contentColor = MiuixTheme.colorScheme.onSurface
-        CompositionLocalProvider(
-            LocalDismissState provides request.onDismiss,
-            MaterialContentColor provides contentColor,
-            MiuixContentColor provides contentColor,
-            MaterialTextStyle provides MaterialTextStyle.current.copy(color = Color.Unspecified),
-        ) {
-            Box(Modifier.fillMaxWidth().then(closing)) { request.content() }
-        }
+    }
+    // The caller scope is restored before creating WindowDialog. Keep its new Android
+    // window locals here (especially LocalView), instead of restoring the Sheet's View.
+    val contentColor = MiuixTheme.colorScheme.onSurface
+    CompositionLocalProvider(
+        LocalDismissState provides request.onDismiss,
+        MaterialContentColor provides contentColor,
+        MiuixContentColor provides contentColor,
+        MaterialTextStyle provides MaterialTextStyle.current.copy(color = Color.Unspecified),
+    ) {
+        Box(Modifier.fillMaxWidth().then(closing)) { request.content() }
     }
 }

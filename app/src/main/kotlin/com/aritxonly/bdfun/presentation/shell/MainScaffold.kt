@@ -1,5 +1,9 @@
 package com.aritxonly.bdfun
 
+import com.aritxonly.teak.common.chrome.TeakPageLayerHost
+import com.aritxonly.teak.common.chrome.TeakPageSourceBox
+import com.aritxonly.teak.common.chrome.teakPageCapture
+
 import com.aritxonly.teak.common.chrome.TeakChromeDefaults
 import com.aritxonly.teak.common.chrome.isWideFoldTopBar
 
@@ -34,7 +38,8 @@ private fun MainScaffoldContent(settings: SettingsBindings, shell: MainShellStat
     val backdrop = shell.backdrops.main
     val wideNavigation = shell.backdrops.wideNavigation
     val floatingBottomSpacing = if (isWideFoldTopBar()) 0.dp else 4.dp
-    Box(
+    TeakPageLayerHost(
+        backdrop = backdrop,
         modifier = modifier
             .fillMaxSize()
             .background(background),
@@ -42,10 +47,10 @@ private fun MainScaffoldContent(settings: SettingsBindings, shell: MainShellStat
         val underlay = Modifier.mainSearchUnderlay(shell)
         Box(Modifier.fillMaxSize()) {
             // 录制正文已经上移和模糊后的画面，顶栏和屏幕正文使用同一份变换。
-            Box(
+            TeakPageSourceBox(
                 modifier = Modifier
                     .fillMaxSize()
-                    .layerBackdrop(backdrop)
+                    .teakPageCapture().layerBackdrop(backdrop)
                     .then(underlay),
             ) {
                 // 三个 tab：横向相连的 pager（可拖拽，切换是同一套非线性动画）
@@ -67,7 +72,6 @@ private fun MainScaffoldContent(settings: SettingsBindings, shell: MainShellStat
                     ),
                     onDynamicUpProgress = { ui.dynamicUpProgress.floatValue = it },
                 )
-
             }
 
             Box(Modifier.fillMaxSize().then(underlay)) {

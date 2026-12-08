@@ -10,6 +10,7 @@ import androidx.compose.ui.graphics.GraphicsLayerScope
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.layout.LayoutCoordinates
 import androidx.compose.ui.unit.Density
+import com.aritxonly.teak.common.chrome.TeakPageMaterialFrom
 import com.aritxonly.teak.common.material.LocalTeakBackdrop
 import top.yukonga.miuix.kmp.blur.Backdrop
 import top.yukonga.miuix.kmp.blur.layerBackdrop
@@ -32,7 +33,7 @@ fun BoxScope.CommentThreadBackdropLayers(
     val samplingBackdrop = if (pageBackdrop != null || threadVisible) composite else null
     // 回复框在两个录制层之外，避免玻璃把自身录入底片。
     CompositionLocalProvider(LocalTeakBackdrop provides samplingBackdrop) {
-        foreground()
+        TeakPageMaterialFrom(samplingBackdrop) { foreground() }
     }
 }
 

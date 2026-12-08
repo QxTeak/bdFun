@@ -1,6 +1,10 @@
 package com.aritxonly.teak.common.navigation
 
 import com.aritxonly.teak.common.material.teakContentControlShadow
+import com.aritxonly.teak.common.theme.LocalTeakThemeMode
+import com.aritxonly.teakui.TeakSegmentedBar
+import com.aritxonly.teakui.ThemeMode
+import com.aritxonly.teakui.systemMaterial
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -95,6 +99,15 @@ fun TeakPagerTabs(
     /** 指定时使用不透明的控件静态底色，再随材质进度淡出。 */
     flatBackgroundColor: Color? = null,
 ) {
+    if (LocalTeakThemeMode.current == ThemeMode.Color && options.size >= 2 &&
+        !com.aritxonly.teak.common.theme.TeakUiStyle.isClassic &&
+        indicatorStyle == TeakTabIndicatorStyle.Pill && !transparentBackground
+    ) {
+        val bounds = modifier.width(itemWidth * options.size + TeakPagerTabDefaults.ContentPadding * 2)
+        TeakSegmentedBar(options, selected.coerceIn(options.indices), onSelect,
+            if (plain || backdrop == null) bounds else bounds.systemMaterial(), position)
+        return
+    }
     val advancedMaterial = LocalTeakMaterialSpec.current
     val recipe = TeakGlassRecipes.floatingNavigation(advancedMaterial.fineTuning)
     val colors = top.yukonga.miuix.kmp.theme.MiuixTheme.colorScheme

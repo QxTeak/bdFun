@@ -98,6 +98,11 @@ fun Button(
     content: @Composable RowScope.() -> Unit
 ) {
     val dialogActionStyle = LocalMiuixDialogActionStyle.current
+    if (com.aritxonly.teak.common.settings.isColorTheme()) {
+        ColorDialogButton(onClick, modifier.miuixDialogActionWidth(dialogActionStyle), enabled,
+            destructive, dialogActionStyle == MiuixDialogActionStyle.Primary, content)
+        return
+    }
     val miuixColors = resolveMiuixButtonColors(dialogActionStyle, colors, destructive)
     val resolvedContentColor = if (enabled) miuixColors.contentColor else miuixColors.disabledContentColor
     MiuixButton(
@@ -143,6 +148,13 @@ fun TextButton(
 ) {
     val dialogActionStyle = LocalMiuixDialogActionStyle.current
     val miuixModifier = modifier.miuixDialogActionWidth(dialogActionStyle)
+    if (com.aritxonly.teak.common.settings.isColorTheme()) {
+        ColorDialogButton(onClick, miuixModifier, enabled, destructive,
+            primary || dialogActionStyle == MiuixDialogActionStyle.Primary) {
+            if (miuixText.isNotBlank()) io.github.suqi8.coui.kmp.basic.Text(miuixText) else content()
+        }
+        return
+    }
     if (miuixText.isNotBlank()) {
         MiuixTextButton(
             text = miuixText,
@@ -172,5 +184,26 @@ fun TextButton(
                 content()
             }
         }
+    }
+}
+
+@Composable
+private fun ColorDialogButton(
+    onClick: () -> Unit, modifier: Modifier, enabled: Boolean, destructive: Boolean, primary: Boolean,
+    content: @Composable RowScope.() -> Unit,
+) {
+    val scheme = io.github.suqi8.coui.kmp.theme.COUITheme.colorScheme
+    val foreground = when {
+        destructive -> scheme.error
+        primary -> scheme.onPrimary
+        else -> scheme.labelPrimary
+    }
+    val colors = io.github.suqi8.coui.kmp.basic.ButtonDefaults.buttonColors(
+        color = if (primary && !destructive) scheme.primary else scheme.secondaryButton,
+        contentColor = foreground,
+    )
+    io.github.suqi8.coui.kmp.basic.Button(onClick, modifier, enabled = enabled, colors = colors) {
+        val color = if (enabled) foreground else colors.disabledContentColor
+        CompositionLocalProvider(Material3LocalContentColor provides color, MiuixLocalContentColor provides color) { content() }
     }
 }

@@ -179,6 +179,10 @@ fun TeakSettingsCard(
                 fontSize = 11.5.sp,
             )
         }
+        if (isColorTheme()) {
+            com.aritxonly.teakui.TeakForm.Card(Modifier.fillMaxWidth(), content)
+            return@Column
+        }
         Column(
             modifier = Modifier
                 .fillMaxWidth()
@@ -195,12 +199,7 @@ fun TeakSettingsSwitchRow(
     checked: Boolean,
     onCheckedChange: (Boolean) -> Unit,
 ) {
-    top.yukonga.miuix.kmp.preference.SwitchPreference(
-        title = title,
-        summary = description.takeIf { it.isNotBlank() },
-        checked = checked,
-        onCheckedChange = onCheckedChange,
-    )
+    com.aritxonly.teakui.TeakForm.Toggle(title, checked, onCheckedChange, description.takeIf { it.isNotBlank() })
 }
 
 @Composable
@@ -208,6 +207,12 @@ fun TeakSettingsValueRow(
     title: String,
     value: String,
 ) {
+    if (isColorTheme()) {
+        io.github.suqi8.coui.kmp.basic.BasicComponent(title = title, endActions = {
+            io.github.suqi8.coui.kmp.basic.Text(value, color = com.aritxonly.teakui.TeakUI.colors.secondaryContent)
+        })
+        return
+    }
     val colors = MiuixTheme.colorScheme
     top.yukonga.miuix.kmp.basic.BasicComponent(
         title = title,
@@ -226,11 +231,18 @@ fun TeakSettingsActionRow(
     title: String,
     trailing: String = "",
     color: Color? = null,
+    leading: (@Composable () -> Unit)? = null,
     onClick: () -> Unit,
 ) {
+    if (isColorTheme()) {
+        io.github.suqi8.coui.kmp.preference.ArrowPreference(title = title, startAction = leading, onClick = onClick,
+            titleColor = io.github.suqi8.coui.kmp.basic.BasicComponentDefaults.titleColor(color = color ?: com.aritxonly.teakui.TeakUI.colors.content),
+            endActions = { if (trailing.isNotBlank()) io.github.suqi8.coui.kmp.basic.Text(trailing) })
+        return
+    }
     val colors = MiuixTheme.colorScheme
     top.yukonga.miuix.kmp.preference.ArrowPreference(
-        title = title,
+        title = title, startAction = leading,
         titleColor = top.yukonga.miuix.kmp.basic.BasicComponentDefaults.titleColor(
             color = color ?: colors.onBackground,
         ),
@@ -268,6 +280,14 @@ fun TeakSettingsDropdownRow(
     onOpen: (() -> Unit)? = null,
 ) {
     if (options.isEmpty()) return
+    if (isColorTheme()) {
+        io.github.suqi8.coui.kmp.preference.OverlayDropdownPreference(
+            items = options, selectedIndex = selected.coerceIn(options.indices), title = title, modifier = modifier,
+            summary = description.takeIf { it.isNotBlank() }, onSelectedIndexChange = onSelected,
+            onExpandedChange = { if (it) onOpen?.invoke() },
+        )
+        return
+    }
     if (TeakUiStyle.isClassic && com.aritxonly.teak.common.theme.LocalTeakPredictiveBackEnabled.current) {
         PredictiveClassicDropdown(title, description, options, selected, onSelected, modifier, panelWidth, closedValue, onOpen)
         return

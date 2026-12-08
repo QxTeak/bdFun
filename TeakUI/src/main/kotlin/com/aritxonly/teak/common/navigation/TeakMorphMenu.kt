@@ -7,6 +7,9 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
+import com.aritxonly.teak.common.chrome.colorPopupSurface
+import com.aritxonly.teak.common.theme.LocalTeakThemeMode
+import com.aritxonly.teakui.ThemeMode
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
@@ -202,6 +205,9 @@ fun TeakMorphMenuHost(
             },
             anchor = state.anchor,
             backdrop = backdrop,
+            menuSurface = if (LocalTeakThemeMode.current == ThemeMode.Color && !TeakUiStyle.isClassic) {
+                { shape -> Box(Modifier.matchParentSize().colorPopupSurface(shape)) }
+            } else null,
             onExitFinished = onExitFinished,
             fadeShadowOnDismiss = backdrop != null && state.anchorShadowHosted,
             anchorContent = {

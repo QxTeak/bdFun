@@ -1,5 +1,9 @@
 package com.aritxonly.bdfun.ui
 
+import com.aritxonly.teak.common.chrome.TeakPageLayerHost
+import com.aritxonly.teak.common.chrome.TeakPageSourceBox
+import com.aritxonly.teak.common.chrome.teakPageCapture
+
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -52,8 +56,8 @@ internal fun SearchResults(
         animationSpec = androidx.compose.animation.core.tween(220),
         label = "searchTabsAway",
     )
-    Box(modifier = Modifier.fillMaxSize()) {
-        Box(
+    TeakPageLayerHost(backdrop = presentation.backdrop, modifier = Modifier.fillMaxSize()) {
+        TeakPageSourceBox(
             modifier = Modifier
                 .fillMaxSize()
                 .then(if (editTransition != null) Modifier.teakSearchUnderlay(
@@ -61,7 +65,7 @@ internal fun SearchResults(
                     alpha = { editTransition.alpha.value },
                     blurProgress = { editTransition.blur.value },
                 ) else Modifier)
-                .layerBackdrop(presentation.backdrop),
+                .teakPageCapture().layerBackdrop(presentation.backdrop),
         ) {
             SearchResultPager(presentation, content, onOpenVideo, onOpenUser, onLoadMore, onLoadMoreUsers)
         }

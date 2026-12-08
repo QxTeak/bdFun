@@ -19,7 +19,7 @@ import com.aritxonly.bdfun.feature.settings.application.*
 import com.aritxonly.teak.common.settings.TeakSettingsCard
 import com.aritxonly.teak.common.chrome.*
 import top.yukonga.miuix.kmp.basic.Text
-import top.yukonga.miuix.kmp.preference.ArrowPreference
+import com.aritxonly.teak.common.settings.TeakNavigationPreference
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 
 internal data class SettingsBrowserSession(
@@ -50,14 +50,14 @@ internal fun SettingsCategoryList(session: SettingsBrowserSession, modifier: Mod
                 TeakSettingsCard {
                     entries.forEach { (entry, category) ->
                         val selected = session.wide && session.selected?.route == category.route
-                        ArrowPreference(title = category.name, startAction = { SettingsCategoryIcon(entry) },
+                        TeakNavigationPreference(title = category.name, startAction = { SettingsCategoryIcon(entry) },
                             modifier = if (selected) Modifier.background(MiuixTheme.colorScheme.primary.copy(alpha = .08f)) else Modifier,
                             onClick = { session.browser.open(category.route) })
                         if (entry.route == "settings/about") {
                             // 捐赠从「关于」页挪到设置第一页，和关于同一张卡片、排在关于下面；
                             // 捐赠从「关于」页挪到设置第一页，和关于同一张卡片、排在关于下面；
                             // 图标用自己的（Miuix BankCards + 珊瑚色块），不再和关于共用。
-                            ArrowPreference(title = "捐赠",
+                            TeakNavigationPreference(title = "捐赠",
                                 startAction = { SettingsCategoryIcon(iconName = "BankCards", color = "#FF6A3D") },
                                 onClick = { runtime.navigation.onAbout(SettingsDestination.Donation) })
                         }
@@ -137,7 +137,7 @@ internal fun SettingsSearchResults(session: SettingsBrowserSession, hits: List<S
         items(hits, key = { it.setting.prefName }) { hit ->
             TeakSettingsCard {
                 if (hit.category.layout == "root_footer") IndexedActionComponent(hit.setting, runtime)
-                else ArrowPreference(title = hit.setting.title, summary = "${hit.category.name} · ${hit.group.title}",
+                else TeakNavigationPreference(title = hit.setting.title, summary = "${hit.category.name} · ${hit.group.title}",
                     onClick = { session.browser.open(hit.category.route, hit.setting.prefName) })
             }
         }

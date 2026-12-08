@@ -2,17 +2,13 @@ package com.aritxonly.bdfun
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
-import androidx.compose.ui.graphics.vector.ImageVector
+import com.aritxonly.teakui.TeakTab
 import top.yukonga.miuix.kmp.icon.MiuixIcons
 import top.yukonga.miuix.kmp.icon.extended.ContactsCircle
 import top.yukonga.miuix.kmp.icon.extended.Home
 import top.yukonga.miuix.kmp.icon.extended.Album
 
-internal data class Destination(
-    val key: String,
-    val label: String,
-    val icon: ImageVector,
-)
+internal typealias Destination = TeakTab
 
 @Composable
 internal fun rememberMainDestinations(): List<Destination> {

@@ -9,6 +9,7 @@ import com.aritxonly.bdfun.feature.settings.presentation.SettingsBindings
 import com.aritxonly.bdfun.ui.BottomSearchFrame
 import com.aritxonly.bdfun.ui.BottomSearchTransition
 import com.aritxonly.teak.common.chrome.LocalTopBarScrollProgress
+import com.aritxonly.teak.common.chrome.TeakPageMaterialFrom
 import com.aritxonly.teak.common.chrome.ProgressiveTopBarMaterial
 import com.aritxonly.teak.common.material.LocalTeakBackdrop
 
@@ -25,7 +26,9 @@ internal fun MainBottomSearchLayer(settings: SettingsBindings, shell: MainShellS
                     LocalTopBarScrollProgress provides shell.chrome.search.materialProgress,
                 ) {
                     if (!((state.bottomSubmitted != null || state.searchReturnTarget != null) && com.aritxonly.bdfun.ui.useSingleRowSearchResults())) {
-                        ProgressiveTopBarMaterial { MainHomeBarContent(settings, shell, bottomSearch = true) }
+                        TeakPageMaterialFrom(shell.backdrops.search) {
+                            ProgressiveTopBarMaterial { MainHomeBarContent(settings, shell, bottomSearch = true) }
+                        }
                     }
                 }
             }

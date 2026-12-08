@@ -30,8 +30,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.aritxonly.teak.common.icons.AppGlyph
 import com.kyant.shapes.Capsule
-import top.yukonga.miuix.kmp.basic.Checkbox
-import top.yukonga.miuix.kmp.basic.CheckboxDefaults
+import com.aritxonly.teak.common.settings.TeakCheckbox
 import top.yukonga.miuix.kmp.icon.MiuixIcons
 import top.yukonga.miuix.kmp.icon.basic.*
 import top.yukonga.miuix.kmp.icon.extended.*
@@ -95,13 +94,10 @@ internal fun HistoryPill(
         )
         if (showCheck) {
             // Miuix 原生勾选，压在胶囊右上角外沿。
-            Checkbox(
+            TeakCheckbox(
                 state = if (selected) ToggleableState.On else ToggleableState.Off,
                 onClick = null,
-                colors = CheckboxDefaults.checkboxColors(
-                    // 不再用纯白：取主题 onBackground 的淡色，浅色/深色下都比白块自然。
-                    uncheckedBackgroundColor = colors.onBackground.copy(alpha = 0.10f),
-                ),
+                uncheckedBackground = colors.onBackground.copy(alpha = 0.10f),
                 modifier = Modifier
                     .align(Alignment.TopEnd)
                     // Miuix 的 Checkbox 内部用 requiredSize(26.dp) 固定了尺寸，外层 size 不生效；

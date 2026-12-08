@@ -18,6 +18,9 @@ import com.aritxonly.bdfun.ui.BackgroundPlayDisc
 import com.aritxonly.teak.common.interaction.blockTouches
 import com.aritxonly.teak.common.material.TeakGlassIconButton
 import com.aritxonly.teak.common.navigation.TeakFloatingTabBar
+import com.aritxonly.teak.common.navigation.TeakColorDock
+import com.aritxonly.teak.common.theme.LocalTeakThemeMode
+import com.aritxonly.teakui.ThemeMode
 import com.aritxonly.teak.common.navigation.TeakFloatingTabBarDefaults
 import com.aritxonly.teak.common.navigation.TeakFloatingTabItem
 import com.aritxonly.teak.common.navigation.TeakFloatingTabLayout
@@ -42,13 +45,17 @@ internal fun androidx.compose.foundation.layout.BoxScope.MainWideNavigation(
             .graphicsLayer { alpha = visual.tabBarAlpha }.blockTouches(visual.tabBarCovered),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        TeakFloatingTabBar(
-            items = tabItems,
-            selectedKey = selectedKey,
-            onItemSelected = onBarItem,
-            layout = TeakFloatingTabLayout.Stacked,
-            selectedContentColor = visual.barSelectedColor,
-        )
+        if (LocalTeakThemeMode.current == ThemeMode.Color) {
+            TeakColorDock(rememberMainDestinations(), tabItems, selectedKey, onBarItem, visual.barSelectedColor)
+        } else {
+            TeakFloatingTabBar(
+                items = tabItems,
+                selectedKey = selectedKey,
+                onItemSelected = onBarItem,
+                layout = TeakFloatingTabLayout.Stacked,
+                selectedContentColor = visual.barSelectedColor,
+            )
+        }
         Spacer(Modifier.weight(1f))
         Box(contentAlignment = Alignment.Center) {
             // B 站布局宽屏不保留底部搜索键（搜索只走顶部搜索框），这个位置留给唱片；

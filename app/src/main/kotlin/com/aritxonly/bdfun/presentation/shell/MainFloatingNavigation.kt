@@ -18,6 +18,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.unit.dp
 import com.aritxonly.teak.common.navigation.TeakFloatingTabBar
+import com.aritxonly.teak.common.navigation.TeakColorDock
+import com.aritxonly.teak.common.theme.LocalTeakThemeMode
+import com.aritxonly.teakui.ThemeMode
 import com.aritxonly.teak.common.navigation.TeakFloatingTabBarDefaults
 import com.aritxonly.teak.common.navigation.TeakFloatingTabItem
 import com.aritxonly.teak.common.navigation.TeakFloatingTabLayout
@@ -61,6 +64,13 @@ internal fun androidx.compose.foundation.layout.BoxScope.MainFloatingNavigation(
             ),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
+        if (LocalTeakThemeMode.current == ThemeMode.Color) {
+            TeakColorDock(rememberMainDestinations(), tabItems, selectedKey, onBarItem,
+                visual.barSelectedColor, expansion = if (hasSearch) {
+                    { MainDockStack(settings, visual, onBottomSearch, onOpenVideo) }
+                } else null)
+            return@Column
+        }
         androidx.compose.foundation.layout.Row(
             modifier = Modifier.wrapContentWidth().widthIn(max = maximumDockWidth).fillMaxWidth()
                 .padding(horizontal = TeakFloatingTabBarDefaults.DockHorizontalPadding),

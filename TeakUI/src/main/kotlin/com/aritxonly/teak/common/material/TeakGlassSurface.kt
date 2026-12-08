@@ -1,5 +1,8 @@
 package com.aritxonly.teak.common.material
 
+import com.aritxonly.teak.common.theme.LocalTeakThemeMode
+import com.aritxonly.teakui.ThemeMode
+
 import com.aritxonly.teak.common.material.miuixControlFeedback
 import com.aritxonly.teak.common.theme.LocalTeakControlEmphasis
 import com.aritxonly.teak.common.theme.LocalTeakContentColors
@@ -66,6 +69,10 @@ fun TeakGlassSurface(
     flatBackgroundColor: Color? = null,
     content: @Composable BoxScope.() -> Unit,
 ) {
+    if (LocalTeakThemeMode.current == ThemeMode.Color && !com.aritxonly.teak.common.theme.TeakUiStyle.isClassic) {
+        ColorGlassSurface(modifier, shape, tint, tintStyle, materialAlpha, contentAlignment, content)
+        return
+    }
     val advancedMaterial = LocalTeakMaterialSpec.current
     // 经典样式不使用玻璃：所有玻璃表面退化为平面容器，保留调用方指定的形状。
     if (com.aritxonly.teak.common.theme.TeakUiStyle.isClassic) {

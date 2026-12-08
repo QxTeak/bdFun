@@ -18,9 +18,9 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.aritxonly.teak.common.modal.MiuixBottomSheet
-import top.yukonga.miuix.kmp.basic.Button
+import com.aritxonly.teak.common.material.TeakSlotButton
 import top.yukonga.miuix.kmp.basic.ButtonDefaults
-import top.yukonga.miuix.kmp.basic.Checkbox
+import com.aritxonly.teak.common.settings.TeakCheckbox
 import top.yukonga.miuix.kmp.basic.Icon
 import top.yukonga.miuix.kmp.basic.IconButton
 import top.yukonga.miuix.kmp.icon.MiuixIcons
@@ -76,7 +76,7 @@ internal fun FavoriteFolderSheet(
             IconButton(onClick = onDismiss, enabled = !busy) { Icon(MiuixIcons.Regular.Close, "关闭") }
         },
         bottomBar = {
-            Button(onClick = onConfirm ?: onDismiss, enabled = !busy,
+            TeakSlotButton(onClick = onConfirm ?: onDismiss, enabled = !busy,
                 colors = ButtonDefaults.buttonColorsPrimary(), cornerRadius = 20.dp,
                 modifier = Modifier.fillMaxWidth().navigationBarsPadding().padding(horizontal = 20.dp, vertical = 12.dp)) {
                 Text(if (busy) "正在保存…" else "完成", color = MiuixTheme.colorScheme.onPrimary)
@@ -127,7 +127,7 @@ private fun FolderRow(folder: FavoriteFolderOption, pending: Boolean, enabled: B
                 maxLines = 2, overflow = TextOverflow.Ellipsis)
             Text(if (pending) "正在保存…" else "${folder.count} 个内容", fontSize = 12.sp, color = colors.onSurfaceVariantSummary)
         }
-        if (folder.selected != null) Checkbox(
+        if (folder.selected != null) TeakCheckbox(
             state = if (selected) ToggleableState.On else ToggleableState.Off,
             onClick = null, enabled = enabled, modifier = Modifier.clearAndSetSemantics {},
         )

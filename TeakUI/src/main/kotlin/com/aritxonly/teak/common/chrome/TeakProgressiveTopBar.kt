@@ -1,5 +1,8 @@
 package com.aritxonly.teak.common.chrome
 
+import com.aritxonly.teak.common.theme.LocalTeakThemeMode
+import com.aritxonly.teakui.ThemeMode
+
 import com.aritxonly.teak.common.material.*
 
 import androidx.compose.animation.core.FastOutSlowInEasing
@@ -152,7 +155,8 @@ fun ProgressiveTopBarMaterial(
     content: @Composable BoxScope.() -> Unit,
 ) {
     if (!enabled) { Box(modifier, content = content); return }
-    val materialTarget = resolveProgressiveTopBarMaterialProgress(LocalTopBarScrollProgress.current)
+    val color = LocalTeakThemeMode.current == ThemeMode.Color
+    val materialTarget = if (color) 1f else resolveProgressiveTopBarMaterialProgress(LocalTopBarScrollProgress.current)
     val materialProgress = animateFloatAsState(
         targetValue = materialTarget,
         animationSpec = tween(durationMillis = 280, easing = FastOutSlowInEasing),
@@ -179,7 +183,8 @@ fun ProgressiveTopBarMaterial(
         modifier = modifier,
         content = {
             if (materialVisible) {
-                ProgressiveTopBarBackground(
+                if (color) ColorPageGlow(Modifier.fillMaxSize())
+                else ProgressiveTopBarBackground(
                     materialProgress = materialProgress,
                     modifier = Modifier.fillMaxSize(),
                 )

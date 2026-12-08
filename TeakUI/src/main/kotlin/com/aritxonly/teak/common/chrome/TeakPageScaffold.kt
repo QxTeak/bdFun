@@ -322,15 +322,17 @@ fun TeakLargeTitle(
     subtitleColor: Color = MiuixTheme.colorScheme.onBackgroundVariant,
     /** 由 [TeakPinnedLargeTitleHost] 画的那一份：不参与“列表副本隐藏”的判断。 */
     drawnAsPinnedCopy: Boolean = false,
+    showOnWide: Boolean = false,
 ) {
     // 经典页面不再在内容里画大标题，标题常驻顶栏；这里只保留顶栏占位，让内容从栏下开始。
     if (com.aritxonly.teak.common.theme.TeakUiStyle.isClassic && LocalTeakClassicChrome.current) {
         Spacer(Modifier.height(56.dp))
         return
     }
-    if (isWideFoldTopBar()) { Spacer(Modifier.height(TeakChromeDefaults.TopOverlayHeight - 12.dp)); return }
+    if (!showOnWide && isWideFoldTopBar()) { Spacer(Modifier.height(TeakChromeDefaults.TopOverlayHeight - 12.dp)); return }
     // 页面外壳会把标题复制到滚动容器外固定绘制；列表里这一份只占位并登记文案。
-    val anchorState = LocalTeakLargeTitleAnchor.current
+    // 分段顶栏没有固定标题副本；这一行标题在列表中自行绘制。
+    val anchorState = LocalTeakLargeTitleAnchor.current.takeUnless { showOnWide }
     val hosted = anchorState != null && !drawnAsPinnedCopy
     if (anchorState != null && hosted) {
         anchorState.data = TeakLargeTitleData(title, subtitle, titleColor, subtitleColor)
@@ -521,6 +523,7 @@ fun TeakPageScaffold(
     searchTitle: String? = null,
     /** 搜索页 chrome 是否已接管（1 = 已落定）：只在落定后读折叠进度，避免进场闪一下小标题。 */
     searchTitleProgress: Float = 0f,
+    background: @Composable () -> Unit = {},
     content: @Composable () -> Unit,
 ) {
     val wide = isWideFoldTopBar()
@@ -538,15 +541,16 @@ fun TeakPageScaffold(
         LocalTeakClassicChrome provides com.aritxonly.teak.common.theme.TeakUiStyle.isClassic,
         LocalTeakLargeTitleAnchor provides largeTitleState,
     ) {
-        Box(
+        TeakPageLayerHost(
+            backdrop = backdrop,
             modifier = modifier
                 .fillMaxSize()
                 .background(backgroundColor),
         ) {
-            Box(
+            TeakPageSourceBox(
                 modifier = Modifier
                     .fillMaxSize()
-                    .layerBackdrop(backdrop)
+                    .teakPageCapture().layerBackdrop(backdrop)
                     .teakSearchUnderlay(underlayProgress, underlayAlpha, underlayBlurProgress)
                     .then(if (underlayProgress > 0.001f) Modifier.blockTouches(true) else Modifier),
             ) {
@@ -555,6 +559,7 @@ fun TeakPageScaffold(
                         .fillMaxSize()
                         .then(contentModifier),
                 ) {
+                    background()
                     if (title != null && limitContentWidth) {
                         TeakScrollContainer(pageState.scrollableState, Modifier.fillMaxSize(), content = content)
                     } else content()

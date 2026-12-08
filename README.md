@@ -48,16 +48,21 @@ bdFun 是一个第三方哔哩哔哩 Android 客户端，使用 Kotlin + Jetpack
 环境：
 
 - JDK 21
-- Android SDK Platform 37 / Build Tools 37.0.0
+- Android SDK Platform 37.2 / Build Tools 37.0.0
 - Gradle Wrapper（仓库自带）
 
 ```bash
+python3 tools/setup-miuix.py
+python3 tools/setup-adaptive-teakui.py
+
 # Linux / macOS
-./gradlew :app:assembleDebug
+bash ./gradlew :app:assembleDebug
 
 # Windows
 gradlew.bat :app:assembleDebug
 ```
+
+AdaptiveTeakUI 的提交固定在 `gradle/adaptive-teakui/revision`。准备脚本检出源码到 `.local/`，可传入 `--source /path/to/AdaptiveTeakUI` 从本地 Git 仓库离线准备。应用、PR 校验和发布共用同一版本目录和 Miuix 快照。外部 adapter、Color 渲染器参与组合构建；:TeakUI 编译公共入口和上游 Hyper 渲染器，复用 bdFun 的玻璃材质实现。
 
 > Note: this project builds against a local Miuix source snapshot.
 > Place it at `../miuix-src/miuix-bc1024d78a154f5167efff262ae5ed66264c481e`
@@ -67,7 +72,7 @@ gradlew.bat :app:assembleDebug
 Release：
 
 ```bash
-./gradlew :app:assembleRelease
+bash ./gradlew :app:assembleRelease
 ```
 
 如果本机没有配置 Android SDK，请在项目根目录创建 `local.properties`：

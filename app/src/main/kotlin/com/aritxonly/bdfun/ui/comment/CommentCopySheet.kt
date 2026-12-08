@@ -22,7 +22,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.aritxonly.bdfun.core.model.comment.CommentItem
 import com.aritxonly.teak.common.modal.MiuixBottomSheet
-import top.yukonga.miuix.kmp.basic.Button
+import com.aritxonly.teak.common.material.TeakSlotButton
 import top.yukonga.miuix.kmp.basic.ButtonDefaults
 import top.yukonga.miuix.kmp.basic.Icon
 import top.yukonga.miuix.kmp.basic.IconButton
@@ -51,7 +51,7 @@ internal fun CommentCopySheet(item: CommentItem?, onDismiss: () -> Unit) {
             IconButton(onClick = onDismiss) { Icon(MiuixIcons.Regular.Close, "关闭") }
         },
         bottomBar = {
-            Button(
+            TeakSlotButton(
                 onClick = {
                     context.copyToClipboard("评论", content.message)
                     context.showToast("已复制")

@@ -11,7 +11,7 @@ import com.aritxonly.bdfun.core.domain.DanmakuRuleKind
 import com.aritxonly.bdfun.core.domain.danmakuTimestampMs
 import com.aritxonly.bdfun.core.model.video.DanmakuItem
 import kotlinx.coroutines.launch
-import top.yukonga.miuix.kmp.basic.Button
+import com.aritxonly.teak.common.material.TeakSlotButton
 import top.yukonga.miuix.kmp.window.WindowDialog
 
 @Composable
@@ -72,8 +72,8 @@ private fun DanmakuModerationConfirmation(
     WindowDialog(show = true, title = if (action == DanmakuMenuAction.Recall) "撤回这条弹幕？" else "屏蔽这位作者的弹幕？",
         onDismissRequest = { if (!busy) onDismiss() }) {
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            Button(onClick = onDismiss, enabled = !busy, modifier = Modifier.weight(1f)) { Text("取消") }
-            Button(enabled = !busy, modifier = Modifier.weight(1f), onClick = {
+            TeakSlotButton(onClick = onDismiss, enabled = !busy, modifier = Modifier.weight(1f)) { Text("取消") }
+            TeakSlotButton(enabled = !busy, modifier = Modifier.weight(1f), onClick = {
                 busy = true
                 scope.launch {
                     try { confirm(item, action); onDismiss() }

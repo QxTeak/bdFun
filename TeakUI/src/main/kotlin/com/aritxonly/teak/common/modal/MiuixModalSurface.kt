@@ -2,6 +2,7 @@
 package com.aritxonly.teak.common.modal
 
 import androidx.compose.runtime.*
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
@@ -37,6 +38,14 @@ fun rememberMiuixModalSurface(
     recipe: GlassMaterialRecipe,
     backdrop: Backdrop? = null,
 ): MiuixModalSurface {
+    if (com.aritxonly.teak.common.settings.isColorTheme()) {
+        val blur = com.aritxonly.teakui.color.panelBlur(
+            if (kind == TeakModalKind.Dialog) io.github.suqi8.coui.kmp.blur.MaterialBlurDefaults::dialog
+            else io.github.suqi8.coui.kmp.blur.MaterialBlurDefaults::bottomSheet,
+        )
+        return MiuixModalSurface(Modifier.clip(shape).then(blur?.backgroundModifier ?: Modifier),
+            blur?.backgroundColor ?: io.github.suqi8.coui.kmp.theme.COUITheme.colorScheme.cardBackground)
+    }
     val advancedMaterial = LocalTeakMaterialSpec.current
     val resolvedBackdrop = backdrop ?: LocalTeakBackdrop.current
         ?: LocalAdvancedMaterialDialogBlurHostState.current?.modalBackdrop

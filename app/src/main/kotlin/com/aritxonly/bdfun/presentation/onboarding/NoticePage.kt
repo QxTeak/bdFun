@@ -25,7 +25,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.em
 import com.aritxonly.teak.common.icons.AppGlyph
 import com.aritxonly.teak.common.settings.TeakSettingsCard
-import top.yukonga.miuix.kmp.basic.Checkbox
+import com.aritxonly.teak.common.settings.TeakCheckbox
 import top.yukonga.miuix.kmp.basic.Icon
 import top.yukonga.miuix.kmp.basic.Text
 import top.yukonga.miuix.kmp.icon.MiuixIcons
@@ -150,7 +150,7 @@ private fun NoticeConsentRow(accepted: Boolean, onAcceptedChange: (Boolean) -> U
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        Checkbox(
+        TeakCheckbox(
             state = androidx.compose.ui.state.ToggleableState(accepted),
             onClick = null,
         )

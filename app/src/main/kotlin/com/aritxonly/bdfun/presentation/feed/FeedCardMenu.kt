@@ -33,7 +33,7 @@ import com.aritxonly.teak.common.navigation.TeakMorphMenuHost
 import com.aritxonly.teak.common.navigation.TeakMorphMenuState
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
-import top.yukonga.miuix.kmp.basic.Button
+import com.aritxonly.teak.common.material.TeakSlotButton
 import top.yukonga.miuix.kmp.glass.GlassPopupItem
 import top.yukonga.miuix.kmp.window.WindowDialog
 
@@ -247,7 +247,7 @@ internal fun DynamicReportDialog(
             DynamicReportReason.entries.chunked(2).forEach { row ->
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                     row.forEach { option ->
-                        Button(
+                        TeakSlotButton(
                             onClick = { if (!submitted) selected = option },
                             enabled = !submitted,
                             modifier = Modifier.weight(1f).heightIn(min = 40.dp),
@@ -266,18 +266,18 @@ internal fun DynamicReportDialog(
                 }
             }
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                Button(
+                TeakSlotButton(
                     onClick = onDismiss,
                     enabled = !submitted,
                     modifier = Modifier.weight(1f).heightIn(min = 42.dp),
                     minHeight = 42.dp,
                 ) { Text("取消") }
-                Button(
+                TeakSlotButton(
                     enabled = selected != null && !submitted,
                     modifier = Modifier.weight(1f).heightIn(min = 42.dp),
                     minHeight = 42.dp,
                     onClick = {
-                        val reason = selected ?: return@Button
+                        val reason = selected ?: return@TeakSlotButton
                         submitted = true
                         onSubmit(reason)
                     },

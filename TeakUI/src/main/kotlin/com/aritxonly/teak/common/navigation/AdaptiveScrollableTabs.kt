@@ -1,5 +1,11 @@
 package com.aritxonly.teak.common.navigation
 
+import com.aritxonly.teak.common.theme.LocalTeakThemeMode
+import com.aritxonly.teakui.SegmentMaxDisplay
+import com.aritxonly.teakui.TeakSegmentedBar
+import com.aritxonly.teakui.ThemeMode
+import com.aritxonly.teakui.systemMaterial
+import com.aritxonly.teakui.toSegmentMaxDisplayNumber
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateFloatAsState
@@ -64,6 +70,16 @@ fun AdaptiveScrollableTabs(
     maxVisibleItems: Int = 3,
 ) {
     if (options.isEmpty()) return
+    if (options.size >= 2 && LocalTeakThemeMode.current == ThemeMode.Color &&
+        !com.aritxonly.teak.common.theme.TeakUiStyle.isClassic
+    ) {
+        val display = if (scrollable) normalizedTabLimit(maxVisibleItems).toSegmentMaxDisplayNumber()
+            else SegmentMaxDisplay.All
+        val width = itemWidth * minOf(options.size, display.count) + 8.dp
+        TeakSegmentedBar(options, selected.coerceIn(options.indices), onSelect,
+            modifier.width(width).systemMaterial(), position, display)
+        return
+    }
     if (scrollable && options.size > normalizedTabLimit(maxVisibleItems)) {
         ScrollableSegment(options, selected, onSelect, modifier, itemWidth, materialAlpha, position,
             maxVisibleItems)

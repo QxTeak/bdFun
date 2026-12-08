@@ -14,7 +14,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.offset
 import androidx.compose.ui.graphics.drawscope.Stroke
 import com.aritxonly.bdfun.trimBottom
-import top.yukonga.miuix.kmp.basic.Button
+import com.aritxonly.teak.common.material.TeakSlotButton
 import top.yukonga.miuix.kmp.basic.ButtonDefaults
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.width
@@ -87,7 +87,7 @@ internal fun MineProfileCard(shown: UserProfile, cardShape: androidx.compose.ui.
                 AvatarAccent(outerSize = 76.dp)
             }
             Spacer(Modifier.weight(1f))
-            Button(onClick = { navigation.onOpenSpace(shown.mid) }, cornerRadius = 16.dp, minWidth = 0.dp,
+            TeakSlotButton(onClick = { navigation.onOpenSpace(shown.mid) }, cornerRadius = 16.dp, minWidth = 0.dp,
                 colors = ButtonDefaults.buttonColors(color = colors.surfaceContainerHigh, contentColor = colors.onBackground),
                 minHeight = 32.dp, insideMargin = PaddingValues(horizontal = 12.dp, vertical = 6.dp)) {
                 Text("个人空间 ↗", fontSize = 11.sp, color = colors.onBackground)

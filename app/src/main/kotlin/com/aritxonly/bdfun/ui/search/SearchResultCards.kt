@@ -40,7 +40,7 @@ import androidx.compose.ui.unit.sp
 import coil.compose.AsyncImage
 import com.aritxonly.bdfun.data.SearchUser
 import com.aritxonly.bdfun.data.VideoItem
-import top.yukonga.miuix.kmp.basic.Checkbox
+import com.aritxonly.teak.common.settings.TeakCheckbox
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 
 @Composable
@@ -166,7 +166,7 @@ internal fun SearchResultRow(
         }
         // 批量管理勾选直接复用 Miuix 的 Checkbox（和选收藏夹的面板同款）。
         if (selection != null) {
-            Checkbox(
+            TeakCheckbox(
                 state = if (selection) ToggleableState.On else ToggleableState.Off,
                 onClick = null,
                 modifier = Modifier

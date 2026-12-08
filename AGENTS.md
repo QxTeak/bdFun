@@ -24,13 +24,17 @@
 
 - **bdFun**：第三方哔哩哔哩 Android 客户端（非官方，仅学习研究）。
 - **包名**：`com.aritxonly.bdfun`（debug 构建会自动加 `.debug` 后缀，两者可共存）。
-- **技术栈**：Kotlin 2.4.21 + Jetpack Compose 1.13.0-rc01 + Miuix 0.9.5-rc01（HyperOS 风格组件库）+ OkHttp + Media3/ExoPlayer + Coil。
+- **技术栈**：Kotlin 2.4.21 + Jetpack Compose 1.13.0-rc01 + AdaptiveTeakUI（Hyper 使用 Miuix 0.9.5-rc01，Color 使用 COUI 2.1.0）+ OkHttp + Media3/ExoPlayer + Coil。
 - **系统要求**：`minSdk 33` / `compileSdk 37` / JDK 21。
 - **界面语言**：简体中文，文案直接写在 Kotlin 里（**历史现状，暂不引入 `strings.xml`**，见 §5）。
 
 ### 构建命令
 
 ```bash
+# 新检出时准备两个 UI 源码快照
+python3 tools/setup-miuix.py
+python3 tools/setup-adaptive-teakui.py
+
 # Windows
 gradlew.bat :app:assembleDebug
 gradlew.bat :app:testDebugUnitTest
@@ -1045,3 +1049,7 @@ D
 - 「后台播放」= 原 `background_play`，和视频页「更多」里的后台播放同一个开关，只负责退出 App/锁屏后的播放，**不再参与**退出视频页的判断。新增 `background_pip`（「后台播放默认开启画中画」，默认关，索引里 `visible_when=background_play`）：开启后台播放后可勾选，用户离开 App 时 `VideoActivity.onUserLeaveHint` 自动进画中画。
 - 退出视频页：`applyVideoExitPlayback`（`playback/VideoExitPlayback.kt`）在窗口仍可见时先 `startKeepAlive` 再按「播放控件」进画中画或 finish。`PlayerLifecycleEffects` 的 `ON_STOP` 只有在「不是画中画、不是正在关闭视频页且开了继续播放」时才按后台播放开关暂停——之前 `background_play` 默认改成关后，它会在退出视频页时无条件暂停，导致「继续播放」无效。
 - 交接判定只看 `continueAfterVideoExit`（`PlayerExitHooks` / `PlayerObserverEffects` / `VideoDetailActions`），不再看 showDisc/stopOn 组合。
+
+### 2026-12-09 AdaptiveTeakUI 接入检查点
+
+`:TeakUI` 是宿主的设计系统边界。固定提交存放在 `gradle/adaptive-teakui/revision`，首次同步源码运行 `python3 tools/setup-adaptive-teakui.py`。组合构建编译外部 adapter 和 COUI 模块，公共主题入口和 Hyper 渲染器在宿主模块内链接 bdFun 自己的材质、导航和手势实现。升级提交时检查 `tools/adaptive-teakui-hyper.patch` 和 Miuix 对齐情况，并验证 Hyper、Color 两种模式及 PR 头提交的签名产物。

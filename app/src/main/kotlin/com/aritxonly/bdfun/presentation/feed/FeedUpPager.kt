@@ -1,7 +1,5 @@
 package com.aritxonly.bdfun.ui
 
-import androidx.compose.animation.core.animate
-import androidx.compose.animation.core.spring
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -20,7 +18,6 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
-import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -38,7 +35,13 @@ import androidx.compose.ui.unit.sp
 import com.aritxonly.bdfun.AppGraph
 import com.aritxonly.bdfun.feature.settings.presentation.LocalSettingsBindings
 import com.aritxonly.teak.common.chrome.TeakGrabberStripHeight
+import com.aritxonly.teak.common.chrome.ColorPageGlow
+import com.aritxonly.teak.common.chrome.TeakPageLayerHost
+import com.aritxonly.teak.common.chrome.TeakPageSourceBox
+import com.aritxonly.teak.common.chrome.teakPageCapture
 import com.aritxonly.teak.common.chrome.teakProgressiveBarBlur
+import com.aritxonly.teak.common.theme.LocalTeakThemeMode
+import com.aritxonly.teakui.ThemeMode
 import com.aritxonly.teak.common.interaction.blockTouches
 import com.aritxonly.teak.common.theme.TeakUiStyle
 import kotlinx.coroutines.CoroutineScope
@@ -211,9 +214,10 @@ private fun FeedUpFloatingPage(
     val materialVisible by remember(headerProgress) {
         androidx.compose.runtime.derivedStateOf { headerProgress.value > 0f }
     }
-    Box(rootModifier) {
+    val color = LocalTeakThemeMode.current == ThemeMode.Color
+    TeakPageLayerHost(rootModifier, backdrop) {
         val capture = if (materialVisible) Modifier.layerBackdrop(backdrop) else Modifier
-        Box(Modifier.fillMaxSize().then(capture)) {
+        TeakPageSourceBox(Modifier.fillMaxSize().teakPageCapture().then(capture)) {
             UpPager(
                 pager = feed.pager, order = feed.order, state = feed.state, actions = feed.actions,
                 media = feed.media, liveMids = feed.liveMids, columns = feed.columns,
@@ -234,7 +238,9 @@ private fun FeedUpFloatingPage(
                 .align(Alignment.TopCenter)
                 .onSizeChanged { barHeightPx = it.height },
         ) {
-            if (materialVisible) {
+            if (color) {
+                ColorPageGlow(Modifier.matchParentSize())
+            } else if (materialVisible) {
                 Box(Modifier.matchParentSize().teakProgressiveBarBlur(
                     backdropOverride = backdrop, materialProgress = headerProgress,
                 ))

@@ -11,6 +11,9 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import com.aritxonly.teak.common.chrome.TeakPageLayerHost
+import com.aritxonly.teak.common.chrome.TeakPageRecording
+import com.aritxonly.teak.common.chrome.teakPageCapture
 import com.aritxonly.teak.common.chrome.TeakTopOverlay
 import com.aritxonly.teak.common.material.LocalTeakBackdrop
 import top.yukonga.miuix.kmp.blur.layerBackdrop
@@ -28,15 +31,15 @@ internal fun GuidePageFrame(
         drawContent()
     }
     CompositionLocalProvider(LocalTeakBackdrop provides backdrop) {
-        Box(modifier = Modifier.fillMaxSize().background(colors.background)) {
+        TeakPageLayerHost(modifier = Modifier.fillMaxSize().background(colors.background), backdrop = backdrop) {
             Column(
                 modifier = Modifier
                     .fillMaxSize()
-                    .layerBackdrop(backdrop)
+                    .teakPageCapture().layerBackdrop(backdrop)
                     .statusBarsPadding()
                     .padding(top = 56.dp),
                 horizontalAlignment = Alignment.CenterHorizontally,
-                content = content,
+                content = { TeakPageRecording { content() } },
             )
             if (onBack != null) {
                 TeakTopOverlay(revealed = true, onBack = onBack)

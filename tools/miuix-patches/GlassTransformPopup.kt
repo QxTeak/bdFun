@@ -617,6 +617,7 @@ fun BoxScope.GlassTransformPopup(
     contentPadding: PaddingValues = PaddingValues(vertical = GlassPopupDefaults.ContentPaddingVertical),
     onMeasured: ((Size) -> Unit)? = null,
     fadeShadowOnDismiss: Boolean = false,
+    menuSurface: (@Composable BoxScope.(androidx.compose.ui.graphics.Shape) -> Unit)? = null,
     content: @Composable ColumnScope.() -> Unit,
 ) {
     val transition = updateTransition(show, label = "glassTransformPopup")
@@ -865,14 +866,14 @@ fun BoxScope.GlassTransformPopup(
                 )
             }
             if (drawMenuSurface) {
-                GlassPopupBackground(
-                    backdrop = menuBackdrop,
-                    shape = shape,
-                    visuals = visuals,
-                    modifier = Modifier.graphicsLayer {
-                        alpha = if (anchorSurface != null) materialProgress.value else 1f
-                    },
-                )
+                val fade = Modifier.graphicsLayer {
+                    alpha = if (anchorSurface != null) materialProgress.value else 1f
+                }
+                if (menuSurface == null) {
+                    GlassPopupBackground(backdrop = menuBackdrop, shape = shape, visuals = visuals, modifier = fade)
+                } else {
+                    Box(Modifier.matchParentSize().then(fade)) { menuSurface(shape) }
+                }
             }
         },
         onMeasured = onMeasured,

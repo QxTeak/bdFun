@@ -44,7 +44,7 @@ import androidx.compose.ui.window.DialogProperties
 import androidx.compose.ui.window.DialogWindowProvider
 import com.aritxonly.bdfun.R
 import kotlinx.coroutines.delay
-import top.yukonga.miuix.kmp.basic.Checkbox
+import com.aritxonly.teak.common.settings.TeakCheckbox
 import top.yukonga.miuix.kmp.basic.Icon
 import top.yukonga.miuix.kmp.icon.MiuixIcons
 import top.yukonga.miuix.kmp.icon.extended.ChevronBackward
@@ -330,7 +330,7 @@ private fun CoinBottomRow(
             verticalAlignment = Alignment.CenterVertically,
         ) {
             // 复用收藏夹 sheet 里的 Miuix 勾选样式；在现有 90% 基础上再缩 20%，和 13sp 文案更齐。
-            Checkbox(
+            TeakCheckbox(
                 state = if (alsoLike) ToggleableState.On else ToggleableState.Off,
                 onClick = { if (!paying) onToggleLike() },
                 modifier = Modifier.graphicsLayer {

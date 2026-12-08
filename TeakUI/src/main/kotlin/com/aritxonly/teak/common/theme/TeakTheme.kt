@@ -1,6 +1,19 @@
 package com.aritxonly.teak.common.theme
 
 import android.os.Build
+import androidx.compose.runtime.staticCompositionLocalOf
+import com.aritxonly.teakui.TeakUITheme
+import com.aritxonly.teakui.TeakOverlayHost
+import com.aritxonly.teakui.adapter.LocalThemeAdapter
+import com.aritxonly.teakui.adapter.ThemeImplementation
+import com.aritxonly.teakui.hyper.HyperAdapter
+import com.aritxonly.teakui.ThemeMode
+import com.aritxonly.teakui.deviceThemeMode
+import io.github.suqi8.coui.kmp.effect.LocalCOUIMaterialEffectEnabled
+import io.github.suqi8.coui.kmp.theme.COUITheme
+import io.github.suqi8.coui.kmp.theme.COUIThemeColor
+import io.github.suqi8.coui.kmp.theme.darkColorScheme
+import io.github.suqi8.coui.kmp.theme.lightColorScheme
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.ColorScheme
@@ -21,6 +34,11 @@ import top.yukonga.miuix.kmp.theme.ColorSchemeMode
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 import top.yukonga.miuix.kmp.theme.ThemeController
 
+/** 设备材质与用户保存的官方、经典、HyperOS 4 布局分别控制。 */
+val LocalTeakThemeMode = staticCompositionLocalOf { deviceThemeMode() }
+
+val LocalTeakPredictiveBackEnabled = staticCompositionLocalOf { false }
+
 /**
  * 全局界面风格。
  *
@@ -30,8 +48,6 @@ import top.yukonga.miuix.kmp.theme.ThemeController
  * 用对象而不是 CompositionLocal，这样设置页改完后所有已组合的组件都会立即重新读取；
  * 只有显式判断 [isClassic] 的地方才会改变，没判断的地方仍然保持官方样式。
  */
-val LocalTeakPredictiveBackEnabled = androidx.compose.runtime.staticCompositionLocalOf { false }
-
 object TeakUiStyle {
     var style by mutableStateOf(0)
 
@@ -49,6 +65,7 @@ object TeakUiStyle {
  * Material3 色板和字号倍率，这里统一注入 MiuixTheme、MaterialTheme、
  * LocalTeakMaterialSpec 和全局字号。
  */
+@OptIn(ThemeImplementation::class)
 @Composable
 fun TeakTheme(
     dark: Boolean = isSystemInDarkTheme(),
@@ -60,6 +77,44 @@ fun TeakTheme(
     fontScale: Float = 1f,
     hapticsEnabled: Boolean = true,
     predictiveBackEnabled: Boolean = false,
+    content: @Composable () -> Unit,
+) {
+    val host: @Composable () -> Unit = {
+        BdFunThemeContent(dark, lightColors, darkColors, materialColors, blurEnabled,
+            refractionEnabled, fontScale, hapticsEnabled, predictiveBackEnabled, content)
+    }
+    val mode = LocalTeakThemeMode.current
+    if (mode == ThemeMode.Hyper) {
+        // Hyper 复用同一份 bdFun 基础实现，直接将宿主色板和材质参数注册给适配器。
+        CompositionLocalProvider(LocalThemeAdapter provides HyperAdapter, content = host)
+    } else {
+        TeakUITheme(mode, dark) {
+            // 组件库默认 Hyper 蓝；bdFun 的 AC 粉和 Hyper 蓝由用户原有的色彩风格设置决定。
+            val primary = if (dark) darkColors.primary else lightColors.primary
+            val scheme = remember(dark, primary) {
+                val accent = COUIThemeColor.fromColor(primary)
+                if (dark) darkColorScheme(accent) else lightColorScheme(accent)
+            }
+            COUITheme(colors = scheme) {
+                CompositionLocalProvider(LocalCOUIMaterialEffectEnabled provides blurEnabled) {
+                    TeakOverlayHost(content = host)
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun BdFunThemeContent(
+    dark: Boolean,
+    lightColors: Colors,
+    darkColors: Colors,
+    materialColors: ColorScheme,
+    blurEnabled: Boolean,
+    refractionEnabled: Boolean,
+    fontScale: Float,
+    hapticsEnabled: Boolean,
+    predictiveBackEnabled: Boolean,
     content: @Composable () -> Unit,
 ) {
     val context = androidx.compose.ui.platform.LocalContext.current

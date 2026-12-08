@@ -1,5 +1,9 @@
 package com.aritxonly.bdfun.ui
 
+import com.aritxonly.teak.common.chrome.TeakPageLayerHost
+import com.aritxonly.teak.common.chrome.TeakPageSourceBox
+import com.aritxonly.teak.common.chrome.teakPageCapture
+
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.WindowInsets
@@ -71,7 +75,8 @@ internal fun LibrarySearchPage(
         Box(Modifier.matchParentSize().background(colors.background.copy(alpha = mask)))
         // 和首页搜索层一致：整页先铺一层吞触摸的垫层，动画透明期间点击也不会漏到下面。
         Box(Modifier.matchParentSize().blockTouches(true))
-        Box(
+        TeakPageLayerHost(
+            backdrop = backdrop,
             modifier = Modifier
                 .fillMaxSize()
                 .teakSearchForeground({ rise }, { contentAlpha }),
@@ -80,7 +85,7 @@ internal fun LibrarySearchPage(
                 LocalTeakBackdrop provides backdrop,
                 LocalTeakPageScrollState provides scrollState,
             ) {
-                Box(Modifier.fillMaxSize().layerBackdrop(backdrop)) {
+                TeakPageSourceBox(Modifier.fillMaxSize().teakPageCapture().layerBackdrop(backdrop)) {
                     if (!state.committed) {
                         SearchLanding(
                             history = content.history,

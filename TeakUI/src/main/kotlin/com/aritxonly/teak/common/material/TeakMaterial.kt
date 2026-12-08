@@ -96,3 +96,5 @@ fun Modifier.advancedTextureBlur(
 val LocalTeakMaterialSpec = staticCompositionLocalOf { TeakMaterialSpec() }
 
 val LocalTeakBackdrop = staticCompositionLocalOf<Backdrop?> { null }
+
+internal val LocalSystemGlassBackdrop = staticCompositionLocalOf<Backdrop?> { null }

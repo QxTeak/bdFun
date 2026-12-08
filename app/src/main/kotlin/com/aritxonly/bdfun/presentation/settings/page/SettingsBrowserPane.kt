@@ -1,5 +1,9 @@
 package com.aritxonly.bdfun.ui
 
+import com.aritxonly.teak.common.chrome.TeakPageLayerHost
+import com.aritxonly.teak.common.chrome.TeakPageSourceBox
+import com.aritxonly.teak.common.chrome.teakPageCapture
+
 import android.content.res.Configuration
 import androidx.activity.compose.LocalOnBackPressedDispatcherOwner
 import androidx.compose.animation.*
@@ -154,8 +158,8 @@ private fun SettingsPaneBody(session: SettingsBrowserSession, values: Map<String
     val backdrop = rememberLayerBackdrop { drawRect(background); drawContent() }
     CompositionLocalProvider(LocalTeakBackdrop provides backdrop) {
         Scaffold(containerColor = Color.Transparent, contentWindowInsets = WindowInsets(0, 0, 0, 0)) {
-            Box(Modifier.fillMaxSize().background(background)) {
-                Box(Modifier.fillMaxSize().layerBackdrop(backdrop)) {
+            TeakPageLayerHost(Modifier.fillMaxSize().background(background), backdrop = backdrop) {
+                TeakPageSourceBox(Modifier.fillMaxSize().teakPageCapture().layerBackdrop(backdrop)) {
                     Box(Modifier.fillMaxSize().settingsUnderlay(session.navigation.searching, motion)) {
                         if (categories) SettingsCategoryList(session, Modifier.fillMaxSize(), runtime)
                         else SettingsCategoryContent(session, values, runtime, controller, Modifier.fillMaxSize())

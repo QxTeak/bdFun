@@ -30,6 +30,7 @@ import androidx.core.view.WindowInsetsControllerCompat
 import com.aritxonly.bdfun.feature.settings.presentation.LocalSettingsBindings
 import com.aritxonly.teak.common.navigation.TeakMorphMenuHost
 import com.aritxonly.teak.common.navigation.TeakMorphMenuState
+import com.aritxonly.teak.common.chrome.TeakPageLayerHost
 import com.aritxonly.teak.common.chrome.LocalTeakPageScrollState
 import com.aritxonly.teak.common.chrome.TeakStatusBarScrollToTop
 import com.aritxonly.teak.common.chrome.rememberTeakPageScrollState
@@ -76,7 +77,7 @@ internal fun LiveRoomScreen(
         ui.wideFullscreen = false
     }
 
-    Box(modifier = modifier.fillMaxSize().background(Color.Black)) {
+    TeakPageLayerHost(modifier = modifier.fillMaxSize().background(Color.Black), backdrop = null) {
         CompositionLocalProvider(LocalTeakPageScrollState provides pageChrome) {
             when {
                 wideSplit && wideFullscreen -> render.LandscapeLiveLayout { ui.wideFullscreen = false }

@@ -12,6 +12,9 @@ import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.MaterialTheme
+import com.aritxonly.teak.common.material.colorGlassMaterial
+import com.aritxonly.teak.common.theme.LocalTeakThemeMode
+import com.aritxonly.teakui.ThemeMode
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
@@ -84,9 +87,8 @@ fun TeakGlass(
                 spotColor = Color.Black.copy(alpha = 0.14f),
             )
             .clip(shape)
-            .background(fill)
-            // 描边必须挂在同一条链上：放到子 Box 里用 fillMaxSize 会把父 Box 撑到最大约束
-            .border(width = 1.dp, brush = rim, shape = shape)
+            .then(if (LocalTeakThemeMode.current == ThemeMode.Color) colorGlassMaterial(shape)
+                else Modifier.background(fill).border(width = 1.dp, brush = rim, shape = shape))
             .then(
                 if (onClick != null) {
                     Modifier.clickable(

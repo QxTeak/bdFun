@@ -17,7 +17,7 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.launch
-import top.yukonga.miuix.kmp.basic.Button
+import com.aritxonly.teak.common.material.TeakSlotButton
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 import com.aritxonly.bdfun.core.domain.DanmakuReportReason
 import com.aritxonly.bdfun.core.model.video.DanmakuItem
@@ -107,7 +107,7 @@ private fun DanmakuReportReasonList(
         DanmakuReportReason.entries.chunked(layout.columns).forEach { row ->
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                 row.forEach { option ->
-                    Button(
+                    TeakSlotButton(
                         onClick = { onSelect(option) },
                         modifier = Modifier.weight(1f).heightIn(min = if (layout.compactButtons) 35.dp else 42.dp),
                         minHeight = if (layout.compactButtons) 35.dp else 42.dp,
@@ -154,14 +154,14 @@ private fun DanmakuReportDialogActions(
     onSubmit: () -> Unit,
 ) {
     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-        Button(
+        TeakSlotButton(
             onClick = onCancel,
             enabled = cancelEnabled,
             modifier = Modifier.weight(1f).heightIn(min = 42.dp),
             minHeight = 42.dp,
             insideMargin = PaddingValues(horizontal = 10.dp, vertical = 6.dp),
         ) { Text("取消") }
-        Button(
+        TeakSlotButton(
             enabled = submitEnabled,
             modifier = Modifier.weight(1f).heightIn(min = 42.dp),
             minHeight = 42.dp,
@@ -179,8 +179,8 @@ internal fun DanmakuFollowSendDialog(text: String?, onDismiss: () -> Unit, send:
     var busy by remember(content) { mutableStateOf(false) }
     WindowDialog(show = true, title = "发送同款弹幕", summary = content, onDismissRequest = { if (!busy) onDismiss() }) {
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-            Button(onClick = onDismiss, enabled = !busy, modifier = Modifier.weight(1f)) { Text("取消") }
-            Button(enabled = !busy, modifier = Modifier.weight(1f), onClick = {
+            TeakSlotButton(onClick = onDismiss, enabled = !busy, modifier = Modifier.weight(1f)) { Text("取消") }
+            TeakSlotButton(enabled = !busy, modifier = Modifier.weight(1f), onClick = {
                 busy = true
                 scope.launch {
                     try { if (send(content)) onDismiss() }

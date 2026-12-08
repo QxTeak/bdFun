@@ -20,6 +20,7 @@ import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.aritxonly.bdfun.ui.*
+import com.aritxonly.teak.common.chrome.TeakPageRecording
 import com.aritxonly.teak.common.material.LocalTeakBackdrop
 import com.aritxonly.teak.common.navigation.TeakPagerTabs
 import com.aritxonly.teak.common.search.TeakSearchTransitionDefaults
@@ -68,31 +69,33 @@ internal fun SpaceSearchOverlay(runtime: SpaceScreenRuntime, chrome: SpaceChrome
         }
         // 和原独立窗口一致：不采样底层空间页背景，避免把头图带进搜索材质。
         CompositionLocalProvider(LocalTeakBackdrop provides null) {
-            Column(
-                Modifier.fillMaxSize()
-                    .background(MiuixTheme.colorScheme.background)
-                    .navigationBarsPadding()
-                    .imePadding(),
-            ) {
-                HomeTopBar(HomeTopBarContent(null),
-                    HomeTopBarSearch(active = true, query = state.query, reveal = 1f,
-                        resultsVisible = ui.submitted, focusRequested = focusRequested.value, placeholder = "搜索此空间的视频、动态"),
-                    HomeTopBarActions(onSearch = {}, onOpenMessages = {}, onOpenProfile = {},
-                        onQueryChange = controller::query, onSubmitSearch = submit,
-                        onCancelSearch = goBack,
-                        onClearQuery = { controller.query(""); ui.submitted = false },
-                        onFocusRequestConsumed = { focusRequested.value = false },
-                        onOpenSearchPage = { returnQuery.value = state.query; focusRequested.value = true; ui.submitted = false }))
-                Box(Modifier.fillMaxWidth().height(48.dp), contentAlignment = Alignment.Center) {
-                    TeakPagerTabs(options = listOf("视频", "动态"), selected = if (ui.dynamic) 1 else 0,
-                        onSelect = { ui.dynamic = it == 1 }, itemWidth = 72.dp)
+            TeakPageRecording {
+                Column(
+                    Modifier.fillMaxSize()
+                        .background(MiuixTheme.colorScheme.background)
+                        .navigationBarsPadding()
+                        .imePadding(),
+                ) {
+                    HomeTopBar(HomeTopBarContent(null),
+                        HomeTopBarSearch(active = true, query = state.query, reveal = 1f,
+                            resultsVisible = ui.submitted, focusRequested = focusRequested.value, placeholder = "搜索此空间的视频、动态"),
+                        HomeTopBarActions(onSearch = {}, onOpenMessages = {}, onOpenProfile = {},
+                            onQueryChange = controller::query, onSubmitSearch = submit,
+                            onCancelSearch = goBack,
+                            onClearQuery = { controller.query(""); ui.submitted = false },
+                            onFocusRequestConsumed = { focusRequested.value = false },
+                            onOpenSearchPage = { returnQuery.value = state.query; focusRequested.value = true; ui.submitted = false }))
+                    Box(Modifier.fillMaxWidth().height(48.dp), contentAlignment = Alignment.Center) {
+                        TeakPagerTabs(options = listOf("视频", "动态"), selected = if (ui.dynamic) 1 else 0,
+                            onSelect = { ui.dynamic = it == 1 }, itemWidth = 72.dp)
+                    }
+                    val name = runtime.content.snapshot.profile.space?.profile?.name.orEmpty()
+                    Text(if (name.isBlank()) "仅搜索此空间" else "搜索 $name 的空间",
+                        color = MiuixTheme.colorScheme.onBackgroundVariant, fontSize = 12.sp,
+                        modifier = Modifier.padding(horizontal = 20.dp, vertical = 10.dp))
+                    if (ui.dynamic) SpaceDynamicSearchResults(runtime, state.query)
+                    else SpaceVideoSearchResults(runtime)
                 }
-                val name = runtime.content.snapshot.profile.space?.profile?.name.orEmpty()
-                Text(if (name.isBlank()) "仅搜索此空间" else "搜索 $name 的空间",
-                    color = MiuixTheme.colorScheme.onBackgroundVariant, fontSize = 12.sp,
-                    modifier = Modifier.padding(horizontal = 20.dp, vertical = 10.dp))
-                if (ui.dynamic) SpaceDynamicSearchResults(runtime, state.query)
-                else SpaceVideoSearchResults(runtime)
             }
         }
     }

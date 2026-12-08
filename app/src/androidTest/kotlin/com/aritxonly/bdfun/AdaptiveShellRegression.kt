@@ -1,0 +1,155 @@
+package com.aritxonly.bdfun
+
+import android.app.Activity
+import android.app.Instrumentation
+import android.content.Intent
+import android.graphics.Bitmap
+import android.graphics.Rect
+import android.os.Bundle
+import android.os.SystemClock
+import android.view.KeyEvent
+import android.view.InputDevice
+import android.view.MotionEvent
+import android.view.accessibility.AccessibilityNodeInfo
+import java.io.File
+
+/** 同一台游客设备上走真实 Activity、底栏和设置弹层，便于对照迁移前后的材质。 */
+internal class AdaptiveShellRegression(private val test: Instrumentation, private val mode: String) {
+    fun run(interactions: Boolean) {
+        val failure = runCatching {
+            require(mode in listOf("device", "hyper", "color"))
+            test.runOnMainSync { AppGraph.ensure(test.targetContext.applicationContext) }
+            check(!AppGraph.api.isLoggedIn) { "请使用游客测试实例" }
+            if (interactions) verifyInteractions() else verifyShell()
+        }.exceptionOrNull()
+        test.finish(if (failure == null) Activity.RESULT_OK else Activity.RESULT_CANCELED,
+            Bundle().apply { putString("stream", failure?.stackTraceToString() ?: "OK: adaptive shell $mode") })
+    }
+
+    private fun verifyShell() {
+        withActivity(MainActivity::class.java) {
+            awaitNode("我的")
+            snapshot("home")
+            click("我的")
+            awaitNode("尚未登录")
+            snapshot("mine")
+        }
+        withActivity(SettingsActivity::class.java) {
+            awaitNode("外观与显示")
+            snapshot("settings")
+            click("外观与显示")
+            awaitNode("色彩风格")
+            snapshot("appearance")
+            click("主题")
+            awaitNode("深色")
+            snapshot("dropdown")
+            test.sendKeyDownUpSync(KeyEvent.KEYCODE_BACK)
+            awaitNode("色彩风格")
+        }
+    }
+
+    private fun verifyInteractions() {
+        withActivity(MainActivity::class.java) {
+            click("搜索")
+            awaitMatching("搜索输入框") { it.isEditable }
+            snapshot("search")
+            test.sendKeyDownUpSync(KeyEvent.KEYCODE_BACK)
+            SystemClock.sleep(550)
+            if (findInWindows { it.isEditable } != null) test.sendKeyDownUpSync(KeyEvent.KEYCODE_BACK)
+            awaitNode("我的")
+        }
+        withActivity(SettingsActivity::class.java) {
+            click("外观与显示")
+            awaitNode("高级材质")
+            val original = AppGraph.settings.blurEnabled
+            try {
+                if (original) click("高级材质")
+                awaitValue(false)
+                snapshot("material-disabled")
+                if (original) click("高级材质")
+                awaitValue(original)
+            } finally {
+                test.runOnMainSync { AppGraph.settings.blurEnabled = original }
+            }
+            val display = test.targetContext.resources.displayMetrics
+            val x = display.widthPixels / 2
+            val start = display.heightPixels * 3 / 4
+            val end = display.heightPixels / 3
+            test.uiAutomation.executeShellCommand("input swipe $x $start $x $end 450").use {
+                android.os.ParcelFileDescriptor.AutoCloseInputStream(it).readBytes()
+            }
+            awaitNode("外观与显示")
+            check(findInWindows { it.text?.toString() == "主题与风格" } == null) { "设置列表未滚动" }
+            snapshot("settings-scrolled")
+        }
+    }
+
+    private fun awaitValue(value: Boolean) {
+        repeat(60) {
+            if (AppGraph.settings.blurEnabled == value) return
+            SystemClock.sleep(50)
+        }
+        error("高级材质没有切换为 $value")
+    }
+
+    private fun withActivity(type: Class<out Activity>, block: () -> Unit) {
+        val intent = Intent(test.targetContext, type).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK)
+        val activity = test.startActivitySync(intent)
+        try {
+            if (mode != "device") test.runOnMainSync { injectShellTestTheme(activity, mode) }
+            block()
+        } catch (failure: Throwable) {
+            snapshot("failure")
+            throw failure
+        } finally {
+            test.runOnMainSync { activity.finish() }
+        }
+    }
+
+    private fun awaitNode(label: String): AccessibilityNodeInfo = awaitMatching(label) {
+        it.text?.toString() == label || it.contentDescription?.toString() == label
+    }
+
+    private fun awaitMatching(description: String, match: (AccessibilityNodeInfo) -> Boolean): AccessibilityNodeInfo {
+        val end = SystemClock.uptimeMillis() + 12_000
+        while (SystemClock.uptimeMillis() < end) {
+            findInWindows(match)?.let { return it }
+            SystemClock.sleep(100)
+        }
+        error("未找到 $mode 页面的控件 $description")
+    }
+
+    private fun findInWindows(match: (AccessibilityNodeInfo) -> Boolean): AccessibilityNodeInfo? {
+        val roots = test.uiAutomation.windows.mapNotNull { it.root } + listOfNotNull(test.uiAutomation.rootInActiveWindow)
+        return roots.firstNotNullOfOrNull { find(it, match) }
+    }
+
+    private fun find(node: AccessibilityNodeInfo, match: (AccessibilityNodeInfo) -> Boolean): AccessibilityNodeInfo? {
+        if (node.isVisibleToUser && match(node)) return node
+        for (index in 0 until node.childCount) node.getChild(index)?.let { find(it, match) }?.let { return it }
+        return null
+    }
+
+    private fun click(label: String) {
+        val node = awaitNode(label)
+        val bounds = Rect().also(node::getBoundsInScreen)
+        check(!bounds.isEmpty) { "控件没有点击区域：$label" }
+        val down = SystemClock.uptimeMillis()
+        for (action in listOf(MotionEvent.ACTION_DOWN, MotionEvent.ACTION_UP)) {
+            val event = MotionEvent.obtain(down, SystemClock.uptimeMillis(), action, bounds.exactCenterX(), bounds.exactCenterY(), 0)
+            event.source = InputDevice.SOURCE_TOUCHSCREEN
+            try { check(test.uiAutomation.injectInputEvent(event, true)) } finally { event.recycle() }
+        }
+    }
+
+    private fun snapshot(name: String) {
+        // 等待页面切换、导航指示器、Popup 弹入动画到达静止终态。
+        SystemClock.sleep(950)
+        val bitmap = checkNotNull(test.uiAutomation.takeScreenshot())
+        try {
+            File(test.targetContext.cacheDir, "adaptive-$mode-$name.png").outputStream().use {
+                check(bitmap.compress(Bitmap.CompressFormat.PNG, 100, it))
+            }
+        } finally { bitmap.recycle() }
+    }
+}

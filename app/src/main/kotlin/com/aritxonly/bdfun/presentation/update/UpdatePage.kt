@@ -34,6 +34,7 @@ import com.aritxonly.bdfun.core.domain.update.*
 import com.aritxonly.bdfun.feature.update.application.UpdateUiState
 import com.aritxonly.teak.common.chrome.TrackTeakPageScroll
 import com.aritxonly.teak.common.material.TeakGlassButton
+import com.aritxonly.teak.common.chrome.TeakPageMaterialFrom
 import com.aritxonly.teak.common.material.LocalTeakBackdrop
 import androidx.compose.runtime.CompositionLocalProvider
 import top.yukonga.miuix.kmp.blur.layerBackdrop
@@ -83,8 +84,10 @@ private fun UpdateCheckContent(current: String, state: UpdateUiState, download: 
             }
         }
         CompositionLocalProvider(LocalTeakBackdrop provides backdrop) {
-            UpdateBottomActions(state, download, onCheck, onDownload, onHistory,
-                Modifier.align(Alignment.BottomCenter))
+            TeakPageMaterialFrom(backdrop) {
+                UpdateBottomActions(state, download, onCheck, onDownload, onHistory,
+                    Modifier.align(Alignment.BottomCenter))
+            }
         }
     }
 }

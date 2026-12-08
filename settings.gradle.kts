@@ -29,6 +29,7 @@ dependencyResolutionManagement {
 }
 
 rootProject.name = "bdFun"
+includeBuild("gradle/adaptive-teakui")
 include(":app")
 include(":core:model")
 include(":TeakUI")

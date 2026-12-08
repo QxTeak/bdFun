@@ -10,15 +10,21 @@ import com.aritxonly.bdfun.navigation.createRouteIntent
 
 /** 使用游客数据进入真实页面，覆盖 JVM 状态测试看不到的 CompositionLocal 装配顺序。 */
 class PrivateChatLaunchRegression : Instrumentation() {
-    private var messageNavigation = false
+    private var suite: String? = null
+    private var material = "device"
     override fun onCreate(arguments: Bundle?) {
         super.onCreate(arguments)
-        messageNavigation = arguments?.getString("suite") == "message-navigation"
+        suite = arguments?.getString("suite")
+        material = arguments?.getString("material") ?: "device"
         start()
     }
 
     override fun onStart() {
-        if (messageNavigation) { MessageNavigationRegression(this).run(); return }
+        if (suite == "message-navigation") { MessageNavigationRegression(this).run(); return }
+        if (suite == "adaptive-shell" || suite == "adaptive-interactions") {
+            AdaptiveShellRegression(this, material).run(interactions = suite == "adaptive-interactions")
+            return
+        }
         val status = Bundle().apply {
             putString("id", "InstrumentationTestRunner")
             putInt("numtests", 1)

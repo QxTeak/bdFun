@@ -25,6 +25,7 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
 import com.aritxonly.bdfun.BrandPink
 import com.aritxonly.bdfun.feature.settings.presentation.LocalSettingsBindings
+import com.aritxonly.teak.common.material.teakMediaControlMaterial
 import com.aritxonly.teak.common.chrome.TeakChromeDefaults
 import com.aritxonly.teak.common.icons.AppGlyph
 import com.kyant.shapes.Capsule
@@ -69,14 +70,14 @@ internal fun BoxScope.LiveInputBar(
             expanded = editing, showEmoji = emoji, bottomRaise = liveInputBottomRaise(), modifier = modifier,
             trigger = {
                 Box(Modifier.fillMaxWidth().height(44.dp).clip(Capsule())
-                    .background(Color.Black.copy(alpha = 0.48f))
+                    .teakMediaControlMaterial(Capsule(), Color.Black.copy(alpha = 0.48f))
                     .clickable(interactionSource = null, indication = null) { editing = true }
                     .padding(horizontal = 16.dp), contentAlignment = Alignment.CenterStart) {
                     Text("发一条友善的弹幕", color = Color.White.copy(alpha = 0.45f), style = ComposerTextStyle)
                 }
             },
             collapsedAction = {
-                Box(Modifier.size(44.dp).clip(CircleShape).background(Color.Black.copy(alpha = 0.48f))
+                Box(Modifier.size(44.dp).clip(CircleShape).teakMediaControlMaterial(CircleShape, Color.Black.copy(alpha = 0.48f))
                     .clickable(onClick = onLike), contentAlignment = Alignment.Center) {
                     AppGlyph(TeakIcon.like(false), size = 18.dp,
                         tint = Color.White.copy(alpha = 0.85f), contentDescription = "点赞")

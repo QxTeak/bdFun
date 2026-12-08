@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.runtime.Composable
+import com.aritxonly.teak.common.chrome.TeakPageRecording
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.graphicsLayer
@@ -57,8 +58,10 @@ internal fun FullscreenCommentPanel(
             androidx.compose.runtime.CompositionLocalProvider(
                 com.aritxonly.teak.common.material.LocalTeakBackdrop provides null,
             ) {
-                Box(modifier = Modifier.weight(1f)) { comments(info, panelWidth, Modifier.fillMaxSize()) }
-                composer(Modifier)
+                TeakPageRecording {
+                    Box(modifier = Modifier.weight(1f)) { comments(info, panelWidth, Modifier.fillMaxSize()) }
+                    composer(Modifier)
+                }
             }
         }
     }

@@ -33,7 +33,8 @@ def apply_overrides(target: Path) -> None:
         destination = target / relative
         if not source.is_file() or not destination.is_file():
             raise SystemExit(f'override missing: {name} -> {relative}')
-        shutil.copyfile(source, destination)
+        if source.read_bytes() != destination.read_bytes():
+            shutil.copyfile(source, destination)
     patch_pull_to_refresh(target)
 
 
@@ -41,6 +42,7 @@ def patch_pull_to_refresh(target: Path) -> None:
     """对齐无限进度环的描边与几何；保留原生下拉和动画。"""
     source = target / 'miuix-ui/src/commonMain/kotlin/top/yukonga/miuix/kmp/basic/PullToRefresh.kt'
     content = source.read_text(encoding='utf-8')
+    original = content
     replacements = {
         'val ringStrokeWidthPx = circleSize.toPx() / 11':
             'val ringStrokeWidthPx = ProgressIndicatorDefaults.DefaultInfiniteProgressIndicatorStrokeWidth.toPx() * circleSize.value / ProgressIndicatorDefaults.DefaultInfiniteProgressIndicatorSize.value',
@@ -58,7 +60,8 @@ def patch_pull_to_refresh(target: Path) -> None:
         if content.count(old) != 1:
             raise SystemExit(f'PullToRefresh patch does not match pinned source: {old}')
         content = content.replace(old, new, 1)
-    source.write_text(content, encoding='utf-8')
+    if content != original:
+        source.write_text(content, encoding='utf-8')
 
 
 def write_sdk_location(target: Path) -> None:
@@ -81,7 +84,10 @@ def main():
     parser.add_argument('--source', type=Path, help='已验证的本机源码目录')
     args = parser.parse_args()
     if TARGET.exists():
-        raise SystemExit(f'目标已存在，未覆盖：{TARGET}')
+        apply_overrides(TARGET)
+        write_sdk_location(TARGET)
+        print(f'已同步固定快照补丁：{TARGET}')
+        return
     with tempfile.TemporaryDirectory() as directory:
         if args.source:
             source = args.source.resolve()

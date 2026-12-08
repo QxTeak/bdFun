@@ -5,7 +5,7 @@ import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.ui.state.ToggleableState
-import top.yukonga.miuix.kmp.basic.Checkbox
+import com.aritxonly.teak.common.settings.TeakCheckbox
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -77,7 +77,7 @@ internal fun CacheRow(
         Spacer(Modifier.width(10.dp))
         CacheRowContent(entry)
         if (selection != null) {
-            Checkbox(state = if (selection) ToggleableState.On else ToggleableState.Off, onClick = null, modifier = Modifier.align(Alignment.CenterVertically).padding(start = 8.dp))
+            TeakCheckbox(state = if (selection) ToggleableState.On else ToggleableState.Off, onClick = null, modifier = Modifier.align(Alignment.CenterVertically).padding(start = 8.dp))
         } else VideoCardMoreButton(
             onClick = {},
             modifier = Modifier.align(Alignment.Bottom).padding(start = 2.dp),

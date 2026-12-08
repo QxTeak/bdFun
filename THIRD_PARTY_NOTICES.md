@@ -2,6 +2,12 @@
 
 bdFun 包含或参考了以下第三方项目的代码、材质和参数。分发时请保留本文件，并遵守各项目许可证。
 
+## AdaptiveTeakUI 与 COUI
+
+bdFun 从固定的 GPL-3.0 源码构建 AdaptiveTeakUI 的 adapter、teakui、Hyper 和 Color 模块。提交记录在 `gradle/adaptive-teakui/revision`，各模块保留上游的来源说明。ColorOS 的控件和材质由 COUI 2.1.0 提供。
+
+[AdaptiveTeakUI](https://github.com/AritxOnly/AdaptiveTeakUI) · [COUI](https://github.com/suqi8/coui)
+
 ## Hyper-PiliPlus
 
 - 仓库：https://github.com/AritxOnly/Hyper-PiliPlus

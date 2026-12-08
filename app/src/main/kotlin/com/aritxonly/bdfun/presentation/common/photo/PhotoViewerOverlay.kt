@@ -17,6 +17,8 @@ import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.runtime.Composable
+import com.aritxonly.teak.common.chrome.TeakPageMaterialFrom
+import com.aritxonly.teak.common.material.LocalTeakBackdrop
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -104,16 +106,18 @@ internal fun PhotoViewerOverlay(
             view.menuVisible = false
         }
     }
-    PhotoImageMenu(
-        visible = view.menuVisible,
-        anchor = menuAnchor,
-        state = menuState,
-        onDismiss = dismissMenu,
-        onSaveCurrent = { save(listOf(menuUrl)) },
-        onSaveAll = { save(images) },
-        // 图片举报接口还没接，先如实提示，不做假成功。
-        onReport = { context.showToast("举报功能稍后接入") },
-    )
+    TeakPageMaterialFrom(LocalTeakBackdrop.current) {
+        PhotoImageMenu(
+            visible = view.menuVisible,
+            anchor = menuAnchor,
+            state = menuState,
+            onDismiss = dismissMenu,
+            onSaveCurrent = { save(listOf(menuUrl)) },
+            onSaveAll = { save(images) },
+            // 图片举报接口还没接，先如实提示，不做假成功。
+            onReport = { context.showToast("举报功能稍后接入") },
+        )
+    }
 }
 
 private val PhotoDangerRed = Color(0xFFE5484D)
