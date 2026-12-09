@@ -42,12 +42,12 @@ fun TeakAvatar(
         Modifier.systemMaterial().clip(CircleShape)
     } else {
         Modifier.clip(CircleShape).background(colors.surfaceContainerHigh)
+            .border(1.dp, if (isDark) Color(0x22FFFFFF) else Color(0x66FFFFFF), CircleShape)
     }
     Box(
         modifier = modifier
             .size(size)
             .then(surface)
-            .border(1.dp, if (isDark) Color(0x22FFFFFF) else Color(0x66FFFFFF), CircleShape)
             .clickable { onClick() },
         contentAlignment = Alignment.Center,
     ) {

@@ -1,12 +1,10 @@
 package com.aritxonly.bdfun.ui
 
 import androidx.compose.foundation.Canvas
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.requiredSize
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.CircleShape
 import com.aritxonly.teakui.LocalTeakThemeMode
 import com.aritxonly.teakui.ThemeMode
 import androidx.compose.runtime.Composable
@@ -17,13 +15,12 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import com.aritxonly.teakui.material.teakGlassControlShadow
 
 /** 动画层每侧预留的阴影空间；低于这个值时 dropShadow 的 RenderNode 会被方形边界裁掉。 */
 internal val DiscShadowRoom = 40.dp
 
 @Composable
-internal fun DiscSurface(runtime: DiscRuntime, visual: DiscVisual, modifier: Modifier, outerSize: Dp? = null, shadowEnabled: Boolean = true, handleGestures: Boolean = true) {
+internal fun DiscSurface(runtime: DiscRuntime, visual: DiscVisual, modifier: Modifier, outerSize: Dp? = null, handleGestures: Boolean = true) {
     val interactiveMaterial = LocalTeakThemeMode.current == ThemeMode.Color && !com.aritxonly.teakui.theme.TeakUiStyle.isClassic
     Box(modifier = modifier.size(outerSize ?: (runtime.size + 16.dp)), contentAlignment = Alignment.Center) {
         if (visual.breathEnabled) DiscBreathGlow(visual, runtime.ui)
@@ -31,7 +28,7 @@ internal fun DiscSurface(runtime: DiscRuntime, visual: DiscVisual, modifier: Mod
         // 但一旦同一节点带 graphicsLayer，RenderNode 的方形边界会把阴影裁成方块。
         Box(
             modifier = Modifier
-                .requiredSize(if (shadowEnabled) runtime.size + DiscShadowRoom * 2 else runtime.size)
+                .requiredSize(runtime.size + DiscShadowRoom * 2)
                 .graphicsLayer {
                     translationX = visual.dragX
                     translationY = visual.dragY - visual.exitProgress * 26.dp.toPx()
@@ -45,7 +42,6 @@ internal fun DiscSurface(runtime: DiscRuntime, visual: DiscVisual, modifier: Mod
                 modifier = Modifier
                     .size(runtime.size)
                     .then(runtime.oneTake.modifier)
-                    .then(if (shadowEnabled) Modifier.teakGlassControlShadow(CircleShape) else Modifier)
                     .then(if (handleGestures) Modifier.discPointerInput(runtime, interactiveMaterial) else Modifier),
                 contentAlignment = Alignment.Center,
             ) {

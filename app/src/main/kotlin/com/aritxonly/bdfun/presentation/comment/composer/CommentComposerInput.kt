@@ -1,6 +1,6 @@
 package com.aritxonly.bdfun.ui
 
-import com.aritxonly.teakui.material.teakGlassControlShadow
+import com.aritxonly.teakui.systemMaterial
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -44,15 +44,9 @@ internal fun androidx.compose.foundation.layout.RowScope.CommentComposerInput(
     val recipe = material.recipe
     val backdrop = material.backdrop
     val classic = com.aritxonly.teakui.theme.TeakUiStyle.isClassic
-    // 阴影要落在玻璃自己的裁剪层外面，和底栏、唱片、顶栏圆钮用同一套结构；
-    // 否则会被胶囊的 clip 一起裁掉，看起来就像没有阴影。
-    Box(
-        modifier = Modifier.weight(1f).then(
-            if (classic) Modifier else Modifier.teakGlassControlShadow(Capsule()),
-        ),
-    ) {
+    Box(Modifier.weight(1f)) {
         TeakGlassSurface(
-            modifier = Modifier.fillMaxWidth().heightIn(min = 46.dp, max = 160.dp),
+            modifier = Modifier.fillMaxWidth().heightIn(min = 46.dp, max = 160.dp).systemMaterial(),
             shape = Capsule(),
             recipe = recipe,
             backdrop = backdrop,

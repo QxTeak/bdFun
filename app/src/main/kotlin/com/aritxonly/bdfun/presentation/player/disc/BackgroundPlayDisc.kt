@@ -19,7 +19,7 @@ import androidx.compose.runtime.collectAsState
 @Composable
 internal fun BackgroundPlayDisc(settings: SettingsBindings, dependencies: DiscDependencies,
     modifier: Modifier = Modifier, size: Dp = 54.dp, outerSize: Dp? = null,
-    breathEnabled: Boolean = true, shadowEnabled: Boolean = true, externalGestureOwner: DiscTapTarget? = null,
+    breathEnabled: Boolean = true, externalGestureOwner: DiscTapTarget? = null,
     onOpenFallback: (VideoItem) -> Unit) {
     val runtime = rememberDiscRuntime(settings, dependencies, size, onOpenFallback)
     if (externalGestureOwner != null) {
@@ -38,7 +38,7 @@ internal fun BackgroundPlayDisc(settings: SettingsBindings, dependencies: DiscDe
     DiscCoverEffects(runtime, sampleTint = showBreath && settings.discBreathCoverColor)
     DiscPlaybackEffects(runtime, breathe = showBreath && runtime.session.playing)
     val visual = rememberDiscVisual(runtime, motion, showBreath && runtime.session.playing)
-    DiscSurface(runtime, visual, modifier, outerSize, shadowEnabled, handleGestures = externalGestureOwner == null)
+    DiscSurface(runtime, visual, modifier, outerSize, handleGestures = externalGestureOwner == null)
 }
 
 @Composable

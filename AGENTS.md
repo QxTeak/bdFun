@@ -1002,7 +1002,7 @@ D
 
 ### 2026-11-30 楼中楼统一输入框 / 输入文字淡入淡出 / 开始页播放设置 / 直播弹幕字号独立
 
-- **底部输入胶囊的阴影**：`ComposerTrigger` 是评论和私信共用的固定触发器。玻璃样式必须在胶囊外层保留 Deadliner 同源的 `teakGlassControlShadow`，与表面共用形状，避免被内层裁切。修改布局、键盘联动或更换卡片容器时要检查浅色、深色及动效收起后的阴影，经典样式继续走自己的材质规范。
+- 评论和私信共用的 `ComposerTrigger` 在 `TeakGlassSurface` 上使用 `Modifier.systemMaterial()`。AdaptiveTeakUI 按控件轮廓在裁剪层外绘制当前主题的投影。修改布局、键盘联动或卡片容器时，检查浅色、深色及动效收起后的阴影。经典样式使用平面表面。
 
 - 楼中楼不再有独立输入框：`CommentThreadComposer`、`CommentThreadTextField` 已删除，回复统一写入 `page.replyTarget`（根固定为楼中楼根评论、父为被回复者），由主评论区 composer（`CommentReplyBar`）负责草稿、表情、发送。发送成功且对应根评论的楼中楼展开时，`CommentPageEffects` 会 `replies.reload()` 一次，保证刚发的回复可见。
 - 输入框始终在最上层：楼中楼覆盖层从页面 `topOverlay` 移到 `VideoPageOverlaySlots.thread`（画在 Tab 之后、回复条/弹幕输入层之前），视频页与动态详情都按「先楼中楼、后 composer」的顺序组合；全屏评论面板本来就把 composer 排在评论内容之后，不需要改。楼中楼列表底部固定留 88dp 给 composer，`CommentThreadFades` 里原来的底部渐变/点空白退出层已删除。

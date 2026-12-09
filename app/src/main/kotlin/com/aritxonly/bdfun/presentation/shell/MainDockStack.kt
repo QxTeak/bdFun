@@ -4,7 +4,6 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.requiredSize
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
@@ -28,7 +27,6 @@ import com.aritxonly.bdfun.ui.DiscShadowRoom
 import com.aritxonly.teakui.LocalTeakThemeMode
 import com.aritxonly.teakui.ThemeMode
 import com.aritxonly.teakui.interaction.blockTouches
-import com.aritxonly.teakui.material.teakGlassControlShadow
 import com.aritxonly.teakui.navigation.TeakFloatingTabBarDefaults
 
 /**
@@ -199,33 +197,24 @@ private fun DockCard(
     discTapTarget: DiscTapTarget,
 ) {
     val color = LocalTeakThemeMode.current == ThemeMode.Color
-    // 触摸全部由最上层的堆叠手势层接管，卡片本身不再接收点击。
-    // 阴影画在卡片外、但仍在放大后的动画图层内；只有唱片内容需要按圆裁切。
+    // 槽位仲裁点击和拖动；COUI 材质仍可观察触点。唱片表面按自己的圆形绘制投影。
     Box(
         modifier = Modifier
             .size(slot)
-            .then(if (isDisc) Modifier.teakGlassControlShadow(CircleShape) else Modifier)
             .then(if (color) Modifier else Modifier.blockTouches(true)),
         contentAlignment = Alignment.Center,
     ) {
         if (isDisc) {
-            Box(Modifier.size(slot).graphicsLayer {
-                shape = CircleShape
-                clip = !color
-            }) {
-                BackgroundPlayDisc(
-                    settings = settings,
-                    dependencies = AppGraph.discDependencies,
-                    modifier = Modifier.fillMaxSize(),
-                    size = slot,
-                    outerSize = slot,
-                    breathEnabled = false,
-                    // 阴影由外层 Deadliner 控件阴影统一绘制，避免两套阴影叠加。
-                    shadowEnabled = false,
-                    externalGestureOwner = if (color) discTapTarget else null,
-                    onOpenFallback = onOpenVideo,
-                )
-            }
+            BackgroundPlayDisc(
+                settings = settings,
+                dependencies = AppGraph.discDependencies,
+                modifier = Modifier.fillMaxSize(),
+                size = slot,
+                outerSize = slot,
+                breathEnabled = false,
+                externalGestureOwner = if (color) discTapTarget else null,
+                onOpenFallback = onOpenVideo,
+            )
         } else {
             MainBottomSearchButton(alpha = 1f, onClick = onSearch)
         }
