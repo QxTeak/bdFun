@@ -1,5 +1,6 @@
 package com.aritxonly.bdfun.ui
 
+import com.aritxonly.teakui.icons.teakBackIcon
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
@@ -34,7 +35,6 @@ import com.aritxonly.teakui.icons.AppGlyph
 import com.aritxonly.teakui.navigation.teakPressScale
 import com.kyant.shapes.Capsule
 import top.yukonga.miuix.kmp.icon.MiuixIcons
-import top.yukonga.miuix.kmp.icon.extended.ChevronBackward
 import top.yukonga.miuix.kmp.icon.extended.Share
 import top.yukonga.miuix.kmp.icon.extended.More
 import top.yukonga.miuix.kmp.icon.glass.HomeOutline
@@ -84,7 +84,7 @@ private fun FullscreenEndedContent(
     val inset = fullscreenRecommendationInset(width)
     Column(Modifier.fillMaxSize().padding(vertical = 8.dp)) {
         Box(Modifier.padding(start = inset)) {
-            EndIconButton(MiuixIcons.Regular.ChevronBackward, "退出全屏", navigation.onBackClick, LocalOpenVideoStack.current)
+            EndIconButton(teakBackIcon(), "退出全屏", navigation.onBackClick, LocalOpenVideoStack.current)
         }
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.Center) {
             val author: @Composable () -> Unit = {
@@ -149,7 +149,7 @@ private fun InlineEndedContent(
     val openStack = LocalOpenVideoStack.current
     Column(Modifier.fillMaxSize().padding(horizontal = 12.dp)) {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-            EndIconButton(MiuixIcons.Regular.ChevronBackward, "返回", navigation.onBackClick, openStack)
+            EndIconButton(teakBackIcon(), "返回", navigation.onBackClick, openStack)
             EndIconButton(MiuixIcons.Glass.HomeOutline, "返回首页", navigation.onHomeClick, openStack)
             Spacer(Modifier.weight(1f))
             EndIconButton(MiuixIcons.Regular.More, "更多", onMore)

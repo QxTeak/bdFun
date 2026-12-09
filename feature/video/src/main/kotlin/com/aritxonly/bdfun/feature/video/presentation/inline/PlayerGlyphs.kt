@@ -1,12 +1,12 @@
 package com.aritxonly.bdfun.ui
 
+import com.aritxonly.teakui.icons.teakBackIcon
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import com.aritxonly.teakui.icons.AppGlyph
 import com.aritxonly.teakui.icons.LucideIcons
 import top.yukonga.miuix.kmp.icon.MiuixIcons
-import top.yukonga.miuix.kmp.icon.extended.ChevronBackward
 import top.yukonga.miuix.kmp.icon.extended.Home
 import top.yukonga.miuix.kmp.icon.extended.More
 import top.yukonga.miuix.kmp.icon.extended.ScreenMirroring
@@ -15,7 +15,7 @@ private val InlineTopGlyphSize = 22.dp
 
 @Composable
 internal fun InlineBackGlyph() {
-    AppGlyph(MiuixIcons.Regular.ChevronBackward, Color.White, size = InlineTopGlyphSize, contentDescription = "返回")
+    AppGlyph(teakBackIcon(), Color.White, size = InlineTopGlyphSize, contentDescription = "返回")
 }
 
 /** 半屏播放器与评论收起态共用首页图标。 */

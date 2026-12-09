@@ -1,5 +1,6 @@
 package com.aritxonly.bdfun.ui
 
+import com.aritxonly.teakui.icons.teakBackIcon
 import com.aritxonly.teakui.chrome.TeakChromeDefaults
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -27,8 +28,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import top.yukonga.miuix.kmp.icon.MiuixIcons
-import top.yukonga.miuix.kmp.icon.extended.ChevronBackward
 
 @Composable
 internal fun BoxScope.LiveChromeShade(render: LiveChromeRender) {
@@ -125,7 +124,7 @@ internal fun BoxScope.LiveChromeLandscapeHeader(render: LiveChromeRender) {
                             contentAlignment = Alignment.Center,
                         ) {
                             Icon(
-                                imageVector = MiuixIcons.Regular.ChevronBackward,
+                                imageVector = teakBackIcon(),
                                 contentDescription = "返回",
                                 tint = Color.White,
                                 modifier = Modifier.size(TeakChromeDefaults.TopBarIconSize),

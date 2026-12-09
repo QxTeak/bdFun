@@ -1,5 +1,6 @@
 package com.aritxonly.bdfun.ui
 
+import com.aritxonly.teakui.icons.teakBackIcon
 import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
@@ -10,11 +11,10 @@ import com.aritxonly.teakui.icons.LucideIcons
 import top.yukonga.miuix.kmp.icon.MiuixIcons
 import top.yukonga.miuix.kmp.icon.basic.*
 import top.yukonga.miuix.kmp.icon.extended.*
-import top.yukonga.miuix.kmp.icon.extended.ChevronBackward
 
 @Composable
 fun BackChevron(tint: Color = Color.White) {
-    AppGlyph(MiuixIcons.Regular.ChevronBackward, tint, size = 23.5.dp)
+    AppGlyph(teakBackIcon(), tint, size = 23.5.dp)
 }
 
 @Composable
