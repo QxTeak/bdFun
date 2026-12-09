@@ -1,5 +1,6 @@
 package com.aritxonly.bdfun
 
+import com.aritxonly.bdfun.feature.settings.presentation.designThemeMode
 import androidx.compose.foundation.background
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -16,6 +17,7 @@ fun BdFunApp(settings: SettingsStore, overlay: @Composable () -> Unit = {}) {
         val shell = rememberMainShellState(theme.materialColors.background)
         SideEffect { TeakUiStyle.style = settings.interfaceStyle }
         TeakTheme(
+            mode = settings.designThemeMode,
             dark = theme.dark,
             lightColors = theme.light,
             darkColors = theme.darkColors,

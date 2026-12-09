@@ -1,5 +1,6 @@
 package com.aritxonly.bdfun.ui
 
+import com.aritxonly.bdfun.feature.settings.presentation.designThemeMode
 import com.aritxonly.bdfun.navigateToVideo
 import com.aritxonly.bdfun.PageBottomShade
 import androidx.compose.foundation.background
@@ -172,6 +173,7 @@ fun TeakBareTheme(
         com.aritxonly.teak.common.theme.TeakUiStyle.style = settings.interfaceStyle
     }
     TeakTheme(
+        mode = settings.designThemeMode,
         dark = dark,
         lightColors = lightColors,
         darkColors = darkColors,

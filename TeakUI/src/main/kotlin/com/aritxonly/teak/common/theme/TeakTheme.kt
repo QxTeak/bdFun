@@ -21,6 +21,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.movableContentOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -77,16 +78,20 @@ fun TeakTheme(
     fontScale: Float = 1f,
     hapticsEnabled: Boolean = true,
     predictiveBackEnabled: Boolean = false,
+    mode: ThemeMode = LocalTeakThemeMode.current,
     content: @Composable () -> Unit,
 ) {
+    // 切换主题会更换弹层宿主，将页面组合移到新宿主以保留导航、滚动位置和页面状态。
+    val retainPage = remember { movableContentOf<@Composable () -> Unit> { page -> page() } }
     val host: @Composable () -> Unit = {
-        BdFunThemeContent(dark, lightColors, darkColors, materialColors, blurEnabled,
-            refractionEnabled, fontScale, hapticsEnabled, predictiveBackEnabled, content)
+        retainPage {
+            BdFunThemeContent(dark, lightColors, darkColors, materialColors, blurEnabled,
+                refractionEnabled, fontScale, hapticsEnabled, predictiveBackEnabled, content)
+        }
     }
-    val mode = LocalTeakThemeMode.current
     if (mode == ThemeMode.Hyper) {
         // Hyper 复用同一份 bdFun 基础实现，直接将宿主色板和材质参数注册给适配器。
-        CompositionLocalProvider(LocalThemeAdapter provides HyperAdapter, content = host)
+        CompositionLocalProvider(LocalTeakThemeMode provides mode, LocalThemeAdapter provides HyperAdapter, content = host)
     } else {
         TeakUITheme(mode, dark) {
             // 组件库默认 Hyper 蓝；bdFun 的 AC 粉和 Hyper 蓝由用户原有的色彩风格设置决定。
@@ -96,7 +101,7 @@ fun TeakTheme(
                 if (dark) darkColorScheme(accent) else lightColorScheme(accent)
             }
             COUITheme(colors = scheme) {
-                CompositionLocalProvider(LocalCOUIMaterialEffectEnabled provides blurEnabled) {
+                CompositionLocalProvider(LocalTeakThemeMode provides mode, LocalCOUIMaterialEffectEnabled provides blurEnabled) {
                     TeakOverlayHost(content = host)
                 }
             }

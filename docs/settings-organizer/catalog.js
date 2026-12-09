@@ -44,6 +44,26 @@ window.SETTINGS_CATALOG = [
             ]
           },
           {
+            "pref_name": "design_style",
+            "type": "dropdown",
+            "title": "设计风格",
+            "default": 0,
+            "options": [
+              {
+                "title": "跟随",
+                "value": 0
+              },
+              {
+                "title": "HyperOS",
+                "value": 1
+              },
+              {
+                "title": "ColorOS",
+                "value": 2
+              }
+            ]
+          },
+          {
             "pref_name": "interface_style",
             "type": "dropdown",
             "title": "界面风格",

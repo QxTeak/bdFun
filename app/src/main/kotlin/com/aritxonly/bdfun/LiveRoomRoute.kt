@@ -1,5 +1,6 @@
 package com.aritxonly.bdfun
 
+import com.aritxonly.bdfun.feature.settings.presentation.designThemeMode
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.BackHandler
 import androidx.compose.runtime.*
@@ -16,7 +17,7 @@ import kotlinx.coroutines.launch
 @Composable
 internal fun LiveRoomTheme(settings: SettingsBindings, content: @Composable () -> Unit) {
     CompositionLocalProvider(LocalSettingsBindings provides settings) {
-        TeakTheme(dark = true, lightColors = hyperLightColors(), darkColors = hyperDarkColors(),
+        TeakTheme(mode = settings.designThemeMode, dark = true, lightColors = hyperLightColors(), darkColors = hyperDarkColors(),
             materialColors = appMaterialColors(dark = true),
             blurEnabled = settings.blurEnabled, refractionEnabled = settings.refractionEnabled, fontScale = settings.fontScale,
             hapticsEnabled = settings.vibrationEnabled,

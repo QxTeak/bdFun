@@ -26,8 +26,10 @@ internal class AppearanceSettingsStateHolder(
     /** 色彩风格：0 = AC 粉（B 站粉），1 = Hyper 蓝（Miuix 默认蓝）。 */
 
     private val colorStyleState = stateCell("colorStyleState", prefs.getInt("color_style", 0))
-    /** 界面风格：0 官方，1 经典，2 HyperOS 4（底部搜索）。 */
 
+    private val designStyleState = stateCell("designStyleState", prefs.getInt("design_style", 0).takeIf { it in 0..2 } ?: 0)
+
+    /** 界面风格：0 官方，1 经典，2 HyperOS 4（底部搜索）。 */
     private val interfaceStyleState = stateCell("interfaceStyleState", prefs.getInt("interface_style", 2))
     /** 首页卡片样式：0 = 双排小卡，1 = 大卡（动态页视频卡同款）。 */
 
@@ -213,7 +215,13 @@ internal class AppearanceSettingsStateHolder(
             prefs.edit().putInt("color_style", colorStyleState.value).apply()
         }
 
-    /** 界面风格：0 官方，1 经典。默认官方，不影响原有 UI。 */
+    /** 设计风格独立于页面布局，旧版本没有保存此项时按设备选择材质。 */
+    override var designStyle: Int
+        get() = designStyleState.value
+        set(value) {
+            designStyleState.value = value.takeIf { it in 0..2 } ?: 0
+            prefs.edit().putInt("design_style", designStyleState.value).apply()
+        }
 
     override var interfaceStyle: Int
         get() = interfaceStyleState.value
