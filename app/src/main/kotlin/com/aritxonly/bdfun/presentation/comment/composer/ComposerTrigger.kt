@@ -7,10 +7,10 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
-import com.aritxonly.teak.common.material.*
+import com.aritxonly.teakui.material.*
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 import top.yukonga.miuix.kmp.blur.Backdrop
-import com.aritxonly.teak.common.theme.TeakUiStyle
+import com.aritxonly.teakui.theme.TeakUiStyle
 
 @Composable
 internal fun ComposerTrigger(label: String, onClick: () -> Unit, recipe: GlassMaterialRecipe, backdrop: Backdrop?) {

@@ -1,8 +1,8 @@
 package com.aritxonly.bdfun.ui
 
-import com.aritxonly.teak.common.theme.TeakUiStyle
+import com.aritxonly.teakui.theme.TeakUiStyle
 
-import com.aritxonly.teak.common.chrome.TrackTeakPageScroll
+import com.aritxonly.teakui.chrome.TrackTeakPageScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize

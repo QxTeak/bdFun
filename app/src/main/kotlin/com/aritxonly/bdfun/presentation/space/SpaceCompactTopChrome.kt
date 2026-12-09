@@ -19,10 +19,10 @@ internal fun SpaceCompactTopChrome(
     val colors = MiuixTheme.colorScheme
 
     androidx.compose.runtime.CompositionLocalProvider(
-        com.aritxonly.teak.common.chrome.LocalTopBarScrollProgress provides state.headerProgress,
+        com.aritxonly.teakui.chrome.LocalTopBarScrollProgress provides state.headerProgress,
     ) {
-        com.aritxonly.teak.common.chrome.ProgressiveTopBarMaterial {
-            com.aritxonly.teak.common.chrome.TeakTopOverlay(
+        com.aritxonly.teakui.chrome.ProgressiveTopBarMaterial {
+            com.aritxonly.teakui.chrome.TeakTopOverlay(
                 revealed = state.headerProgress > 0f, onBack = onBack, glyphColor = glyph,
                 trailing = { actions(glyph) },
                 // 竖屏滚动后顶栏显示一个小标题（UP 昵称），和合并前一致
@@ -32,7 +32,7 @@ internal fun SpaceCompactTopChrome(
                         Text(
                             text = state.title,
                             color = colors.onBackground,
-                            fontSize = com.aritxonly.teak.common.chrome.TeakChromeDefaults.SmallTitleFontSize,
+                            fontSize = com.aritxonly.teakui.chrome.TeakChromeDefaults.SmallTitleFontSize,
                             fontWeight = FontWeight.Medium,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis,

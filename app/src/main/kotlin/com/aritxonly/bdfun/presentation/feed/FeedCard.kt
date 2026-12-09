@@ -1,6 +1,6 @@
 package com.aritxonly.bdfun.ui
 
-import com.aritxonly.teak.common.theme.TeakUiStyle
+import com.aritxonly.teakui.theme.TeakUiStyle
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.combinedClickable

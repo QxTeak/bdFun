@@ -23,9 +23,9 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.em
-import com.aritxonly.teak.common.icons.AppGlyph
-import com.aritxonly.teak.common.settings.TeakSettingsCard
-import com.aritxonly.teak.common.settings.TeakCheckbox
+import com.aritxonly.teakui.icons.AppGlyph
+import com.aritxonly.teakui.settings.TeakSettingsCard
+import com.aritxonly.teakui.settings.TeakCheckbox
 import top.yukonga.miuix.kmp.basic.Icon
 import top.yukonga.miuix.kmp.basic.Text
 import top.yukonga.miuix.kmp.icon.MiuixIcons

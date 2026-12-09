@@ -5,7 +5,7 @@ import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import com.aritxonly.bdfun.core.model.video.VideoItem
-import com.aritxonly.teak.common.navigation.TeakMorphMenuState
+import com.aritxonly.teakui.navigation.TeakMorphMenuState
 
 internal fun androidx.compose.foundation.lazy.grid.LazyGridScope.homeVideoItems(
     state: HomeFeedState, largeCards: Boolean, autoPlay: HomeLargeCardAutoPlay,

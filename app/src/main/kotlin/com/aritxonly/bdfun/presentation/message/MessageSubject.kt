@@ -11,8 +11,8 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.unit.dp
 import coil.compose.AsyncImage
 import com.aritxonly.bdfun.core.model.message.MessageItem
-import com.aritxonly.teak.common.chrome.TeakContinuousCornerShape
-import com.aritxonly.teak.common.icons.AppGlyph
+import com.aritxonly.teakui.chrome.TeakContinuousCornerShape
+import com.aritxonly.teakui.icons.AppGlyph
 import top.yukonga.miuix.kmp.icon.MiuixIcons
 import top.yukonga.miuix.kmp.icon.extended.Play
 import top.yukonga.miuix.kmp.theme.MiuixTheme

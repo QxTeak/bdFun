@@ -35,10 +35,10 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.aritxonly.bdfun.core.model.video.VideoDetail
 import com.aritxonly.bdfun.core.model.video.VideoPage
-import com.aritxonly.teak.common.icons.AppGlyph
-import com.aritxonly.teak.common.icons.LucideIcons
-import com.aritxonly.teak.common.modal.MiuixBottomSheet
-import com.aritxonly.teak.common.modal.SheetHeight
+import com.aritxonly.teakui.icons.AppGlyph
+import com.aritxonly.teakui.icons.LucideIcons
+import com.aritxonly.teakui.modal.MiuixBottomSheet
+import com.aritxonly.teakui.modal.SheetHeight
 import kotlinx.coroutines.launch
 import top.yukonga.miuix.kmp.icon.MiuixIcons
 import top.yukonga.miuix.kmp.icon.extended.ChevronForward
@@ -55,7 +55,7 @@ internal fun VideoPagesSection(
     cover: @Composable (String, Modifier) -> Unit,
     maxBodyHeight: androidx.compose.ui.unit.Dp,
 ) {
-    val tapFeedback = com.aritxonly.teak.common.theme.rememberTeakTapFeedback()
+    val tapFeedback = com.aritxonly.teakui.theme.rememberTeakTapFeedback()
     var open by remember { mutableStateOf(false) }
     val colors = MiuixTheme.colorScheme
     // 必须自己套一层 Column：调用方把本组件放在 Box 里，Row / Spacer / VideoPageStrip

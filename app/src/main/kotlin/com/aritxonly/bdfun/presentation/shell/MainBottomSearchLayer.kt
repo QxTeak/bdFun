@@ -8,10 +8,10 @@ import androidx.compose.ui.Modifier
 import com.aritxonly.bdfun.feature.settings.presentation.SettingsBindings
 import com.aritxonly.bdfun.ui.BottomSearchFrame
 import com.aritxonly.bdfun.ui.BottomSearchTransition
-import com.aritxonly.teak.common.chrome.LocalTopBarScrollProgress
-import com.aritxonly.teak.common.chrome.TeakPageMaterialFrom
-import com.aritxonly.teak.common.chrome.ProgressiveTopBarMaterial
-import com.aritxonly.teak.common.material.LocalTeakBackdrop
+import com.aritxonly.teakui.chrome.LocalTopBarScrollProgress
+import com.aritxonly.teakui.chrome.TeakPageMaterialFrom
+import com.aritxonly.teakui.chrome.ProgressiveTopBarMaterial
+import com.aritxonly.teakui.material.LocalTeakBackdrop
 
 @Composable
 internal fun MainBottomSearchLayer(settings: SettingsBindings, shell: MainShellState) {

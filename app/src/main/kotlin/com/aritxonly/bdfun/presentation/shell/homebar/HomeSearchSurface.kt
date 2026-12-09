@@ -1,7 +1,7 @@
 package com.aritxonly.bdfun.ui
 
 
-import com.aritxonly.teak.common.chrome.TeakChromeDefaults
+import com.aritxonly.teakui.chrome.TeakChromeDefaults
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.height
@@ -9,7 +9,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import com.aritxonly.teak.common.material.TeakGlassSurface
+import com.aritxonly.teakui.material.TeakGlassSurface
 import com.kyant.shapes.Capsule
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 
@@ -64,7 +64,7 @@ internal fun androidx.compose.foundation.layout.RowScope.HomeSearchSurface(searc
                 },
             ),
         shape = Capsule(),
-        flatBackgroundAlpha = com.aritxonly.teak.common.material.TeakGlassDefaults.flatBackgroundAlpha(),
+        flatBackgroundAlpha = com.aritxonly.teakui.material.TeakGlassDefaults.flatBackgroundAlpha(),
         recipe = recipe,
         backdrop = backdrop,
         contentAlignment = Alignment.CenterStart,

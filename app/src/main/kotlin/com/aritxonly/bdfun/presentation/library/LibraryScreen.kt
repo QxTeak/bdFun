@@ -68,14 +68,14 @@ internal fun LibraryPagerPage(
     val allowTransfer = mode == 0
     val morphMenu = rememberVideoCardMorphMenuHandler { video ->
         buildList {
-            add(com.aritxonly.teak.common.navigation.TeakMorphMenuItem("删除", danger = true) {
+            add(com.aritxonly.teakui.navigation.TeakMorphMenuItem("删除", danger = true) {
                 runtime.sheetAction("delete", video)
             })
             if (allowTransfer) {
-                add(com.aritxonly.teak.common.navigation.TeakMorphMenuItem("移动到收藏夹") {
+                add(com.aritxonly.teakui.navigation.TeakMorphMenuItem("移动到收藏夹") {
                     runtime.sheetAction("move", video)
                 })
-                add(com.aritxonly.teak.common.navigation.TeakMorphMenuItem("复制到收藏夹") {
+                add(com.aritxonly.teakui.navigation.TeakMorphMenuItem("复制到收藏夹") {
                     runtime.sheetAction("copy", video)
                 })
             }

@@ -21,8 +21,8 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.runtime.*
-import com.aritxonly.teak.common.chrome.TeakPageRecording
-import com.aritxonly.teak.common.chrome.teakPageCapture
+import com.aritxonly.teakui.chrome.TeakPageRecording
+import com.aritxonly.teakui.chrome.teakPageCapture
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color

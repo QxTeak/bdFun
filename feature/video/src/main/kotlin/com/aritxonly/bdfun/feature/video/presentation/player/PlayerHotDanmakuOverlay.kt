@@ -31,8 +31,8 @@ import androidx.compose.ui.unit.sp
 import com.aritxonly.bdfun.core.domain.DanmakuVote
 import com.aritxonly.bdfun.core.domain.fittingHotDanmakuIndices
 import com.aritxonly.bdfun.core.model.video.DanmakuItem
-import com.aritxonly.teak.common.icons.AppGlyph
-import com.aritxonly.teak.common.icons.LucideIcons
+import com.aritxonly.teakui.icons.AppGlyph
+import com.aritxonly.teakui.icons.LucideIcons
 import kotlinx.coroutines.launch
 import kotlin.math.roundToLong
 

@@ -24,7 +24,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.aritxonly.bdfun.core.model.video.VideoDetail
-import com.aritxonly.teak.common.icons.AppGlyph
+import com.aritxonly.teakui.icons.AppGlyph
 import com.kyant.shapes.Capsule
 import top.yukonga.miuix.kmp.icon.MiuixIcons
 import top.yukonga.miuix.kmp.icon.extended.Add
@@ -65,7 +65,7 @@ internal fun VideoAuthorRow(
     onFollow: () -> Unit,
     compact: Boolean = false,
 ) {
-    val tapFeedback = com.aritxonly.teak.common.theme.rememberTeakTapFeedback()
+    val tapFeedback = com.aritxonly.teakui.theme.rememberTeakTapFeedback()
     Row(verticalAlignment = Alignment.CenterVertically) {
         // 整块「头像 + 昵称 + 粉丝信息」都是进入 UP 主空间的热区，不再只有头像能点。
         Row(

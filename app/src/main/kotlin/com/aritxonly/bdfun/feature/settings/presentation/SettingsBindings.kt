@@ -2,7 +2,7 @@ package com.aritxonly.bdfun.feature.settings.presentation
 
 import com.aritxonly.bdfun.core.domain.SettingsRepository
 import com.aritxonly.bdfun.feature.settings.application.SettingsStateHolder
-import com.aritxonly.teak.common.chrome.TeakMotion
+import com.aritxonly.teakui.chrome.TeakMotion
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.cancel
 

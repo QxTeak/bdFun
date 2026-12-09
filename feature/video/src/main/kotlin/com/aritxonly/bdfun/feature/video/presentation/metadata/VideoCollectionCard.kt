@@ -15,7 +15,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.aritxonly.bdfun.core.model.video.VideoEpisode
 import com.aritxonly.bdfun.core.model.video.VideoPage
-import com.aritxonly.teak.common.theme.LocalTeakContentColors
+import com.aritxonly.teakui.theme.LocalTeakContentColors
 
 @Composable
 internal fun VideoCollectionCard(

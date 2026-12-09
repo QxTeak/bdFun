@@ -12,7 +12,7 @@ class LibraryActivity : BdFunActivity() {
         AppGraph.ensure(applicationContext)
         val settings = AppGraph.settings
         setContent {
-            com.aritxonly.teak.common.navigation.TeakMorphMenuProvider {
+            com.aritxonly.teakui.navigation.TeakMorphMenuProvider {
                 LibraryPageShell(
                     context = this@LibraryActivity,
                     settings = settings,

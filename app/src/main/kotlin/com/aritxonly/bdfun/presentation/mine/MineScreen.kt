@@ -1,6 +1,6 @@
 package com.aritxonly.bdfun.ui
 
-import com.aritxonly.teak.common.theme.TeakUiStyle
+import com.aritxonly.teakui.theme.TeakUiStyle
 
 import androidx.compose.material3.Text
 import top.yukonga.miuix.kmp.theme.MiuixTheme

@@ -1,11 +1,11 @@
 package com.aritxonly.bdfun
 
-import com.aritxonly.teak.common.chrome.TeakPageLayerHost
-import com.aritxonly.teak.common.chrome.TeakPageSourceBox
-import com.aritxonly.teak.common.chrome.teakPageCapture
+import com.aritxonly.teakui.chrome.TeakRootLayerPage
+import com.aritxonly.teakui.chrome.TeakPageSourceBox
+import com.aritxonly.teakui.chrome.teakPageCapture
 
-import com.aritxonly.teak.common.chrome.TeakChromeDefaults
-import com.aritxonly.teak.common.chrome.isWideFoldTopBar
+import com.aritxonly.teakui.chrome.TeakChromeDefaults
+import com.aritxonly.teakui.chrome.isWideFoldTopBar
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
@@ -18,8 +18,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.graphics.graphicsLayer
-import com.aritxonly.teak.common.search.teakSearchUnderlay
-import com.aritxonly.teak.common.navigation.TeakFloatingTabBarDefaults
+import com.aritxonly.teakui.search.teakSearchUnderlay
+import com.aritxonly.teakui.navigation.TeakFloatingTabBarDefaults
 import com.aritxonly.bdfun.feature.settings.presentation.SettingsBindings
 import top.yukonga.miuix.kmp.blur.layerBackdrop
 
@@ -38,7 +38,7 @@ private fun MainScaffoldContent(settings: SettingsBindings, shell: MainShellStat
     val backdrop = shell.backdrops.main
     val wideNavigation = shell.backdrops.wideNavigation
     val floatingBottomSpacing = if (isWideFoldTopBar()) 0.dp else 4.dp
-    TeakPageLayerHost(
+    TeakRootLayerPage(
         backdrop = backdrop,
         modifier = modifier
             .fillMaxSize()
@@ -142,7 +142,7 @@ private fun MainStatusBarScrollToTop(shell: MainShellState) {
     // 动态页进入 UP 页后，原分类顶栏已经让位，肩膀以下就是头像行：
     // 回顶的点击区只能留在状态栏里，不然会把头像的点击吃掉。
     val upPage = page == 1 && AppGraph.dynamicFeedStateFor(ui.dynamicTab).filterMid != null
-    com.aritxonly.teak.common.chrome.TeakStatusBarScrollToTop(
+    com.aritxonly.teakui.chrome.TeakStatusBarScrollToTop(
         pageState = when {
             ui.showSearch -> shell.chrome.search
             page == 1 -> shell.chrome.dynamic

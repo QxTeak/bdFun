@@ -1,10 +1,10 @@
 package com.aritxonly.bdfun
 
-import com.aritxonly.teak.common.theme.TeakStyle
+import com.aritxonly.teakui.theme.TeakStyle
 
 import com.aritxonly.bdfun.navigateToVideo
 import androidx.compose.runtime.Composable
-import com.aritxonly.teak.common.navigation.TeakFloatingTabItem
+import com.aritxonly.teakui.AdaptiveDockItem
 import com.aritxonly.bdfun.feature.settings.presentation.SettingsBindings
 import com.aritxonly.bdfun.ui.rememberTeakHaptics
 import kotlinx.coroutines.launch
@@ -22,7 +22,7 @@ internal fun androidx.compose.foundation.layout.BoxScope.MainShellNavigation(set
     val searchChrome = shell.chrome.search
     val wideNavigation = shell.backdrops.wideNavigation
     val haptics = rememberTeakHaptics()
-    val onBarItem: (TeakFloatingTabItem) -> Unit = { item ->
+    val onBarItem: (AdaptiveDockItem) -> Unit = { item ->
         haptics.tap()
         // 切页时先收掉长按形变菜单：它挂在主壳采样树外，不会随首页一起离开，
         // 留着会停在新页面上，锚点也还是旧卡片的位置。
@@ -39,7 +39,7 @@ internal fun androidx.compose.foundation.layout.BoxScope.MainShellNavigation(set
             appScope.launch {
                 tabPagerState.animateScrollToPage(
                     index,
-                    animationSpec = com.aritxonly.teak.common.navigation.TeakPageSwitchSpec(),
+                    animationSpec = com.aritxonly.teakui.navigation.TeakPageSwitchSpec(),
                 )
             }
         }

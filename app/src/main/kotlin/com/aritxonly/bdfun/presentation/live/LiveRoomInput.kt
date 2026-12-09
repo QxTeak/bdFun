@@ -25,9 +25,9 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
 import com.aritxonly.bdfun.BrandPink
 import com.aritxonly.bdfun.feature.settings.presentation.LocalSettingsBindings
-import com.aritxonly.teak.common.material.teakMediaControlMaterial
-import com.aritxonly.teak.common.chrome.TeakChromeDefaults
-import com.aritxonly.teak.common.icons.AppGlyph
+import com.aritxonly.teakui.material.teakMediaControlMaterial
+import com.aritxonly.teakui.chrome.TeakChromeDefaults
+import com.aritxonly.teakui.icons.AppGlyph
 import com.kyant.shapes.Capsule
 
 @Composable

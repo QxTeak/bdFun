@@ -14,11 +14,11 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalDensity
-import com.aritxonly.teak.common.chrome.LocalTopBarScrollProgress
-import com.aritxonly.teak.common.chrome.ProgressiveTopBarMaterial
-import com.aritxonly.teak.common.chrome.TeakPageMaterialFrom
-import com.aritxonly.teak.common.chrome.TeakPageScrollState
-import com.aritxonly.teak.common.material.LocalTeakBackdrop
+import com.aritxonly.teakui.chrome.LocalTopBarScrollProgress
+import com.aritxonly.teakui.chrome.ProgressiveTopBarMaterial
+import com.aritxonly.teakui.chrome.TeakPageMaterialFrom
+import com.aritxonly.teakui.chrome.TeakPageScrollState
+import com.aritxonly.teakui.material.LocalTeakBackdrop
 import kotlin.math.abs
 
 /**

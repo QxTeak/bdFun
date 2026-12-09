@@ -10,11 +10,11 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.aritxonly.teak.common.material.LocalTeakBackdrop
-import com.aritxonly.teak.common.material.LocalTeakMaterialSpec
-import com.aritxonly.teak.common.material.TeakGlassRecipes
-import com.aritxonly.teak.common.material.TeakGlassSurface
-import com.aritxonly.teak.common.material.teakGlassControlShadow
+import com.aritxonly.teakui.material.LocalTeakBackdrop
+import com.aritxonly.teakui.material.LocalTeakMaterialSpec
+import com.aritxonly.teakui.material.TeakGlassRecipes
+import com.aritxonly.teakui.material.TeakGlassSurface
+import com.aritxonly.teakui.material.teakGlassControlShadow
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 
 @Composable

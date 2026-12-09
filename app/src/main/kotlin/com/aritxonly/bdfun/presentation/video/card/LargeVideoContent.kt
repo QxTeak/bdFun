@@ -27,7 +27,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.aritxonly.bdfun.core.model.video.VideoItem
-import com.aritxonly.teak.common.icons.AppGlyph
+import com.aritxonly.teakui.icons.AppGlyph
 import top.yukonga.miuix.kmp.icon.MiuixIcons
 import top.yukonga.miuix.kmp.icon.extended.Undo
 import top.yukonga.miuix.kmp.theme.MiuixTheme
@@ -36,7 +36,7 @@ import top.yukonga.miuix.kmp.theme.MiuixTheme
 internal fun LargeVideoContent(
     video: VideoItem,
     onMoreClick: (() -> Unit)? = null,
-    moreMorphState: com.aritxonly.teak.common.navigation.TeakMorphMenuState? = null,
+    moreMorphState: com.aritxonly.teakui.navigation.TeakMorphMenuState? = null,
     onMoreMorphTrigger: (() -> Unit)? = null,
     undoOnly: Boolean = false,
     onUndo: (() -> Unit)? = null,

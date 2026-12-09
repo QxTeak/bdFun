@@ -1,6 +1,6 @@
 package com.aritxonly.bdfun.ui
 
-import com.aritxonly.teak.common.chrome.TeakGlassBackButton
+import com.aritxonly.teakui.chrome.TeakGlassBackButton
 
 import androidx.compose.animation.Crossfade
 import androidx.compose.animation.core.tween

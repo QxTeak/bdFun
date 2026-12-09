@@ -47,7 +47,7 @@ internal fun MessageResumeEffect(scope: kotlinx.coroutines.CoroutineScope, onRes
 
 @Composable
 internal fun MessageRowSurface(first: Boolean, last: Boolean, content: @Composable () -> Unit) {
-    if (com.aritxonly.teak.common.theme.TeakUiStyle.isClassic) {
+    if (com.aritxonly.teakui.theme.TeakUiStyle.isClassic) {
         // 经典：整行平铺，不再画行分割线。
         Box(Modifier.fillMaxWidth().background(MiuixTheme.colorScheme.surfaceContainer)) { content() }
         return
@@ -110,7 +110,7 @@ private class MessageGroupShape(val first: Boolean, val last: Boolean) : android
         val extra = with(density) { 44.dp.toPx() }
         val top = if (first) 0f else extra
         val bottom = if (last) 0f else extra
-        val outline = com.aritxonly.teak.common.chrome.TeakContinuousCornerShape(22.dp)
+        val outline = com.aritxonly.teakui.chrome.TeakContinuousCornerShape(22.dp)
             .createOutline(size.copy(height = size.height + top + bottom), layoutDirection, density)
         if (outline !is androidx.compose.ui.graphics.Outline.Generic) return outline
         val path = androidx.compose.ui.graphics.Path().apply {

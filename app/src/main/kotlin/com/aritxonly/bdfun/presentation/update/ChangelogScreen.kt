@@ -1,6 +1,6 @@
 package com.aritxonly.bdfun.ui
 
-import com.aritxonly.teak.common.theme.TeakUiStyle
+import com.aritxonly.teakui.theme.TeakUiStyle
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -30,9 +30,9 @@ import com.aritxonly.bdfun.BrandPink
 import com.aritxonly.bdfun.BuildConfig
 import com.aritxonly.bdfun.core.domain.update.UpdateRelease
 import com.aritxonly.bdfun.core.domain.update.releaseNoteLines
-import top.yukonga.miuix.kmp.basic.TextButton
-import com.aritxonly.teak.common.chrome.TeakLargeTitle
-import com.aritxonly.teak.common.chrome.TrackTeakPageScroll
+import com.aritxonly.teakui.material.TeakTextAction
+import com.aritxonly.teakui.chrome.TeakLargeTitle
+import com.aritxonly.teakui.chrome.TrackTeakPageScroll
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 
 @Composable
@@ -73,7 +73,7 @@ internal fun ChangelogContent(releases: List<UpdateRelease>, loading: Boolean, e
         if (error != null) item {
             Column(Modifier.padding(16.dp)) {
                 Text(error)
-                TextButton(text = "重试", onClick = onRetry)
+                TeakTextAction(text = "重试", onClick = onRetry)
             }
         }
         if (!loading && error == null && releases.isEmpty()) item { Text("暂无更新日志", Modifier.padding(16.dp)) }

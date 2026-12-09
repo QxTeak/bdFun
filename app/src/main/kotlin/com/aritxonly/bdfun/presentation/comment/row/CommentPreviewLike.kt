@@ -14,8 +14,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.aritxonly.teak.common.icons.AppGlyph
-import com.aritxonly.teak.common.navigation.rememberTeakReactionPress
+import com.aritxonly.teakui.icons.AppGlyph
+import com.aritxonly.teakui.navigation.rememberTeakReactionPress
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 
 @Composable

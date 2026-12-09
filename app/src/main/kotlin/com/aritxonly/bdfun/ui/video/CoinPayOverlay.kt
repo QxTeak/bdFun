@@ -44,7 +44,7 @@ import androidx.compose.ui.window.DialogProperties
 import androidx.compose.ui.window.DialogWindowProvider
 import com.aritxonly.bdfun.R
 import kotlinx.coroutines.delay
-import com.aritxonly.teak.common.settings.TeakCheckbox
+import com.aritxonly.teakui.settings.TeakCheckbox
 import top.yukonga.miuix.kmp.basic.Icon
 import top.yukonga.miuix.kmp.icon.MiuixIcons
 import top.yukonga.miuix.kmp.icon.extended.ChevronBackward

@@ -18,8 +18,8 @@ import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.aritxonly.teak.common.settings.TeakSettingsCard
-import com.aritxonly.teak.common.settings.TeakSettingsPage
+import com.aritxonly.teakui.settings.TeakSettingsCard
+import com.aritxonly.teakui.settings.TeakSettingsPage
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 import top.yukonga.miuix.kmp.icon.basic.ArrowRight
 

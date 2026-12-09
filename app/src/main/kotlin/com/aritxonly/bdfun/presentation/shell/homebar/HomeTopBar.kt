@@ -1,6 +1,6 @@
 package com.aritxonly.bdfun.ui
 
-import com.aritxonly.teak.common.interaction.blockTouches
+import com.aritxonly.teakui.interaction.blockTouches
 
 
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -25,9 +25,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import com.aritxonly.teak.common.material.TeakGlassRecipes
-import com.aritxonly.teak.common.material.LocalTeakBackdrop
-import com.aritxonly.teak.common.material.LocalTeakMaterialSpec
+import com.aritxonly.teakui.material.TeakGlassRecipes
+import com.aritxonly.teakui.material.LocalTeakBackdrop
+import com.aritxonly.teakui.material.LocalTeakMaterialSpec
 
 
 val HomeTopBarHeight: Dp = 64.dp
@@ -65,7 +65,7 @@ internal fun HomeTopBar(content: HomeTopBarContent, search: HomeTopBarSearch, ac
     val searchInteraction = remember { MutableInteractionSource() }
     val statusBarTop = WindowInsets.statusBars.asPaddingValues().calculateTopPadding()
 
-    val classic = com.aritxonly.teak.common.theme.TeakUiStyle.isClassic
+    val classic = com.aritxonly.teakui.theme.TeakUiStyle.isClassic
     val material = remember(wide, searchWidth, recipe, backdrop, searchInteraction, classic) {
         HomeTopBarMaterial(wide, searchWidth, recipe, backdrop, searchInteraction, classic)
     }

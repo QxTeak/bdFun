@@ -1,7 +1,7 @@
 package com.aritxonly.bdfun.ui
 
-import com.aritxonly.teak.common.chrome.TeakPageMaterialFrom
-import com.aritxonly.teak.common.theme.LocalTeakThemeMode
+import com.aritxonly.teakui.chrome.TeakPageMaterialFrom
+import com.aritxonly.teakui.LocalTeakThemeMode
 import com.aritxonly.teakui.ThemeMode
 import com.aritxonly.teakui.systemMaterial
 import androidx.compose.foundation.Canvas

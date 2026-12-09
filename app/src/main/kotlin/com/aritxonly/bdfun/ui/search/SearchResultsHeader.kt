@@ -1,6 +1,6 @@
 package com.aritxonly.bdfun.ui
 
-import com.aritxonly.teak.common.chrome.TeakChromeDefaults
+import com.aritxonly.teakui.chrome.TeakChromeDefaults
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -9,11 +9,11 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.aritxonly.bdfun.core.domain.SearchFilterState
-import com.aritxonly.teak.common.icons.AppGlyph
-import com.aritxonly.teak.common.material.LocalTeakBackdrop
-import com.aritxonly.teak.common.material.TeakGlassIconButton
-import com.aritxonly.teak.common.navigation.TeakMorphMenuAnchor
-import com.aritxonly.teak.common.navigation.TeakPagerTabs
+import com.aritxonly.teakui.icons.AppGlyph
+import com.aritxonly.teakui.material.LocalTeakBackdrop
+import com.aritxonly.teakui.material.TeakGlassIconButton
+import com.aritxonly.teakui.navigation.TeakMorphMenuAnchor
+import com.aritxonly.teakui.navigation.TeakPagerTabs
 import top.yukonga.miuix.kmp.icon.MiuixIcons
 import top.yukonga.miuix.kmp.icon.basic.*
 import top.yukonga.miuix.kmp.icon.extended.*

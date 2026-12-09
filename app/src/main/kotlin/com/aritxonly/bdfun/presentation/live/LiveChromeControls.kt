@@ -1,9 +1,9 @@
 package com.aritxonly.bdfun.ui
 
-import com.aritxonly.teak.common.icons.ResourceGlyph
+import com.aritxonly.teakui.icons.ResourceGlyph
 
-import com.aritxonly.teak.common.player.PlayGlyph
-import com.aritxonly.teak.common.player.PauseGlyph
+import com.aritxonly.teakui.player.PlayGlyph
+import com.aritxonly.teakui.player.PauseGlyph
 
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.clickable
@@ -177,7 +177,7 @@ internal fun LivePixelIcon(
     size: androidx.compose.ui.unit.Dp,
 ) {
     Image(
-        painter = com.aritxonly.teak.common.icons.rememberAntialiasedIconPainter(painterResource(res)),
+        painter = com.aritxonly.teakui.icons.rememberAntialiasedIconPainter(painterResource(res)),
         contentDescription = null,
         modifier = Modifier.size(size),
     )

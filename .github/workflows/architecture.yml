@@ -32,8 +32,8 @@ jobs:
           yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" 'platforms;android-37.2' 'build-tools;37.0.0'
       - name: Prepare pinned UI sources
         run: |
-          python3 tools/setup-miuix.py
           python3 tools/setup-adaptive-teakui.py
+          python3 tools/setup-miuix.py
       - name: Prepare pinned Robolectric SDK
         # 先走 Gradle 解析与缓存，测试 JVM 不再临时访问 repo1.maven.org。
         run: bash ./gradlew :infra:playback:prepareRobolectricTestSdk :danmaku-engine:prepareRobolectricTestSdk --no-parallel --max-workers=2

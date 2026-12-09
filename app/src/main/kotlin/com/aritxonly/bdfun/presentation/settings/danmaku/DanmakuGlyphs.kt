@@ -4,8 +4,8 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
-import com.aritxonly.teak.common.icons.AppGlyph
-import com.aritxonly.teak.common.icons.LucideIcons
+import com.aritxonly.teakui.icons.AppGlyph
+import com.aritxonly.teakui.icons.LucideIcons
 
 internal enum class DmIconKind { Fixed, Scroll, Color, Advanced, Count }
 

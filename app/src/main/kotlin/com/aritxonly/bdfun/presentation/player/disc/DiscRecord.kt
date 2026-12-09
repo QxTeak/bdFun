@@ -9,7 +9,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import com.aritxonly.teak.common.material.TeakGlassSurface
+import com.aritxonly.teakui.material.TeakGlassSurface
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 
 @Composable

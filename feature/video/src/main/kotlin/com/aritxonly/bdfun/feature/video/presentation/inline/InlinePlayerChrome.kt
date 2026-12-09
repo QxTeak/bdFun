@@ -1,9 +1,9 @@
 package com.aritxonly.bdfun.ui
 
-import com.aritxonly.teak.common.icons.ResourceGlyph
+import com.aritxonly.teakui.icons.ResourceGlyph
 
-import com.aritxonly.teak.common.player.PlayGlyph
-import com.aritxonly.teak.common.player.PauseGlyph
+import com.aritxonly.teakui.player.PlayGlyph
+import com.aritxonly.teakui.player.PauseGlyph
 
 import android.app.Activity
 import androidx.compose.foundation.Canvas
@@ -92,7 +92,7 @@ private fun BoxScope.InlineChromeMasks() {
 
 @Composable
 private fun BoxScope.InlineChromeTopActions(state: InlineChromeState, actions: InlineChromeActions) {
-    val tapFeedback = com.aritxonly.teak.common.theme.rememberTeakTapFeedback()
+    val tapFeedback = com.aritxonly.teakui.theme.rememberTeakTapFeedback()
     val openStack = LocalOpenVideoStack.current
     Row(
         modifier = Modifier
@@ -228,7 +228,7 @@ fun BoostTriangles(playIcon: Int) {
         repeat(3) { index ->
             val pulse = ((phase + index * 0.5f) % 2f).let { if (it > 1f) 2f - it else it }
             val alpha = 0.25f + 0.75f * pulse
-            com.aritxonly.teak.common.player.PixelIcon(
+            com.aritxonly.teakui.player.PixelIcon(
                 res = playIcon,
                 modifier = Modifier.size(width = 8.dp, height = 11.dp),
                 tint = Color.White.copy(alpha = alpha),

@@ -24,7 +24,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.aritxonly.bdfun.core.model.user.SentRecord
 import com.aritxonly.bdfun.feature.sent.application.*
-import com.aritxonly.teak.common.icons.AppGlyph
+import com.aritxonly.teakui.icons.AppGlyph
 import top.yukonga.miuix.kmp.icon.MiuixIcons
 import top.yukonga.miuix.kmp.icon.basic.*
 import top.yukonga.miuix.kmp.icon.extended.*
@@ -38,7 +38,7 @@ internal fun SentRecordRow(
 ) {
     val colors = MiuixTheme.colorScheme
     val isDanmaku = record.kind == "danmaku"
-    val classic = com.aritxonly.teak.common.theme.TeakUiStyle.isClassic
+    val classic = com.aritxonly.teakui.theme.TeakUiStyle.isClassic
     Column(
         modifier = Modifier
             .fillMaxWidth()

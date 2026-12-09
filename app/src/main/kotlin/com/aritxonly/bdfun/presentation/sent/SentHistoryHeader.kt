@@ -19,7 +19,7 @@ import com.aritxonly.bdfun.feature.sent.application.*
 
 @Composable
 internal fun SentHistoryHeader() {
-    val pageChrome = com.aritxonly.teak.common.chrome.LocalTeakPageScrollState.current
+    val pageChrome = com.aritxonly.teakui.chrome.LocalTeakPageScrollState.current
     val colors = MiuixTheme.colorScheme
     Column(modifier = Modifier.fillMaxWidth().padding(bottom = 6.dp)) {
         Spacer(Modifier.height(52.dp))

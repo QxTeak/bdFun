@@ -6,7 +6,7 @@ import com.aritxonly.bdfun.core.model.settings.*
 import com.aritxonly.bdfun.feature.settings.application.IndexedSettingsStateHolder
 import com.aritxonly.bdfun.feature.settings.application.SettingUpdate
 import com.aritxonly.bdfun.feature.settings.application.indexedOptionIndex
-import com.aritxonly.teak.common.settings.*
+import com.aritxonly.teakui.settings.*
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
@@ -99,5 +99,5 @@ private fun updateIndexedSetting(controller: IndexedSettingsStateHolder, runtime
     key: String, value: SettingValue) {
     val result = controller.update(key, value)
     if (result is SettingUpdate.Rejected) runtime.navigation.onNotify(result.reason)
-    if (key == "interface_style") com.aritxonly.teak.common.theme.TeakUiStyle.style = runtime.settings.interfaceStyle
+    if (key == "interface_style") com.aritxonly.teakui.theme.TeakUiStyle.style = runtime.settings.interfaceStyle
 }

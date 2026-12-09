@@ -9,7 +9,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.runtime.Composable
-import com.aritxonly.teak.common.chrome.TeakPageRecording
+import com.aritxonly.teakui.chrome.TeakPageRecording
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.graphicsLayer
@@ -56,7 +56,7 @@ internal fun FullscreenCommentPanel(
             // RenderThread 的 prepareTreeImpl 会一路递归到栈溢出直接 SIGSEGV（表现为应用闪退回启动页）。
             // 置空后玻璃退化为平面底色，视觉上仍是深色面板，行为正确。
             androidx.compose.runtime.CompositionLocalProvider(
-                com.aritxonly.teak.common.material.LocalTeakBackdrop provides null,
+                com.aritxonly.teakui.material.LocalTeakBackdrop provides null,
             ) {
                 TeakPageRecording {
                     Box(modifier = Modifier.weight(1f)) { comments(info, panelWidth, Modifier.fillMaxSize()) }

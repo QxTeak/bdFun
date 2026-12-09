@@ -43,8 +43,8 @@ import com.aritxonly.bdfun.core.domain.DanmakuCommandSelection
 import com.aritxonly.bdfun.core.model.video.DanmakuCommand
 import com.aritxonly.bdfun.core.model.video.DanmakuCommandKind
 import com.aritxonly.bdfun.feature.video.application.DanmakuModerationStateHolder
-import com.aritxonly.teak.common.icons.AppGlyph
-import com.aritxonly.teak.common.icons.LucideIcons
+import com.aritxonly.teakui.icons.AppGlyph
+import com.aritxonly.teakui.icons.LucideIcons
 import top.yukonga.miuix.kmp.icon.MiuixIcons
 import top.yukonga.miuix.kmp.icon.extended.Add
 import top.yukonga.miuix.kmp.icon.extended.Close
@@ -52,7 +52,7 @@ import top.yukonga.miuix.kmp.theme.MiuixTheme
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
 import top.yukonga.miuix.kmp.basic.Button as MiuixButton
-import top.yukonga.miuix.kmp.window.WindowDialog
+import com.aritxonly.teakui.modal.TeakWindowDialog
 import kotlin.math.roundToInt
 
 /**
@@ -320,7 +320,7 @@ internal fun CommandLinkDialog(
     onDismiss: () -> Unit,
     onOpen: (String) -> Unit,
 ) {
-    WindowDialog(show = true, title = "打开关联视频", summary = target.text, onDismissRequest = onDismiss) {
+    TeakWindowDialog(show = true, title = "打开关联视频", summary = target.text, onDismissRequest = onDismiss) {
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             MiuixButton(onClick = onDismiss, modifier = Modifier.weight(1f)) {
                 Text("取消")

@@ -18,7 +18,7 @@ internal fun DeveloperRow(
     onOpen: (String) -> Unit,
 ) {
     val colors = MiuixTheme.colorScheme
-    com.aritxonly.teak.common.settings.TeakNavigationPreference(
+    com.aritxonly.teakui.settings.TeakNavigationPreference(
         title = name,
         startAction = {
             androidx.compose.foundation.Image(
@@ -40,7 +40,7 @@ internal fun GlobalFontScaleRow(value: Float, onValueChange: (Float) -> Unit, ti
     val min = 0.8f
     val max = 1.2f
     val ui = remember(value) { SettingsFontScalePresentationStateHolder(value) }
-    com.aritxonly.teak.common.settings.TeakPreferenceSlider(
+    com.aritxonly.teakui.settings.TeakPreferenceSlider(
         value = ui.value,
         onValueChange = {
             ui.value = if (kotlin.math.abs(it - 1f) < 0.025f) 1f else it

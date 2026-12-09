@@ -13,9 +13,9 @@ import com.aritxonly.bdfun.ui.DetailActionBar
 import com.aritxonly.bdfun.ui.DetailBarAction
 import com.aritxonly.bdfun.ui.TeakIcon
 import com.aritxonly.bdfun.ui.formatCount
-import com.aritxonly.teak.common.icons.AppGlyph
-import com.aritxonly.teak.common.icons.LucideIcons
-import com.aritxonly.teak.common.modal.MiuixBottomSheet
+import com.aritxonly.teakui.icons.AppGlyph
+import com.aritxonly.teakui.icons.LucideIcons
+import com.aritxonly.teakui.modal.MiuixBottomSheet
 import top.yukonga.miuix.kmp.icon.MiuixIcons
 import top.yukonga.miuix.kmp.icon.extended.Share
 import top.yukonga.miuix.kmp.icon.extended.Reply

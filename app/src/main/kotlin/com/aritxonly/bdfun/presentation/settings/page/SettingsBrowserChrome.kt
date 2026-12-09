@@ -1,6 +1,6 @@
 package com.aritxonly.bdfun.ui
 
-import com.aritxonly.teak.common.chrome.TeakChromeDefaults
+import com.aritxonly.teakui.chrome.TeakChromeDefaults
 import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -21,9 +21,9 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.aritxonly.teak.common.chrome.teakClassicBarGlass
-import com.aritxonly.teak.common.material.TeakGlassIconButton
-import com.aritxonly.teak.common.material.TeakGlassSurface
+import com.aritxonly.teakui.chrome.teakClassicBarGlass
+import com.aritxonly.teakui.material.TeakGlassIconButton
+import com.aritxonly.teakui.material.TeakGlassSurface
 import top.yukonga.miuix.kmp.basic.Text
 import top.yukonga.miuix.kmp.icon.MiuixIcons
 import top.yukonga.miuix.kmp.icon.basic.SearchCleanup
@@ -42,7 +42,7 @@ internal fun SettingsCategorySearchButton(onSearch: () -> Unit) {
 internal fun BoxScope.SettingsSearchDock(session: SettingsBrowserSession) {
     val searching = session.navigation.searching
     // 经典样式：底部搜索作为贴边栏，整条走 Miuix 玻璃模糊。
-    if (com.aritxonly.teak.common.theme.TeakUiStyle.isClassic) {
+    if (com.aritxonly.teakui.theme.TeakUiStyle.isClassic) {
         val colors = MiuixTheme.colorScheme
         Box(Modifier.align(Alignment.BottomStart).fillMaxWidth().imePadding().navigationBarsPadding()) {
             Box(Modifier.matchParentSize().teakClassicBarGlass())

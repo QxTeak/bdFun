@@ -19,8 +19,8 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalWindowInfo
 import com.aritxonly.bdfun.ui.MineTopAppBar
-import com.aritxonly.teak.common.chrome.LocalTopBarScrollProgress
-import com.aritxonly.teak.common.chrome.ProgressiveTopBarMaterial
+import com.aritxonly.teakui.chrome.LocalTopBarScrollProgress
+import com.aritxonly.teakui.chrome.ProgressiveTopBarMaterial
 
 /** 渐进模糊和按钮都位于采样树外；宽屏顶栏仅保留模糊，设置入口属于不采样的资料栏。 */
 @Composable

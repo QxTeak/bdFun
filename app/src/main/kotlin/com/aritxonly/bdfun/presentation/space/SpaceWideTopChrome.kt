@@ -27,17 +27,17 @@ internal fun SpaceWideTopChrome(
 
     Row(Modifier.fillMaxWidth()) {
         androidx.compose.runtime.CompositionLocalProvider(
-            com.aritxonly.teak.common.chrome.LocalTopBarScrollProgress provides state.headerProgress,
+            com.aritxonly.teakui.chrome.LocalTopBarScrollProgress provides state.headerProgress,
         ) {
-            com.aritxonly.teak.common.chrome.ProgressiveTopBarMaterial(modifier = Modifier.width(state.profileWidth)) {
-                com.aritxonly.teak.common.chrome.TeakTopOverlay(revealed = state.headerProgress > 0f,
+            com.aritxonly.teakui.chrome.ProgressiveTopBarMaterial(modifier = Modifier.width(state.profileWidth)) {
+                com.aritxonly.teakui.chrome.TeakTopOverlay(revealed = state.headerProgress > 0f,
                     onBack = onBack, glyphColor = glyph)
             }
         }
         androidx.compose.runtime.CompositionLocalProvider(
-            com.aritxonly.teak.common.chrome.LocalTopBarScrollProgress provides state.contentProgress,
+            com.aritxonly.teakui.chrome.LocalTopBarScrollProgress provides state.contentProgress,
         ) {
-            com.aritxonly.teak.common.chrome.ProgressiveTopBarMaterial(modifier = Modifier.weight(1f)) {
+            com.aritxonly.teakui.chrome.ProgressiveTopBarMaterial(modifier = Modifier.weight(1f)) {
                 Row(Modifier.fillMaxWidth().statusBarsPadding().height(56.dp).padding(horizontal = 12.dp),
                     verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     androidx.compose.foundation.layout.BoxWithConstraints(Modifier.weight(1f)) {

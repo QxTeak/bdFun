@@ -32,15 +32,15 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.aritxonly.bdfun.core.domain.update.*
 import com.aritxonly.bdfun.feature.update.application.UpdateUiState
-import com.aritxonly.teak.common.chrome.TrackTeakPageScroll
-import com.aritxonly.teak.common.material.TeakGlassButton
-import com.aritxonly.teak.common.chrome.TeakPageMaterialFrom
-import com.aritxonly.teak.common.material.LocalTeakBackdrop
+import com.aritxonly.teakui.chrome.TrackTeakPageScroll
+import com.aritxonly.teakui.material.TeakGlassButton
+import com.aritxonly.teakui.chrome.TeakPageMaterialFrom
+import com.aritxonly.teakui.material.LocalTeakBackdrop
 import androidx.compose.runtime.CompositionLocalProvider
 import top.yukonga.miuix.kmp.blur.layerBackdrop
 import top.yukonga.miuix.kmp.blur.rememberLayerBackdrop
 import top.yukonga.miuix.kmp.basic.Text
-import top.yukonga.miuix.kmp.basic.TextButton
+import com.aritxonly.teakui.material.TeakTextAction
 import top.yukonga.miuix.kmp.basic.ButtonDefaults
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 
@@ -75,8 +75,7 @@ private fun UpdateCheckContent(current: String, state: UpdateUiState, download: 
                 bottom = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding() + 170.dp),
             horizontalAlignment = Alignment.CenterHorizontally) {
             UpdateVersionHeader(current, state)
-            if (state.release != null) TextButton(text = "更新日志", onClick = onHistory,
-                colors = ButtonDefaults.textButtonColors(color = Color.Transparent, textColor = MiuixTheme.colorScheme.primary))
+            if (state.release != null) TeakTextAction(text = "更新日志", onClick = onHistory, accent = true)
             if (state.error != null) Text(state.error)
             if (state.release == null && !state.checking) {
                 if (state.currentRelease != null) UpdateNotesCard(state.currentRelease, current.removeSuffix("-debug"), onBrowser)
@@ -100,10 +99,7 @@ private fun UpdateNotesCard(release: UpdateRelease, current: String, onBrowser: 
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text(release.version.name + if (release.version.name == current) " · 当前版本" else "",
                 modifier = Modifier.weight(1f), fontWeight = FontWeight.SemiBold)
-            TextButton(text = "发布页", onClick = { onBrowser(release.page) },
-                colors = ButtonDefaults.textButtonColors(color = Color.Transparent,
-                    textColor = MiuixTheme.colorScheme.primary),
-                insideMargin = PaddingValues(horizontal = 12.dp, vertical = 8.dp))
+            TeakTextAction(text = "发布页", onClick = { onBrowser(release.page) }, accent = true, compact = true)
         }
         SelectionContainer {
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {

@@ -20,10 +20,10 @@ import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.aritxonly.bdfun.ui.*
-import com.aritxonly.teak.common.chrome.TeakPageRecording
-import com.aritxonly.teak.common.material.LocalTeakBackdrop
-import com.aritxonly.teak.common.navigation.TeakPagerTabs
-import com.aritxonly.teak.common.search.TeakSearchTransitionDefaults
+import com.aritxonly.teakui.chrome.TeakPageRecording
+import com.aritxonly.teakui.material.LocalTeakBackdrop
+import com.aritxonly.teakui.navigation.TeakPagerTabs
+import com.aritxonly.teakui.search.TeakSearchTransitionDefaults
 import kotlinx.coroutines.launch
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 import top.yukonga.miuix.kmp.basic.Text

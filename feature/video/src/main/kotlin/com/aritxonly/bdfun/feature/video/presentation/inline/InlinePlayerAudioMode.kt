@@ -1,7 +1,7 @@
 package com.aritxonly.bdfun.ui
 
-import com.aritxonly.teak.common.player.PlayGlyph
-import com.aritxonly.teak.common.player.PauseGlyph
+import com.aritxonly.teakui.player.PlayGlyph
+import com.aritxonly.teakui.player.PauseGlyph
 import top.yukonga.miuix.kmp.basic.Icon
 import top.yukonga.miuix.kmp.icon.MiuixIcons
 import top.yukonga.miuix.kmp.icon.extended.Close

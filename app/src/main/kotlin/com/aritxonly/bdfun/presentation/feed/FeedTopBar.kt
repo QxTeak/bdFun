@@ -12,8 +12,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.aritxonly.bdfun.core.domain.DynamicFeedTab
-import com.aritxonly.teak.common.chrome.teakClassicBarGlass
-import com.aritxonly.teak.common.chrome.teakProgressiveBarBlur
+import com.aritxonly.teakui.chrome.teakClassicBarGlass
+import com.aritxonly.teakui.chrome.teakProgressiveBarBlur
 
 /**
  * 动态页固定顶栏：只画「全部 / 视频 / 番剧」玻璃分段栏。
@@ -40,14 +40,14 @@ fun FeedTopBar(
             modifier = Modifier
                 .matchParentSize()
                 .then(
-                    if (com.aritxonly.teak.common.theme.TeakUiStyle.isClassic) {
+                    if (com.aritxonly.teakui.theme.TeakUiStyle.isClassic) {
                         Modifier.teakClassicBarGlass()
                     } else {
                         Modifier.teakProgressiveBarBlur()
                     },
                 ),
         )
-        if (com.aritxonly.teak.common.theme.TeakUiStyle.isClassic) {
+        if (com.aritxonly.teakui.theme.TeakUiStyle.isClassic) {
             Box(
                 modifier = Modifier
                     .matchParentSize()

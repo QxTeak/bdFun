@@ -15,7 +15,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.unit.dp
-import com.aritxonly.teak.common.navigation.TeakPagerTabs
+import com.aritxonly.teakui.navigation.TeakPagerTabs
 import kotlinx.coroutines.launch
 
 internal val VideoTabRowHeight = 52.dp
@@ -39,7 +39,7 @@ fun androidx.compose.foundation.layout.BoxScope.VideoPageTabs(
     // 78/68 是按「评论 9999.9万」这类最坏文案量出来的：单格 80dp 留一点余量，
     // 分栏时详情栏最窄 360dp，70dp 两格加弹幕控件仍能排下。
     val tabItemWidth = if (splitPanes) 70.dp else 80.dp
-    val pageScroll = com.aritxonly.teak.common.chrome.LocalTeakPageScrollState.current
+    val pageScroll = com.aritxonly.teakui.chrome.LocalTeakPageScrollState.current
     // 只在“是否滚出顶部”翻转时重组；不能每滚一像素都读一次进度，否则整排 Tab
     // 会跟着滚动逐帧重组，玻璃出现的那 300ms 更容易掉帧。
     val materialTarget by androidx.compose.runtime.remember {
@@ -47,7 +47,7 @@ fun androidx.compose.foundation.layout.BoxScope.VideoPageTabs(
     }
     // 顶栏材质统一走「固定 300ms 补间」：和收藏页返回键同一套 rememberManualProgress，
     // 不随滚动速度忽快忽慢；滚出顶部才起跑，回到顶部再同样速度淡出。
-    val materialReveal = com.aritxonly.teak.common.chrome.rememberManualProgress(
+    val materialReveal = com.aritxonly.teakui.chrome.rememberManualProgress(
         if (materialTarget) 1f else 0f,
         300f,
     )
@@ -76,15 +76,15 @@ fun androidx.compose.foundation.layout.BoxScope.VideoPageTabs(
                 options = tabs, selected = pager.currentPage,
                 onSelect = onSelect,
                 itemWidth = tabItemWidth,
-                flatBackgroundColor = com.aritxonly.teak.common.theme.LocalTeakContentColors.current.groupedBackground,
+                flatBackgroundColor = com.aritxonly.teakui.theme.LocalTeakContentColors.current.groupedBackground,
             )
             VideoDanmakuActions(splitPanes, danmakuOn, onOpenInput, onToggleDanmaku)
         }
     }
     androidx.compose.runtime.CompositionLocalProvider(
-        com.aritxonly.teak.common.chrome.LocalTopBarScrollProgress provides scrollProgress,
-        com.aritxonly.teak.common.chrome.LocalProgressiveTopBarMaterialHosted provides true,
-        com.aritxonly.teak.common.chrome.LocalTopBarButtonMaterialProgress provides revealState,
+        com.aritxonly.teakui.chrome.LocalTopBarScrollProgress provides scrollProgress,
+        com.aritxonly.teakui.chrome.LocalProgressiveTopBarMaterialHosted provides true,
+        com.aritxonly.teakui.chrome.LocalTopBarButtonMaterialProgress provides revealState,
     ) {
         // 不做顶部渐进式模糊（横屏分栏也不要）：评论区顶部用 VideoPageBody 里的
         // 渐变遮罩，和底部保持对称；这里只负责 tab / 发弹幕控件的材质进度。

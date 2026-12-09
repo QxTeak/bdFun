@@ -19,8 +19,8 @@ import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.aritxonly.teak.common.chrome.TeakChromeDefaults
-import com.aritxonly.teak.common.chrome.TeakComposerBackground
+import com.aritxonly.teakui.chrome.TeakChromeDefaults
+import com.aritxonly.teakui.chrome.TeakComposerBackground
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 
 @Composable
@@ -44,12 +44,12 @@ internal fun CommentComposerBody(
             },
             collapsedAction = collapsedAction ?: {
                 val iconTint = if (MiuixTheme.colorScheme.onBackground.luminance() > 0.5f) Color.White else Color.Black
-                com.aritxonly.teak.common.material.TeakGlassIconButton(
+                com.aritxonly.teakui.material.TeakGlassIconButton(
                     onClick = actions::toggleEmojiFromBar, size = 46.dp,
                     recipe = material.recipe, backdrop = material.backdrop,
                 ) {
-                    com.aritxonly.teak.common.icons.AppGlyph(
-                        com.aritxonly.teak.common.icons.LucideIcons.FaceGrinning,
+                    com.aritxonly.teakui.icons.AppGlyph(
+                        com.aritxonly.teakui.icons.LucideIcons.FaceGrinning,
                         iconTint, size = 19.dp)
                 }
             },

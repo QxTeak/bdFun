@@ -29,13 +29,13 @@ import com.aritxonly.bdfun.core.common.messageOr
 import com.aritxonly.bdfun.core.domain.DynamicReportReason
 import com.aritxonly.bdfun.core.model.feed.FeedItem
 import com.aritxonly.bdfun.feature.feed.presentation.FeedState
-import com.aritxonly.teak.common.navigation.TeakMorphMenuHost
-import com.aritxonly.teak.common.navigation.TeakMorphMenuState
+import com.aritxonly.teakui.navigation.TeakMorphMenuHost
+import com.aritxonly.teakui.navigation.TeakMorphMenuState
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
-import com.aritxonly.teak.common.material.TeakSlotButton
-import top.yukonga.miuix.kmp.glass.GlassPopupItem
-import top.yukonga.miuix.kmp.window.WindowDialog
+import com.aritxonly.teakui.material.TeakSlotButton
+import com.aritxonly.teakui.TeakMenuItem
+import com.aritxonly.teakui.modal.TeakWindowDialog
 
 /** 危险操作统一用和首页「拉黑 UP」相同的红。 */
 private val FeedDangerRed = Color(0xFFE5484D)
@@ -125,7 +125,7 @@ private fun FeedCardMenuRows(
         reportRow(item, state, closeThen),
     )
     rows.forEach { row ->
-        GlassPopupItem(
+        TeakMenuItem(
             text = row.label,
             enabled = row.enabled,
             contentColor = if (row.danger) FeedDangerRed else Color.Unspecified,
@@ -237,7 +237,7 @@ internal fun DynamicReportDialog(
 ) {
     var selected by remember(item.id) { mutableStateOf<DynamicReportReason?>(null) }
     var submitted by remember(item.id) { mutableStateOf(false) }
-    WindowDialog(
+    TeakWindowDialog(
         show = true,
         title = "举报动态",
         summary = item.text.take(48).ifBlank { item.name },

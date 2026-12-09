@@ -45,8 +45,8 @@ import androidx.compose.ui.zIndex
 import com.aritxonly.bdfun.core.model.video.VideoItem
 import top.yukonga.miuix.kmp.icon.MiuixIcons
 import top.yukonga.miuix.kmp.icon.basic.ArrowRight
-import com.aritxonly.teak.common.icons.AppGlyph
-import com.aritxonly.teak.common.chrome.TeakMotion
+import com.aritxonly.teakui.icons.AppGlyph
+import com.aritxonly.teakui.chrome.TeakMotion
 import kotlinx.coroutines.launch
 
 internal fun fullscreenRecommendationInset(width: Dp): Dp = if (width < 530.dp) 16.dp else 38.dp

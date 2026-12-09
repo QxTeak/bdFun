@@ -34,8 +34,8 @@ import com.aritxonly.bdfun.ui.ActivityPageOptions
 import com.aritxonly.bdfun.ui.ActivityPageSlots
 import com.aritxonly.bdfun.ui.TeakActivityScaffold
 import com.aritxonly.bdfun.ui.syncSystemBarIcons
-import com.aritxonly.teak.common.chrome.TeakChromeDefaults
-import com.aritxonly.teak.common.chrome.isWideFoldTopBar
+import com.aritxonly.teakui.chrome.TeakChromeDefaults
+import com.aritxonly.teakui.chrome.isWideFoldTopBar
 import top.yukonga.miuix.kmp.basic.TopAppBarDefaults
 
 internal fun openInAppWebPage(context: Context, url: String) {

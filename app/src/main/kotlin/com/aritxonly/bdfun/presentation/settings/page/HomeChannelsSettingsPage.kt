@@ -20,9 +20,9 @@ import com.aritxonly.bdfun.core.domain.DynamicTabPolicy
 import com.aritxonly.bdfun.core.domain.HomeChannelPolicy
 import com.aritxonly.bdfun.core.model.home.HomeChannel
 import com.aritxonly.bdfun.feature.settings.presentation.SettingsBindings
-import com.aritxonly.teak.common.settings.TeakSettingsCard
-import com.aritxonly.teak.common.settings.TeakSettingsSwitchRow
-import com.aritxonly.teak.common.settings.TeakSettingsValueRow
+import com.aritxonly.teakui.settings.TeakSettingsCard
+import com.aritxonly.teakui.settings.TeakSettingsSwitchRow
+import com.aritxonly.teakui.settings.TeakSettingsValueRow
 import top.yukonga.miuix.kmp.icon.MiuixIcons
 import top.yukonga.miuix.kmp.icon.extended.ChevronForward
 import top.yukonga.miuix.kmp.theme.MiuixTheme

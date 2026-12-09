@@ -30,8 +30,8 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.zIndex
-import com.aritxonly.teak.common.icons.AppGlyph
-import com.aritxonly.teak.common.navigation.teakPressScale
+import com.aritxonly.teakui.icons.AppGlyph
+import com.aritxonly.teakui.navigation.teakPressScale
 import com.kyant.shapes.Capsule
 import top.yukonga.miuix.kmp.icon.MiuixIcons
 import top.yukonga.miuix.kmp.icon.extended.ChevronBackward
@@ -50,7 +50,7 @@ internal fun PlayerEndedOverlay(
     onReplay: () -> Unit,
     onRelated: (com.aritxonly.bdfun.core.model.video.VideoItem) -> Unit,
 ) {
-    val tapFeedback = com.aritxonly.teak.common.theme.rememberTeakTapFeedback()
+    val tapFeedback = com.aritxonly.teakui.theme.rememberTeakTapFeedback()
     BoxWithConstraints(
         Modifier.fillMaxSize().zIndex(8f).background(Color(0xDA121216))
             .then(if (presentation.immersiveStatusBar || presentation.fullscreen) Modifier.statusBarsPadding() else Modifier),

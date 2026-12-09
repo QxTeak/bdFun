@@ -21,8 +21,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.aritxonly.bdfun.feature.mine.application.*
-import com.aritxonly.teak.common.icons.AppGlyph
-import com.aritxonly.teak.common.icons.ResourceGlyph
+import com.aritxonly.teakui.icons.AppGlyph
+import com.aritxonly.teakui.icons.ResourceGlyph
 import top.yukonga.miuix.kmp.icon.MiuixIcons
 import top.yukonga.miuix.kmp.icon.basic.ArrowRight
 import top.yukonga.miuix.kmp.icon.extended.Download

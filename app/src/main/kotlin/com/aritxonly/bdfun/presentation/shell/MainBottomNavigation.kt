@@ -8,17 +8,17 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.foundation.layout.size
-import com.aritxonly.teak.common.navigation.TeakFloatingTabItem
-import com.aritxonly.teak.common.theme.TeakUiStyle
+import com.aritxonly.teakui.AdaptiveDockItem
+import com.aritxonly.teakui.theme.TeakUiStyle
 import com.aritxonly.bdfun.feature.settings.presentation.SettingsBindings
 import com.aritxonly.bdfun.core.model.video.VideoItem
-import com.aritxonly.teak.common.interaction.blockTouches
+import com.aritxonly.teakui.interaction.blockTouches
 
 @Composable
 internal fun androidx.compose.foundation.layout.BoxScope.MainBottomNavigation(
     settings: SettingsBindings, dark: Boolean, wideNavigation: Boolean, searchVisible: Boolean,
-    tabItems: List<TeakFloatingTabItem>, selectedKey: String,
-    onBarItem: (TeakFloatingTabItem) -> Unit, onSearch: () -> Unit, onOpenVideo: (VideoItem) -> Unit,
+    tabItems: List<AdaptiveDockItem>, selectedKey: String,
+    onBarItem: (AdaptiveDockItem) -> Unit, onSearch: () -> Unit, onOpenVideo: (VideoItem) -> Unit,
     onBottomSearch: () -> Unit,
 ) {
     val visual = rememberMainBottomNavigationVisual(settings, dark, wideNavigation, searchVisible, tabItems.size)

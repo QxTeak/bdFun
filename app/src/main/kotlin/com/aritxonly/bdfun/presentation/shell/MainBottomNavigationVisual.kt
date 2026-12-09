@@ -1,14 +1,14 @@
 package com.aritxonly.bdfun
 
-import com.aritxonly.teak.common.theme.TeakStyle
+import com.aritxonly.teakui.theme.TeakStyle
 
 
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.unit.dp
-import com.aritxonly.teak.common.navigation.TeakFloatingTabBarDefaults
-import com.aritxonly.teak.common.theme.TeakUiStyle
+import com.aritxonly.teakui.navigation.TeakFloatingTabBarDefaults
+import com.aritxonly.teakui.theme.TeakUiStyle
 import com.aritxonly.bdfun.feature.settings.presentation.SettingsBindings
 import com.aritxonly.bdfun.ui.UiSwapDurationMs
 import com.aritxonly.bdfun.ui.rememberManualProgress

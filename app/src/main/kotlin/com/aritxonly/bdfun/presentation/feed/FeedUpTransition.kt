@@ -28,9 +28,9 @@ import com.aritxonly.bdfun.AppGraph
 import com.aritxonly.bdfun.core.model.feed.FeedItem
 import com.aritxonly.bdfun.feature.feed.presentation.FeedState
 import com.aritxonly.bdfun.feature.settings.presentation.LocalSettingsBindings
-import com.aritxonly.teak.common.interaction.blockTouches
-import com.aritxonly.teak.common.search.TeakSearchTransitionDefaults
-import com.aritxonly.teak.common.search.teakSearchUnderlay
+import com.aritxonly.teakui.interaction.blockTouches
+import com.aritxonly.teakui.search.TeakSearchTransitionDefaults
+import com.aritxonly.teakui.search.teakSearchUnderlay
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch

@@ -23,10 +23,10 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.aritxonly.teak.common.icons.AppGlyph
-import com.aritxonly.teak.common.icons.LucideIcons
+import com.aritxonly.teakui.icons.AppGlyph
+import com.aritxonly.teakui.icons.LucideIcons
 import com.aritxonly.bdfun.data.CommentItem
-import com.aritxonly.teak.common.theme.TeakUiStyle
+import com.aritxonly.teakui.theme.TeakUiStyle
 import com.kyant.shapes.Capsule
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 
@@ -171,7 +171,7 @@ internal fun CommentListCard(
                         bottomStart = if (isLast) 16.dp else 0.dp,
                         bottomEnd = if (isLast) 16.dp else 0.dp,
                     )
-                    val classicComment = com.aritxonly.teak.common.theme.TeakUiStyle.isClassic
+                    val classicComment = com.aritxonly.teakui.theme.TeakUiStyle.isClassic
                     val baseColor = if (flatList) {
                         androidx.compose.ui.graphics.Color.Transparent
                     } else {
@@ -218,7 +218,7 @@ internal fun androidx.compose.foundation.lazy.LazyListScope.commentSkeletonItems
                 .height(180.dp),
             contentAlignment = androidx.compose.ui.Alignment.Center,
         ) {
-            com.aritxonly.teak.common.chrome.TeakLoadingIndicator(label = "正在加载…")
+            com.aritxonly.teakui.chrome.TeakLoadingIndicator(label = "正在加载…")
         }
     }
 }
@@ -236,7 +236,7 @@ internal fun androidx.compose.foundation.lazy.LazyListScope.commentListFooter(
                 modifier = Modifier.fillMaxWidth().padding(vertical = 14.dp),
                 contentAlignment = Alignment.Center,
             ) {
-                com.aritxonly.teak.common.chrome.TeakLoadingIndicator(label = "正在加载…")
+                com.aritxonly.teakui.chrome.TeakLoadingIndicator(label = "正在加载…")
             }
         }
     }

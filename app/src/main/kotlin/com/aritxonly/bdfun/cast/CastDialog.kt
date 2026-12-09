@@ -39,17 +39,17 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.aritxonly.bdfun.ui.showToast
-import com.aritxonly.teak.common.modal.MiuixBottomSheet
+import com.aritxonly.teakui.modal.MiuixBottomSheet
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import com.aritxonly.teak.common.material.TeakSlotButton
+import com.aritxonly.teakui.material.TeakSlotButton
 import top.yukonga.miuix.kmp.basic.CircularProgressIndicator
 import top.yukonga.miuix.kmp.basic.Icon
-import top.yukonga.miuix.kmp.basic.IconButton
+import com.aritxonly.teakui.TeakIconButton
 import top.yukonga.miuix.kmp.basic.LinearProgressIndicator
 import top.yukonga.miuix.kmp.icon.MiuixIcons
 import top.yukonga.miuix.kmp.icon.extended.Close
@@ -198,7 +198,7 @@ private fun CastSheet(
         onDismissRequest = onDismiss,
         // 右上角不再重复放「重新搜索」：空状态/失败状态的内容区已经有同一个动作。
         startAction = {
-            IconButton(onClick = onDismiss) { Icon(MiuixIcons.Regular.Close, "关闭") }
+            TeakIconButton(onClick = onDismiss) { Icon(MiuixIcons.Regular.Close, "关闭") }
         },
         maxBodyHeight = maxBodyHeight,
     ) { padding ->

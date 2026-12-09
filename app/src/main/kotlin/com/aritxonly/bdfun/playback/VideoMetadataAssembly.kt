@@ -10,7 +10,7 @@ import coil.compose.AsyncImage
 import com.aritxonly.bdfun.BrandPink
 import com.aritxonly.bdfun.navigateToVideoByBvid
 import com.aritxonly.bdfun.navigateToSpace
-import com.aritxonly.teak.common.icons.LucideIcons
+import com.aritxonly.teakui.icons.LucideIcons
 
 internal class VideoMetadataAssembly(val appearance: VideoMetadataAppearance, val slots: VideoMetadataSlots)
 

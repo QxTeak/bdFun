@@ -9,13 +9,13 @@ import com.aritxonly.bdfun.R
  */
 internal object TeakIcon {
     val Dislike get() = dislike(false)
-    val Coin = com.aritxonly.teak.common.icons.LucideIcons.CoinsFilled
+    val Coin = com.aritxonly.teakui.icons.LucideIcons.CoinsFilled
     val Star = R.drawable.act_star
     val Share = R.drawable.act_share
 
     val CommentBubble = R.drawable.comment_bubble
-    fun like(liked: Boolean): Int = if (liked) com.aritxonly.teak.common.icons.LucideIcons.ThumbsUpFilled else com.aritxonly.teak.common.icons.LucideIcons.ThumbsUp
-    fun dislike(disliked: Boolean): Int = if (disliked) com.aritxonly.teak.common.icons.LucideIcons.ThumbsDownFilled else com.aritxonly.teak.common.icons.LucideIcons.ThumbsDown
+    fun like(liked: Boolean): Int = if (liked) com.aritxonly.teakui.icons.LucideIcons.ThumbsUpFilled else com.aritxonly.teakui.icons.LucideIcons.ThumbsUp
+    fun dislike(disliked: Boolean): Int = if (disliked) com.aritxonly.teakui.icons.LucideIcons.ThumbsDownFilled else com.aritxonly.teakui.icons.LucideIcons.ThumbsDown
 
     val Fullscreen = R.drawable.ic_fullscreen
     val Play = R.drawable.fs_play
@@ -31,5 +31,5 @@ internal object TeakIcon {
     val PlayerStar = R.drawable.fs_star
     val PlayerShare = R.drawable.fs_share
 
-    val Send = com.aritxonly.teak.common.icons.LucideIcons.Send
+    val Send = com.aritxonly.teakui.icons.LucideIcons.Send
 }

@@ -45,8 +45,8 @@ import com.aritxonly.bdfun.ui.FeedCardShape
 import com.aritxonly.bdfun.ui.LiveAvatar
 import com.aritxonly.bdfun.ui.TeakLoading
 import com.aritxonly.bdfun.ui.rememberImageRequest
-import com.aritxonly.teak.common.navigation.TeakChip
-import com.aritxonly.teak.common.navigation.TeakSlidingChipRow
+import com.aritxonly.teakui.navigation.TeakChip
+import com.aritxonly.teakui.navigation.TeakSlidingChipRow
 import kotlinx.coroutines.launch
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 
@@ -136,7 +136,7 @@ internal fun LazyGridScope.livePageStateItems(
 ) {
     if (state.cards.isEmpty() && state.loading) {
         item(key = "live-loading", span = { GridItemSpan(maxLineSpan) }) {
-            com.aritxonly.teak.common.chrome.TeakLoadingArea()
+            com.aritxonly.teakui.chrome.TeakLoadingArea()
         }
     }
     state.error?.let { message ->

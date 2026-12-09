@@ -1,8 +1,8 @@
 package com.aritxonly.bdfun.ui
 
-import com.aritxonly.teak.common.chrome.TeakPageLayerHost
-import com.aritxonly.teak.common.chrome.TeakPageSourceBox
-import com.aritxonly.teak.common.chrome.teakPageCapture
+import com.aritxonly.teakui.chrome.TeakRootLayerPage
+import com.aritxonly.teakui.chrome.TeakPageSourceBox
+import com.aritxonly.teakui.chrome.teakPageCapture
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
@@ -20,13 +20,13 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.unit.dp
 import com.aritxonly.bdfun.feature.library.application.*
-import com.aritxonly.teak.common.chrome.LocalTeakPageScrollState
-import com.aritxonly.teak.common.chrome.LocalTopBarScrollProgress
-import com.aritxonly.teak.common.chrome.ProgressiveTopBarMaterial
-import com.aritxonly.teak.common.chrome.rememberTeakPageScrollState
-import com.aritxonly.teak.common.interaction.blockTouches
-import com.aritxonly.teak.common.material.LocalTeakBackdrop
-import com.aritxonly.teak.common.search.teakSearchForeground
+import com.aritxonly.teakui.chrome.LocalTeakPageScrollState
+import com.aritxonly.teakui.chrome.LocalTopBarScrollProgress
+import com.aritxonly.teakui.chrome.ProgressiveTopBarMaterial
+import com.aritxonly.teakui.chrome.rememberTeakPageScrollState
+import com.aritxonly.teakui.interaction.blockTouches
+import com.aritxonly.teakui.material.LocalTeakBackdrop
+import com.aritxonly.teakui.search.teakSearchForeground
 import top.yukonga.miuix.kmp.blur.layerBackdrop
 import top.yukonga.miuix.kmp.blur.rememberLayerBackdrop
 import top.yukonga.miuix.kmp.theme.MiuixTheme
@@ -75,7 +75,7 @@ internal fun LibrarySearchPage(
         Box(Modifier.matchParentSize().background(colors.background.copy(alpha = mask)))
         // 和首页搜索层一致：整页先铺一层吞触摸的垫层，动画透明期间点击也不会漏到下面。
         Box(Modifier.matchParentSize().blockTouches(true))
-        TeakPageLayerHost(
+        TeakRootLayerPage(
             backdrop = backdrop,
             modifier = Modifier
                 .fillMaxSize()

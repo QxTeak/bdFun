@@ -1,18 +1,18 @@
 package com.aritxonly.bdfun.ui
 
-import com.aritxonly.teak.common.chrome.TeakChromeDefaults
+import com.aritxonly.teakui.chrome.TeakChromeDefaults
 import androidx.compose.runtime.Composable
 import com.aritxonly.bdfun.core.navigation.Route
-import com.aritxonly.teak.common.chrome.teakGlassGlyphColor
-import com.aritxonly.teak.common.icons.AppGlyph
-import com.aritxonly.teak.common.navigation.TeakMorphMenuAnchor
-import com.aritxonly.teak.common.navigation.TeakMorphMenuHost
+import com.aritxonly.teakui.chrome.teakGlassGlyphColor
+import com.aritxonly.teakui.icons.AppGlyph
+import com.aritxonly.teakui.navigation.TeakMorphMenuAnchor
+import com.aritxonly.teakui.navigation.TeakMorphMenuHost
 import top.yukonga.miuix.kmp.icon.MiuixIcons
 import top.yukonga.miuix.kmp.icon.extended.ContactsBook
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.contentDescription
-import com.aritxonly.teak.common.chrome.TeakTopGlassButton
+import com.aritxonly.teakui.chrome.TeakTopGlassButton
 
 /** 右上角操作放在 Activity 的 overlay 里：真玻璃必须在 backdrop 采集层之外，否则会 SIGSEGV。 */
 @Composable

@@ -118,7 +118,7 @@ private fun FeedPagerSync(
             try {
                 pager.animateScrollToPage(
                     target,
-                    animationSpec = com.aritxonly.teak.common.navigation.TeakPageSwitchSpec(),
+                    animationSpec = com.aritxonly.teakui.navigation.TeakPageSwitchSpec(),
                 )
             } finally {
                 programmatic = false
@@ -198,7 +198,7 @@ private fun FeedTabPage(
 @Composable
 private fun FeedCardMenuAnchorHost(menuUi: FeedCardMenuUi) {
     if (menuUi.point != androidx.compose.ui.geometry.Offset.Zero) {
-        com.aritxonly.teak.common.navigation.TeakMorphPointAnchor(
+        com.aritxonly.teakui.navigation.TeakMorphPointAnchor(
             menuUi.pointMenu,
             menuUi.point,
         )

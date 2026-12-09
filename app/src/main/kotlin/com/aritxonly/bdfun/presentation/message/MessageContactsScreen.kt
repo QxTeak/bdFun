@@ -1,6 +1,6 @@
 package com.aritxonly.bdfun.ui
 
-import com.aritxonly.teak.common.theme.TeakUiStyle
+import com.aritxonly.teakui.theme.TeakUiStyle
 
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
@@ -15,7 +15,7 @@ import com.aritxonly.bdfun.AppGraph
 import com.aritxonly.bdfun.feature.message.application.MessageTool
 import com.aritxonly.bdfun.navigateToSpace
 import com.aritxonly.bdfun.presentation.common.pullrefresh.HomePullRefreshBox
-import com.aritxonly.teak.common.chrome.*
+import com.aritxonly.teakui.chrome.*
 import kotlinx.coroutines.launch
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 
@@ -55,7 +55,7 @@ internal fun MessageContactsScreen(initialGroup: Int, onBack: () -> Unit) {
             end = TeakUiStyle.design.contentInset(16.dp),
             top = TeakChromeDefaults.TopOverlayHeight + rememberStatusBarTop(), bottom = 40.dp)) {
             if (initialGroup != 2) item {
-                com.aritxonly.teak.common.navigation.TeakPagerTabs(
+                com.aritxonly.teakui.navigation.TeakPagerTabs(
                     options = listOf("我的关注", "我的粉丝"), selected = ui.group,
                     onSelect = { ui.group = it; ui.query = ""; ui.draft = "" },
                     itemWidth = 96.dp, backdrop = null, plain = true,

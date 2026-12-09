@@ -9,7 +9,7 @@ import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.launch
-import com.aritxonly.teak.common.material.TeakSlotButton
+import com.aritxonly.teakui.material.TeakSlotButton
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -17,7 +17,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.platform.LocalContext
 import com.aritxonly.bdfun.core.domain.DanmakuCloudConfig
 import com.aritxonly.bdfun.core.domain.DanmakuCloudRule
-import com.aritxonly.teak.common.modal.MiuixBottomSheet
+import com.aritxonly.teakui.modal.MiuixBottomSheet
 import com.aritxonly.bdfun.core.domain.DanmakuRuleKind
 
 @Composable

@@ -5,7 +5,7 @@ import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.ui.state.ToggleableState
-import com.aritxonly.teak.common.settings.TeakCheckbox
+import com.aritxonly.teakui.settings.TeakCheckbox
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -23,9 +23,9 @@ import androidx.compose.ui.unit.dp
 import com.aritxonly.bdfun.core.model.cache.CacheStatus
 import com.aritxonly.bdfun.core.model.cache.CachedVideo
 import com.aritxonly.bdfun.core.model.video.VideoItem
-import com.aritxonly.teak.common.navigation.LocalTeakMorphMenu
-import com.aritxonly.teak.common.navigation.TeakMorphMenuItem
-import com.aritxonly.teak.common.navigation.TeakMorphMenuState
+import com.aritxonly.teakui.navigation.LocalTeakMorphMenu
+import com.aritxonly.teakui.navigation.TeakMorphMenuItem
+import com.aritxonly.teakui.navigation.TeakMorphMenuState
 
 
 @OptIn(ExperimentalFoundationApi::class)

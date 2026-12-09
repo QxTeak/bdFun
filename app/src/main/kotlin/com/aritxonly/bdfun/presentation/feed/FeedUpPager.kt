@@ -34,16 +34,16 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.aritxonly.bdfun.AppGraph
 import com.aritxonly.bdfun.feature.settings.presentation.LocalSettingsBindings
-import com.aritxonly.teak.common.chrome.TeakGrabberStripHeight
-import com.aritxonly.teak.common.chrome.ColorPageGlow
-import com.aritxonly.teak.common.chrome.TeakPageLayerHost
-import com.aritxonly.teak.common.chrome.TeakPageSourceBox
-import com.aritxonly.teak.common.chrome.teakPageCapture
-import com.aritxonly.teak.common.chrome.teakProgressiveBarBlur
-import com.aritxonly.teak.common.theme.LocalTeakThemeMode
+import com.aritxonly.teakui.chrome.TeakGrabberStripHeight
+import com.aritxonly.teakui.chrome.TeakColorTopBarGlow
+import com.aritxonly.teakui.chrome.TeakRootLayerPage
+import com.aritxonly.teakui.chrome.TeakPageSourceBox
+import com.aritxonly.teakui.chrome.teakPageCapture
+import com.aritxonly.teakui.chrome.teakProgressiveBarBlur
+import com.aritxonly.teakui.LocalTeakThemeMode
 import com.aritxonly.teakui.ThemeMode
-import com.aritxonly.teak.common.interaction.blockTouches
-import com.aritxonly.teak.common.theme.TeakUiStyle
+import com.aritxonly.teakui.interaction.blockTouches
+import com.aritxonly.teakui.theme.TeakUiStyle
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
 import top.yukonga.miuix.kmp.blur.layerBackdrop
@@ -215,7 +215,7 @@ private fun FeedUpFloatingPage(
         androidx.compose.runtime.derivedStateOf { headerProgress.value > 0f }
     }
     val color = LocalTeakThemeMode.current == ThemeMode.Color
-    TeakPageLayerHost(rootModifier, backdrop) {
+    TeakRootLayerPage(rootModifier, backdrop) {
         val capture = if (materialVisible) Modifier.layerBackdrop(backdrop) else Modifier
         TeakPageSourceBox(Modifier.fillMaxSize().teakPageCapture().then(capture)) {
             UpPager(
@@ -238,31 +238,31 @@ private fun FeedUpFloatingPage(
                 .align(Alignment.TopCenter)
                 .onSizeChanged { barHeightPx = it.height },
         ) {
-            if (color) {
-                ColorPageGlow(Modifier.matchParentSize())
-            } else if (materialVisible) {
+            if (!color && materialVisible) {
                 Box(Modifier.matchParentSize().teakProgressiveBarBlur(
                     backdropOverride = backdrop, materialProgress = headerProgress,
                 ))
             }
-            CompositionLocalProvider(LocalFeedAvatarLabelFade provides headerProgress) {
-                FeedAvatarRow(
-                    state = feed.state,
-                    ring = ring,
-                    selectedMid = ringMid,
-                    onSelectUp = selectUp,
-                    onExitUp = onExitUp,
-                    includeLive = false,
-                    modifier = Modifier.padding(
-                        start = TeakUiStyle.design.contentInset(8.dp),
-                        end = TeakUiStyle.design.contentInset(8.dp),
-                        top = statusTop + 4.dp,
-                        bottom = 4.dp,
-                    ),
-                    contentPadding = PaddingValues(horizontal = 2.dp, vertical = 6.dp),
-                    // 环进场直接套在当前 UP 上，之后切换（左右滑 / 点头像）才播环绕动画。
-                    snapRingOnEnter = true,
-                )
+            TeakColorTopBarGlow {
+                CompositionLocalProvider(LocalFeedAvatarLabelFade provides headerProgress) {
+                    FeedAvatarRow(
+                        state = feed.state,
+                        ring = ring,
+                        selectedMid = ringMid,
+                        onSelectUp = selectUp,
+                        onExitUp = onExitUp,
+                        includeLive = false,
+                        modifier = Modifier.padding(
+                            start = TeakUiStyle.design.contentInset(8.dp),
+                            end = TeakUiStyle.design.contentInset(8.dp),
+                            top = statusTop + 4.dp,
+                            bottom = 4.dp,
+                        ),
+                        contentPadding = PaddingValues(horizontal = 2.dp, vertical = 6.dp),
+                        // 环进场直接套在当前 UP 上，之后切换（左右滑 / 点头像）才播环绕动画。
+                        snapRingOnEnter = true,
+                    )
+                }
             }
         }
         // 拖拽条挂在顶栏下沿，属于这一页的固定顶栏而不是某个 UP 的列表：

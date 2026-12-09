@@ -15,8 +15,8 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.aritxonly.bdfun.core.domain.homeLargeCardColumns
 import com.aritxonly.bdfun.core.model.video.VideoItem
-import com.aritxonly.teak.common.theme.TeakStyle
-import com.aritxonly.teak.common.theme.TeakUiStyle
+import com.aritxonly.teakui.theme.TeakStyle
+import com.aritxonly.teakui.theme.TeakUiStyle
 
 @Composable
 internal fun HomeVideoGrid(

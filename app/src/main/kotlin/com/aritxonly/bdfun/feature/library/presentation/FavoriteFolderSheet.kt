@@ -17,12 +17,12 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.aritxonly.teak.common.modal.MiuixBottomSheet
-import com.aritxonly.teak.common.material.TeakSlotButton
+import com.aritxonly.teakui.modal.MiuixBottomSheet
+import com.aritxonly.teakui.material.TeakSlotButton
 import top.yukonga.miuix.kmp.basic.ButtonDefaults
-import com.aritxonly.teak.common.settings.TeakCheckbox
+import com.aritxonly.teakui.settings.TeakCheckbox
 import top.yukonga.miuix.kmp.basic.Icon
-import top.yukonga.miuix.kmp.basic.IconButton
+import com.aritxonly.teakui.TeakIconButton
 import top.yukonga.miuix.kmp.icon.MiuixIcons
 import top.yukonga.miuix.kmp.icon.extended.Close
 import top.yukonga.miuix.kmp.icon.extended.Folder
@@ -73,7 +73,7 @@ internal fun FavoriteFolderSheet(
         show = show, title = displayed.title, onDismissRequest = onDismiss, allowDismiss = !busy,
         maxBodyHeight = maxBodyHeight,
         startAction = {
-            IconButton(onClick = onDismiss, enabled = !busy) { Icon(MiuixIcons.Regular.Close, "关闭") }
+            TeakIconButton(onClick = onDismiss, enabled = !busy) { Icon(MiuixIcons.Regular.Close, "关闭") }
         },
         bottomBar = {
             TeakSlotButton(onClick = onConfirm ?: onDismiss, enabled = !busy,

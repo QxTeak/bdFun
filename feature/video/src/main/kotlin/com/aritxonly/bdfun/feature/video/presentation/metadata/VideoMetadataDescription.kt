@@ -1,7 +1,7 @@
 package com.aritxonly.bdfun.ui
 
-import com.aritxonly.teak.common.icons.AppGlyph
-import com.aritxonly.teak.common.theme.LocalTeakContentColors
+import com.aritxonly.teakui.icons.AppGlyph
+import com.aritxonly.teakui.theme.LocalTeakContentColors
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
@@ -43,7 +43,7 @@ internal fun VideoMetadataIdentifier(
     descProgress: Float, slots: VideoMetadataSlots,
 ) {
     val colors = MiuixTheme.colorScheme
-    val tapFeedback = com.aritxonly.teak.common.theme.rememberTeakTapFeedback()
+    val tapFeedback = com.aritxonly.teakui.theme.rememberTeakTapFeedback()
     val detail = content.detail
     val video = content.video
     val bvid = detail?.bvid ?: video.bvid
@@ -104,7 +104,7 @@ internal fun VideoMetadataDescription(
     mentions: List<VideoDescriptionMention> = emptyList(),
 ) {
     val colors = MiuixTheme.colorScheme
-    val tapFeedback = com.aritxonly.teak.common.theme.rememberTeakTapFeedback()
+    val tapFeedback = com.aritxonly.teakui.theme.rememberTeakTapFeedback()
     var selecting by remember(descText) { mutableStateOf(false) }
     val tagLabels = tags.map { tag ->
         when (tag.type) {

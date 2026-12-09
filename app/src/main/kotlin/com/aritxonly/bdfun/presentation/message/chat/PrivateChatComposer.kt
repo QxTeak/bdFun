@@ -12,10 +12,10 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.Modifier
 import com.aritxonly.bdfun.input.DismissOnBlank
-import com.aritxonly.teak.common.chrome.TeakChromeDefaults
-import com.aritxonly.teak.common.icons.AppGlyph
-import com.aritxonly.teak.common.icons.LucideIcons
-import com.aritxonly.teak.common.material.*
+import com.aritxonly.teakui.chrome.TeakChromeDefaults
+import com.aritxonly.teakui.icons.AppGlyph
+import com.aritxonly.teakui.icons.LucideIcons
+import com.aritxonly.teakui.material.*
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 
 @Composable

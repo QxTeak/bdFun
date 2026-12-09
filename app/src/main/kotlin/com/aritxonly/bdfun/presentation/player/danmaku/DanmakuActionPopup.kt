@@ -30,7 +30,7 @@ import androidx.compose.ui.window.PopupProperties
 import com.aritxonly.bdfun.BrandPink
 import com.aritxonly.bdfun.core.domain.danmakuTimestampMs
 import com.aritxonly.bdfun.core.model.video.DanmakuItem
-import com.aritxonly.teak.common.icons.AppGlyph
+import com.aritxonly.teakui.icons.AppGlyph
 import top.yukonga.miuix.kmp.icon.MiuixIcons
 import top.yukonga.miuix.kmp.icon.extended.Blocklist
 import top.yukonga.miuix.kmp.icon.extended.Copy

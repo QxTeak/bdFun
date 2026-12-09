@@ -1,6 +1,6 @@
 package com.aritxonly.bdfun.ui
 
-import com.aritxonly.teak.common.theme.TeakUiStyle
+import com.aritxonly.teakui.theme.TeakUiStyle
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.relocation.BringIntoViewRequester
@@ -16,10 +16,10 @@ import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.unit.dp
 import com.aritxonly.bdfun.core.model.settings.*
 import com.aritxonly.bdfun.feature.settings.application.*
-import com.aritxonly.teak.common.settings.TeakSettingsCard
-import com.aritxonly.teak.common.chrome.*
+import com.aritxonly.teakui.settings.TeakSettingsCard
+import com.aritxonly.teakui.chrome.*
 import top.yukonga.miuix.kmp.basic.Text
-import com.aritxonly.teak.common.settings.TeakNavigationPreference
+import com.aritxonly.teakui.settings.TeakNavigationPreference
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 
 internal data class SettingsBrowserSession(

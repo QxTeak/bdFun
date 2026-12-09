@@ -19,7 +19,7 @@ import com.aritxonly.bdfun.infra.bili.BiliVideoRepository
 import com.aritxonly.bdfun.BuildConfig
 import com.aritxonly.bdfun.AppThemePalette
 import com.aritxonly.bdfun.data.*
-import com.aritxonly.teak.common.settings.TeakDebugLog
+import com.aritxonly.teakui.settings.TeakDebugLog
 
 /** 使用 applicationContext，避免进程级依赖持有 Activity。 */
 internal class AppContainer(

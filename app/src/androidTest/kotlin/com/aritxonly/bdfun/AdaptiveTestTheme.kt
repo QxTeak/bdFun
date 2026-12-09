@@ -6,7 +6,7 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.rememberCompositionContext
 import androidx.compose.ui.platform.ComposeView
-import com.aritxonly.teak.common.theme.LocalTeakThemeMode
+import com.aritxonly.teakui.LocalTeakThemeMode
 import com.aritxonly.teakui.ThemeMode
 
 /** 给真实窗口的原组合提供设备模式，不复制 App 的入口，也不引入发布版测试开关。 */

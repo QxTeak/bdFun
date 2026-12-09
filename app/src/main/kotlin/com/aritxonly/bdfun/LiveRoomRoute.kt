@@ -11,13 +11,13 @@ import com.aritxonly.bdfun.ui.LiveRoomScreen
 import com.aritxonly.bdfun.ui.LiveRoomContent
 import com.aritxonly.bdfun.ui.LiveRoomActions
 import com.aritxonly.bdfun.ui.showToast
-import com.aritxonly.teak.common.theme.TeakTheme
+import com.aritxonly.teakui.TeakUITheme
 import kotlinx.coroutines.launch
 
 @Composable
 internal fun LiveRoomTheme(settings: SettingsBindings, content: @Composable () -> Unit) {
     CompositionLocalProvider(LocalSettingsBindings provides settings) {
-        TeakTheme(mode = settings.designThemeMode, dark = true, lightColors = hyperLightColors(), darkColors = hyperDarkColors(),
+        TeakUITheme(mode = settings.designThemeMode, dark = true, lightColors = hyperLightColors(), darkColors = hyperDarkColors(),
             materialColors = appMaterialColors(dark = true),
             blurEnabled = settings.blurEnabled, refractionEnabled = settings.refractionEnabled, fontScale = settings.fontScale,
             hapticsEnabled = settings.vibrationEnabled,

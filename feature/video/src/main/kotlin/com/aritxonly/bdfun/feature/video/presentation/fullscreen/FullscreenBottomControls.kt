@@ -1,7 +1,7 @@
 package com.aritxonly.bdfun.ui
 
-import com.aritxonly.teak.common.player.PlayGlyph
-import com.aritxonly.teak.common.player.PauseGlyph
+import com.aritxonly.teakui.player.PlayGlyph
+import com.aritxonly.teakui.player.PauseGlyph
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -22,7 +22,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.aritxonly.teak.common.icons.AppGlyph
+import com.aritxonly.teakui.icons.AppGlyph
 import com.kyant.shapes.Capsule
 
 @Composable
@@ -85,7 +85,7 @@ internal fun androidx.compose.foundation.layout.BoxScope.FullscreenBottomControl
             if (portrait) {
                 // 竖屏发送框缩成圆形按钮。
                 PlayerIconButton(onClick = actions.onSendDanmaku, size = 28.dp) {
-                    AppGlyph(com.aritxonly.teak.common.icons.LucideIcons.Send, Color.White, size = 17.dp)
+                    AppGlyph(com.aritxonly.teakui.icons.LucideIcons.Send, Color.White, size = 17.dp)
                 }
             } else {
                 FullscreenSendDanmakuAction(actions.onSendDanmaku)

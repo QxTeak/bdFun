@@ -5,9 +5,9 @@ import androidx.compose.foundation.background
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.SideEffect
-import com.aritxonly.teak.common.theme.TeakUiStyle
-import com.aritxonly.teak.common.material.LocalTeakBackdrop
-import com.aritxonly.teak.common.theme.TeakTheme
+import com.aritxonly.teakui.theme.TeakUiStyle
+import com.aritxonly.teakui.material.LocalTeakBackdrop
+import com.aritxonly.teakui.TeakUITheme
 import com.aritxonly.bdfun.data.SettingsStore
 
 @Composable
@@ -16,7 +16,7 @@ fun BdFunApp(settings: SettingsStore, overlay: @Composable () -> Unit = {}) {
         val theme = rememberMainShellTheme(settings)
         val shell = rememberMainShellState(theme.materialColors.background)
         SideEffect { TeakUiStyle.style = settings.interfaceStyle }
-        TeakTheme(
+        TeakUITheme(
             mode = settings.designThemeMode,
             dark = theme.dark,
             lightColors = theme.light,

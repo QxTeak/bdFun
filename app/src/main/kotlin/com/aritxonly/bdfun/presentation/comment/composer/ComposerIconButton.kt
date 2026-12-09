@@ -1,6 +1,6 @@
 package com.aritxonly.bdfun.ui
 
-import com.aritxonly.teak.common.icons.AppGlyph
+import com.aritxonly.teakui.icons.AppGlyph
 import top.yukonga.miuix.kmp.icon.MiuixIcons
 import top.yukonga.miuix.kmp.icon.extended.Image
 import androidx.compose.foundation.clickable
@@ -20,7 +20,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.aritxonly.bdfun.BrandPink
-import com.aritxonly.teak.common.icons.LucideIcons
+import com.aritxonly.teakui.icons.LucideIcons
 import com.kyant.shapes.Capsule
 
 enum class ComposerIcon { Send, Image, Emoji, Mention }

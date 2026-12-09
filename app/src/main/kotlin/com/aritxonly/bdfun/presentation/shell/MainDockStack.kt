@@ -24,9 +24,9 @@ import com.aritxonly.bdfun.core.model.video.VideoItem
 import com.aritxonly.bdfun.feature.settings.presentation.SettingsBindings
 import com.aritxonly.bdfun.ui.BackgroundPlayDisc
 import com.aritxonly.bdfun.ui.DiscShadowRoom
-import com.aritxonly.teak.common.interaction.blockTouches
-import com.aritxonly.teak.common.material.teakGlassControlShadow
-import com.aritxonly.teak.common.navigation.TeakFloatingTabBarDefaults
+import com.aritxonly.teakui.interaction.blockTouches
+import com.aritxonly.teakui.material.teakGlassControlShadow
+import com.aritxonly.teakui.navigation.TeakFloatingTabBarDefaults
 
 /**
  * HyperOS 4 底栏槽位：搜索键 / 唱片共用一个位置。

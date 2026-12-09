@@ -22,7 +22,7 @@ internal fun HomeFeedCard(
     onOpen: () -> Unit,
     onLongClick: (Rect) -> Unit,
     onMoreClick: (Rect) -> Unit,
-    moreMorphState: com.aritxonly.teak.common.navigation.TeakMorphMenuState? = null,
+    moreMorphState: com.aritxonly.teakui.navigation.TeakMorphMenuState? = null,
     onMoreMorphTrigger: (() -> Unit)? = null,
 ) {
     val density = LocalDensity.current

@@ -11,8 +11,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.unit.dp
-import com.aritxonly.teak.common.chrome.teakClassicBarGlass
-import com.aritxonly.teak.common.chrome.teakProgressiveBarBlur
+import com.aritxonly.teakui.chrome.teakClassicBarGlass
+import com.aritxonly.teakui.chrome.teakProgressiveBarBlur
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 
 

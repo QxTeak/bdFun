@@ -5,7 +5,7 @@ import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
-import com.aritxonly.teak.common.navigation.TeakFloatingTabItem
+import com.aritxonly.teakui.AdaptiveDockItem
 
 internal class MainShellUiStateHolder {
     var showSearch by mutableStateOf(false)
@@ -45,17 +45,17 @@ internal class MainShellUiStateHolder {
 }
 internal data class MainShellNavigation(
     val pager: androidx.compose.foundation.pager.PagerState, val destinations: List<Destination>,
-    val items: List<TeakFloatingTabItem>, val scope: kotlinx.coroutines.CoroutineScope,
+    val items: List<AdaptiveDockItem>, val scope: kotlinx.coroutines.CoroutineScope,
 )
 internal data class MainShellChrome(
-    val home: com.aritxonly.teak.common.chrome.TeakPageScrollState,
-    val live: com.aritxonly.teak.common.chrome.TeakPageScrollState,
-    val bangumi: com.aritxonly.teak.common.chrome.TeakPageScrollState,
-    val cinema: com.aritxonly.teak.common.chrome.TeakPageScrollState,
-    val popular: com.aritxonly.teak.common.chrome.TeakPageScrollState,
-    val dynamic: com.aritxonly.teak.common.chrome.TeakPageScrollState,
-    val search: com.aritxonly.teak.common.chrome.TeakPageScrollState,
-    val mine: com.aritxonly.teak.common.chrome.TeakPageScrollState,
+    val home: com.aritxonly.teakui.chrome.TeakPageScrollState,
+    val live: com.aritxonly.teakui.chrome.TeakPageScrollState,
+    val bangumi: com.aritxonly.teakui.chrome.TeakPageScrollState,
+    val cinema: com.aritxonly.teakui.chrome.TeakPageScrollState,
+    val popular: com.aritxonly.teakui.chrome.TeakPageScrollState,
+    val dynamic: com.aritxonly.teakui.chrome.TeakPageScrollState,
+    val search: com.aritxonly.teakui.chrome.TeakPageScrollState,
+    val mine: com.aritxonly.teakui.chrome.TeakPageScrollState,
     val mineList: androidx.compose.foundation.lazy.LazyListState,
 )
 internal data class MainShellFeeds(

@@ -15,7 +15,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import com.aritxonly.teak.common.material.teakGlassControlShadow
+import com.aritxonly.teakui.material.teakGlassControlShadow
 
 /** 动画层每侧预留的阴影空间；低于这个值时 dropShadow 的 RenderNode 会被方形边界裁掉。 */
 internal val DiscShadowRoom = 40.dp
