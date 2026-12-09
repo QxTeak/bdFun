@@ -7,6 +7,8 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.requiredSize
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
+import com.aritxonly.teakui.LocalTeakThemeMode
+import com.aritxonly.teakui.ThemeMode
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -21,7 +23,8 @@ import com.aritxonly.teakui.material.teakGlassControlShadow
 internal val DiscShadowRoom = 40.dp
 
 @Composable
-internal fun DiscSurface(runtime: DiscRuntime, visual: DiscVisual, modifier: Modifier, outerSize: Dp? = null, shadowEnabled: Boolean = true) {
+internal fun DiscSurface(runtime: DiscRuntime, visual: DiscVisual, modifier: Modifier, outerSize: Dp? = null, shadowEnabled: Boolean = true, handleGestures: Boolean = true) {
+    val interactiveMaterial = LocalTeakThemeMode.current == ThemeMode.Color && !com.aritxonly.teakui.theme.TeakUiStyle.isClassic
     Box(modifier = modifier.size(outerSize ?: (runtime.size + 16.dp)), contentAlignment = Alignment.Center) {
         if (visual.breathEnabled) DiscBreathGlow(visual, runtime.ui)
         // 拖拽/退出时位移和淡出必须放在放大的图层上：阴影画在 52dp 唱片节点上可以溢出节点，
@@ -33,8 +36,8 @@ internal fun DiscSurface(runtime: DiscRuntime, visual: DiscVisual, modifier: Mod
                     translationX = visual.dragX
                     translationY = visual.dragY - visual.exitProgress * 26.dp.toPx()
                     alpha = 1f - visual.exitProgress
-                    scaleX = if (runtime.ui.pressed) 0.96f else 1f
-                    scaleY = if (runtime.ui.pressed) 0.96f else 1f
+                    scaleX = if (!interactiveMaterial && runtime.ui.pressed) 0.96f else 1f
+                    scaleY = if (!interactiveMaterial && runtime.ui.pressed) 0.96f else 1f
                 },
             contentAlignment = Alignment.Center,
         ) {
@@ -43,7 +46,7 @@ internal fun DiscSurface(runtime: DiscRuntime, visual: DiscVisual, modifier: Mod
                     .size(runtime.size)
                     .then(runtime.oneTake.modifier)
                     .then(if (shadowEnabled) Modifier.teakGlassControlShadow(CircleShape) else Modifier)
-                    .discPointerInput(runtime),
+                    .then(if (handleGestures) Modifier.discPointerInput(runtime, interactiveMaterial) else Modifier),
                 contentAlignment = Alignment.Center,
             ) {
                 DiscRecord(runtime, visual)

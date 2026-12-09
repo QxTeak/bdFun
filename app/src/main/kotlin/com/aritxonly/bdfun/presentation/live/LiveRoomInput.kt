@@ -69,15 +69,15 @@ internal fun BoxScope.LiveInputBar(
         CommentEditorSheet(
             expanded = editing, showEmoji = emoji, bottomRaise = liveInputBottomRaise(), modifier = modifier,
             trigger = {
-                Box(Modifier.fillMaxWidth().height(44.dp).clip(Capsule())
-                    .teakMediaControlMaterial(Capsule(), Color.Black.copy(alpha = 0.48f))
+                Box(Modifier.fillMaxWidth().height(44.dp).teakMediaControlMaterial(Capsule(), Color.Black.copy(alpha = 0.48f))
+                    .clip(Capsule())
                     .clickable(interactionSource = null, indication = null) { editing = true }
                     .padding(horizontal = 16.dp), contentAlignment = Alignment.CenterStart) {
                     Text("发一条友善的弹幕", color = Color.White.copy(alpha = 0.45f), style = ComposerTextStyle)
                 }
             },
             collapsedAction = {
-                Box(Modifier.size(44.dp).clip(CircleShape).teakMediaControlMaterial(CircleShape, Color.Black.copy(alpha = 0.48f))
+                Box(Modifier.size(44.dp).teakMediaControlMaterial(CircleShape, Color.Black.copy(alpha = 0.48f)).clip(CircleShape)
                     .clickable(onClick = onLike), contentAlignment = Alignment.Center) {
                     AppGlyph(TeakIcon.like(false), size = 18.dp,
                         tint = Color.White.copy(alpha = 0.85f), contentDescription = "点赞")

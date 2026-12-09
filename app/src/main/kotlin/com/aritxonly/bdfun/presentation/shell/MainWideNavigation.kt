@@ -17,6 +17,7 @@ import com.aritxonly.bdfun.core.model.video.VideoItem
 import com.aritxonly.bdfun.feature.settings.presentation.SettingsBindings
 import com.aritxonly.bdfun.ui.BackgroundPlayDisc
 import com.aritxonly.teakui.interaction.blockTouches
+import com.aritxonly.teakui.systemMaterial
 import com.aritxonly.teakui.material.TeakGlassIconButton
 import com.aritxonly.teakui.navigation.TeakFloatingTabBar
 import com.aritxonly.teakui.LocalTeakThemeMode
@@ -61,7 +62,7 @@ internal fun androidx.compose.foundation.layout.BoxScope.MainWideNavigation(
             TeakGlassIconButton(
                 onClick = onSearch,
                 size = TeakFloatingTabBarDefaults.CurrentHeight,
-                modifier = Modifier.graphicsLayer { alpha = searchAlpha },
+                modifier = Modifier.graphicsLayer { alpha = searchAlpha }.systemMaterial(interactive = true),
             ) {
                 androidx.compose.material3.Icon(MiuixIcons.Regular.Search, contentDescription = "搜索",
                     tint = MaterialTheme.colorScheme.onSurface,

@@ -47,12 +47,11 @@ internal fun GuideArrowButton(
         Box(
             modifier = Modifier
                 .size(70.dp)
-                .clip(CircleShape)
                 .then(
                     if (LocalTeakThemeMode.current == ThemeMode.Color) {
                         Modifier.systemMaterial()
                     } else if (shader) {
-                        Modifier.textureBlur(
+                        Modifier.clip(CircleShape).textureBlur(
                             backdrop = backdrop,
                             shape = CircleShape,
                             blurRadius = 56f,
@@ -62,6 +61,7 @@ internal fun GuideArrowButton(
                         Modifier
                     },
                 )
+                .clip(CircleShape)
                 .background(scrim, CircleShape)
                 .clickable(onClick = onClick),
             contentAlignment = Alignment.Center,
