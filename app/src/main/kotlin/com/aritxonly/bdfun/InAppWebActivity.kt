@@ -34,9 +34,7 @@ import com.aritxonly.bdfun.ui.ActivityPageOptions
 import com.aritxonly.bdfun.ui.ActivityPageSlots
 import com.aritxonly.bdfun.ui.TeakActivityScaffold
 import com.aritxonly.bdfun.ui.syncSystemBarIcons
-import com.aritxonly.teakui.chrome.TeakChromeDefaults
-import com.aritxonly.teakui.chrome.isWideFoldTopBar
-import top.yukonga.miuix.kmp.basic.TopAppBarDefaults
+import com.aritxonly.teakui.chrome.teakPinnedTitleBarHeight
 
 internal fun openInAppWebPage(context: Context, url: String) {
     val uri = Uri.parse(url)
@@ -151,8 +149,7 @@ private fun InAppWebPage(webView: WebView, title: String, onBack: () -> Unit) {
 
 @Composable
 private fun InAppWebContent(webView: WebView) {
-    val barHeight = if (isWideFoldTopBar()) TopAppBarDefaults.CollapsedHeight
-        else TeakChromeDefaults.TopOverlayHeight
+    val barHeight = teakPinnedTitleBarHeight()
     AndroidView(
         factory = { webView },
         modifier = Modifier.fillMaxSize()

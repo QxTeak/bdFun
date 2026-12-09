@@ -1,7 +1,6 @@
 package com.aritxonly.bdfun.ui
 
 import com.aritxonly.teakui.chrome.TeakChromeDefaults
-import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.Icon
@@ -9,9 +8,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
-import com.aritxonly.teakui.chrome.AdaptiveMiuixTopAppBar
+import com.aritxonly.teakui.chrome.TeakActionTopBar
 import com.aritxonly.teakui.material.LocalTeakBackdrop
 import com.aritxonly.teakui.material.LocalTeakMaterialSpec
 import com.aritxonly.teakui.material.TeakGlassIconButton
@@ -25,7 +22,7 @@ internal fun MineTopAppBar(showSettings: Boolean, onSettings: () -> Unit) {
     val material = LocalTeakMaterialSpec.current
     val recipe = remember(material) { TeakGlassRecipes.floatingNavigation(material.fineTuning) }
     val haptics = rememberTeakHaptics()
-    AdaptiveMiuixTopAppBar(title = "", largeTitle = "", color = Color.Transparent, actions = {
+    TeakActionTopBar {
         // 只由采样层外的 MainMineChrome 调用，避免玻璃回读包含自身的主壳背景。
         if (showSettings) {
             if (com.aritxonly.teakui.theme.TeakUiStyle.isClassic) {
@@ -48,5 +45,5 @@ internal fun MineTopAppBar(showSettings: Boolean, onSettings: () -> Unit) {
                 }
             }
         }
-    })
+    }
 }

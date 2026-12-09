@@ -6,8 +6,7 @@ import androidx.compose.foundation.lazy.itemsIndexed
 import com.aritxonly.bdfun.core.model.message.MessageItem
 import com.aritxonly.bdfun.feature.message.application.MessageFeedUiState
 import com.aritxonly.bdfun.presentation.common.pullrefresh.HomePullRefreshBox
-import com.aritxonly.teakui.chrome.isWideFoldTopBar
-import top.yukonga.miuix.kmp.basic.TopAppBarDefaults
+import com.aritxonly.teakui.chrome.teakPinnedTitleBarHeight
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
@@ -19,7 +18,6 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.aritxonly.teakui.chrome.TeakChromeDefaults
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.remember
@@ -50,7 +48,7 @@ internal fun MessageFeedList(
     val pageItems = remember(allItems, ui.tab) {
         if (ui.tab == 1) allItems.filter { it.followed } else allItems
     }
-    val barHeight = if (isWideFoldTopBar()) TopAppBarDefaults.CollapsedHeight else TeakChromeDefaults.TopOverlayHeight
+    val barHeight = teakPinnedTitleBarHeight()
     val topInset = rememberStatusBarTop() + barHeight
     // 下拉指示器只在手动刷新时出现；tab 切换/返回本页的自动加载不弹。
     var manualRefresh by remember { mutableStateOf(false) }

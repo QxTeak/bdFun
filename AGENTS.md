@@ -1056,3 +1056,7 @@ D
 ### 2026-12-09 AdaptiveTeakUI 集成检查点
 
 公共组件、双主题、资源、来源文档和图标生成器位于固定提交的 AdaptiveTeakUI；宿主 `:TeakUI` 仅存放 `com.aritxonly.bdfun.design` 的 bdFun 专用适配，页面直接依赖 `libs.adaptive.teakui`。Miuix `bc1024d` 的补丁唯一真源位于组件库 `tools/miuix-patches` 和 `tools/setup-miuix.py`；宿主准备脚本委托同一版本的组件库脚本。此前检查点中的旧路径仅作历史记录。升级时同步版本、来源和测试。
+
+### 2026-12-10 顶栏的主题约定
+
+设置、消息和媒体库等标准页面用 AdaptiveTeakUI 的 `TeakRootPage`。Hyper 沿用 bdFun 调校的 MIUIX 大小标题、柔光和宽屏布局，Color 使用 COUI 自带的折叠或固定标题栏。设计风格沿用「外观与显示」保存的选择。首页频道、动态和播放器的业务控件由页面持有，各主题通过组件库提供材质。

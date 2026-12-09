@@ -130,7 +130,7 @@ internal fun SettingsSearchResults(session: SettingsBrowserSession, hits: List<S
         contentPadding = PaddingValues(
             start = insets.calculateLeftPadding(LocalLayoutDirection.current),
             end = insets.calculateRightPadding(LocalLayoutDirection.current),
-            top = insets.calculateTopPadding() + TeakChromeDefaults.TopBarHeight - TeakChromeDefaults.ContentTopPadding,
+            top = insets.calculateTopPadding() + teakPinnedTitleBarHeight(TeakChromeDefaults.TopBarHeight) - TeakChromeDefaults.ContentTopPadding,
             bottom = insets.calculateBottomPadding(),
         ),
     ) {

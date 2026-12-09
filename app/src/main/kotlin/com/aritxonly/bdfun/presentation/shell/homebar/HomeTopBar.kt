@@ -1,5 +1,7 @@
 package com.aritxonly.bdfun.ui
 
+import com.aritxonly.teakui.chrome.TeakTopBarSurface
+
 import com.aritxonly.teakui.interaction.blockTouches
 
 
@@ -78,8 +80,7 @@ internal fun HomeTopBar(content: HomeTopBarContent, search: HomeTopBarSearch, ac
     val tabsBelowSearch = visibleTabs?.belowSearch == true && !singleRowSearchTabs
     // 分段条高度固定，收起只做淡出+轻微上移：高度收缩 + clipToBounds 会在顶栏底部留下一条硬切线。
     val totalHeight = HomeTopBarHeight + if (tabsBelowSearch) HomeTopBarTabsHeight else 0.dp
-    Box(modifier = modifier.fillMaxWidth().height(totalHeight + statusBarTop)) {
-        HomeTopBarBackground(classic)
+    TeakTopBarSurface(modifier = modifier.fillMaxWidth().height(totalHeight + statusBarTop)) {
         Column(modifier = Modifier.fillMaxWidth().statusBarsPadding()) {
             val inline = visibleTabs
             val inlineTabs = inline != null && !tabsBelowSearch
