@@ -14,7 +14,6 @@ import com.aritxonly.bdfun.data.SettingsStore
 fun BdFunApp(settings: SettingsStore, overlay: @Composable () -> Unit = {}) {
     com.aritxonly.bdfun.ui.PageChromeScope {
         val theme = rememberMainShellTheme(settings)
-        val shell = rememberMainShellState(theme.materialColors.background)
         SideEffect { TeakUiStyle.style = settings.interfaceStyle }
         TeakUITheme(
             mode = settings.designThemeMode,
@@ -28,11 +27,13 @@ fun BdFunApp(settings: SettingsStore, overlay: @Composable () -> Unit = {}) {
             hapticsEnabled = settings.vibrationEnabled,
             predictiveBackEnabled = settings.predictiveBackEnabled,
         ) {
+            val background = androidx.compose.material3.MaterialTheme.colorScheme.background
+            val shell = rememberMainShellState(background)
             CompositionLocalProvider(LocalTeakBackdrop provides shell.backdrops.main,
                 com.aritxonly.bdfun.feature.settings.presentation.LocalSettingsBindings provides settings,
                 com.aritxonly.bdfun.ui.LocalRichTextDependencies provides AppGraph.richTextDependencies) {
                 MainShellEffects(shell)
-                MainScaffold(settings, shell, theme.dark, theme.materialColors.background)
+                MainScaffold(settings, shell, theme.dark, background)
                 // 全局形变菜单宿主：在 LocalTeakBackdrop（主壳玻璃底片）作用域内，
                 // 但和 MainScaffold 平级，不会被主壳自己的录制层包含。
                 overlay()

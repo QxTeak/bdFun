@@ -21,7 +21,7 @@ internal val DiscShadowRoom = 40.dp
 
 @Composable
 internal fun DiscSurface(runtime: DiscRuntime, visual: DiscVisual, modifier: Modifier, outerSize: Dp? = null, handleGestures: Boolean = true) {
-    val interactiveMaterial = LocalTeakThemeMode.current == ThemeMode.Color && !com.aritxonly.teakui.theme.TeakUiStyle.isClassic
+    val interactiveMaterial = LocalTeakThemeMode.current in setOf(ThemeMode.Color, ThemeMode.Origin) && !com.aritxonly.teakui.theme.TeakUiStyle.isClassic
     Box(modifier = modifier.size(outerSize ?: (runtime.size + 16.dp)), contentAlignment = Alignment.Center) {
         if (visual.breathEnabled) DiscBreathGlow(visual, runtime.ui)
         // 拖拽/退出时位移和淡出必须放在放大的图层上：阴影画在 52dp 唱片节点上可以溢出节点，

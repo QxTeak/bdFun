@@ -81,7 +81,7 @@ class SettingsMigrationTest {
     @Test fun designStyleRejectsInvalidStoredAndWrittenValues() {
         val scope = CoroutineScope(SupervisorJob() + Dispatchers.Unconfined)
         try {
-            for (invalid in listOf(-1, 3)) {
+            for (invalid in listOf(-1, 4)) {
                 val prefs = MemorySettingsPreferences(linkedMapOf("design_style" to invalid))
                 val state = SettingsStateHolder.create(prefs, TestHistoryCodec, scope)
                 assertEquals(0, state.designStyle)

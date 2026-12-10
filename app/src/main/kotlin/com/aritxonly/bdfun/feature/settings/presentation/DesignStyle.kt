@@ -8,5 +8,6 @@ internal val SettingsBindings.designThemeMode: ThemeMode
     @Composable get() = when (designStyle) {
         1 -> ThemeMode.Hyper
         2 -> ThemeMode.Color
+        3 -> ThemeMode.Origin
         else -> LocalTeakThemeMode.current
     }

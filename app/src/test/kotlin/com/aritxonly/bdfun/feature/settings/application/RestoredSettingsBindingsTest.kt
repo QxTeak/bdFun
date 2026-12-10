@@ -16,6 +16,8 @@ class RestoredSettingsBindingsTest {
             binding.write(SettingValue.Number(1))
             assertEquals(SettingValue.Number(1), binding.read())
             assertEquals(1, prefs.values["design_style"])
+            binding.write(SettingValue.Number(3))
+            assertEquals(3, SettingsStateHolder.create(prefs, TestHistoryCodec, scope).designStyle)
             assertEquals(1, settings.colorStyle)
             assertEquals(2, settings.interfaceStyle)
         } finally { scope.cancel() }

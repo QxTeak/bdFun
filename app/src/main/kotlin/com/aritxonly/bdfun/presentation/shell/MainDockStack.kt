@@ -75,7 +75,7 @@ internal fun MainDockStack(
     onSearch: () -> Unit,
     onOpenVideo: (VideoItem) -> Unit,
 ) {
-    val interactiveMaterial = LocalTeakThemeMode.current == ThemeMode.Color
+    val interactiveMaterial = LocalTeakThemeMode.current in setOf(ThemeMode.Color, ThemeMode.Origin)
     val slot = TeakFloatingTabBarDefaults.CurrentHeight
     val discAvailable = visual.discSlot > 0.01f
     val density = LocalDensity.current
@@ -196,7 +196,7 @@ private fun DockCard(
     onOpenVideo: (VideoItem) -> Unit,
     discTapTarget: DiscTapTarget,
 ) {
-    val color = LocalTeakThemeMode.current == ThemeMode.Color
+    val color = LocalTeakThemeMode.current in setOf(ThemeMode.Color, ThemeMode.Origin)
     // 槽位仲裁点击和拖动；COUI 材质仍可观察触点。唱片表面按自己的圆形绘制投影。
     Box(
         modifier = Modifier

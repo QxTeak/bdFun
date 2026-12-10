@@ -50,7 +50,8 @@
             "options": [
               { "title": "跟随", "value": 0 },
               { "title": "HyperOS", "value": 1 },
-              { "title": "ColorOS", "value": 2 }
+              { "title": "ColorOS", "value": 2 },
+              { "title": "OriginOS", "value": 3 }
             ]
           },
           {

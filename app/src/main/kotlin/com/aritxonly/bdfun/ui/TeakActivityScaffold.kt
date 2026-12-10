@@ -184,6 +184,6 @@ fun TeakBareTheme(
         androidx.compose.runtime.CompositionLocalProvider(
             com.aritxonly.bdfun.feature.settings.presentation.LocalSettingsBindings provides settings,
             LocalRichTextDependencies provides com.aritxonly.bdfun.AppGraph.richTextDependencies,
-        ) { content(dark, materialColors) }
+        ) { content(dark, androidx.compose.material3.MaterialTheme.colorScheme) }
     }
 }

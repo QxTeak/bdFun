@@ -28,13 +28,15 @@ import top.yukonga.miuix.kmp.icon.extended.Search
 fun LibraryTopActions(menuState: TeakMorphMenuState) {
     val LibraryPageBus = LocalPageChromeState.current
 
-    TeakTopGlassButton(onClick = { LibraryPageBus.requestSearch() }) {
-        LibrarySearchGlyph()
-    }
-    // 省略号现在走 BiliPai 同款形变菜单：按钮被吸进玻璃，菜单从按钮位置长出来。
-    TeakMorphMenuAnchor(menuState) { onClick ->
-        TeakTopGlassButton(onClick = onClick) {
-            LibraryThreeDotsGlyph()
+    com.aritxonly.teakui.chrome.TeakToolGroup {
+        TeakTopGlassButton(onClick = { LibraryPageBus.requestSearch() }) {
+            LibrarySearchGlyph()
+        }
+        // 省略号现在走 BiliPai 同款形变菜单：按钮被吸进玻璃，菜单从按钮位置长出来。
+        TeakMorphMenuAnchor(menuState) { onClick ->
+            TeakTopGlassButton(onClick = onClick) {
+                LibraryThreeDotsGlyph()
+            }
         }
     }
 }

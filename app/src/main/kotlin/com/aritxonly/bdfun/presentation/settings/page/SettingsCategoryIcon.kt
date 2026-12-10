@@ -35,8 +35,13 @@ internal fun SettingsCategoryIcon(iconName: String, color: String) {
         "BankCards" -> MiuixIcons.Regular.BankCards
         else -> MiuixIcons.Regular.Settings
     }
+    val tint = Color(0xFF000000 or color.removePrefix("#").toLong(16))
+    if (com.aritxonly.teakui.LocalTeakThemeMode.current == com.aritxonly.teakui.ThemeMode.Origin) {
+        AppGlyph(icon, contentDescription = null, tint = tint, size = 24.dp)
+        return
+    }
     Box(Modifier.padding(end = 16.dp).size(32.dp)
-        .background(Color(0xFF000000 or color.removePrefix("#").toLong(16)), RoundedCornerShape(9.dp)),
+        .background(tint, RoundedCornerShape(9.dp)),
         contentAlignment = Alignment.Center) {
         AppGlyph(icon, contentDescription = null, tint = Color.White, size = 23.dp)
     }

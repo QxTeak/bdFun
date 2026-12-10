@@ -17,13 +17,16 @@ import java.io.File
 internal class AdaptiveShellRegression(private val test: Instrumentation, private val mode: String) {
     fun run(interactions: Boolean, settingsMaterial: Boolean = false) {
         val failure = runCatching {
-            require(mode in listOf("device", "hyper", "color"))
+            require(mode in listOf("device", "hyper", "color", "origin"))
             test.runOnMainSync { AppGraph.ensure(test.targetContext.applicationContext) }
             if (!settingsMaterial) check(!AppGraph.api.isLoggedIn) { "请使用游客测试实例" }
             when {
                 settingsMaterial -> verifySettingsMaterial()
                 interactions -> verifyInteractions()
-                else -> verifyShell()
+                else -> {
+                    verifyShell()
+                    if (mode == "origin") verifyOriginToolbar()
+                }
             }
         }.exceptionOrNull()
         test.finish(if (failure == null) Activity.RESULT_OK else Activity.RESULT_CANCELED,
@@ -49,6 +52,22 @@ internal class AdaptiveShellRegression(private val test: Instrumentation, privat
             snapshot("dropdown")
             test.sendKeyDownUpSync(KeyEvent.KEYCODE_BACK)
             awaitNode("色彩风格")
+        }
+    }
+
+    private fun verifyOriginToolbar() {
+        withActivity(LibraryActivity::class.java) {
+            awaitNode("收藏")
+            snapshot("joined-toolbar")
+        }
+        withActivity(MessageActivity::class.java) {
+            awaitNode("全部已读")
+            snapshot("separate-toolbar")
+        }
+        withActivity(SettingsActivity::class.java) { activity ->
+            test.runOnMainSync { showOriginControls(activity as SettingsActivity) }
+            awaitNode("删除")
+            snapshot("component-states")
         }
     }
 
@@ -140,12 +159,12 @@ internal class AdaptiveShellRegression(private val test: Instrumentation, privat
         error("高级材质没有切换为 $value")
     }
 
-    private fun withActivity(type: Class<out Activity>, block: () -> Unit) {
+    private fun withActivity(type: Class<out Activity>, block: (Activity) -> Unit) {
         val intent = Intent(test.targetContext, type).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK)
         val activity = test.startActivitySync(intent)
         try {
             if (mode != "device") test.runOnMainSync { injectShellTestTheme(activity, mode) }
-            block()
+            block(activity)
         } catch (failure: Throwable) {
             snapshot("failure")
             throw failure

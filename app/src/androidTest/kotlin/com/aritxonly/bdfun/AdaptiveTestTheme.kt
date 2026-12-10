@@ -15,7 +15,12 @@ internal fun injectShellTestTheme(activity: Activity, mode: String) {
     val host = (0 until content.childCount).map(content::getChildAt).filterIsInstance<ComposeView>().single()
     val provider = ComposeView(activity)
     provider.setContent {
-        CompositionLocalProvider(LocalTeakThemeMode provides if (mode == "color") ThemeMode.Color else ThemeMode.Hyper) {
+        val theme = when (mode) {
+            "color" -> ThemeMode.Color
+            "origin" -> ThemeMode.Origin
+            else -> ThemeMode.Hyper
+        }
+        CompositionLocalProvider(LocalTeakThemeMode provides theme) {
             val context = rememberCompositionContext()
             SideEffect { host.setParentCompositionContext(context) }
         }
