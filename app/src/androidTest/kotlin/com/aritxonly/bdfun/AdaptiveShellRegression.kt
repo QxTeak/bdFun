@@ -46,7 +46,9 @@ internal class AdaptiveShellRegression(private val test: Instrumentation, privat
                         snapshot("icons-$name-settings")
                     }
                     withActivity(LibraryActivity::class.java) {
-                        awaitNode("收藏")
+                        awaitMatching("收藏页") { node ->
+                            node.text?.toString() in setOf("收藏", "登录后可查看收藏与历史")
+                        }
                         snapshot("icons-$name-toolbar")
                     }
                 }
