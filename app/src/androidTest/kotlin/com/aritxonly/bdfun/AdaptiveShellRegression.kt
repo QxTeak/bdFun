@@ -273,7 +273,13 @@ internal class AdaptiveShellRegression(private val test: Instrumentation, privat
             test.runOnMainSync { settings.interfaceStyle = 0 }
             for ((design, theme) in listOf(3 to "origin", 2 to "color", 1 to "hyper")) {
                 test.runOnMainSync { settings.designStyle = design }
-                withActivity(VideoActivity::class.java, route) {
+                val destroyed = java.util.concurrent.CountDownLatch(1)
+                withActivity(VideoActivity::class.java, route) { activity ->
+                    test.runOnMainSync {
+                        (activity as VideoActivity).lifecycle.addObserver(object : androidx.lifecycle.DefaultLifecycleObserver {
+                            override fun onDestroy(owner: androidx.lifecycle.LifecycleOwner) { destroyed.countDown() }
+                        })
+                    }
                     awaitNode("弹幕开关")
                     if (design == 3) {
                         snapshot("origin-player")
@@ -287,6 +293,8 @@ internal class AdaptiveShellRegression(private val test: Instrumentation, privat
                     click("发一条友善的评论")
                     awaitMatching("评论编辑器") { it.isEditable }
                 }
+                // 输入框和键盘仍可能随退出动画挂在旧页面，等销毁再切全局主题。
+                check(destroyed.await(8, java.util.concurrent.TimeUnit.SECONDS)) { "$theme 视频页仍在退出" }
             }
         } finally {
             test.runOnMainSync { settings.interfaceStyle = originalStyle }
