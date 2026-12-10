@@ -532,6 +532,7 @@ internal class AdaptiveShellRegression(private val test: Instrumentation, privat
             for (n in 1..16) {
                 event(MotionEvent.ACTION_MOVE, start + (end - start) * n / 16f)
                 SystemClock.sleep(32)
+                if (n == 8) snapshot("motion-drag-held")
             }
             event(MotionEvent.ACTION_UP, end)
             awaitNode("尚未登录")
@@ -544,6 +545,62 @@ internal class AdaptiveShellRegression(private val test: Instrumentation, privat
         } finally {
             ready.delete()
         }
+    }
+
+    fun verifyOriginSwitch() {
+        test.runOnMainSync { AppGraph.ensure(test.targetContext.applicationContext) }
+        val settings = AppGraph.settings
+        val oldDesign = settings.designStyle
+        val oldBlur = settings.blurEnabled
+        val result = runCatching {
+            try {
+                test.runOnMainSync {
+                    settings.designStyle = 3
+                    settings.blurEnabled = false
+                }
+                withActivity(SettingsActivity::class.java) {
+                    click("外观与显示")
+                    verifySettingsSwitchDrag()
+                }
+                withActivity(SettingsActivity::class.java) { activity ->
+                    test.runOnMainSync { showOriginSwitchRtl(activity as SettingsActivity) }
+                    val bounds = clickableBounds("独立开关")
+                    val x = bounds.exactCenterX()
+                    val y = bounds.exactCenterY()
+                    swipeOriginSwitch(test, x, y, -32f)
+                    awaitMatching("独立开关已开启") { it.contentDescription == "独立开关" && it.isChecked }
+                    click("独立开关")
+                    awaitMatching("独立开关已关闭") { it.contentDescription == "独立开关" && !it.isChecked }
+                }
+            } finally {
+                test.runOnMainSync {
+                    settings.designStyle = oldDesign
+                    settings.blurEnabled = oldBlur
+                }
+            }
+        }
+        test.finish(if (result.isSuccess) Activity.RESULT_OK else Activity.RESULT_CANCELED, Bundle().apply {
+            putString("stream", result.exceptionOrNull()?.stackTraceToString() ?: "OK: origin switch gestures")
+        })
+    }
+
+    private fun verifySettingsSwitchDrag() {
+        val label = "高级材质"
+        val row = clickableBounds(label)
+        val x = row.right - 40f * test.targetContext.resources.displayMetrics.density
+        val y = row.exactCenterY()
+        snapshot("origin-switch-idle-off")
+        swipeOriginSwitch(test, x, y, 32f, cancelled = true)
+        snapshot("origin-switch-cancelled") { check(!AppGraph.settings.blurEnabled) }
+        swipeOriginSwitch(test, x, y, 32f, whileHeld = {
+            snapshot("origin-switch-following") { check(!AppGraph.settings.blurEnabled) }
+        })
+        awaitValue(true)
+        snapshot("origin-switch-committed-on")
+        swipeOriginSwitch(test, x, y, -32f)
+        awaitValue(false)
+        click(label)
+        awaitValue(true)
     }
 
     private fun verifyOriginSettings() {
