@@ -32,6 +32,7 @@ internal fun ForwardedFeedBlock(
     val forwardedOneTake = rememberOneTakeAnchor()
     val forwardedRadiusPx = with(LocalDensity.current) { 12.dp.toPx() }
     val photo = LocalPhotoViewer.current
+    val source = rememberPhotoViewerSource()
     Column(
         modifier = Modifier
             .then(forwardedOneTake.modifier)
@@ -52,6 +53,7 @@ internal fun ForwardedFeedBlock(
                 imageAspectRatios = item.imageAspectRatios,
                 onOpen = { url, rect, radius, origins ->
                     photo.open(
+                        source = source,
                         images = item.images,
                         index = item.images.indexOf(url),
                         origin = rect,

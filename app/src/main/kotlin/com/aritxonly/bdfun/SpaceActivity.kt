@@ -80,7 +80,7 @@ class SpaceActivity : BdFunActivity() {
             com.aritxonly.teakui.navigation.TeakMorphMenuProvider {
             val videoMorph = com.aritxonly.bdfun.ui.rememberVideoCardMorphMenuHandler(com.aritxonly.bdfun.ui.rememberVideoShareMorphItems())
             androidx.compose.runtime.CompositionLocalProvider(com.aritxonly.bdfun.ui.LocalVideoCardMorphMenu provides videoMorph) {
-            com.aritxonly.bdfun.ui.PhotoViewerRoot(animationsEnabled = settings.animationsEnabled, activitySettings = settings) {
+            com.aritxonly.bdfun.ui.PhotoViewerRoot(animationsEnabled = settings.animationsEnabled) {
             TeakActivityScaffold(
                 settings = settings,
                 onBack = { finish() },

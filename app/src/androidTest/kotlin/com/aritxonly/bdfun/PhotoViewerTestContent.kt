@@ -16,7 +16,7 @@ import com.aritxonly.bdfun.ui.TeakBareTheme
 internal fun showPhotoTestRows(activity: SettingsActivity, image: String, threadFullscreen: Boolean? = null) {
     activity.setContent {
         val settings = AppGraph.settings
-        PhotoViewerRoot(settings.animationsEnabled, activitySettings = settings) {
+        PhotoViewerRoot(settings.animationsEnabled) {
             TeakBareTheme(settings) { _, _ ->
                 Column(Modifier.fillMaxWidth().padding(top = 100.dp)) {
                     val item = remember(image) { CommentItem(1, "bdFun", "", "评论", 0, 0, 1, 0, false, false,

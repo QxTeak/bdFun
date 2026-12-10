@@ -1,11 +1,12 @@
 package com.aritxonly.bdfun.ui
 
-import com.aritxonly.bdfun.feature.settings.presentation.SettingsBindings
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.currentCompositionLocalContext
+import androidx.compose.ui.platform.LocalView
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -45,7 +46,6 @@ import top.yukonga.miuix.kmp.blur.rememberLayerBackdrop
 internal fun PhotoViewerRoot(
     animationsEnabled: Boolean,
     state: PhotoViewerStateHolder = remember { PhotoViewerStateHolder() },
-    activitySettings: SettingsBindings? = null,
     content: @Composable () -> Unit,
 ) {
     val view = remember { PhotoViewerTransitionState() }
@@ -74,15 +74,20 @@ internal fun PhotoViewerRoot(
         ) {
             CompositionLocalProvider(LocalPhotoViewer provides state) { content() }
         }
-        // Activity 的页面主题位于 content 内。作为兄弟节点的查看器需要同一套主题；
-        // 楼中楼已在当前窗口的主题内，可直接继承。
-        if (activitySettings == null) {
-            PhotoViewerHost(state, view, openDurationMs, closeDurationMs, viewerBackdrop)
-        } else {
-            TeakBareTheme(activitySettings) { _, _ ->
-                PhotoViewerHost(state, view, openDurationMs, closeDurationMs, viewerBackdrop)
-            }
-        }
+        PhotoViewerHostWithSource(state, view, openDurationMs, closeDurationMs, viewerBackdrop)
+    }
+}
+
+@Composable
+private fun androidx.compose.foundation.layout.BoxScope.PhotoViewerHostWithSource(
+    state: PhotoViewerStateHolder, view: PhotoViewerTransitionState, openDurationMs: Long, closeDurationMs: Long,
+    viewerBackdrop: top.yukonga.miuix.kmp.blur.LayerBackdrop,
+) {
+    // 缩略图所在的页面拥有主题、材质和页脚依赖。独立 Dialog 保留自己的 View、焦点和窗口坐标。
+    val source = view.displayed?.source
+    val locals = if (source != null && source.owner === LocalView.current) source.locals else currentCompositionLocalContext
+    CompositionLocalProvider(locals) {
+        PhotoViewerHost(state, view, openDurationMs, closeDurationMs, viewerBackdrop)
     }
 }
 
