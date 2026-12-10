@@ -65,6 +65,46 @@ internal class AdaptiveShellRegression(private val test: Instrumentation, privat
             Bundle().apply { putString("stream", failure?.stackTraceToString() ?: "OK: adaptive icons") })
     }
 
+    fun verifyScrollMaterial() {
+        test.runOnMainSync { AppGraph.ensure(test.targetContext.applicationContext) }
+        val settings = AppGraph.settings
+        val previous = settings.designStyle
+        val failure = runCatching {
+            try {
+                for ((design, name) in listOf(3 to "origin", 2 to "color")) {
+                    test.runOnMainSync { settings.designStyle = design }
+                    withActivity(SettingsActivity::class.java) {
+                        click("外观与显示")
+                        val first = Rect().also(awaitNode("主题")::getBoundsInScreen)
+                        snapshot("$name-edge-rest")
+                        val metrics = test.targetContext.resources.displayMetrics
+                        val x = metrics.widthPixels / 2
+                        val bottom = metrics.heightPixels * 3 / 4
+                        val top = metrics.heightPixels / 3
+                        fun swipe(from: Int, to: Int) {
+                            test.uiAutomation.executeShellCommand("input swipe $x $from $x $to 480").use {
+                                android.os.ParcelFileDescriptor.AutoCloseInputStream(it).readBytes()
+                            }
+                        }
+                        swipe(bottom, top)
+                        snapshot("$name-edge-scrolled")
+                        val item = findInWindows { it.text?.toString() == "主题" }
+                        check(item == null || Rect().also(item::getBoundsInScreen).top < first.top)
+                        repeat(3) { swipe(top, bottom) }
+                        awaitMatching("主题已回到页首") {
+                            it.text?.toString() == "主题" && kotlin.math.abs(Rect().also(it::getBoundsInScreen).top - first.top) < 4
+                        }
+                        snapshot("$name-edge-returned")
+                    }
+                }
+            } finally {
+                test.runOnMainSync { settings.designStyle = previous }
+            }
+        }.exceptionOrNull()
+        test.finish(if (failure == null) Activity.RESULT_OK else Activity.RESULT_CANCELED,
+            Bundle().apply { putString("stream", failure?.stackTraceToString() ?: "OK: scroll material") })
+    }
+
     fun verifyOriginPages() {
         // 窄屏筛选和分页在独立的非焦点 Popup，需同时检索所有可交互窗口。
         val automation = test.uiAutomation

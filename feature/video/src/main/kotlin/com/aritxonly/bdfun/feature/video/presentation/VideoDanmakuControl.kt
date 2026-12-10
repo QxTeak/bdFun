@@ -21,8 +21,7 @@ import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.aritxonly.teakui.chrome.LocalProgressiveTopBarMaterialHosted
-import com.aritxonly.teakui.chrome.LocalTopBarButtonMaterialProgress
+import com.aritxonly.teakui.chrome.topBarMaterialAlphaProvider
 import com.aritxonly.teakui.material.LocalTeakMaterialSpec
 import com.aritxonly.teakui.material.TeakGlassRecipes
 import com.aritxonly.teakui.material.TeakGlassSurface
@@ -37,12 +36,7 @@ internal fun VideoDanmakuControl(
 ) {
     val colors = MiuixTheme.colorScheme
     val material = LocalTeakMaterialSpec.current
-    val hostedAlpha = if (LocalProgressiveTopBarMaterialHosted.current) {
-        LocalTopBarButtonMaterialProgress.current
-    } else {
-        null
-    }
-    val alphaProvider = hostedAlpha?.let { state -> { state.value } }
+    val alphaProvider = topBarMaterialAlphaProvider()
     TeakGlassSurface(
         modifier = Modifier.teakContentControlShadow(Capsule(), 1f, alphaProvider).height(40.dp),
         shape = Capsule(),
