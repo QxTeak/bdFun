@@ -115,13 +115,16 @@ internal class AdaptiveShellRegression(private val test: Instrumentation, privat
             for ((designStyle, name) in listOf(1 to "hyper", 2 to "color", 3 to "origin")) {
                 test.runOnMainSync { settings.designStyle = designStyle }
                 withActivity(SettingsActivity::class.java) { activity ->
-                    test.runOnMainSync { showOriginControls(activity as SettingsActivity) }
+                    val edited = java.util.concurrent.CountDownLatch(1)
+                    test.runOnMainSync {
+                        showOriginControls(activity as SettingsActivity) { if (it == "海淀") edited.countDown() }
+                    }
                     val field = awaitMatching("分组内的输入框") { it.isEditable }
                     val text = Bundle().apply {
                         putCharSequence(AccessibilityNodeInfo.ACTION_ARGUMENT_SET_TEXT_CHARSEQUENCE, "海淀")
                     }
                     check(field.performAction(AccessibilityNodeInfo.ACTION_SET_TEXT, text))
-                    awaitMatching("输入地点") { it.isEditable && it.text?.contains("海淀") == true }
+                    check(edited.await(5, java.util.concurrent.TimeUnit.SECONDS)) { "$name 的分组输入框没有回传文本" }
                     if (designStyle == 3) {
                         click("5 分钟前")
                         awaitCheckState("5 分钟前", false)
