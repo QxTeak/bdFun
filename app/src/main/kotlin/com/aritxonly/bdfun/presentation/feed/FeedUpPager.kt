@@ -35,13 +35,11 @@ import androidx.compose.ui.unit.sp
 import com.aritxonly.bdfun.AppGraph
 import com.aritxonly.bdfun.feature.settings.presentation.LocalSettingsBindings
 import com.aritxonly.teakui.chrome.TeakGrabberStripHeight
-import com.aritxonly.teakui.chrome.TeakColorTopBarGlow
+import com.aritxonly.teakui.TeakOverlayTopBarMaterial
 import com.aritxonly.teakui.chrome.TeakRootLayerPage
 import com.aritxonly.teakui.chrome.TeakPageSourceBox
 import com.aritxonly.teakui.chrome.teakPageCapture
 import com.aritxonly.teakui.chrome.teakProgressiveBarBlur
-import com.aritxonly.teakui.LocalTeakThemeMode
-import com.aritxonly.teakui.ThemeMode
 import com.aritxonly.teakui.interaction.blockTouches
 import com.aritxonly.teakui.theme.TeakUiStyle
 import kotlinx.coroutines.CoroutineScope
@@ -214,7 +212,6 @@ private fun FeedUpFloatingPage(
     val materialVisible by remember(headerProgress) {
         androidx.compose.runtime.derivedStateOf { headerProgress.value > 0f }
     }
-    val color = LocalTeakThemeMode.current == ThemeMode.Color
     TeakRootLayerPage(rootModifier, backdrop) {
         val capture = if (materialVisible) Modifier.layerBackdrop(backdrop) else Modifier
         TeakPageSourceBox(Modifier.fillMaxSize().teakPageCapture().then(capture)) {
@@ -238,12 +235,13 @@ private fun FeedUpFloatingPage(
                 .align(Alignment.TopCenter)
                 .onSizeChanged { barHeightPx = it.height },
         ) {
-            if (!color && materialVisible) {
-                Box(Modifier.matchParentSize().teakProgressiveBarBlur(
-                    backdropOverride = backdrop, materialProgress = headerProgress,
-                ))
-            }
-            TeakColorTopBarGlow {
+            TeakOverlayTopBarMaterial(fallback = {
+                if (materialVisible) {
+                    Box(Modifier.matchParentSize().teakProgressiveBarBlur(
+                        backdropOverride = backdrop, materialProgress = headerProgress,
+                    ))
+                }
+            }) {
                 CompositionLocalProvider(LocalFeedAvatarLabelFade provides headerProgress) {
                     FeedAvatarRow(
                         state = feed.state,

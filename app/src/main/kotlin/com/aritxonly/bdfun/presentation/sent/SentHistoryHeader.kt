@@ -14,9 +14,7 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.aritxonly.teakui.LocalTeakThemeMode
-import com.aritxonly.teakui.ThemeMode
-import com.aritxonly.teakui.chrome.TeakLargeTitle
+import com.aritxonly.teakui.TeakPageTitle
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 
 @Composable
@@ -24,9 +22,7 @@ internal fun SentHistoryHeader() {
     val colors = MiuixTheme.colorScheme
     Column(modifier = Modifier.fillMaxWidth().padding(bottom = 6.dp)) {
         val title = "我的评论与弹幕"
-        if (LocalTeakThemeMode.current == ThemeMode.Color) {
-            TeakLargeTitle(title)
-        } else {
+        TeakPageTitle(title) {
             val pageChrome = com.aritxonly.teakui.chrome.LocalTeakPageScrollState.current
             Spacer(Modifier.height(52.dp))
             Text(

@@ -8,14 +8,11 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.WindowInsets
-import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -41,10 +38,8 @@ import com.aritxonly.bdfun.feature.pgc.application.BangumiRankBoardStateHolder
 import com.aritxonly.bdfun.ui.FeedCardShape
 import com.aritxonly.bdfun.ui.TeakLoading
 import com.aritxonly.bdfun.ui.rememberImageRequest
-import com.aritxonly.teakui.LocalTeakThemeMode
-import com.aritxonly.teakui.ThemeMode
 import com.aritxonly.teakui.chrome.TrackTeakPageScroll
-import com.aritxonly.teakui.chrome.teakPinnedTitleBarHeight
+import com.aritxonly.teakui.teakOverlayTitleBarInset
 import kotlinx.coroutines.launch
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 
@@ -64,9 +59,7 @@ internal fun BangumiRankBoardScreen(
     TrackTeakPageScroll(listState)
     LaunchedEffect(holder) { holder.ensureLoaded() }
     val colors = MiuixTheme.colorScheme
-    val topInset = if (LocalTeakThemeMode.current == ThemeMode.Color) {
-        WindowInsets.statusBars.asPaddingValues().calculateTopPadding() + teakPinnedTitleBarHeight()
-    } else 0.dp
+    val topInset = teakOverlayTitleBarInset()
 
     when {
         ui.entries.isEmpty() && ui.loading -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {

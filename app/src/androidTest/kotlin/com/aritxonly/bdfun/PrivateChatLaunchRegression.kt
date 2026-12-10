@@ -21,8 +21,10 @@ class PrivateChatLaunchRegression : Instrumentation() {
 
     override fun onStart() {
         if (suite == "message-navigation") { MessageNavigationRegression(this).run(); return }
-        if (suite == "adaptive-shell" || suite == "adaptive-interactions") {
-            AdaptiveShellRegression(this, material).run(interactions = suite == "adaptive-interactions")
+        if (suite in setOf("adaptive-shell", "adaptive-interactions", "settings-material")) {
+            AdaptiveShellRegression(this, material).run(
+                interactions = suite == "adaptive-interactions", settingsMaterial = suite == "settings-material",
+            )
             return
         }
         val status = Bundle().apply {

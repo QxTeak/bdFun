@@ -10,7 +10,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.aritxonly.bdfun.core.domain.DynamicFeedTab
-import com.aritxonly.teakui.chrome.TeakTopBarSurface
+import com.aritxonly.teakui.TeakTopBarSurface
 
 /**
  * 动态页固定顶栏：只画「全部 / 视频 / 番剧」玻璃分段栏。

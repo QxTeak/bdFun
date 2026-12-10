@@ -34,7 +34,7 @@ import com.aritxonly.bdfun.ui.ActivityPageOptions
 import com.aritxonly.bdfun.ui.ActivityPageSlots
 import com.aritxonly.bdfun.ui.TeakActivityScaffold
 import com.aritxonly.bdfun.ui.syncSystemBarIcons
-import com.aritxonly.teakui.chrome.teakPinnedTitleBarHeight
+import com.aritxonly.teakui.teakPinnedTitleBarHeight
 
 internal fun openInAppWebPage(context: Context, url: String) {
     val uri = Uri.parse(url)

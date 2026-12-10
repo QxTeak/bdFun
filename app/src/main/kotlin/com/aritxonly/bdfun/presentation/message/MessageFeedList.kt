@@ -6,7 +6,7 @@ import androidx.compose.foundation.lazy.itemsIndexed
 import com.aritxonly.bdfun.core.model.message.MessageItem
 import com.aritxonly.bdfun.feature.message.application.MessageFeedUiState
 import com.aritxonly.bdfun.presentation.common.pullrefresh.HomePullRefreshBox
-import com.aritxonly.teakui.chrome.teakPinnedTitleBarHeight
+import com.aritxonly.teakui.teakPinnedTitleBarHeight
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize

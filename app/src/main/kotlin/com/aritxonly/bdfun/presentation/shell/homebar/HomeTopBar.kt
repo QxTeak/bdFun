@@ -1,6 +1,6 @@
 package com.aritxonly.bdfun.ui
 
-import com.aritxonly.teakui.chrome.TeakTopBarSurface
+import com.aritxonly.teakui.TeakTopBarSurface
 
 import com.aritxonly.teakui.interaction.blockTouches
 

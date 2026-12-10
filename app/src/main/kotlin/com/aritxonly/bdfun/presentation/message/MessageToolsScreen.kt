@@ -20,7 +20,7 @@ import com.aritxonly.bdfun.feature.message.application.*
 import com.aritxonly.bdfun.navigateToSpace
 import com.aritxonly.bdfun.presentation.common.pullrefresh.HomePullRefreshBox
 import com.aritxonly.teakui.chrome.TeakChromeDefaults
-import com.aritxonly.teakui.chrome.teakPinnedTitleBarHeight
+import com.aritxonly.teakui.teakPinnedTitleBarHeight
 import com.aritxonly.teakui.chrome.TrackTeakPageScroll
 import kotlinx.coroutines.launch
 import top.yukonga.miuix.kmp.theme.MiuixTheme

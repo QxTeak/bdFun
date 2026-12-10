@@ -33,7 +33,8 @@ internal fun SettingsAboutContent(session: SettingsBrowserSession, values: Map<S
         Column(Modifier.fillMaxSize().centeredListWidth().verticalScroll(scroll).padding(settingsListPadding())) {
             TeakLargeTitle(category.name)
             category.groups.forEach { group ->
-                SettingsIndexedGroup(group, session, values, runtime, controller, progress)
+                SettingsIndexedGroup(group, session, values, runtime, controller,
+                    containerAlpha = .5f + progress * .5f, topSpacing = com.aritxonly.teakui.theme.TeakUiStyle.design.contentInset(12.dp))
             }
         }
     }

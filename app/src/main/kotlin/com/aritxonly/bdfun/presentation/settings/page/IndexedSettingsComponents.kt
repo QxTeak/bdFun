@@ -25,7 +25,6 @@ internal fun IndexedSettingComponent(entry: Setting, value: SettingValue?, runti
         "font_scale" -> GlobalFontScaleRow(runtime.settings.fontScale, { runtime.settings.fontScale = it }, entry.title)
         "extension" -> runtime.extensions[entry.prefName]?.invoke(entry)
         "app_identity" -> SettingsAboutAppHeader(entry.title) { runtime.navigation.onAbout(SettingsDestination.Update) }
-        "page_switches" -> ScrollPageSwitches(runtime)
         "mine_switch" -> MineIndexedSwitch(entry, runtime)
         else -> IndexedActionComponent(entry, runtime)
     }
@@ -68,14 +67,6 @@ private fun CdnIndexedDropdown(entry: Setting, runtime: SettingsPageRuntime) {
         onOpen = { scope.launch { runtime.cdn.probe() } },
         onSelected = { runtime.settings.cdnService = runtime.cdn.services[it].id },
     )
-}
-
-@Composable
-private fun ScrollPageSwitches(runtime: SettingsPageRuntime) {
-    scrollTopPageEntries.forEach { (key, label) ->
-        TeakSettingsSwitchRow(label, checked = runtime.settings.isScrollTopPageEnabled(key),
-            onCheckedChange = { runtime.settings.setScrollTopPageEnabled(key, it) })
-    }
 }
 
 @Composable

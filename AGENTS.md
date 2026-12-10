@@ -1060,3 +1060,7 @@ D
 ### 2026-12-10 顶栏的主题约定
 
 设置、消息和媒体库等标准页面用 AdaptiveTeakUI 的 `TeakRootPage`。Hyper 沿用 bdFun 调校的 MIUIX 大小标题、柔光和宽屏布局，Color 使用 COUI 自带的折叠或固定标题栏。设计风格沿用「外观与显示」保存的选择。首页频道、动态和播放器的业务控件由页面持有，各主题通过组件库提供材质。
+
+### 2026-12-10 设置页与顶栏的主题边界
+
+bdFun 设置页用 `TeakSettingsGroupCard` 按稳定键登记实际可见的行，用 `TeakSearchDock` 提供搜索状态和回调。页面顶栏传入标题、滚动状态及前后景插槽；自定义标题区域通过 `TeakOverlayTopBarMaterial` 接入。原生标题的占位、折叠、材质采样、胶囊投影和行间分隔线均由 AdaptiveTeakUI 的当前主题实现。新增主题时在组件库注册对应适配器，页面无需判断厂商。

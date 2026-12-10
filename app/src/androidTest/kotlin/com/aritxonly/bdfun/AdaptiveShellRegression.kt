@@ -15,12 +15,16 @@ import java.io.File
 
 /** 同一台游客设备上走真实 Activity、底栏和设置弹层，便于对照迁移前后的材质。 */
 internal class AdaptiveShellRegression(private val test: Instrumentation, private val mode: String) {
-    fun run(interactions: Boolean) {
+    fun run(interactions: Boolean, settingsMaterial: Boolean = false) {
         val failure = runCatching {
             require(mode in listOf("device", "hyper", "color"))
             test.runOnMainSync { AppGraph.ensure(test.targetContext.applicationContext) }
-            check(!AppGraph.api.isLoggedIn) { "请使用游客测试实例" }
-            if (interactions) verifyInteractions() else verifyShell()
+            if (!settingsMaterial) check(!AppGraph.api.isLoggedIn) { "请使用游客测试实例" }
+            when {
+                settingsMaterial -> verifySettingsMaterial()
+                interactions -> verifyInteractions()
+                else -> verifyShell()
+            }
         }.exceptionOrNull()
         test.finish(if (failure == null) Activity.RESULT_OK else Activity.RESULT_CANCELED,
             Bundle().apply { putString("stream", failure?.stackTraceToString() ?: "OK: adaptive shell $mode") })
@@ -84,6 +88,50 @@ internal class AdaptiveShellRegression(private val test: Instrumentation, privat
         }
     }
 
+    private fun verifySettingsMaterial() {
+        val settings = AppGraph.settings
+        val oldDark = settings.darkMode
+        val oldLayout = settings.interfaceStyle
+        val oldDesign = settings.designStyle
+        try {
+            // 纯黑背景没有可区分的黑色投影；经典布局另外使用贴边栏。
+            test.runOnMainSync {
+                if (oldDark != 1) settings.darkMode = 1
+                if (oldLayout == 1) settings.interfaceStyle = 2
+            }
+            for (design in listOf(1, 2)) {
+                test.runOnMainSync {
+                    if (settings.designStyle != design) settings.designStyle = design
+                }
+                withActivity(SettingsActivity::class.java) {
+                    val search = clickableBounds("搜索设置")
+                    val player = clickableBounds("播放器")
+                    val video = clickableBounds("视频详情与弹幕")
+                    val density = test.targetContext.resources.displayMetrics.density
+                    snapshot("settings-material-$design") { image ->
+                        checkSettingsSearchShadow(image, search, density)
+                        if (design == 2) checkSettingsDivider(image, player, video, density)
+                    }
+                }
+            }
+        } finally {
+            test.runOnMainSync {
+                if (settings.designStyle != oldDesign) settings.designStyle = oldDesign
+                if (oldLayout == 1) settings.interfaceStyle = oldLayout
+                if (oldDark != 1) settings.darkMode = oldDark
+            }
+        }
+    }
+
+    private fun clickableBounds(label: String): Rect {
+        var node: AccessibilityNodeInfo? = awaitNode(label)
+        while (node != null) {
+            if (node.isClickable) return Rect().also(node::getBoundsInScreen)
+            node = node.parent
+        }
+        error("找不到可点击的设置控件：$label")
+    }
+
     private fun awaitValue(value: Boolean) {
         repeat(60) {
             if (AppGraph.settings.blurEnabled == value) return
@@ -142,7 +190,7 @@ internal class AdaptiveShellRegression(private val test: Instrumentation, privat
         }
     }
 
-    private fun snapshot(name: String) {
+    private fun snapshot(name: String, verify: (Bitmap) -> Unit = {}) {
         // 等待页面切换、导航指示器、Popup 弹入动画到达静止终态。
         SystemClock.sleep(950)
         val bitmap = checkNotNull(test.uiAutomation.takeScreenshot())
@@ -150,6 +198,7 @@ internal class AdaptiveShellRegression(private val test: Instrumentation, privat
             File(test.targetContext.cacheDir, "adaptive-$mode-$name.png").outputStream().use {
                 check(bitmap.compress(Bitmap.CompressFormat.PNG, 100, it))
             }
+            verify(bitmap)
         } finally { bitmap.recycle() }
     }
 }

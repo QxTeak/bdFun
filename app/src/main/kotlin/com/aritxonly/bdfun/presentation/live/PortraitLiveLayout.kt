@@ -12,9 +12,7 @@ import androidx.compose.foundation.layout.ime
 import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
 import com.aritxonly.teakui.chrome.teakPageCapture
-import com.aritxonly.teakui.chrome.TeakColorTopBarGlow
-import com.aritxonly.teakui.LocalTeakThemeMode
-import com.aritxonly.teakui.ThemeMode
+import com.aritxonly.teakui.TeakOverlayTopBarMaterial
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -132,7 +130,7 @@ private fun LiveRoomRender.PortraitLiveHeader() {
                 ),
             ),
     ) {
-        TeakColorTopBarGlow(baseColor = Color.Black, dark = true) {
+        TeakOverlayTopBarMaterial(baseColor = Color.Black, dark = true) {
             LiveTopBar(
                 room = room,
                 following = following,
