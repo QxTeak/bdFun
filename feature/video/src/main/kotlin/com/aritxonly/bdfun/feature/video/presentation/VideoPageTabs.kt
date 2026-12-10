@@ -24,6 +24,7 @@ import com.aritxonly.teakui.chrome.LocalTopBarScrollProgress
 import com.aritxonly.teakui.chrome.rememberManualProgress
 import com.aritxonly.teakui.chrome.topBarToolMaterialProgress
 import com.aritxonly.teakui.navigation.TeakPagerTabs
+import com.aritxonly.teakui.navigation.TeakTabIndicatorStyle
 
 internal val VideoTabRowHeight = 52.dp
 
@@ -71,6 +72,7 @@ fun androidx.compose.foundation.layout.BoxScope.VideoPageTabs(
                 options = tabs, selected = pager.currentPage,
                 onSelect = onSelect,
                 itemWidth = tabItemWidth,
+                indicatorStyle = TeakTabIndicatorStyle.NeutralPill,
                 flatBackgroundColor = com.aritxonly.teakui.theme.LocalTeakContentColors.current.groupedBackground,
             )
             VideoDanmakuActions(splitPanes, danmakuOn, onOpenInput, onToggleDanmaku)

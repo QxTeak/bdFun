@@ -254,21 +254,43 @@ internal class AdaptiveShellRegression(private val test: Instrumentation, privat
                 snapshot("origin-search-filter")
                 click("新发布")
             }
-            val item = com.aritxonly.bdfun.core.model.video.VideoItem(
-                "BV17x411w7KC", 170001, "播放器材质验证", "", "", "", 0, 0, 0, 0, 0,
-            )
-            val route = com.aritxonly.bdfun.core.navigation.Route.Video(item.bvid, item.aid, item)
-            withActivity(VideoActivity::class.java, route) {
-                awaitNode("弹幕开关")
-                snapshot("origin-player")
-                click("弹幕开关")
-                click("弹幕开关")
-            }
+            verifyVideoCommentGlass()
         }
         test.runOnMainSync { settings.designStyle = original }
         test.finish(if (result.isSuccess) Activity.RESULT_OK else Activity.RESULT_CANCELED, Bundle().apply {
             putString("stream", result.exceptionOrNull()?.stackTraceToString() ?: "OK: origin pages")
         })
+    }
+
+    private fun verifyVideoCommentGlass() {
+        val settings = AppGraph.settings
+        val originalStyle = settings.interfaceStyle
+        val item = com.aritxonly.bdfun.core.model.video.VideoItem(
+            "BV17x411w7KC", 170001, "播放器材质验证", "", "", "", 0, 0, 0, 0, 0,
+        )
+        val route = com.aritxonly.bdfun.core.navigation.Route.Video(item.bvid, item.aid, item)
+        try {
+            test.runOnMainSync { settings.interfaceStyle = 0 }
+            for ((design, theme) in listOf(3 to "origin", 2 to "color", 1 to "hyper")) {
+                test.runOnMainSync { settings.designStyle = design }
+                withActivity(VideoActivity::class.java, route) {
+                    awaitNode("弹幕开关")
+                    if (design == 3) {
+                        snapshot("origin-player")
+                        click("弹幕开关")
+                        click("弹幕开关")
+                    }
+                    val comment = awaitMatching("评论 Tab") { it.text?.toString()?.startsWith("评论") == true }
+                    click(comment.text.toString())
+                    awaitNode("发一条友善的评论")
+                    snapshot("$theme-video-comment")
+                    click("发一条友善的评论")
+                    awaitMatching("评论编辑器") { it.isEditable }
+                }
+            }
+        } finally {
+            test.runOnMainSync { settings.interfaceStyle = originalStyle }
+        }
     }
 
     fun verifyActionMenus() {
@@ -485,9 +507,9 @@ internal class AdaptiveShellRegression(private val test: Instrumentation, privat
             awaitNode("消息")
             val density = test.targetContext.resources.displayMetrics.density
             val middle = Rect().also(awaitNode("动态")::getBoundsInScreen)
-            val itemLimit = 92f * density + 1f
+            val itemLimit = 80f * density + 1f
             check(middle.exactCenterX() - home.exactCenterX() in 1f..itemLimit)
-            check(mine.exactCenterX() - middle.exactCenterX() in 1f..itemLimit) { "Origin 底栏 Tab 超出 92dp" }
+            check(mine.exactCenterX() - middle.exactCenterX() in 1f..itemLimit) { "Origin 底栏 Tab 超出 80dp" }
             val down = SystemClock.uptimeMillis()
             val start = home.exactCenterX()
             val end = mine.exactCenterX()
