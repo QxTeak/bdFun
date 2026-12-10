@@ -15,7 +15,7 @@ import com.aritxonly.teakui.chrome.TeakTopGlassButton
 
 /** 右上角操作放在 Activity 的 overlay 里：真玻璃必须在 backdrop 采集层之外，否则会 SIGSEGV。 */
 @Composable
-fun MessageTopActions(showContacts: Boolean = false) {
+fun MessageTopActions(showContacts: Boolean = false) = com.aritxonly.teakui.chrome.TeakToolGroup {
     val MessagePageBus = LocalPageChromeState.current
 
     if (showContacts) {

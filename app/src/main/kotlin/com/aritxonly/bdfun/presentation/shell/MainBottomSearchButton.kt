@@ -29,17 +29,16 @@ internal fun MainBottomSearchButton(alpha: Float, onClick: () -> Unit) {
     val bounds = Modifier.graphicsLayer { this.alpha = alpha }
     if (LocalTeakThemeMode.current in setOf(ThemeMode.Color, ThemeMode.Origin)) {
         // 点击与滑动由堆叠槽仲裁；保留独立的无障碍动作，材质只观察指针。
-        val lens = if (LocalTeakThemeMode.current == ThemeMode.Origin) com.aritxonly.teakui.chrome.topBarToolMaterial()
-            else Modifier.systemMaterial(interactive = true)
-        Box(bounds.size(TeakFloatingTabBarDefaults.CurrentHeight).then(lens)
-            .semantics(mergeDescendants = true) {
-                role = Role.Button
-                semanticsClick {
-                    onClick()
-                    true
-                }
-            },
-            contentAlignment = Alignment.Center) { icon() }
+        val button = bounds.size(TeakFloatingTabBarDefaults.CurrentHeight).semantics(mergeDescendants = true) {
+            role = Role.Button
+            semanticsClick { onClick(); true }
+        }
+        if (LocalTeakThemeMode.current == ThemeMode.Origin) {
+            com.aritxonly.teakui.material.TeakGlassSurface(button.systemMaterial(interactive = true),
+                shape = com.aritxonly.teakui.material.TeakLensCapsule, neutralChrome = true) { icon() }
+        } else {
+            Box(button.systemMaterial(interactive = true), contentAlignment = Alignment.Center) { icon() }
+        }
     } else {
         TeakGlassIconButton(onClick = onClick, size = TeakFloatingTabBarDefaults.CurrentHeight,
             modifier = bounds, content = icon)

@@ -75,8 +75,9 @@ internal class AdaptiveShellRegression(private val test: Instrumentation, privat
                     test.runOnMainSync { settings.designStyle = design }
                     withActivity(SettingsActivity::class.java) {
                         click("外观与显示")
-                        val first = Rect().also(awaitNode("主题")::getBoundsInScreen)
-                        snapshot("$name-edge-rest")
+                        awaitNode("主题")
+                        var initial = IntArray(0)
+                        snapshot("$name-edge-rest") { initial = sampleSettingsBody(it) }
                         val metrics = test.targetContext.resources.displayMetrics
                         val x = metrics.widthPixels / 2
                         val bottom = metrics.heightPixels * 3 / 4
@@ -87,15 +88,33 @@ internal class AdaptiveShellRegression(private val test: Instrumentation, privat
                             }
                         }
                         swipe(bottom, top)
-                        snapshot("$name-edge-scrolled")
-                        val item = findInWindows { it.text?.toString() == "主题" }
-                        check(item == null || Rect().also(item::getBoundsInScreen).top < first.top)
-                        repeat(3) { swipe(top, bottom) }
-                        awaitMatching("主题已回到页首") {
-                            it.text?.toString() == "主题" && kotlin.math.abs(Rect().also(it::getBoundsInScreen).top - first.top) < 4
+                        snapshot("$name-edge-scrolled") {
+                            check(settingsBodyDifference(initial, sampleSettingsBody(it)) > .06f) { "$name 设置列表没有滚动" }
                         }
-                        snapshot("$name-edge-returned")
+                        val toTop = awaitMatching("顶栏回顶动作") {
+                            it.contentDescription?.toString() == "回到顶部" && it.isClickable
+                        }
+                        check(toTop.performAction(AccessibilityNodeInfo.ACTION_CLICK))
+                        SystemClock.sleep(1000)
+                        awaitNode("主题")
+                        snapshot("$name-edge-returned") {
+                            // 回弹布局可能有约 1dp 的取整偏移，先对齐再比较正文。
+                            val tolerance = kotlin.math.ceil(metrics.density).toInt()
+                            val difference = (-tolerance..tolerance).minOf { dy ->
+                                settingsBodyDifference(initial, sampleSettingsBody(it, dy))
+                            }
+                            check(difference < .03f) { "$name 设置列表没有回顶 ($difference)" }
+                        }
                     }
+                }
+                test.runOnMainSync { settings.designStyle = 3 }
+                withActivity(MessageActivity::class.java) {
+                    awaitNode("联系人")
+                    awaitNode("全部已读")
+                    awaitNode("更多消息操作")
+                    snapshot("origin-message-toolbar")
+                    click("更多消息操作")
+                    snapshot("origin-message-toolbar-menu")
                 }
             } finally {
                 test.runOnMainSync { settings.designStyle = previous }
