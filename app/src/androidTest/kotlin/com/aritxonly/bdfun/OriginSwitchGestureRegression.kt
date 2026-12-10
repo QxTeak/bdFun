@@ -22,13 +22,16 @@ import com.aritxonly.teakui.TeakSwitch
 import com.aritxonly.teakui.TeakUITheme
 import com.aritxonly.teakui.ThemeMode
 
-internal fun showOriginSwitchRtl(activity: SettingsActivity) {
+internal fun showOriginSwitchRtl(activity: SettingsActivity, onChange: (Boolean) -> Unit) {
     activity.setContent {
         TeakUITheme(ThemeMode.Origin, dark = false) {
             CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
                 var checked by remember { mutableStateOf(false) }
                 Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                    TeakSwitch(checked, { checked = it }, Modifier.semantics { contentDescription = "独立开关" })
+                    TeakSwitch(checked, {
+                        checked = it
+                        onChange(it)
+                    }, Modifier.semantics { contentDescription = "独立开关" })
                 }
             }
         }

@@ -563,14 +563,13 @@ internal class AdaptiveShellRegression(private val test: Instrumentation, privat
                     verifySettingsSwitchDrag()
                 }
                 withActivity(SettingsActivity::class.java) { activity ->
-                    test.runOnMainSync { showOriginSwitchRtl(activity as SettingsActivity) }
+                    val changes = java.util.concurrent.LinkedBlockingQueue<Boolean>()
+                    test.runOnMainSync { showOriginSwitchRtl(activity as SettingsActivity) { changes.offer(it) } }
                     val bounds = clickableBounds("独立开关")
-                    val x = bounds.exactCenterX()
-                    val y = bounds.exactCenterY()
-                    swipeOriginSwitch(test, x, y, -32f)
-                    awaitMatching("独立开关已开启") { it.contentDescription?.toString() == "独立开关" && it.isCheckable && it.isChecked }
+                    swipeOriginSwitch(test, bounds.exactCenterX(), bounds.exactCenterY(), -32f)
+                    check(changes.poll(5, java.util.concurrent.TimeUnit.SECONDS) == true) { "RTL 左滑没有开启独立开关" }
                     click("独立开关")
-                    awaitMatching("独立开关已关闭") { it.contentDescription?.toString() == "独立开关" && it.isCheckable && !it.isChecked }
+                    check(changes.poll(5, java.util.concurrent.TimeUnit.SECONDS) == false) { "点击没有关闭独立开关" }
                 }
             } finally {
                 test.runOnMainSync {
