@@ -1,5 +1,6 @@
 package com.aritxonly.bdfun.ui
 
+import com.aritxonly.bdfun.feature.settings.presentation.SettingsBindings
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
@@ -44,6 +45,7 @@ import top.yukonga.miuix.kmp.blur.rememberLayerBackdrop
 internal fun PhotoViewerRoot(
     animationsEnabled: Boolean,
     state: PhotoViewerStateHolder = remember { PhotoViewerStateHolder() },
+    activitySettings: SettingsBindings? = null,
     content: @Composable () -> Unit,
 ) {
     val view = remember { PhotoViewerTransitionState() }
@@ -72,7 +74,15 @@ internal fun PhotoViewerRoot(
         ) {
             CompositionLocalProvider(LocalPhotoViewer provides state) { content() }
         }
-        PhotoViewerHost(state, view, openDurationMs, closeDurationMs, viewerBackdrop)
+        // Activity 的页面主题位于 content 内。作为兄弟节点的查看器需要同一套主题；
+        // 楼中楼已在当前窗口的主题内，可直接继承。
+        if (activitySettings == null) {
+            PhotoViewerHost(state, view, openDurationMs, closeDurationMs, viewerBackdrop)
+        } else {
+            TeakBareTheme(activitySettings) { _, _ ->
+                PhotoViewerHost(state, view, openDurationMs, closeDurationMs, viewerBackdrop)
+            }
+        }
     }
 }
 

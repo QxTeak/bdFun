@@ -331,7 +331,7 @@ class VideoActivity : OneTakeExitActivity() {
             return
         }
         setContent {
-            com.aritxonly.bdfun.ui.PhotoViewerRoot(animationsEnabled = settings.animationsEnabled) {
+            com.aritxonly.bdfun.ui.PhotoViewerRoot(animationsEnabled = settings.animationsEnabled, activitySettings = settings) {
             val morphMenu = androidx.compose.runtime.remember {
                 com.aritxonly.teakui.navigation.TeakMorphMenuController()
             }

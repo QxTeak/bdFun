@@ -55,6 +55,7 @@ class FeedDetailActivity : OneTakeExitActivity() {
             com.aritxonly.teakui.navigation.TeakMorphMenuProvider {
                 com.aritxonly.bdfun.ui.PhotoViewerRoot(
                     animationsEnabled = AppGraph.settings.animationsEnabled,
+                    activitySettings = AppGraph.settings,
                 ) {
                     FeedDetailContent(
                         dynamic, commentRoot = route.commentRoot, commentTarget = route.commentTarget,

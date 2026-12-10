@@ -65,6 +65,56 @@ internal class AdaptiveShellRegression(private val test: Instrumentation, privat
             Bundle().apply { putString("stream", failure?.stackTraceToString() ?: "OK: adaptive icons") })
     }
 
+    fun verifyPhotoViewer() {
+        test.runOnMainSync { AppGraph.ensure(test.targetContext.applicationContext) }
+        val original = AppGraph.settings.designStyle
+        val image = File(test.targetContext.cacheDir, "photo-viewer@preview.png")
+        val bitmap = Bitmap.createBitmap(240, 160, Bitmap.Config.ARGB_8888)
+        bitmap.eraseColor(android.graphics.Color.rgb(45, 115, 185))
+        image.outputStream().use { bitmap.compress(Bitmap.CompressFormat.PNG, 100, it) }
+        bitmap.recycle()
+        val item = checkNotNull(originSheetTestRoute().snapshot).copy(images = listOf(image.toURI().toString()))
+        val route = com.aritxonly.bdfun.core.navigation.Route.Feed(item.id, item)
+        val result = runCatching {
+            for (design in listOf(3, 1, 2)) {
+                test.runOnMainSync { AppGraph.settings.designStyle = design }
+                withActivity(FeedDetailActivity::class.java, route) {
+                    click("查看图片 1/1")
+                    click("旋转图片")
+                    snapshot("photo-viewer-$design")
+                    click("关闭")
+                    awaitNode("查看图片 1/1")
+                }
+            }
+            withActivity(SettingsActivity::class.java) { activity ->
+                test.runOnMainSync { showPhotoTestRows(activity as SettingsActivity, image.toURI().toString()) }
+                click("查看评论图片 1/1")
+                click("旋转图片")
+                snapshot("photo-comment")
+                click("关闭")
+                click("查看私信图片")
+                awaitNode("私信图片，可双指缩放")
+                snapshot("photo-chat")
+                test.sendKeyDownUpSync(KeyEvent.KEYCODE_BACK)
+                awaitNode("查看私信图片")
+            }
+            for (fullscreen in listOf(false, true)) {
+                withActivity(SettingsActivity::class.java) { activity ->
+                    test.runOnMainSync { showPhotoTestRows(activity as SettingsActivity, image.toURI().toString(), fullscreen) }
+                    click("查看评论图片 1/1")
+                    click("旋转图片")
+                    snapshot("photo-thread-$fullscreen")
+                    click("关闭")
+                    awaitNode("查看评论图片 1/1")
+                }
+            }
+        }
+        test.runOnMainSync { AppGraph.settings.designStyle = original }
+        test.finish(if (result.isSuccess) Activity.RESULT_OK else Activity.RESULT_CANCELED, Bundle().apply {
+            putString("stream", result.exceptionOrNull()?.stackTraceToString() ?: "OK: photo viewer")
+        })
+    }
+
     fun verifyLiquidChrome() {
         test.runOnMainSync { AppGraph.ensure(test.targetContext.applicationContext) }
         val settings = AppGraph.settings
