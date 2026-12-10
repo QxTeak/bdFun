@@ -403,6 +403,8 @@ internal class AdaptiveShellRegression(private val test: Instrumentation, privat
                 try { check(test.uiAutomation.injectInputEvent(e, true)) } finally { e.recycle() }
             }
             event(MotionEvent.ACTION_DOWN, start)
+            // 先长按使透镜抬高，再跨过相邻标签；前后短按另外验证选择切换。
+            SystemClock.sleep(android.view.ViewConfiguration.getLongPressTimeout().toLong() + 100)
             for (n in 1..16) {
                 event(MotionEvent.ACTION_MOVE, start + (end - start) * n / 16f)
                 SystemClock.sleep(32)
