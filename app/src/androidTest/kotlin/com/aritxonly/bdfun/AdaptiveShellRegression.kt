@@ -102,6 +102,11 @@ internal class AdaptiveShellRegression(private val test: Instrumentation, privat
                 android.os.ParcelFileDescriptor.AutoCloseInputStream(it).readBytes()
             }
             awaitNode("外观与显示")
+            // 输入命令返回时，滚动和无障碍树的可见区域可能还在不同帧。
+            val deadline = SystemClock.uptimeMillis() + 4_000
+            while (SystemClock.uptimeMillis() < deadline && findInWindows { it.text?.toString() == "主题与风格" } != null) {
+                SystemClock.sleep(100)
+            }
             check(findInWindows { it.text?.toString() == "主题与风格" } == null) { "设置列表未滚动" }
             snapshot("settings-scrolled")
         }
