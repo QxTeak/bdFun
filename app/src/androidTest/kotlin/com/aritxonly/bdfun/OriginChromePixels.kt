@@ -45,3 +45,20 @@ internal fun checkPrimarySegment(image: Bitmap, label: Rect) {
     }
     check(matching >= 60) { "Origin 顶栏 Segment 选中底没有使用不透明的主题色" }
 }
+
+internal fun toolbarGlyphCenterX(image: Bitmap, bounds: Rect): Float {
+    // 深色主题下，取以按钮为中心的区域中接近白色的搜索图标。
+    var sum = 0L
+    var samples = 0
+    for (y in (bounds.centerY() - 30).coerceAtLeast(0) until (bounds.centerY() + 30).coerceAtMost(image.height)) {
+        for (x in (bounds.centerX() - 58).coerceAtLeast(0) until (bounds.centerX() + 35).coerceAtMost(image.width)) {
+            val value = image.getPixel(x, y)
+            if (minOf(android.graphics.Color.red(value), android.graphics.Color.green(value), android.graphics.Color.blue(value)) > 210) {
+                sum += x
+                samples++
+            }
+        }
+    }
+    check(samples > 8) { "找不到用于测量回弹的顶栏图标" }
+    return sum / samples.toFloat()
+}

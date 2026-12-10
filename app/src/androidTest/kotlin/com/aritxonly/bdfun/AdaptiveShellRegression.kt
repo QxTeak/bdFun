@@ -79,6 +79,7 @@ internal class AdaptiveShellRegression(private val test: Instrumentation, privat
                 }
                 withActivity(SettingsActivity::class.java) {
                     click("外观与显示")
+                    checkToolbarRebound("搜索当前分类")
                     checkControlFeedback("搜索当前分类", "origin-toolbar-single")
                     awaitMatching("设置搜索框") { it.isEditable }
                 }
@@ -104,6 +105,35 @@ internal class AdaptiveShellRegression(private val test: Instrumentation, privat
         test.finish(if (result.isSuccess) Activity.RESULT_OK else Activity.RESULT_CANCELED, Bundle().apply {
             putString("stream", result.exceptionOrNull()?.stackTraceToString() ?: "OK: origin chrome press")
         })
+    }
+
+    private fun checkToolbarRebound(label: String) {
+        val bounds = Rect().also(awaitNode(label)::getBoundsInScreen)
+        var initialX = 0f
+        snapshot("origin-drag-rest") { initialX = toolbarGlyphCenterX(it, bounds) }
+        val startX = bounds.exactCenterX()
+        val distance = 44f * test.targetContext.resources.displayMetrics.density
+        val down = SystemClock.uptimeMillis()
+        fun touch(action: Int, x: Float) {
+            val event = MotionEvent.obtain(down, SystemClock.uptimeMillis(), action, x, bounds.exactCenterY(), 0)
+            event.source = InputDevice.SOURCE_TOUCHSCREEN
+            try { check(test.uiAutomation.injectInputEvent(event, true)) } finally { event.recycle() }
+        }
+        touch(MotionEvent.ACTION_DOWN, startX)
+        try {
+            for (step in 1..8) {
+                touch(MotionEvent.ACTION_MOVE, startX - distance * step / 8f)
+                SystemClock.sleep(30)
+            }
+            snapshot("origin-drag-held") {
+                check(initialX - toolbarGlyphCenterX(it, bounds) > 8f) { "拖拽过程中玻璃按钮没有跟手移动" }
+            }
+        } finally {
+            touch(MotionEvent.ACTION_UP, startX - distance)
+        }
+        snapshot("origin-drag-released") {
+            check(kotlin.math.abs(toolbarGlyphCenterX(it, bounds) - initialX) < 2f) { "释放后按钮没有回到初始位置" }
+        }
     }
 
     private fun checkControlFeedback(label: String, file: String) {
