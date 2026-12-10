@@ -66,6 +66,11 @@ internal class AdaptiveShellRegression(private val test: Instrumentation, privat
     }
 
     fun verifyOriginPages() {
+        // 窄屏筛选和分页在独立的非焦点 Popup，需同时检索所有可交互窗口。
+        val automation = test.uiAutomation
+        automation.serviceInfo = automation.serviceInfo.apply {
+            flags = flags or android.accessibilityservice.AccessibilityServiceInfo.FLAG_RETRIEVE_INTERACTIVE_WINDOWS
+        }
         test.runOnMainSync { AppGraph.ensure(test.targetContext.applicationContext) }
         val settings = AppGraph.settings
         val original = settings.designStyle
