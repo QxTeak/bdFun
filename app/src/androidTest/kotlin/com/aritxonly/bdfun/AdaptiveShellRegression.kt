@@ -568,9 +568,9 @@ internal class AdaptiveShellRegression(private val test: Instrumentation, privat
                     val x = bounds.exactCenterX()
                     val y = bounds.exactCenterY()
                     swipeOriginSwitch(test, x, y, -32f)
-                    awaitMatching("独立开关已开启") { it.contentDescription == "独立开关" && it.isChecked }
+                    awaitMatching("独立开关已开启") { it.contentDescription?.toString() == "独立开关" && it.isCheckable && it.isChecked }
                     click("独立开关")
-                    awaitMatching("独立开关已关闭") { it.contentDescription == "独立开关" && !it.isChecked }
+                    awaitMatching("独立开关已关闭") { it.contentDescription?.toString() == "独立开关" && it.isCheckable && !it.isChecked }
                 }
             } finally {
                 test.runOnMainSync {
