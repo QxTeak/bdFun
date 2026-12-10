@@ -379,7 +379,6 @@ internal class AdaptiveShellRegression(private val test: Instrumentation, privat
     }
 
     private fun verifyDockGestures(home: Rect, mine: Rect) {
-        val center = Rect().also(awaitNode("动态")::getBoundsInScreen)
         val ready = File(test.targetContext.cacheDir, "dock-motion-ready")
         ready.writeText("ready")
         try {
@@ -388,9 +387,15 @@ internal class AdaptiveShellRegression(private val test: Instrumentation, privat
             awaitNode("尚未登录")
             click("首页")
             SystemClock.sleep(350)
-            // 从未选中的标签开始拖动，首次落点和最终提交的目标不同。
+            // AndroidLiquidGlass 由当前选中透镜接收拖拽，相邻标签保留自己的点击。
+            awaitNode("消息")
+            val density = test.targetContext.resources.displayMetrics.density
+            val middle = Rect().also(awaitNode("动态")::getBoundsInScreen)
+            val itemLimit = 78f * density + 1f
+            check(middle.exactCenterX() - home.exactCenterX() in 1f..itemLimit)
+            check(mine.exactCenterX() - middle.exactCenterX() in 1f..itemLimit) { "底栏 Tab 超出 78dp" }
             val down = SystemClock.uptimeMillis()
-            val start = center.exactCenterX()
+            val start = home.exactCenterX()
             val end = mine.exactCenterX()
             fun event(action: Int, x: Float) {
                 val e = MotionEvent.obtain(down, SystemClock.uptimeMillis(), action, x, home.exactCenterY(), 0)
