@@ -65,6 +65,38 @@ internal class AdaptiveShellRegression(private val test: Instrumentation, privat
             Bundle().apply { putString("stream", failure?.stackTraceToString() ?: "OK: adaptive icons") })
     }
 
+    fun verifyActionMenus() {
+        test.runOnMainSync { AppGraph.ensure(test.targetContext.applicationContext) }
+        val settings = AppGraph.settings
+        val original = settings.designStyle
+        val result = runCatching {
+            for (design in listOf(3, 2, 1)) {
+                test.runOnMainSync { settings.designStyle = design }
+                withActivity(CacheActivity::class.java) {
+                    click("更多")
+                    awaitNode("回到顶部")
+                    snapshot("cache-menu-$design")
+                    click("批量管理")
+                    awaitNode("取消")
+                }
+                withActivity(SettingsActivity::class.java) { activity ->
+                    val selected = java.util.concurrent.CountDownLatch(1)
+                    test.runOnMainSync { showVideoActionTest(activity as SettingsActivity) { selected.countDown() } }
+                    val card = awaitMatching("视频卡片长按") { it.isLongClickable }
+                    check(card.performAction(AccessibilityNodeInfo.ACTION_LONG_CLICK))
+                    awaitNode("稍后再看")
+                    snapshot("long-press-$design")
+                    click("稍后再看")
+                    check(selected.await(4, java.util.concurrent.TimeUnit.SECONDS))
+                }
+            }
+        }
+        test.runOnMainSync { settings.designStyle = original }
+        test.finish(if (result.isSuccess) Activity.RESULT_OK else Activity.RESULT_CANCELED, Bundle().apply {
+            putString("stream", result.exceptionOrNull()?.stackTraceToString() ?: "OK: action menus")
+        })
+    }
+
     fun verifyPhotoViewer() {
         test.runOnMainSync { AppGraph.ensure(test.targetContext.applicationContext) }
         val original = AppGraph.settings.designStyle
@@ -115,7 +147,7 @@ internal class AdaptiveShellRegression(private val test: Instrumentation, privat
         })
     }
 
-    fun verifyLiquidChrome() {
+    fun verifyLiquidChrome(dockOnly: Boolean = false) {
         test.runOnMainSync { AppGraph.ensure(test.targetContext.applicationContext) }
         val settings = AppGraph.settings
         val design = settings.designStyle
@@ -137,6 +169,10 @@ internal class AdaptiveShellRegression(private val test: Instrumentation, privat
             withActivity(MainActivity::class.java) {
                 val from = Rect().also(awaitNode("首页")::getBoundsInScreen)
                 val to = Rect().also(awaitNode("我的")::getBoundsInScreen)
+                if (dockOnly) {
+                    verifyDockGestures(from, to)
+                    return@withActivity
+                }
                 snapshot("pink-home")
                 val down = SystemClock.uptimeMillis()
                 fun touch(action: Int, x: Float) {
@@ -161,6 +197,7 @@ internal class AdaptiveShellRegression(private val test: Instrumentation, privat
                 click("我的")
                 awaitNode("尚未登录")
             }
+            if (dockOnly) return@runCatching
             verifyOriginSettings()
             for ((designStyle, name) in listOf(1 to "hyper", 2 to "color", 3 to "origin")) {
                 test.runOnMainSync { settings.designStyle = designStyle }
@@ -227,6 +264,43 @@ internal class AdaptiveShellRegression(private val test: Instrumentation, privat
         }
         test.finish(if (failure == null) Activity.RESULT_OK else Activity.RESULT_CANCELED,
             Bundle().apply { putString("stream", failure?.stackTraceToString() ?: "OK: origin liquid") })
+    }
+
+    private fun verifyDockGestures(home: Rect, mine: Rect) {
+        val center = Rect().also(awaitNode("动态")::getBoundsInScreen)
+        val ready = File(test.targetContext.cacheDir, "dock-motion-ready")
+        ready.writeText("ready")
+        try {
+            SystemClock.sleep(1500)
+            click("我的")
+            awaitNode("尚未登录")
+            click("首页")
+            SystemClock.sleep(350)
+            // 从未选中的标签开始拖动，首次落点和最终提交的目标不同。
+            val down = SystemClock.uptimeMillis()
+            val start = center.exactCenterX()
+            val end = mine.exactCenterX()
+            fun event(action: Int, x: Float) {
+                val e = MotionEvent.obtain(down, SystemClock.uptimeMillis(), action, x, home.exactCenterY(), 0)
+                e.source = InputDevice.SOURCE_TOUCHSCREEN
+                try { check(test.uiAutomation.injectInputEvent(e, true)) } finally { e.recycle() }
+            }
+            event(MotionEvent.ACTION_DOWN, start)
+            for (n in 1..16) {
+                event(MotionEvent.ACTION_MOVE, start + (end - start) * n / 16f)
+                SystemClock.sleep(32)
+            }
+            event(MotionEvent.ACTION_UP, end)
+            awaitNode("尚未登录")
+            snapshot("motion-settled") { checkTabAccent(it, mine, 0xFB7299) }
+            click("首页")
+            SystemClock.sleep(90)
+            click("我的")
+            awaitNode("尚未登录")
+            SystemClock.sleep(500)
+        } finally {
+            ready.delete()
+        }
     }
 
     private fun verifyOriginSettings() {

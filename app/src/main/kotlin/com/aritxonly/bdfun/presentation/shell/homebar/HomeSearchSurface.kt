@@ -64,6 +64,7 @@ internal fun androidx.compose.foundation.layout.RowScope.HomeSearchSurface(searc
                 },
             ),
         shape = Capsule(),
+        neutralChrome = true,
         flatBackgroundAlpha = com.aritxonly.teakui.material.TeakGlassDefaults.flatBackgroundAlpha(),
         recipe = recipe,
         backdrop = backdrop,

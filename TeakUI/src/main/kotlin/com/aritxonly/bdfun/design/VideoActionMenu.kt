@@ -38,7 +38,8 @@ fun TeakVideoActionMenu(
         items.forEach { item ->
             TeakMenuItem(
                 text = item.label,
-                onClick = { if (item.enabled) item.onClick() },
+                onClick = item.onClick,
+                enabled = item.enabled,
                 contentColor = if (item.danger) Color(0xFFE5484D) else Color.Unspecified,
                 selected = false,
             )

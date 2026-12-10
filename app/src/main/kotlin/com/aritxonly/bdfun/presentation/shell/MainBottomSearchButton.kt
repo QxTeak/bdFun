@@ -29,7 +29,9 @@ internal fun MainBottomSearchButton(alpha: Float, onClick: () -> Unit) {
     val bounds = Modifier.graphicsLayer { this.alpha = alpha }
     if (LocalTeakThemeMode.current in setOf(ThemeMode.Color, ThemeMode.Origin)) {
         // 点击与滑动由堆叠槽仲裁；保留独立的无障碍动作，材质只观察指针。
-        Box(bounds.size(TeakFloatingTabBarDefaults.CurrentHeight).systemMaterial(interactive = true)
+        val lens = if (LocalTeakThemeMode.current == ThemeMode.Origin) com.aritxonly.teakui.chrome.topBarToolMaterial()
+            else Modifier.systemMaterial(interactive = true)
+        Box(bounds.size(TeakFloatingTabBarDefaults.CurrentHeight).then(lens)
             .semantics(mergeDescendants = true) {
                 role = Role.Button
                 semanticsClick {

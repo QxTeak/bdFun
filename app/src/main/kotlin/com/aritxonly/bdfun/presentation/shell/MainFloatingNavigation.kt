@@ -34,11 +34,12 @@ internal fun androidx.compose.foundation.layout.BoxScope.MainFloatingNavigation(
 ) {
 
     val wideFold = isWideFoldTopBar()
-    val bottomSpacing = if (wideFold) 0.dp else 4.dp
     val hasSearch = TeakStyle.fromStoredValue(settings.interfaceStyle).layout.hasBottomSearch
+    val origin = LocalTeakThemeMode.current == ThemeMode.Origin
+    val bottomSpacing = if (wideFold || origin) 0.dp else 4.dp
     val maximumDockWidth = minOf(
-        TeakFloatingTabBarDefaults.MaximumWidth,
-        TeakFloatingTabBarDefaults.MaximumItemWidth * tabItems.size,
+        if (origin) 380.dp else TeakFloatingTabBarDefaults.MaximumWidth,
+        (if (origin) 92.dp else TeakFloatingTabBarDefaults.MaximumItemWidth) * tabItems.size,
     ) + (if (hasSearch) TeakFloatingTabBarDefaults.Height + TeakFloatingTabBarDefaults.DetachedSpacing else 0.dp) +
         TeakFloatingTabBarDefaults.DockHorizontalPadding * 2
     Column(
