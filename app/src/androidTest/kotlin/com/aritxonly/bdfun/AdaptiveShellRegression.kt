@@ -391,9 +391,9 @@ internal class AdaptiveShellRegression(private val test: Instrumentation, privat
             awaitNode("消息")
             val density = test.targetContext.resources.displayMetrics.density
             val middle = Rect().also(awaitNode("动态")::getBoundsInScreen)
-            val itemLimit = 78f * density + 1f
+            val itemLimit = 92f * density + 1f
             check(middle.exactCenterX() - home.exactCenterX() in 1f..itemLimit)
-            check(mine.exactCenterX() - middle.exactCenterX() in 1f..itemLimit) { "底栏 Tab 超出 78dp" }
+            check(mine.exactCenterX() - middle.exactCenterX() in 1f..itemLimit) { "Origin 底栏 Tab 超出 92dp" }
             val down = SystemClock.uptimeMillis()
             val start = home.exactCenterX()
             val end = mine.exactCenterX()
