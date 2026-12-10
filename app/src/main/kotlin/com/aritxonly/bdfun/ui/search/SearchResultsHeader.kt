@@ -1,5 +1,6 @@
 package com.aritxonly.bdfun.ui
 
+import com.aritxonly.teakui.icons.AdaptiveTeakUIIcons.Companion.current as teakIcons
 import com.aritxonly.teakui.chrome.TeakChromeDefaults
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.height
@@ -14,9 +15,6 @@ import com.aritxonly.teakui.material.LocalTeakBackdrop
 import com.aritxonly.teakui.material.TeakGlassIconButton
 import com.aritxonly.teakui.navigation.TeakMorphMenuAnchor
 import com.aritxonly.teakui.navigation.TeakPagerTabs
-import top.yukonga.miuix.kmp.icon.MiuixIcons
-import top.yukonga.miuix.kmp.icon.basic.*
-import top.yukonga.miuix.kmp.icon.extended.*
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 
 @Composable
@@ -67,5 +65,5 @@ internal fun ResultsTabHeader(
 
 @Composable
 internal fun FunnelGlyph() {
-    AppGlyph(MiuixIcons.Regular.Filter, MiuixTheme.colorScheme.onBackgroundVariant, size = TeakChromeDefaults.TopBarIconSize)
+    AppGlyph(teakIcons.Filter, MiuixTheme.colorScheme.onBackgroundVariant, size = TeakChromeDefaults.TopBarIconSize)
 }

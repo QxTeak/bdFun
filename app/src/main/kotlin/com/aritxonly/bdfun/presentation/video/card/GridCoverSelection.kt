@@ -1,5 +1,6 @@
 package com.aritxonly.bdfun.ui
 
+import com.aritxonly.teakui.icons.AdaptiveTeakUIIcons.Companion.current as teakIcons
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Box
@@ -13,9 +14,6 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import com.aritxonly.teakui.icons.AppGlyph
-import top.yukonga.miuix.kmp.icon.MiuixIcons
-import top.yukonga.miuix.kmp.icon.basic.*
-import top.yukonga.miuix.kmp.icon.extended.*
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 
 @Composable
@@ -35,7 +33,7 @@ internal fun androidx.compose.foundation.layout.BoxScope.GridCoverSelection(sele
                     contentAlignment = Alignment.Center,
                 ) {
                     if (selected) {
-                        AppGlyph(MiuixIcons.Regular.Ok, size = 13.dp, tint = Color.White)
+                        AppGlyph(teakIcons.Ok, size = 13.dp, tint = Color.White)
                     }
                 }
             }

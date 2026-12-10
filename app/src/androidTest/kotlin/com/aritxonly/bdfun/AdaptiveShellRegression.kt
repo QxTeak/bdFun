@@ -33,6 +33,36 @@ internal class AdaptiveShellRegression(private val test: Instrumentation, privat
             Bundle().apply { putString("stream", failure?.stackTraceToString() ?: "OK: adaptive shell $mode") })
     }
 
+    fun captureIcons() {
+        test.runOnMainSync { AppGraph.ensure(test.targetContext.applicationContext) }
+        val settings = AppGraph.settings
+        val previous = settings.designStyle
+        val failure = runCatching {
+            try {
+                for ((design, name) in listOf(1 to "hyper", 2 to "color", 3 to "origin")) {
+                    test.runOnMainSync { settings.designStyle = design }
+                    withActivity(SettingsActivity::class.java) {
+                        awaitNode("外观与显示")
+                        snapshot("icons-$name-settings")
+                    }
+                    withActivity(LibraryActivity::class.java) {
+                        awaitNode("收藏")
+                        snapshot("icons-$name-toolbar")
+                    }
+                }
+                withActivity(SettingsActivity::class.java) { activity ->
+                    test.runOnMainSync { showAdaptiveIconComparison(activity as SettingsActivity) }
+                    awaitNode("OriginOS")
+                    snapshot("icons-comparison")
+                }
+            } finally {
+                test.runOnMainSync { settings.designStyle = previous }
+            }
+        }.exceptionOrNull()
+        test.finish(if (failure == null) Activity.RESULT_OK else Activity.RESULT_CANCELED,
+            Bundle().apply { putString("stream", failure?.stackTraceToString() ?: "OK: adaptive icons") })
+    }
+
     private fun verifyShell() {
         withActivity(MainActivity::class.java) {
             awaitNode("我的")

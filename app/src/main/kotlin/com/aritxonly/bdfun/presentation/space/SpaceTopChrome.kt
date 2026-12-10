@@ -1,5 +1,6 @@
 package com.aritxonly.bdfun
 
+import com.aritxonly.teakui.icons.AdaptiveTeakUIIcons.Companion.current as teakIcons
 import com.aritxonly.teakui.chrome.TeakChromeDefaults
 import com.aritxonly.bdfun.ui.findHostActivity
 import androidx.compose.foundation.layout.size
@@ -21,9 +22,6 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.aritxonly.teakui.chrome.TeakTopGlassButton
 import com.aritxonly.teakui.navigation.TeakPagerTabs
-import top.yukonga.miuix.kmp.icon.MiuixIcons
-import top.yukonga.miuix.kmp.icon.extended.More
-import top.yukonga.miuix.kmp.icon.extended.Search
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 
 internal class SpaceChromeState {
@@ -63,11 +61,11 @@ internal fun SpaceTopChrome(state: SpaceChromeState, onBack: () -> Unit) {
     }
     val actions: @Composable androidx.compose.foundation.layout.RowScope.(Color) -> Unit = { tint ->
         TeakTopGlassButton(onClick = { state.tools.search = true }) {
-            Icon(MiuixIcons.Regular.Search, contentDescription = "搜索", tint = tint, modifier = Modifier.size(TeakChromeDefaults.TopBarIconSize))
+            Icon(teakIcons.Search, contentDescription = "搜索", tint = tint, modifier = Modifier.size(TeakChromeDefaults.TopBarIconSize))
         }
         com.aritxonly.teakui.navigation.TeakMorphMenuAnchor(state.morphMenu) { onClick ->
             TeakTopGlassButton(onClick = onClick) {
-                Icon(MiuixIcons.Regular.More, contentDescription = "更多", tint = tint, modifier = Modifier.size(TeakChromeDefaults.TopBarIconSize))
+                Icon(teakIcons.More, contentDescription = "更多", tint = tint, modifier = Modifier.size(TeakChromeDefaults.TopBarIconSize))
             }
         }
     }

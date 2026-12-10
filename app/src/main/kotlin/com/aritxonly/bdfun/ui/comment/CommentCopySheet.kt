@@ -1,5 +1,6 @@
 package com.aritxonly.bdfun.ui
 
+import com.aritxonly.teakui.icons.AdaptiveTeakUIIcons.Companion.current as teakIcons
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -26,8 +27,6 @@ import com.aritxonly.teakui.material.TeakSlotButton
 import top.yukonga.miuix.kmp.basic.ButtonDefaults
 import top.yukonga.miuix.kmp.basic.Icon
 import com.aritxonly.teakui.TeakIconButton
-import top.yukonga.miuix.kmp.icon.MiuixIcons
-import top.yukonga.miuix.kmp.icon.extended.Close
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 
 /**
@@ -48,7 +47,7 @@ internal fun CommentCopySheet(item: CommentItem?, onDismiss: () -> Unit) {
         title = "自由复制",
         onDismissRequest = onDismiss,
         startAction = {
-            TeakIconButton(onClick = onDismiss) { Icon(MiuixIcons.Regular.Close, "关闭") }
+            TeakIconButton(onClick = onDismiss) { Icon(teakIcons.Close, "关闭") }
         },
         bottomBar = {
             TeakSlotButton(

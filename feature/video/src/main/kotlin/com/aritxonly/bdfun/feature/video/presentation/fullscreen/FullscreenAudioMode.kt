@@ -1,10 +1,9 @@
 package com.aritxonly.bdfun.ui
 
+import com.aritxonly.teakui.icons.AdaptiveTeakUIIcons.Companion.current as teakIcons
 import com.aritxonly.teakui.player.PlayGlyph
 import com.aritxonly.teakui.player.PauseGlyph
 import top.yukonga.miuix.kmp.basic.Icon
-import top.yukonga.miuix.kmp.icon.MiuixIcons
-import top.yukonga.miuix.kmp.icon.extended.Close
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -248,7 +247,7 @@ private fun BoxScope.FullscreenAudioTopBar(title: String, onBack: () -> Unit) {
             contentAlignment = Alignment.Center,
         ) {
             Icon(
-                imageVector = MiuixIcons.Regular.Close,
+                imageVector = teakIcons.Close,
                 contentDescription = "退出听视频",
                 tint = Color.White.copy(alpha = 0.9f),
                 modifier = Modifier.size(20.dp),

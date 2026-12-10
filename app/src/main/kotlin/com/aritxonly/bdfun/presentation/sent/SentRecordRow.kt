@@ -1,5 +1,6 @@
 package com.aritxonly.bdfun.ui
 
+import com.aritxonly.teakui.icons.AdaptiveTeakUIIcons.Companion.current as teakIcons
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
@@ -25,9 +26,6 @@ import androidx.compose.ui.unit.sp
 import com.aritxonly.bdfun.core.model.user.SentRecord
 import com.aritxonly.bdfun.feature.sent.application.*
 import com.aritxonly.teakui.icons.AppGlyph
-import top.yukonga.miuix.kmp.icon.MiuixIcons
-import top.yukonga.miuix.kmp.icon.basic.*
-import top.yukonga.miuix.kmp.icon.extended.*
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 
 @Composable
@@ -67,7 +65,7 @@ internal fun SentRecordRow(
                 fontSize = 10.5.sp,
             )
             Spacer(Modifier.weight(1f))
-            AppGlyph(MiuixIcons.Basic.ArrowRight, size = 14.dp, tint = colors.outline)
+            AppGlyph(teakIcons.ArrowRight, size = 14.dp, tint = colors.outline)
         }
         Spacer(Modifier.height(6.dp))
         Text(

@@ -1,5 +1,6 @@
 package com.aritxonly.bdfun.ui
 
+import com.aritxonly.teakui.icons.AdaptiveTeakUIIcons.Companion.current as teakIcons
 import com.aritxonly.teakui.theme.TeakUiStyle
 
 import androidx.compose.foundation.background
@@ -10,8 +11,6 @@ import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import com.aritxonly.teakui.icons.AppGlyph
-import top.yukonga.miuix.kmp.icon.MiuixIcons
-import top.yukonga.miuix.kmp.icon.basic.ArrowRight
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -63,7 +62,7 @@ internal fun MinePreviewCard(kind: MinePreviewKind, section: MinePreviewSection,
                 Text("查看全部", fontSize = 12.sp, lineHeight = 18.sp, minLines = 1, maxLines = 1,
                     overflow = TextOverflow.Ellipsis, color = MiuixTheme.colorScheme.onBackgroundVariant)
                 Spacer(Modifier.width(4.dp))
-                AppGlyph(MiuixIcons.Basic.ArrowRight, MiuixTheme.colorScheme.onBackgroundVariant, size = 12.dp)
+                AppGlyph(teakIcons.ArrowRight, MiuixTheme.colorScheme.onBackgroundVariant, size = 12.dp)
             }
         }
         MinePreviewBody(kind, section, navigation, openAll, prepareQueue, retry)

@@ -1,5 +1,6 @@
 package com.aritxonly.bdfun.ui
 
+import com.aritxonly.teakui.icons.AdaptiveTeakUIIcons.Companion.current as teakIcons
 import com.aritxonly.teakui.icons.ResourceGlyph
 
 import com.aritxonly.teakui.player.PlayGlyph
@@ -29,8 +30,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import top.yukonga.miuix.kmp.icon.MiuixIcons
-import top.yukonga.miuix.kmp.icon.extended.Refresh
 
 @Composable
 internal fun LiveChromeRender.LiveChromeBottomControls(modifier: Modifier) {
@@ -76,7 +75,7 @@ internal fun LiveChromeRender.LiveChromePrimaryControls() {
                         },
                     ) {
                         Icon(
-                            imageVector = MiuixIcons.Regular.Refresh,
+                            imageVector = teakIcons.Refresh,
                             contentDescription = "直播重载",
                             tint = Color.White,
                             modifier = Modifier.size(21.dp),

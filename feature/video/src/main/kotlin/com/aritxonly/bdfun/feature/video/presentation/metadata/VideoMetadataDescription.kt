@@ -1,5 +1,6 @@
 package com.aritxonly.bdfun.ui
 
+import com.aritxonly.teakui.icons.AdaptiveTeakUIIcons.Companion.current as teakIcons
 import com.aritxonly.teakui.icons.AppGlyph
 import com.aritxonly.teakui.theme.LocalTeakContentColors
 import androidx.compose.foundation.background
@@ -33,8 +34,6 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.aritxonly.bdfun.core.model.video.VideoDescriptionMention
 import com.kyant.shapes.Capsule
-import top.yukonga.miuix.kmp.icon.MiuixIcons
-import top.yukonga.miuix.kmp.icon.extended.ChevronForward
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 
 @Composable
@@ -89,7 +88,7 @@ internal fun VideoMetadataIdentifier(
 @Composable
 fun VideoDescriptionChevron(tint: Color, progress: () -> Float) {
     AppGlyph(
-        MiuixIcons.Regular.ChevronForward,
+        teakIcons.ChevronForward,
         tint = tint,
         modifier = Modifier.graphicsLayer { rotationZ = 90f + 180f * progress() },
         size = 15.dp,

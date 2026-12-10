@@ -1,5 +1,6 @@
 package com.aritxonly.bdfun.ui
 
+import com.aritxonly.teakui.icons.AdaptiveTeakUIIcons.Companion.current as teakIcons
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
@@ -25,7 +26,6 @@ import com.aritxonly.bdfun.feature.settings.presentation.SettingsBindings
 import com.aritxonly.teakui.chrome.teakClassicBarGlass
 import com.aritxonly.teakui.chrome.teakGlassGlyphColor
 import com.aritxonly.teakui.icons.AppGlyph
-import com.aritxonly.teakui.icons.LucideIcons
 import com.aritxonly.teakui.material.TeakGlassIconButton
 import kotlinx.coroutines.launch
 import top.yukonga.miuix.kmp.theme.MiuixTheme
@@ -84,7 +84,7 @@ fun BoxScope.ScrollTopButton(settings: SettingsBindings, bottomObstruction: andr
                 modifier = Modifier.size(40.dp),
             ) {
                 // 图标统一走 AppGlyph（ICON-16 预设），不再手绘箭头。
-                AppGlyph(LucideIcons.ArrowUp, glyphColor, size = 18.dp)
+                AppGlyph(teakIcons.drawables.ArrowUp, glyphColor, size = 18.dp)
             }
         }
     }

@@ -1064,3 +1064,7 @@ D
 ### 2026-12-10 设置页与顶栏的主题边界
 
 bdFun 设置页用 `TeakSettingsGroupCard` 按稳定键登记实际可见的行，用 `TeakSearchDock` 提供搜索状态和回调。页面顶栏传入标题、滚动状态及前后景插槽；自定义标题区域通过 `TeakOverlayTopBarMaterial` 接入。原生标题的占位、折叠、材质采样、胶囊投影和行间分隔线均由 AdaptiveTeakUI 的当前主题实现。新增主题时在组件库注册对应适配器，页面无需判断厂商。
+
+### AdaptiveTeakUIIcons
+
+bdFun 通用图标通过 `AdaptiveTeakUIIcons.current` 取得。导航返回用 `Back`，前后翻项用 `ChevronBackward` / `ChevronForward`，预设 Lucide 资源从 `drawables` 取得。在 remember 外读取当前图标集，并把它加入缓存键。播放器专用素材继续放在 bdFun。

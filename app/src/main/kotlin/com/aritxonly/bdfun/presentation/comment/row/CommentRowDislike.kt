@@ -1,5 +1,6 @@
 package com.aritxonly.bdfun.ui
 
+import com.aritxonly.teakui.icons.AdaptiveTeakUIIcons.Companion.current as teakIcons
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.offset
@@ -24,7 +25,7 @@ internal fun CommentRowDislike(disliked: Boolean, onDislike: () -> Unit) {
             ),
     ) {
         AppGlyph(
-            TeakIcon.dislike(disliked),
+            teakIcons.drawables.dislike(disliked),
             modifier = Modifier.offset(y = 3.dp),
             tint = tint,
             size = 16.dp,

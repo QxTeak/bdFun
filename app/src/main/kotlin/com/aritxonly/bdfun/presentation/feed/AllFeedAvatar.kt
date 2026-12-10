@@ -1,5 +1,6 @@
 package com.aritxonly.bdfun.ui
 
+import com.aritxonly.teakui.icons.AdaptiveTeakUIIcons.Companion.current as teakIcons
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
@@ -21,9 +22,6 @@ import androidx.compose.ui.unit.sp
 import com.aritxonly.bdfun.BrandPink
 import com.aritxonly.bdfun.BrandPinkDeep
 import com.aritxonly.teakui.icons.AppGlyph
-import top.yukonga.miuix.kmp.icon.MiuixIcons
-import top.yukonga.miuix.kmp.icon.basic.*
-import top.yukonga.miuix.kmp.icon.extended.*
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 
 /**
@@ -64,7 +62,7 @@ internal fun AllFeedAvatar(
                     ),
                 contentAlignment = Alignment.Center,
             ) {
-                AppGlyph(MiuixIcons.Regular.All, Color.White, size = 20.dp)
+                AppGlyph(teakIcons.All, Color.White, size = 20.dp)
             }
         }
         Text(

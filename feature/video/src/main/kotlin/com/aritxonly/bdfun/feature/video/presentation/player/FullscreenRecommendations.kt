@@ -1,5 +1,6 @@
 package com.aritxonly.bdfun.ui
 
+import com.aritxonly.teakui.icons.AdaptiveTeakUIIcons.Companion.current as teakIcons
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.FastOutSlowInEasing
@@ -43,8 +44,6 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.zIndex
 import com.aritxonly.bdfun.core.model.video.VideoItem
-import top.yukonga.miuix.kmp.icon.MiuixIcons
-import top.yukonga.miuix.kmp.icon.basic.ArrowRight
 import com.aritxonly.teakui.icons.AppGlyph
 import com.aritxonly.teakui.chrome.TeakMotion
 import kotlinx.coroutines.launch
@@ -188,7 +187,7 @@ private fun RecommendationPeek(
         horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         Box(Modifier.size(width = 20.dp, height = 45.dp), contentAlignment = Alignment.Center) {
-            AppGlyph(MiuixIcons.Basic.ArrowRight, size = 20.dp, tint = Color.White, modifier = Modifier.rotate(180f))
+            AppGlyph(teakIcons.ArrowRight, size = 20.dp, tint = Color.White, modifier = Modifier.rotate(180f))
         }
         image(cover, Modifier.size(width = 102.dp, height = 58.dp).clip(RoundedCornerShape(10.dp)))
     }

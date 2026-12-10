@@ -1,5 +1,6 @@
 package com.aritxonly.bdfun.ui
 
+import com.aritxonly.teakui.icons.AdaptiveTeakUIIcons.Companion.current as teakIcons
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
@@ -228,7 +229,7 @@ fun ExpandChevron(expanded: Boolean) {
         contentAlignment = Alignment.Center,
     ) {
         com.aritxonly.teakui.icons.AppGlyph(
-            com.aritxonly.teakui.icons.LucideIcons.ChevronDown,
+            teakIcons.drawables.ChevronDown,
             tint = colors.onBackgroundVariant,
             modifier = Modifier.graphicsLayer { rotationZ = 180f * progress },
             size = 14.dp,

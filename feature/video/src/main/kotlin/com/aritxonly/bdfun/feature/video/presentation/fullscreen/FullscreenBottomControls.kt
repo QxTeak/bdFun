@@ -1,5 +1,6 @@
 package com.aritxonly.bdfun.ui
 
+import com.aritxonly.teakui.icons.AdaptiveTeakUIIcons.Companion.current as teakIcons
 import com.aritxonly.teakui.player.PlayGlyph
 import com.aritxonly.teakui.player.PauseGlyph
 
@@ -85,7 +86,7 @@ internal fun androidx.compose.foundation.layout.BoxScope.FullscreenBottomControl
             if (portrait) {
                 // 竖屏发送框缩成圆形按钮。
                 PlayerIconButton(onClick = actions.onSendDanmaku, size = 28.dp) {
-                    AppGlyph(com.aritxonly.teakui.icons.LucideIcons.Send, Color.White, size = 17.dp)
+                    AppGlyph(teakIcons.drawables.Send, Color.White, size = 17.dp)
                 }
             } else {
                 FullscreenSendDanmakuAction(actions.onSendDanmaku)

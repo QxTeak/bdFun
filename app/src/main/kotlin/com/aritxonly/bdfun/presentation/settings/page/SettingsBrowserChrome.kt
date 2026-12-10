@@ -1,5 +1,6 @@
 package com.aritxonly.bdfun.ui
 
+import com.aritxonly.teakui.icons.AdaptiveTeakUIIcons.Companion.current as teakIcons
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.Icon
@@ -9,15 +10,13 @@ import androidx.compose.ui.Modifier
 import com.aritxonly.teakui.TeakSearchDock
 import com.aritxonly.teakui.chrome.TeakChromeDefaults
 import com.aritxonly.teakui.material.TeakGlassIconButton
-import top.yukonga.miuix.kmp.icon.MiuixIcons
-import top.yukonga.miuix.kmp.icon.extended.Search
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 
 @Composable
 internal fun SettingsCategorySearchButton(onSearch: () -> Unit) {
     // 和页面左上角返回键同尺寸的圆形钮；经典样式由 TeakGlassIconButton 自动退化为平面圆底。
     TeakGlassIconButton(onClick = onSearch, size = TeakChromeDefaults.TopBarButtonSize) {
-        Icon(MiuixIcons.Regular.Search, "搜索当前分类", tint = MiuixTheme.colorScheme.onSurface, modifier = Modifier.size(TeakChromeDefaults.TopBarIconSize))
+        Icon(teakIcons.Search, "搜索当前分类", tint = MiuixTheme.colorScheme.onSurface, modifier = Modifier.size(TeakChromeDefaults.TopBarIconSize))
     }
 }
 

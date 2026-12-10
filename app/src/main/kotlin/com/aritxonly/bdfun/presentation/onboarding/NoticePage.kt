@@ -1,5 +1,6 @@
 package com.aritxonly.bdfun.ui
 
+import com.aritxonly.teakui.icons.AdaptiveTeakUIIcons.Companion.current as teakIcons
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -28,10 +29,6 @@ import com.aritxonly.teakui.settings.TeakSettingsCard
 import com.aritxonly.teakui.settings.TeakCheckbox
 import top.yukonga.miuix.kmp.basic.Icon
 import top.yukonga.miuix.kmp.basic.Text
-import top.yukonga.miuix.kmp.icon.MiuixIcons
-import top.yukonga.miuix.kmp.icon.basic.*
-import top.yukonga.miuix.kmp.icon.extended.*
-import top.yukonga.miuix.kmp.icon.extended.Info
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 
 @Composable
@@ -68,7 +65,7 @@ private fun NoticeHeading() {
         contentAlignment = Alignment.Center,
     ) {
         Icon(
-            imageVector = MiuixIcons.Regular.Info,
+            imageVector = teakIcons.Info,
             contentDescription = null,
             modifier = Modifier.size(64.dp),
             tint = colors.primary,
@@ -127,7 +124,7 @@ private fun NoticeTermsCard(termsViewed: Boolean, onOpenTerms: () -> Unit) {
                     color = if (termsViewed) colors.primary else colors.onSurfaceVariantSummary,
                 )
             }
-            AppGlyph(MiuixIcons.Basic.ArrowRight, size = 22.dp, tint = colors.onSurfaceVariantSummary)
+            AppGlyph(teakIcons.ArrowRight, size = 22.dp, tint = colors.onSurfaceVariantSummary)
         }
     }
 }

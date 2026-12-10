@@ -1,5 +1,6 @@
 package com.aritxonly.bdfun
 
+import com.aritxonly.teakui.icons.AdaptiveTeakUIIcons.Companion.current as teakIcons
 import com.aritxonly.teakui.theme.TeakUiStyle
 
 import androidx.compose.foundation.background
@@ -26,9 +27,6 @@ import androidx.compose.ui.unit.sp
 import com.aritxonly.bdfun.ui.TeakLoading
 import com.aritxonly.bdfun.ui.formatCount
 import com.aritxonly.teakui.icons.AppGlyph
-import top.yukonga.miuix.kmp.icon.MiuixIcons
-import top.yukonga.miuix.kmp.icon.basic.*
-import top.yukonga.miuix.kmp.icon.extended.*
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 
 private val decimalSuffixPattern = Regex("\\.\\d+\\s*")
@@ -70,7 +68,7 @@ internal fun SpaceSectionHeader(
                     fontSize = 11.sp,
                 )
                 Spacer(Modifier.width(2.dp))
-                AppGlyph(MiuixIcons.Basic.ArrowRight, colors.onBackgroundVariant, size = 10.dp)
+                AppGlyph(teakIcons.ArrowRight, colors.onBackgroundVariant, size = 10.dp)
             }
         }
     }

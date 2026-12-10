@@ -1,5 +1,6 @@
 package com.aritxonly.bdfun.ui
 
+import com.aritxonly.teakui.icons.AdaptiveTeakUIIcons.Companion.current as teakIcons
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
@@ -39,12 +40,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.aritxonly.teakui.icons.AppGlyph
-import com.aritxonly.teakui.icons.LucideIcons
 import com.kyant.shapes.Capsule
-import top.yukonga.miuix.kmp.icon.MiuixIcons
-import top.yukonga.miuix.kmp.icon.extended.Add
-import top.yukonga.miuix.kmp.icon.extended.Reply
-import top.yukonga.miuix.kmp.icon.extended.Share
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 import kotlinx.coroutines.delay
 import androidx.compose.runtime.getValue
@@ -185,7 +181,7 @@ internal fun FullscreenHeaderActions(info: FullscreenPlayerInfo, actions: Fullsc
         Spacer(Modifier.width(16.dp))
         BadgeStatAction(
             accentColor = appearance.accentColor,
-            icon = rememberVectorPainter(MiuixIcons.Regular.Reply),
+            icon = rememberVectorPainter(teakIcons.Reply),
             count = info.replyCount,
             xOffset = (-4).dp,
             countYOffset = 8.dp,
@@ -194,7 +190,7 @@ internal fun FullscreenHeaderActions(info: FullscreenPlayerInfo, actions: Fullsc
         Spacer(Modifier.width(16.dp))
         BadgeStatAction(
             accentColor = appearance.accentColor,
-            icon = painterResource(if (info.favorited) LucideIcons.StarFilled else LucideIcons.Star),
+            icon = painterResource(if (info.favorited) teakIcons.drawables.StarFilled else teakIcons.drawables.Star),
             count = info.favoriteCount,
             active = info.favorited,
             xOffset = 0.dp,
@@ -206,7 +202,7 @@ internal fun FullscreenHeaderActions(info: FullscreenPlayerInfo, actions: Fullsc
         )
         Spacer(Modifier.width(16.dp))
         IconOnlyAction(
-            icon = MiuixIcons.Medium.Share,
+            icon = teakIcons.Share,
             xOffset = 1.dp,
             onClick = actions.onShare,
         )
@@ -296,7 +292,7 @@ fun UpFollowChip(
         )
         Spacer(Modifier.width(7.dp))
         if (!followed) {
-            AppGlyph(MiuixIcons.Regular.Add, Color.White, size = 11.dp)
+            AppGlyph(teakIcons.Add, Color.White, size = 11.dp)
             Spacer(Modifier.width(2.dp))
         }
         Text(

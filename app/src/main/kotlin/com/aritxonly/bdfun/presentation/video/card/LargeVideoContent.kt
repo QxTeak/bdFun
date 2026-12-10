@@ -1,5 +1,6 @@
 package com.aritxonly.bdfun.ui
 
+import com.aritxonly.teakui.icons.AdaptiveTeakUIIcons.Companion.current as teakIcons
 import com.aritxonly.bdfun.navigateToSpace
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.animateFloatAsState
@@ -28,8 +29,6 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.aritxonly.bdfun.core.model.video.VideoItem
 import com.aritxonly.teakui.icons.AppGlyph
-import top.yukonga.miuix.kmp.icon.MiuixIcons
-import top.yukonga.miuix.kmp.icon.extended.Undo
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 
 @Composable
@@ -124,7 +123,7 @@ private fun androidx.compose.foundation.layout.BoxScope.LargeVideoUndoLayer(
         contentAlignment = Alignment.Center,
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            AppGlyph(MiuixIcons.Regular.Undo, tint = colors.primary, size = 16.dp)
+            AppGlyph(teakIcons.Undo, tint = colors.primary, size = 16.dp)
             Spacer(Modifier.width(4.dp))
             Text(
                 text = "撤销",

@@ -1,5 +1,6 @@
 package com.aritxonly.bdfun.ui
 
+import com.aritxonly.teakui.icons.AdaptiveTeakUIIcons.Companion.current as teakIcons
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
@@ -31,14 +32,11 @@ import androidx.compose.ui.unit.sp
 import com.aritxonly.teakui.icons.AppGlyph
 import com.kyant.shapes.Capsule
 import com.aritxonly.teakui.settings.TeakCheckbox
-import top.yukonga.miuix.kmp.icon.MiuixIcons
-import top.yukonga.miuix.kmp.icon.basic.*
-import top.yukonga.miuix.kmp.icon.extended.*
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 
 @Composable
 internal fun SearchSuggestGlyph() {
-    AppGlyph(MiuixIcons.Regular.Search, MiuixTheme.colorScheme.onBackgroundVariant, size = 16.dp)
+    AppGlyph(teakIcons.Search, MiuixTheme.colorScheme.onBackgroundVariant, size = 16.dp)
 }
 
 /** 历史胶囊最多展示的字数，超出部分用省略号。 */

@@ -1,5 +1,6 @@
 package com.aritxonly.bdfun.feature.library.presentation
 
+import com.aritxonly.teakui.icons.AdaptiveTeakUIIcons.Companion.current as teakIcons
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
@@ -23,9 +24,6 @@ import top.yukonga.miuix.kmp.basic.ButtonDefaults
 import com.aritxonly.teakui.settings.TeakCheckbox
 import top.yukonga.miuix.kmp.basic.Icon
 import com.aritxonly.teakui.TeakIconButton
-import top.yukonga.miuix.kmp.icon.MiuixIcons
-import top.yukonga.miuix.kmp.icon.extended.Close
-import top.yukonga.miuix.kmp.icon.extended.Folder
 import top.yukonga.miuix.kmp.squircle.squircleSurface
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 
@@ -73,7 +71,7 @@ internal fun FavoriteFolderSheet(
         show = show, title = displayed.title, onDismissRequest = onDismiss, allowDismiss = !busy,
         maxBodyHeight = maxBodyHeight,
         startAction = {
-            TeakIconButton(onClick = onDismiss, enabled = !busy) { Icon(MiuixIcons.Regular.Close, "关闭") }
+            TeakIconButton(onClick = onDismiss, enabled = !busy) { Icon(teakIcons.Close, "关闭") }
         },
         bottomBar = {
             TeakSlotButton(onClick = onConfirm ?: onDismiss, enabled = !busy,
@@ -121,7 +119,7 @@ private fun FolderRow(folder: FavoriteFolderOption, pending: Boolean, enabled: B
     Row(Modifier.fillMaxWidth().squircleSurface(colors.surface.copy(alpha = 0.65f), 24.dp)
         .then(input).heightIn(min = 64.dp).padding(horizontal = 14.dp, vertical = 10.dp),
         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-        Icon(MiuixIcons.Regular.Folder, null, Modifier.size(24.dp), tint = if (selected) colors.primary else colors.onSurfaceVariantSummary)
+        Icon(teakIcons.Folder, null, Modifier.size(24.dp), tint = if (selected) colors.primary else colors.onSurfaceVariantSummary)
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
             Text(folder.title, color = colors.onSurfaceContainer, fontWeight = FontWeight.Medium,
                 maxLines = 2, overflow = TextOverflow.Ellipsis)
@@ -138,7 +136,7 @@ private fun FolderRow(folder: FavoriteFolderOption, pending: Boolean, enabled: B
 private fun FolderPlaceholder(message: String) {
     Column(Modifier.fillMaxWidth().padding(vertical = 48.dp),
         horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(16.dp)) {
-        Icon(MiuixIcons.Regular.Folder, null, Modifier.size(40.dp), tint = MiuixTheme.colorScheme.onSurfaceVariantSummary)
+        Icon(teakIcons.Folder, null, Modifier.size(40.dp), tint = MiuixTheme.colorScheme.onSurfaceVariantSummary)
         Text(message, color = MiuixTheme.colorScheme.onSurfaceVariantSummary)
     }
 }

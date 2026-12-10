@@ -1,5 +1,6 @@
 package com.aritxonly.bdfun.ui
 
+import com.aritxonly.teakui.icons.AdaptiveTeakUIIcons.Companion.current as teakIcons
 import android.content.Context
 import android.content.ContextWrapper
 import androidx.activity.compose.BackHandler
@@ -79,7 +80,7 @@ internal fun BoxScope.LiveInputBar(
             collapsedAction = {
                 Box(Modifier.size(44.dp).teakMediaControlMaterial(CircleShape, Color.Black.copy(alpha = 0.48f)).clip(CircleShape)
                     .clickable(onClick = onLike), contentAlignment = Alignment.Center) {
-                    AppGlyph(TeakIcon.like(false), size = 18.dp,
+                    AppGlyph(teakIcons.drawables.like(false), size = 18.dp,
                         tint = Color.White.copy(alpha = 0.85f), contentDescription = "点赞")
                 }
             },

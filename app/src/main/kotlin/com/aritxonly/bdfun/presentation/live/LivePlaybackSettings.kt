@@ -1,5 +1,6 @@
 package com.aritxonly.bdfun.ui
 
+import com.aritxonly.teakui.icons.AdaptiveTeakUIIcons.Companion.current as teakIcons
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -33,9 +34,6 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.aritxonly.bdfun.BrandPink
 import com.aritxonly.teakui.icons.AppGlyph
-import top.yukonga.miuix.kmp.icon.MiuixIcons
-import top.yukonga.miuix.kmp.icon.basic.*
-import top.yukonga.miuix.kmp.icon.extended.*
 
 @Composable
 internal fun LiveSettingsOverlay(
@@ -195,11 +193,11 @@ internal fun LiveSettingsContent(
 
 @Composable
 internal fun LiveCloseGlyph(tint: Color = Color.White.copy(alpha = 0.7f)) {
-    AppGlyph(MiuixIcons.Regular.Close, tint, size = 18.dp)
+    AppGlyph(teakIcons.Close, tint, size = 18.dp)
 }
 
 
 @Composable
 internal fun LiveCheckGlyph(tint: Color = Color.White) {
-    AppGlyph(MiuixIcons.Regular.Ok, tint, size = 15.dp)
+    AppGlyph(teakIcons.Ok, tint, size = 15.dp)
 }

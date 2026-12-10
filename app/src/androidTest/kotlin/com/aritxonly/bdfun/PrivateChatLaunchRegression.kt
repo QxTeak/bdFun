@@ -20,6 +20,7 @@ class PrivateChatLaunchRegression : Instrumentation() {
     }
 
     override fun onStart() {
+        if (suite == "adaptive-icons") { AdaptiveShellRegression(this, "device").captureIcons(); return }
         if (suite == "message-navigation") { MessageNavigationRegression(this).run(); return }
         if (suite in setOf("adaptive-shell", "adaptive-interactions", "settings-material")) {
             AdaptiveShellRegression(this, material).run(

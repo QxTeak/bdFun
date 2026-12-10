@@ -2,6 +2,8 @@
 
 来源：用户导出的 `issue-16.json`（基线 main 3566d1c）。本轮只实现图标部分。
 
+当前应用通过 AdaptiveTeakUIIcons 使用这套预设。Hyper 沿用下方选型，Color 使用对应的 COUI 语义，Origin 使用加粗轮廓。播放器自有素材仍由 bdFun 维护。
+
 ## 规则与边界
 
 - 应用84项替换，保留其余素材；所有扩展 Miuix 调用使用 `MiuixIcons.Name` 的默认 Regular（330），包括设置一级入口原先的 Normal。

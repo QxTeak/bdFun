@@ -1,5 +1,6 @@
 package com.aritxonly.bdfun.ui
 
+import com.aritxonly.teakui.icons.AdaptiveTeakUIIcons.Companion.current as teakIcons
 import com.aritxonly.teakui.chrome.TeakChromeDefaults
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
@@ -10,8 +11,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import com.aritxonly.teakui.material.TeakGlassIconButton
 import com.aritxonly.bdfun.BrandPink
-import top.yukonga.miuix.kmp.icon.MiuixIcons
-import top.yukonga.miuix.kmp.icon.extended.Messages
 
 @Composable
 internal fun HomeTopBarRight(content: HomeTopBarContent, search: HomeTopBarSearch,
@@ -31,7 +30,7 @@ internal fun HomeTopBarRight(content: HomeTopBarContent, search: HomeTopBarSearc
                     .clickable(interactionSource = null, indication = null, onClick = onOpenMessages),
                 contentAlignment = Alignment.Center,
             ) {
-                Icon(MiuixIcons.Messages, contentDescription = "消息", tint = BrandPink,
+                Icon(teakIcons.Messages, contentDescription = "消息", tint = BrandPink,
                     modifier = Modifier.size(TeakChromeDefaults.TopBarIconSize))
             }
         }
@@ -41,7 +40,7 @@ internal fun HomeTopBarRight(content: HomeTopBarContent, search: HomeTopBarSearc
                 flatBackgroundAlpha = com.aritxonly.teakui.material.TeakGlassDefaults.flatBackgroundAlpha(),
                 onClick = onOpenMessages, size = TeakChromeDefaults.TopBarButtonSize, recipe = recipe, backdrop = backdrop,
             ) {
-                Icon(MiuixIcons.Messages, contentDescription = "消息", tint = BrandPink,
+                Icon(teakIcons.Messages, contentDescription = "消息", tint = BrandPink,
                     modifier = Modifier.size(TeakChromeDefaults.TopBarIconSize))
             }
         }

@@ -1,5 +1,6 @@
 package com.aritxonly.bdfun
 
+import com.aritxonly.teakui.icons.AdaptiveTeakUIIcons.Companion.current as teakIcons
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.graphicsLayer
@@ -18,13 +19,11 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.ui.unit.dp
 import com.aritxonly.teakui.material.TeakGlassIconButton
 import com.aritxonly.teakui.navigation.TeakFloatingTabBarDefaults
-import top.yukonga.miuix.kmp.icon.MiuixIcons
-import top.yukonga.miuix.kmp.icon.extended.Search
 
 @Composable
 internal fun MainBottomSearchButton(alpha: Float, onClick: () -> Unit) {
     val icon: @Composable () -> Unit = {
-        Icon(MiuixIcons.Regular.Search, contentDescription = "搜索", tint = MaterialTheme.colorScheme.onSurface,
+        Icon(teakIcons.Search, contentDescription = "搜索", tint = MaterialTheme.colorScheme.onSurface,
             modifier = Modifier.size(TeakFloatingTabBarDefaults.DetachedIconSize))
     }
     val bounds = Modifier.graphicsLayer { this.alpha = alpha }

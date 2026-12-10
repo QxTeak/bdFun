@@ -1,22 +1,20 @@
 package com.aritxonly.bdfun
 
+import com.aritxonly.teakui.icons.AdaptiveTeakUIIcons.Companion.current as teakIcons
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import com.aritxonly.teakui.TeakTab
-import top.yukonga.miuix.kmp.icon.MiuixIcons
-import top.yukonga.miuix.kmp.icon.extended.ContactsCircle
-import top.yukonga.miuix.kmp.icon.extended.Home
-import top.yukonga.miuix.kmp.icon.extended.Album
 
 internal typealias Destination = TeakTab
 
 @Composable
 internal fun rememberMainDestinations(): List<Destination> {
-    return remember {
+    val icons = teakIcons
+    return remember(icons) {
         listOf(
-            Destination("home", "首页", MiuixIcons.Regular.Home),
-            Destination("dynamics", "动态", MiuixIcons.Regular.Album),
-            Destination("mine", "我的", MiuixIcons.Regular.ContactsCircle),
+            Destination("home", "首页", icons.Home),
+            Destination("dynamics", "动态", icons.Album),
+            Destination("mine", "我的", icons.ContactsCircle),
         )
     }
 }

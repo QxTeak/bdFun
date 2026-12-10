@@ -1,5 +1,6 @@
 package com.aritxonly.bdfun.ui
 
+import com.aritxonly.teakui.icons.AdaptiveTeakUIIcons.Companion.current as teakIcons
 import com.aritxonly.teakui.chrome.TeakChromeDefaults
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.size
@@ -13,8 +14,6 @@ import com.aritxonly.teakui.material.LocalTeakBackdrop
 import com.aritxonly.teakui.material.LocalTeakMaterialSpec
 import com.aritxonly.teakui.material.TeakGlassIconButton
 import com.aritxonly.teakui.material.TeakGlassRecipes
-import top.yukonga.miuix.kmp.icon.MiuixIcons
-import top.yukonga.miuix.kmp.icon.extended.Settings
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 
 @Composable
@@ -34,13 +33,13 @@ internal fun MineTopAppBar(showSettings: Boolean, onSettings: () -> Unit) {
                         },
                     contentAlignment = Alignment.Center,
                 ) {
-                    Icon(MiuixIcons.Regular.Settings, "设置", tint = MiuixTheme.colorScheme.primary,
+                    Icon(teakIcons.Settings, "设置", tint = MiuixTheme.colorScheme.primary,
                         modifier = Modifier.size(TeakChromeDefaults.TopBarIconSize))
                 }
             } else {
                 TeakGlassIconButton(onClick = { haptics.tap(); onSettings() }, size = TeakChromeDefaults.TopBarButtonSize, recipe = recipe,
                     backdrop = LocalTeakBackdrop.current, materialAlpha = 1f, materialAlphaProvider = null) {
-                    Icon(MiuixIcons.Regular.Settings, "设置", tint = MiuixTheme.colorScheme.onSurfaceContainer,
+                    Icon(teakIcons.Settings, "设置", tint = MiuixTheme.colorScheme.onSurfaceContainer,
                         modifier = Modifier.size(TeakChromeDefaults.TopBarIconSize))
                 }
             }

@@ -1,5 +1,6 @@
 package com.aritxonly.bdfun.ui
 
+import com.aritxonly.teakui.icons.AdaptiveTeakUIIcons.Companion.current as teakIcons
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.runtime.remember
@@ -38,7 +39,7 @@ internal fun CommentRowLike(liked: Boolean, like: Int, onLike: () -> Unit) {
             ),
     ) {
         AppGlyph(
-            TeakIcon.like(liked),
+            teakIcons.drawables.like(liked),
             modifier = press.visual,
             tint = tint,
             size = 16.dp,

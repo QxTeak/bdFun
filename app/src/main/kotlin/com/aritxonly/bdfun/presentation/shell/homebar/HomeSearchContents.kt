@@ -1,5 +1,7 @@
 package com.aritxonly.bdfun.ui
 
+import com.aritxonly.teakui.icons.AdaptiveTeakUIIcons.Companion.current as teakIcons
+
 
 import com.aritxonly.teakui.chrome.TeakChromeDefaults
 import androidx.compose.foundation.clickable
@@ -17,9 +19,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import top.yukonga.miuix.kmp.icon.MiuixIcons
-import top.yukonga.miuix.kmp.icon.basic.SearchCleanup
-import top.yukonga.miuix.kmp.icon.extended.Search
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 
 
@@ -35,7 +34,7 @@ internal fun androidx.compose.foundation.layout.BoxScope.HomeSearchContents(sear
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Icon(
-            imageVector = MiuixIcons.Regular.Search,
+            imageVector = teakIcons.Search,
             contentDescription = "搜索",
             tint = MiuixTheme.colorScheme.onBackgroundVariant,
             modifier = Modifier.size(16.dp),
@@ -62,7 +61,7 @@ internal fun androidx.compose.foundation.layout.BoxScope.HomeSearchContents(sear
             onClick = actions.onClearQuery,
             modifier = Modifier.align(Alignment.CenterEnd).size(TeakChromeDefaults.TopBarButtonSize),
         ) {
-            Icon(MiuixIcons.Basic.SearchCleanup, "清空搜索",
+            Icon(teakIcons.SearchCleanup, "清空搜索",
                 tint = MiuixTheme.colorScheme.onBackgroundVariant, modifier = Modifier.size(TeakChromeDefaults.TopBarIconSize))
         }
     }

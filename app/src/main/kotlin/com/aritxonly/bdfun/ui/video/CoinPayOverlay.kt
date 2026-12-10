@@ -1,5 +1,6 @@
 package com.aritxonly.bdfun.ui
 
+import com.aritxonly.teakui.icons.AdaptiveTeakUIIcons.Companion.current as teakIcons
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -46,10 +47,6 @@ import com.aritxonly.bdfun.R
 import kotlinx.coroutines.delay
 import com.aritxonly.teakui.settings.TeakCheckbox
 import top.yukonga.miuix.kmp.basic.Icon
-import top.yukonga.miuix.kmp.icon.MiuixIcons
-import top.yukonga.miuix.kmp.icon.extended.ChevronBackward
-import top.yukonga.miuix.kmp.icon.extended.ChevronForward
-import top.yukonga.miuix.kmp.icon.extended.Close
 
 /**
  * 投币页：整页浮层，布局与动效照搬 PiliPlus `lib/pages/video/pay_coins/view.dart`。
@@ -350,7 +347,7 @@ private fun CoinBottomRow(
             )
         }
         Icon(
-            imageVector = MiuixIcons.Regular.Close,
+            imageVector = teakIcons.Close,
             contentDescription = "关闭",
             tint = Color.White,
             modifier = Modifier

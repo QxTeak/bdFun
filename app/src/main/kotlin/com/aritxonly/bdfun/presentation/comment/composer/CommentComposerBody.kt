@@ -1,5 +1,6 @@
 package com.aritxonly.bdfun.ui
 
+import com.aritxonly.teakui.icons.AdaptiveTeakUIIcons.Companion.current as teakIcons
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -49,7 +50,7 @@ internal fun CommentComposerBody(
                     recipe = material.recipe, backdrop = material.backdrop,
                 ) {
                     com.aritxonly.teakui.icons.AppGlyph(
-                        com.aritxonly.teakui.icons.LucideIcons.FaceGrinning,
+                        teakIcons.drawables.FaceGrinning,
                         iconTint, size = 19.dp)
                 }
             },

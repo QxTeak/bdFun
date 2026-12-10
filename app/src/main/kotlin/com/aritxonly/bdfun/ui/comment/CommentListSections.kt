@@ -1,5 +1,6 @@
 package com.aritxonly.bdfun.ui
 
+import com.aritxonly.teakui.icons.AdaptiveTeakUIIcons.Companion.current as teakIcons
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
@@ -24,7 +25,6 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.aritxonly.teakui.icons.AppGlyph
-import com.aritxonly.teakui.icons.LucideIcons
 import com.aritxonly.bdfun.data.CommentItem
 import com.aritxonly.teakui.theme.TeakUiStyle
 import com.kyant.shapes.Capsule
@@ -108,9 +108,9 @@ internal fun CommentSortRow(
 private fun CommentSortControl(text: String, onClick: () -> Unit, repliesCollapsed: Boolean? = null) {
     val haptics = rememberTeakHaptics()
     val icon = when (repliesCollapsed) {
-        null -> LucideIcons.Filter
-        false -> LucideIcons.ArchiveArrowDown
-        true -> LucideIcons.ArchiveArrowUp
+        null -> teakIcons.drawables.Filter
+        false -> teakIcons.drawables.ArchiveArrowDown
+        true -> teakIcons.drawables.ArchiveArrowUp
     }
     Row(
         modifier = Modifier.clip(Capsule())

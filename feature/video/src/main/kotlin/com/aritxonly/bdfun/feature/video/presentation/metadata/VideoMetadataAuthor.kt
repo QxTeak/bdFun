@@ -1,5 +1,6 @@
 package com.aritxonly.bdfun.ui
 
+import com.aritxonly.teakui.icons.AdaptiveTeakUIIcons.Companion.current as teakIcons
 import com.aritxonly.bdfun.core.common.formatCount
 
 import androidx.compose.foundation.background
@@ -26,8 +27,6 @@ import androidx.compose.ui.unit.sp
 import com.aritxonly.bdfun.core.model.video.VideoDetail
 import com.aritxonly.teakui.icons.AppGlyph
 import com.kyant.shapes.Capsule
-import top.yukonga.miuix.kmp.icon.MiuixIcons
-import top.yukonga.miuix.kmp.icon.extended.Add
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 
 @Composable
@@ -115,7 +114,7 @@ internal fun VideoAuthorRow(
                 }
                 .padding(horizontal = 14.dp, vertical = 5.dp),
         ) {
-            if (!identity.followed) AppGlyph(MiuixIcons.Regular.Add, Color.White, size = 12.dp)
+            if (!identity.followed) AppGlyph(teakIcons.Add, Color.White, size = 12.dp)
             Text(
                 text = if (identity.followed) "已关注" else "关注",
                 color = if (identity.followed) palette.secondary else Color.White,

@@ -1,5 +1,6 @@
 package com.aritxonly.bdfun
 
+import com.aritxonly.teakui.icons.AdaptiveTeakUIIcons.Companion.current as teakIcons
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -25,8 +26,6 @@ import com.aritxonly.teakui.ThemeMode
 import com.aritxonly.teakui.navigation.TeakFloatingTabBarDefaults
 import com.aritxonly.teakui.AdaptiveDockItem
 import com.aritxonly.teakui.navigation.TeakFloatingTabLayout
-import top.yukonga.miuix.kmp.icon.MiuixIcons
-import top.yukonga.miuix.kmp.icon.extended.Search
 
 internal val MainWideNavigationEdgePadding = 20.dp
 
@@ -64,7 +63,7 @@ internal fun androidx.compose.foundation.layout.BoxScope.MainWideNavigation(
                 size = TeakFloatingTabBarDefaults.CurrentHeight,
                 modifier = Modifier.graphicsLayer { alpha = searchAlpha }.systemMaterial(interactive = true),
             ) {
-                androidx.compose.material3.Icon(MiuixIcons.Regular.Search, contentDescription = "搜索",
+                androidx.compose.material3.Icon(teakIcons.Search, contentDescription = "搜索",
                     tint = MaterialTheme.colorScheme.onSurface,
                     modifier = Modifier.size(TeakFloatingTabBarDefaults.DetachedIconSize))
             }

@@ -1,5 +1,6 @@
 package com.aritxonly.bdfun.cast
 
+import com.aritxonly.teakui.icons.AdaptiveTeakUIIcons.Companion.current as teakIcons
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -51,11 +52,6 @@ import top.yukonga.miuix.kmp.basic.CircularProgressIndicator
 import top.yukonga.miuix.kmp.basic.Icon
 import com.aritxonly.teakui.TeakIconButton
 import top.yukonga.miuix.kmp.basic.LinearProgressIndicator
-import top.yukonga.miuix.kmp.icon.MiuixIcons
-import top.yukonga.miuix.kmp.icon.extended.Close
-import top.yukonga.miuix.kmp.icon.extended.Phone
-import top.yukonga.miuix.kmp.icon.extended.Refresh
-import top.yukonga.miuix.kmp.icon.extended.SearchDevice
 import top.yukonga.miuix.kmp.squircle.squircleSurface
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 
@@ -198,7 +194,7 @@ private fun CastSheet(
         onDismissRequest = onDismiss,
         // 右上角不再重复放「重新搜索」：空状态/失败状态的内容区已经有同一个动作。
         startAction = {
-            TeakIconButton(onClick = onDismiss) { Icon(MiuixIcons.Regular.Close, "关闭") }
+            TeakIconButton(onClick = onDismiss) { Icon(teakIcons.Close, "关闭") }
         },
         maxBodyHeight = maxBodyHeight,
     ) { padding ->
@@ -218,17 +214,17 @@ private fun CastSheet(
             val failure = error
             when {
                 failure != null -> CastPlaceholder(
-                    icon = MiuixIcons.Regular.SearchDevice,
+                    icon = teakIcons.SearchDevice,
                     message = failure,
                     actionLabel = "重新搜索",
                     onAction = onResearch,
                 )
                 devices.isEmpty() && searching -> CastPlaceholder(
-                    icon = MiuixIcons.Regular.SearchDevice,
+                    icon = teakIcons.SearchDevice,
                     message = "正在搜索附近的投屏设备…",
                 )
                 devices.isEmpty() -> CastPlaceholder(
-                    icon = MiuixIcons.Regular.SearchDevice,
+                    icon = teakIcons.SearchDevice,
                     message = "没有找到投屏设备",
                     actionLabel = "重新搜索",
                     onAction = onResearch,
@@ -269,7 +265,7 @@ private fun CastDeviceRow(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(14.dp),
     ) {
-        Icon(MiuixIcons.Regular.Phone, null, Modifier.size(26.dp), tint = colors.primary)
+        Icon(teakIcons.Phone, null, Modifier.size(26.dp), tint = colors.primary)
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
             Text(
                 text = device.friendlyName,

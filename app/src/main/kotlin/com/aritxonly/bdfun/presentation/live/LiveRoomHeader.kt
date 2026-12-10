@@ -1,5 +1,6 @@
 package com.aritxonly.bdfun.ui
 
+import com.aritxonly.teakui.icons.AdaptiveTeakUIIcons.Companion.current as teakIcons
 import com.aritxonly.teakui.icons.teakBackIcon
 import com.aritxonly.teakui.chrome.TeakChromeDefaults
 import androidx.compose.foundation.background
@@ -34,8 +35,6 @@ import coil.compose.AsyncImage
 import com.aritxonly.bdfun.core.model.live.LiveRoomInfo
 import com.aritxonly.teakui.navigation.TeakMorphMenuAnchor
 import com.aritxonly.teakui.navigation.TeakMorphMenuState
-import top.yukonga.miuix.kmp.icon.MiuixIcons
-import top.yukonga.miuix.kmp.icon.extended.More
 
 @Composable
 internal fun LiveTopBar(
@@ -100,7 +99,7 @@ internal fun LiveTopBar(
                 contentAlignment = Alignment.Center,
             ) {
                 Icon(
-                    imageVector = MiuixIcons.Regular.More,
+                    imageVector = teakIcons.More,
                     contentDescription = "更多",
                     tint = Color.White,
                     modifier = Modifier.size(TeakChromeDefaults.TopBarIconSize),

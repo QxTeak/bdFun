@@ -1,5 +1,6 @@
 package com.aritxonly.bdfun.ui
 
+import com.aritxonly.teakui.icons.AdaptiveTeakUIIcons.Companion.current as teakIcons
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -24,8 +25,6 @@ import com.aritxonly.teakui.ThemeMode
 import com.aritxonly.teakui.systemMaterial
 import com.aritxonly.teakui.theme.TeakUiStyle
 import coil.compose.AsyncImage
-import top.yukonga.miuix.kmp.icon.MiuixIcons
-import top.yukonga.miuix.kmp.icon.extended.ContactsCircle
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 
 /** 顶部头像：圆形裁切 + 细圈；未登录给占位图标。 */
@@ -60,7 +59,7 @@ fun TeakAvatar(
             )
         } else {
             Icon(
-                imageVector = MiuixIcons.Regular.ContactsCircle,
+                imageVector = teakIcons.ContactsCircle,
                 contentDescription = "未登录",
                 tint = colors.onBackgroundVariant,
                 modifier = Modifier.size(size * 0.58f),

@@ -1,5 +1,6 @@
 package com.aritxonly.bdfun.ui
 
+import com.aritxonly.teakui.icons.AdaptiveTeakUIIcons.Companion.current as teakIcons
 import androidx.compose.animation.core.animate
 import androidx.compose.animation.core.spring
 import androidx.compose.foundation.background
@@ -39,9 +40,6 @@ import com.aritxonly.teakui.chrome.TeakChromeDefaults
 import kotlinx.coroutines.launch
 import kotlin.math.max
 import top.yukonga.miuix.kmp.basic.Icon
-import top.yukonga.miuix.kmp.icon.MiuixIcons
-import top.yukonga.miuix.kmp.icon.extended.Close
-import top.yukonga.miuix.kmp.icon.extended.RotateLeft
 
 /**
  * 图片层 + 黑底 + 上方 chrome。
@@ -255,7 +253,7 @@ private fun PhotoViewerRotateButton(onClick: () -> Unit) {
         contentAlignment = Alignment.Center,
     ) {
         Icon(
-            imageVector = MiuixIcons.Regular.RotateLeft,
+            imageVector = teakIcons.RotateLeft,
             contentDescription = "旋转图片",
             tint = Color.White,
             modifier = Modifier.size(TeakChromeDefaults.TopBarIconSize),
@@ -279,7 +277,7 @@ private fun PhotoViewerTopBar(onDismiss: () -> Unit) {
             contentAlignment = Alignment.Center,
         ) {
             Icon(
-                imageVector = MiuixIcons.Regular.Close,
+                imageVector = teakIcons.Close,
                 contentDescription = "关闭",
                 tint = Color.White,
                 modifier = Modifier.size(TeakChromeDefaults.TopBarIconSize),

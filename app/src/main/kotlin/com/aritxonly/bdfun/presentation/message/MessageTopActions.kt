@@ -1,5 +1,6 @@
 package com.aritxonly.bdfun.ui
 
+import com.aritxonly.teakui.icons.AdaptiveTeakUIIcons.Companion.current as teakIcons
 import com.aritxonly.teakui.chrome.TeakChromeDefaults
 import androidx.compose.runtime.Composable
 import com.aritxonly.bdfun.core.navigation.Route
@@ -7,8 +8,6 @@ import com.aritxonly.teakui.chrome.teakGlassGlyphColor
 import com.aritxonly.teakui.icons.AppGlyph
 import com.aritxonly.teakui.navigation.TeakMorphMenuAnchor
 import com.aritxonly.teakui.navigation.TeakMorphMenuHost
-import top.yukonga.miuix.kmp.icon.MiuixIcons
-import top.yukonga.miuix.kmp.icon.extended.ContactsBook
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.contentDescription
@@ -24,7 +23,7 @@ fun MessageTopActions(showContacts: Boolean = false) {
         TeakTopGlassButton(
             onClick = { navigate(Route.MessageTools("contacts")) },
             modifier = Modifier.semantics { contentDescription = "联系人" },
-        ) { AppGlyph(MiuixIcons.Regular.ContactsBook, teakGlassGlyphColor(), size = TeakChromeDefaults.TopBarIconSize) }
+        ) { AppGlyph(teakIcons.ContactsBook, teakGlassGlyphColor(), size = TeakChromeDefaults.TopBarIconSize) }
     }
     TeakTopGlassButton(onClick = { MessagePageBus.requestReadAll() },
         modifier = Modifier.semantics { contentDescription = "全部已读" }) { MarkReadGlyph() }

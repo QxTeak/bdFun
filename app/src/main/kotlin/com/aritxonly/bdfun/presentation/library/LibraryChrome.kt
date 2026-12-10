@@ -1,5 +1,6 @@
 package com.aritxonly.bdfun.ui
 
+import com.aritxonly.teakui.icons.AdaptiveTeakUIIcons.Companion.current as teakIcons
 import com.aritxonly.teakui.chrome.TeakChromeDefaults
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
@@ -20,9 +21,6 @@ import com.aritxonly.teakui.navigation.TeakBatchActionBar
 import com.aritxonly.teakui.navigation.TeakMorphMenuAnchor
 import com.aritxonly.teakui.navigation.TeakMorphMenuState
 import com.aritxonly.teakui.TeakMenuItem
-import top.yukonga.miuix.kmp.icon.MiuixIcons
-import top.yukonga.miuix.kmp.icon.extended.More
-import top.yukonga.miuix.kmp.icon.extended.Search
 
 @Composable
 fun LibraryTopActions(menuState: TeakMorphMenuState) {
@@ -113,7 +111,7 @@ fun LibraryBatchOverlay() {
 @Composable
 internal fun LibrarySearchGlyph() {
     top.yukonga.miuix.kmp.basic.Icon(
-        imageVector = top.yukonga.miuix.kmp.icon.MiuixIcons.Regular.Search,
+        imageVector = teakIcons.Search,
         contentDescription = "搜索",
         tint = teakGlassGlyphColor(),
         modifier = Modifier.size(TeakChromeDefaults.TopBarIconSize),
@@ -123,7 +121,7 @@ internal fun LibrarySearchGlyph() {
 @Composable
 internal fun LibraryThreeDotsGlyph() {
     top.yukonga.miuix.kmp.basic.Icon(
-        imageVector = top.yukonga.miuix.kmp.icon.MiuixIcons.Regular.More,
+        imageVector = teakIcons.More,
         contentDescription = "更多",
         tint = teakGlassGlyphColor(),
         modifier = Modifier.size(TeakChromeDefaults.TopBarIconSize),

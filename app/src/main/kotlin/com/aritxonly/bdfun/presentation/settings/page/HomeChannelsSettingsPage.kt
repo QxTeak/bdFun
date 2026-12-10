@@ -1,5 +1,6 @@
 package com.aritxonly.bdfun.ui
 
+import com.aritxonly.teakui.icons.AdaptiveTeakUIIcons.Companion.current as teakIcons
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Spacer
@@ -19,8 +20,6 @@ import com.aritxonly.teakui.settings.TeakSettingsGroupCard
 import com.aritxonly.teakui.settings.TeakSettingsControlRow
 import com.aritxonly.teakui.settings.TeakSettingsSwitchRow
 import com.aritxonly.teakui.settings.TeakSettingsValueRow
-import top.yukonga.miuix.kmp.icon.MiuixIcons
-import top.yukonga.miuix.kmp.icon.extended.ChevronForward
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 
 /**
@@ -120,7 +119,7 @@ private fun OrderArrow(up: Boolean, enabled: Boolean, onClick: () -> Unit) {
         contentAlignment = Alignment.Center,
     ) {
         top.yukonga.miuix.kmp.basic.Icon(
-            imageVector = MiuixIcons.Regular.ChevronForward,
+            imageVector = teakIcons.ChevronForward,
             contentDescription = if (up) "上移" else "下移",
             tint = if (enabled) tint else tint.copy(alpha = 0.24f),
             modifier = Modifier.size(18.dp).rotate(if (up) -90f else 90f),
