@@ -111,6 +111,7 @@ internal class AdaptiveShellRegression(private val test: Instrumentation, privat
                 click("我的")
                 awaitNode("尚未登录")
             }
+            verifyOriginSettings()
             for (style in listOf(0, 1)) {
                 test.runOnMainSync { settings.colorStyle = style }
                 withActivity(LibraryActivity::class.java) {
@@ -134,6 +135,38 @@ internal class AdaptiveShellRegression(private val test: Instrumentation, privat
         }
         test.finish(if (failure == null) Activity.RESULT_OK else Activity.RESULT_CANCELED,
             Bundle().apply { putString("stream", failure?.stackTraceToString() ?: "OK: origin liquid") })
+    }
+
+    private fun verifyOriginSettings() {
+        withActivity(SettingsActivity::class.java) {
+            click("外观与显示")
+            click("主题")
+            awaitNode("深色")
+            snapshot("origin-options")
+            click("深色")
+            awaitMatching("深色主题已选中") { AppGraph.settings.darkMode == 2 && it.text?.toString() == "主题" }
+            click("主题")
+            awaitNode("浅色")
+            click("浅色")
+            awaitMatching("浅色主题已选中") { AppGraph.settings.darkMode == 1 && it.text?.toString() == "主题" }
+            awaitNode("高级材质")
+            snapshot("origin-switch-on")
+            click("高级材质")
+            awaitValue(false)
+            snapshot("origin-switch-off")
+            click("高级材质")
+            awaitValue(true)
+            snapshot("origin-switch-restored")
+            val display = test.targetContext.resources.displayMetrics
+            val x = display.widthPixels / 2
+            val start = display.heightPixels * 3 / 4
+            val end = display.heightPixels / 3
+            test.uiAutomation.executeShellCommand("input swipe $x $start $x $end 450").use {
+                android.os.ParcelFileDescriptor.AutoCloseInputStream(it).readBytes()
+            }
+            awaitNode("外观与显示")
+            snapshot("origin-scroll-edge")
+        }
     }
 
     private fun checkNeutralToolbar(bitmap: Bitmap, glyph: Rect) {
