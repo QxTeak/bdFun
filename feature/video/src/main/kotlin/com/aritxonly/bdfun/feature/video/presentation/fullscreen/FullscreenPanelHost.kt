@@ -41,7 +41,10 @@ internal fun FullscreenPanelHost(
     }
 
     BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
-        val panelWidth = (maxWidth.value * 0.41f).dp.coerceAtLeast(360.dp)
+        val compact = panel == FullscreenPanel.Speed || panel == FullscreenPanel.Quality ||
+            panel == FullscreenPanel.Cache || panel == FullscreenPanel.Subtitles
+        val panelWidth = if (compact) minOf(252.dp, maxWidth * 0.72f)
+            else (maxWidth * 0.41f).coerceAtLeast(360.dp)
         Box(
             modifier = Modifier
                 .fillMaxSize()
@@ -58,7 +61,7 @@ internal fun FullscreenPanelHost(
                     translationX = (1f - progress) * 30.dp.toPx()
                 }
                 .clickable(interactionSource = null, indication = null) {}
-                .padding(start = 32.dp, end = 30.dp, top = 30.dp, bottom = 18.dp),
+                .padding(start = if (compact) 0.dp else 32.dp, end = 18.dp, top = 30.dp, bottom = 18.dp),
         ) {
             when (panel) {
                 FullscreenPanel.Favorite -> FavoritePanel(info, actions, onClose, accentColor)

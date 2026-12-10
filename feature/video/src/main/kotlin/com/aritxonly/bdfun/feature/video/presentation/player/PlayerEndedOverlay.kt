@@ -37,7 +37,7 @@ import top.yukonga.miuix.kmp.icon.MiuixIcons
 import top.yukonga.miuix.kmp.icon.extended.ChevronBackward
 import top.yukonga.miuix.kmp.icon.extended.Share
 import top.yukonga.miuix.kmp.icon.extended.More
-import top.yukonga.miuix.kmp.icon.glass.HomeOutline
+import top.yukonga.miuix.kmp.icon.extended.Home
 import top.yukonga.miuix.kmp.icon.extended.Refresh
 import top.yukonga.miuix.kmp.icon.glass.StarOutline
 
@@ -150,7 +150,7 @@ private fun InlineEndedContent(
     Column(Modifier.fillMaxSize().padding(horizontal = 12.dp)) {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             EndIconButton(MiuixIcons.Regular.ChevronBackward, "返回", navigation.onBackClick, openStack)
-            EndIconButton(MiuixIcons.Glass.HomeOutline, "返回首页", navigation.onHomeClick, openStack)
+            EndIconButton(MiuixIcons.Regular.Home, "返回首页", navigation.onHomeClick, openStack)
             Spacer(Modifier.weight(1f))
             EndIconButton(MiuixIcons.Regular.More, "更多", onMore)
         }

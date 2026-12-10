@@ -361,8 +361,8 @@ internal class AppContainer(
         replyMode = settings.repository.message.commentAiBlockReplyMode,
     )
     val sentHistory: SentHistoryStore? = context?.let { SentHistoryStore(it.applicationContext) }
-
     init {
+        if (api.isLoggedIn) presentationScope.launch { sessionController.refresh() }
         com.aritxonly.bdfun.core.application.observeRecommendationPlayback(
             recommendationOptimizer, playbackSession, presentationScope, android.os.SystemClock::elapsedRealtime)
         presentationScope.launch {

@@ -3,6 +3,10 @@ package com.aritxonly.bdfun.ui
 import com.aritxonly.bdfun.core.common.formatCount
 import com.aritxonly.bdfun.core.common.formatDateTime
 
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.graphics.Color
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -30,6 +34,14 @@ internal fun VideoMetadataTitle(content: VideoMetadataContent) {
             fontSize = 17.sp,
             lineHeight = 24.sp,
             fontWeight = FontWeight.Medium,
+        )
+    }
+    if (video.isCharge || detail?.isCharge == true) {
+        Text(
+            text = "充电", color = Color.Black, fontSize = 10.sp,
+            modifier = Modifier.padding(top = 4.dp)
+                .background(Color(0xFFFFC107).copy(alpha = 0.92f), RoundedCornerShape(4.dp))
+                .padding(horizontal = 5.dp, vertical = 2.dp),
         )
     }
 }

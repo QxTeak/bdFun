@@ -71,6 +71,7 @@ internal fun FeedAvatarRow(
     val rowScroll = rememberAvatarRowScroll(authorScroll)
     // 没有筛选任何 UP 时，环停在「全部动态」；筛选中则跟着当前 UP 走。
     val selectedKey: Any = selectedMid ?: FeedAllAvatarKey
+    val headerProgress = LocalFeedAvatarScrollProgress.current
     // 直播 UP 比动态列表晚到：它们插到最前面时 LazyRow 会按原来的锚点停在「全部动态」，
     // 看起来就像直播头像没排到最前。第一次从无到有时主动回到行首。
     var hadLiveUsers by remember { mutableStateOf(false) }
@@ -126,6 +127,7 @@ internal fun FeedAvatarRow(
             state = ring,
             color = MiuixTheme.colorScheme.primary,
             modifier = Modifier.matchParentSize(),
+            highlightProgress = headerProgress,
         )
     }
 }
@@ -172,6 +174,7 @@ private fun LazyListScope.dynamicAvatarItems(
                 name = "我",
                 face = me.face,
                 avatarModifier = rememberAvatarAnchor(ring, me.mid, rowScroll),
+                selected = ring.selectedKey == me.mid,
             ) {
                 haptics.tap()
                 onSelectUp(me.mid)
@@ -182,8 +185,9 @@ private fun LazyListScope.dynamicAvatarItems(
         AuthorAvatar(
             name = author.name,
             face = author.face,
-            hasUpdate = author.hasUpdate,
+            hasUpdate = author.hasUpdate && ring.selectedKey != author.mid,
             avatarModifier = rememberAvatarAnchor(ring, author.mid, rowScroll),
+            selected = ring.selectedKey == author.mid,
         ) {
             haptics.tap()
             onSelectUp(author.mid)

@@ -13,6 +13,7 @@ import com.aritxonly.bdfun.navigateToCache
 import com.aritxonly.teak.common.navigation.TeakPageSwitchSpec
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.pager.HorizontalPager
+import androidx.compose.foundation.pager.PagerDefaults
 import androidx.compose.foundation.pager.PagerState
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.runtime.Composable
@@ -32,6 +33,7 @@ import com.aritxonly.bdfun.feature.settings.presentation.SettingsBindings
 import com.aritxonly.bdfun.ui.FeedScreen
 import com.aritxonly.bdfun.ui.MineScreen
 import com.aritxonly.bdfun.ui.homeTopBarHeight
+import top.yukonga.miuix.kmp.utils.PagerGestureNestedScrollConnection
 
 @androidx.compose.runtime.Stable
 internal data class DynamicTabPagerBindings(
@@ -160,7 +162,7 @@ private fun HomeSectionPager(
         if (sectionPager.currentPage != target || sectionPager.currentPageOffsetFraction != 0f) {
             programmatic = true
             try {
-                // 和小米文件管理同一条：350ms 三次方减速，点 tab 与手滑一致。
+                // 顶栏点选和横滑松手共用同一条曲线。
                 sectionPager.animateScrollToPage(
                     target,
                     animationSpec = TeakPageSwitchSpec(),
@@ -172,7 +174,7 @@ private fun HomeSectionPager(
     }
     // 手指划到哪一段，就把选中态同步回 shell（顶栏胶囊、回到顶部、刷新入口都读它）。
     LaunchedEffect(sectionPager) {
-        snapshotFlow { sectionPager.currentPage }.collect { page ->
+        snapshotFlow { sectionPager.settledPage }.collect { page ->
             val id = channels[page].ordinal
             if (!programmatic && id != latestSection) latestOnSectionChange(id)
         }
@@ -185,7 +187,9 @@ private fun HomeSectionPager(
     }
     HorizontalPager(
         state = sectionPager,
+        flingBehavior = PagerDefaults.flingBehavior(sectionPager, snapAnimationSpec = TeakPageSwitchSpec()),
         modifier = Modifier.fillMaxSize(),
+        pageNestedScrollConnection = PagerGestureNestedScrollConnection,
         beyondViewportPageCount = 0,
         overscrollEffect = null,
     ) { page ->
@@ -193,9 +197,6 @@ private fun HomeSectionPager(
         HomeSectionContent(section, homeFeed, session, settings, topBarHeight, interactive, context, homeAutoPlay)
     }
 }
-
-/** 页面切换统一使用文件管理同款弹簧；保留常量给动态页引用。 */
-internal const val MainPageTransitionMs = 400
 
 @Composable
 private fun HomeSectionContent(

@@ -131,7 +131,7 @@ fun TeakMorphMenuOverlay(controller: TeakMorphMenuController) {
             GlassPopupItem(
                 text = item.text,
                 enabled = item.enabled,
-                contentColor = if (item.danger) Color(0xFFE5484D) else Color.Unspecified,
+                contentColor = if (item.danger) Color(0xFFE5484D) else top.yukonga.miuix.kmp.theme.MiuixTheme.colorScheme.onSurfaceContainer,
                 onClick = {
                     if (!item.enabled) return@GlassPopupItem
                     close { item.onClick() }

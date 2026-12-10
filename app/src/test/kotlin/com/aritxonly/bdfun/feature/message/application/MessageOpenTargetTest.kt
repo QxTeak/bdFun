@@ -19,6 +19,33 @@ class MessageOpenTargetTest {
         ),
     )
 
+    @Test fun videoIdentifierCanComeFromNativeLink() {
+        val base = item.copy(navigation = MessageNavigation(nativeUri = "https://www.bilibili.com/video/BV1bY4y1v7Mb?x=1"))
+        val resolved = normalizeMessageLink(base)
+        assertEquals("BV1bY4y1v7Mb", resolved.bvid)
+        assertEquals(MessageOpenTarget.Video(0, 0), messageOpenTarget(resolved, MessageFeedKind.Reply))
+        assertEquals(123L, normalizeMessageLink(base.copy(navigation = MessageNavigation(nativeUri = "bilibili://video/av123"))).aid)
+        assertEquals("", normalizeMessageLink(base.copy(navigation = MessageNavigation(nativeUri = "https://evil.example/video/BV1bY4y1v7Mb"))).bvid)
+    }
+
+    @Test fun foldedVideoCommentLinkProvidesAidAndReplyAnchors() {
+        val link = "bilibili://comment/msg_fold/1/22222/33333/11111/?anchor=44444&enterUri=bilibili://video/22222"
+        val resolved = normalizeMessageLink(item.copy(navigation = MessageNavigation(nativeUri = link)))
+        assertEquals(22222L, resolved.aid)
+        assertEquals(MessageOpenTarget.Video(33333, 44444), messageOpenTarget(resolved, MessageFeedKind.Reply))
+    }
+
+    @Test fun nativeDynamicRoutesUseTheDynamicAndCommentIds() {
+        for (link in listOf(
+            "bilibili://following/detail/832703053858603029?comment_root_id=123&comment_secondary_id=456",
+            "bilibili://comment/detail/17/832703053858603029/123/?anchor=456",
+        )) {
+            val resolved = normalizeMessageLink(item.copy(navigation = MessageNavigation(nativeUri = link)))
+            assertEquals(MessageOpenTarget.Feed("832703053858603029", 123, 456),
+                messageOpenTarget(resolved, MessageFeedKind.Reply))
+        }
+    }
+
     @Test fun ordinaryVideoAidOverridesBusinessIdIncludingUpperBoundary() {
         for (aid in listOf(1L, 9_999_999_999L)) {
             assertEquals(MessageOpenTarget.Video(0, 0), messageOpenTarget(item.copy(

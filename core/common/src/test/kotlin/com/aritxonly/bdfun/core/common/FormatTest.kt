@@ -47,6 +47,17 @@ class FormatTest {
         assertEquals("2023-12-30 00:00", formatViewedAt(1703894400, now))
     }
 
+    @Test fun videoPublishTimeRespectsCalendarDays() = withDefaults {
+        val now = 1704110400L // 2024-01-01 12:00 UTC
+        assertEquals("今天 刚刚", formatVideoPublishTime(now, now))
+        assertEquals("今天 5分钟前", formatVideoPublishTime(now - 300, now))
+        assertEquals("今天 2小时前", formatVideoPublishTime(now - 7200, now))
+        assertEquals("昨天 23:59", formatVideoPublishTime(1704067140, now))
+        assertEquals("2023-12-30 00:00", formatVideoPublishTime(1703894400, now))
+        assertEquals("01-01 12:00", formatVideoPublishTime(now, now + 2 * 86400))
+        assertEquals("", formatVideoPublishTime(0, now))
+    }
+
     private fun withDefaults(block: () -> Unit) {
         val locale = Locale.getDefault()
         val zone = TimeZone.getDefault()

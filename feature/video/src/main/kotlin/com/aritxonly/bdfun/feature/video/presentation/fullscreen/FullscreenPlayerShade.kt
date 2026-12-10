@@ -16,10 +16,11 @@ internal fun Modifier.fullscreenPlayerShade(
     controlsOpacity: () -> Float,
     panelOpacity: () -> Float,
 ): Modifier = drawWithCache {
-    val topHeight = (if (portrait) 260.dp else 190.dp).toPx()
-    val bottomHeight = 235.dp.toPx()
+    // 竖屏的 UP 头像与进度时间比横屏更靠里，预留少量过渡空间。
+    val topHeight = (if (portrait) 158.dp else 117.dp).toPx()
+    val bottomHeight = (if (portrait) 156.dp else 124.dp).toPx()
     val screenHeight = size.height.coerceAtLeast(1f)
-    val bandHeight = (topHeight + bottomHeight).coerceAtLeast(screenHeight)
+    val bandHeight = (topHeight + bottomHeight).div(0.9f).coerceAtLeast(screenHeight)
     val top = topHeight / bandHeight
     val bottom = bottomHeight / bandHeight
     val controls = Brush.verticalGradient(

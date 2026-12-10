@@ -62,3 +62,25 @@ fun formatViewedAt(epochSeconds: Long, nowSeconds: Long = System.currentTimeMill
 }
 
 private val viewedTimeFormatter = java.time.format.DateTimeFormatter.ofPattern("HH:mm", java.util.Locale.ROOT)
+
+/** 列表发布时间：当天显示相对时间，昨天及更早的日期精确到分钟。 */
+fun formatVideoPublishTime(epochSeconds: Long, nowSeconds: Long = System.currentTimeMillis() / 1000): String {
+    if (epochSeconds <= 0) return ""
+    val zone = java.time.ZoneId.systemDefault()
+    val date = java.time.Instant.ofEpochSecond(epochSeconds).atZone(zone)
+    val now = java.time.Instant.ofEpochSecond(nowSeconds).atZone(zone)
+    return when (date.toLocalDate()) {
+        now.toLocalDate() -> {
+            val minutes = ((nowSeconds - epochSeconds).coerceAtLeast(0) / 60)
+            when {
+                minutes < 1 -> "今天 刚刚"
+                minutes < 60 -> "今天 ${minutes}分钟前"
+                else -> "今天 ${minutes / 60}小时前"
+            }
+        }
+        now.toLocalDate().minusDays(1) -> "昨天 ${date.format(viewedTimeFormatter)}"
+        else -> date.format(java.time.format.DateTimeFormatter.ofPattern(
+            if (date.year == now.year) "MM-dd HH:mm" else "yyyy-MM-dd HH:mm", java.util.Locale.ROOT
+        ))
+    }
+}

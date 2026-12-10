@@ -27,7 +27,7 @@ import com.aritxonly.teak.common.interaction.blockTouches
 @Composable
 internal fun androidx.compose.foundation.layout.BoxScope.MainFloatingNavigation(
     settings: SettingsBindings, tabItems: List<TeakFloatingTabItem>, selectedKey: String,
-    onBarItem: (TeakFloatingTabItem) -> Unit, visual: MainBottomNavigationVisual, onBottomSearch: () -> Unit,
+    onBarItem: (TeakFloatingTabItem) -> Unit, onBarDrag: (TeakFloatingTabItem) -> Unit, visual: MainBottomNavigationVisual, onBottomSearch: () -> Unit,
     onOpenVideo: (com.aritxonly.bdfun.core.model.video.VideoItem) -> Unit,
 ) {
 
@@ -70,6 +70,7 @@ internal fun androidx.compose.foundation.layout.BoxScope.MainFloatingNavigation(
                 items = tabItems,
                 selectedKey = selectedKey,
                 onItemSelected = onBarItem,
+                onItemDragged = onBarDrag,
                 modifier = Modifier.weight(1f, fill = false),
                 layout = TeakFloatingTabLayout.Stacked,
                 selectedContentColor = visual.barSelectedColor,

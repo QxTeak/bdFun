@@ -2,6 +2,7 @@ package com.aritxonly.bdfun.ui
 
 import androidx.compose.foundation.Canvas
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.State
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Rect
@@ -76,6 +77,7 @@ internal fun FeedAvatarRingOverlay(
     color: Color,
     modifier: Modifier = Modifier,
     strokeWidth: Dp = 2.dp,
+    highlightProgress: State<Float>? = null,
 ) {
     // Stroke 每帧都要传进 drawArc，提到组合里复用，动画期间不再逐帧新建。
     val strokePx = with(LocalDensity.current) { strokeWidth.toPx() }
@@ -84,7 +86,8 @@ internal fun FeedAvatarRingOverlay(
         state.originInRoot = it.positionInRoot()
         state.onViewportWidth(it.size.width)
     }) {
-        state.drawInto(this, color, stroke)
+        val opacity = 1f - (highlightProgress?.value ?: 0f).coerceIn(0f, 1f)
+        if (opacity > 0f) state.drawInto(this, color.copy(alpha = color.alpha * opacity), stroke)
     }
 }
 

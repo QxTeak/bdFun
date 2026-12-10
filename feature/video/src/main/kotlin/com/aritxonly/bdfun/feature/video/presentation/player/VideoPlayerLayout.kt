@@ -20,7 +20,7 @@ fun VideoPlayerLayout(
     playback: VideoPlaybackPlatform, observed: PlayerObservedStateHolder,
     media: VideoMediaInput, presentation: VideoPlayerPresentation, actions: VideoPlayerActions,
     ui: VideoPlayerUiStateHolder, danmakuVisible: Boolean, btLatencyMs: Int,
-    sponsor: PlayerSponsorPresentation, modifier: Modifier, ports: PlayerRenderPorts,
+    sponsor: PlayerSponsorPresentation, modifier: Modifier, ports: PlayerRenderPorts, continuing: Boolean,
 ) {
     val fullscreen = presentation.fullscreen
     val fullscreenInfo = presentation.fullscreenInfo
@@ -59,7 +59,7 @@ fun VideoPlayerLayout(
         BindPlayerOverlayBackHandling(ui, fullscreen)
 
         val fsActions = ports.fullscreenActions
-        if (PlayerEndState(playback, observed, media, presentation, actions.navigation, ui, ports)) return@Box
+        if (!continuing && PlayerEndState(playback, observed, media, presentation, actions.navigation, ui, ports)) return@Box
 
         PlayerStatusOverlays(ui, fullscreen, ports.picture.playIcon, ports.feedback.buffering)
 
