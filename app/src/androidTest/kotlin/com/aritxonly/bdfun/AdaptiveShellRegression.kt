@@ -112,12 +112,27 @@ internal class AdaptiveShellRegression(private val test: Instrumentation, privat
                 awaitNode("尚未登录")
             }
             verifyOriginSettings()
+            withActivity(SpaceActivity::class.java, com.aritxonly.bdfun.core.navigation.Route.Space(2L)) {
+                click("更多"); click("拉黑")
+                awaitNode("取消")
+                snapshot("origin-dialog")
+                val confirm = clickableBounds("拉黑")
+                val cancel = clickableBounds("取消")
+                check(confirm.bottom <= cancel.top && confirm.width() == cancel.width()) { "确认 $confirm，取消 $cancel" }
+                click("取消")
+            }
+            withActivity(FeedDetailActivity::class.java, originSheetTestRoute()) {
+                val action = awaitMatching("转发动态") { node -> node.actionList.any { it.label == "转发" } }
+                check(action.performAction(AccessibilityNodeInfo.ACTION_CLICK))
+                awaitNode("说点什么"); snapshot("origin-sheet")
+                test.sendKeyDownUpSync(KeyEvent.KEYCODE_BACK)
+            }
             for (style in listOf(0, 1)) {
                 test.runOnMainSync { settings.colorStyle = style }
                 withActivity(LibraryActivity::class.java) {
                     awaitMatching("收藏页") { it.text?.toString() in setOf("收藏", "登录后可查看收藏与历史") }
                     val search = Rect().also(awaitNode("搜索")::getBoundsInScreen)
-                    snapshot("toolbar-$style") { checkNeutralToolbar(it, search) }
+                    snapshot("toolbar-$style") { test.checkNeutralToolbar(it, search) }
                 }
             }
             withActivity(MessageActivity::class.java) {
@@ -147,6 +162,11 @@ internal class AdaptiveShellRegression(private val test: Instrumentation, privat
             awaitMatching("深色主题已选中") { AppGraph.settings.darkMode == 2 && it.text?.toString() == "主题" }
             click("主题")
             awaitNode("浅色")
+            snapshot("origin-dark-options")
+            test.sendKeyDownUpSync(KeyEvent.KEYCODE_BACK)
+            test.uiAutomation.waitForIdle(350, 5_000)
+            click("主题")
+            awaitNode("浅色")
             click("浅色")
             awaitMatching("浅色主题已选中") { AppGraph.settings.darkMode == 1 && it.text?.toString() == "主题" }
             awaitNode("高级材质")
@@ -166,33 +186,9 @@ internal class AdaptiveShellRegression(private val test: Instrumentation, privat
             }
             awaitNode("外观与显示")
             snapshot("origin-scroll-edge")
+            val slider = awaitMatching("字号滑块") { it.rangeInfo != null }
+            verifyOriginFontSlider(test, slider) { snapshot("origin-slider") }
         }
-    }
-
-    private fun checkNeutralToolbar(bitmap: Bitmap, glyph: Rect) {
-        // 收藏页的顶栏底下是纯色。取搜索图标及其周围玻璃，可以同时发现图标和底板误用品牌色。
-        val radius = (14 * test.targetContext.resources.displayMetrics.density).toInt()
-        for (y in glyph.centerY() - radius until glyph.centerY() + radius) {
-            for (x in glyph.centerX() - radius until glyph.centerX() + radius) {
-                val pixel = bitmap.getColor(x, y)
-                val chroma = maxOf(pixel.red(), pixel.green(), pixel.blue()) -
-                    minOf(pixel.red(), pixel.green(), pixel.blue())
-                check(chroma < .035f) { "收藏页顶栏工具出现主题染色" }
-            }
-        }
-    }
-
-    private fun checkTabAccent(bitmap: Bitmap, bounds: Rect, rgb: Int) {
-        val expected = android.graphics.Color.valueOf(rgb or android.graphics.Color.BLACK)
-        // ALG 的静止透镜叠加 10% 黑色，检查经过该层混合后的实色笔画。
-        var matched = 0
-        for (y in bounds.top until bounds.bottom) for (x in bounds.left until bounds.right) {
-            val pixel = bitmap.getColor(x, y)
-            if (kotlin.math.abs(pixel.red() - expected.red() * .9f) < .04f &&
-                kotlin.math.abs(pixel.green() - expected.green() * .9f) < .04f &&
-                kotlin.math.abs(pixel.blue() - expected.blue() * .9f) < .04f) matched++
-        }
-        check(matched >= 8) { "Tab 选中项未绘制当前主题色" }
     }
 
     private fun verifyShell() {
@@ -326,8 +322,8 @@ internal class AdaptiveShellRegression(private val test: Instrumentation, privat
         error("高级材质没有切换为 $value")
     }
 
-    private fun withActivity(type: Class<out Activity>, block: (Activity) -> Unit) {
-        val intent = Intent(test.targetContext, type).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK)
+    private fun withActivity(type: Class<out Activity>, route: com.aritxonly.bdfun.core.navigation.Route? = null, block: (Activity) -> Unit) {
+        val intent = (route?.let { com.aritxonly.bdfun.navigation.createRouteIntent(test.targetContext, it) } ?: Intent(test.targetContext, type)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK)
         val activity = test.startActivitySync(intent)
         try {
             if (mode != "device") test.runOnMainSync { injectShellTestTheme(activity, mode) }

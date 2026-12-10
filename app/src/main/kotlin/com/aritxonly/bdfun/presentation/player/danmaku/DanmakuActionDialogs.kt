@@ -21,6 +21,7 @@ import com.aritxonly.teakui.material.TeakSlotButton
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 import com.aritxonly.bdfun.core.domain.DanmakuReportReason
 import com.aritxonly.bdfun.core.model.video.DanmakuItem
+import com.aritxonly.teakui.TeakDialogActions
 import com.aritxonly.teakui.modal.TeakWindowDialog
 
 @Composable
@@ -153,22 +154,23 @@ private fun DanmakuReportDialogActions(
     onCancel: () -> Unit,
     onSubmit: () -> Unit,
 ) {
-    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+    TeakDialogActions(horizontalSpacing = 6.dp, dismiss = { slot ->
         TeakSlotButton(
             onClick = onCancel,
             enabled = cancelEnabled,
-            modifier = Modifier.weight(1f).heightIn(min = 42.dp),
+            modifier = slot.heightIn(min = 42.dp),
             minHeight = 42.dp,
             insideMargin = PaddingValues(horizontal = 10.dp, vertical = 6.dp),
         ) { Text("取消") }
+    }, confirm = { slot ->
         TeakSlotButton(
             enabled = submitEnabled,
-            modifier = Modifier.weight(1f).heightIn(min = 42.dp),
+            modifier = slot.heightIn(min = 42.dp),
             minHeight = 42.dp,
             insideMargin = PaddingValues(horizontal = 10.dp, vertical = 6.dp),
             onClick = onSubmit,
         ) { Text("提交举报") }
-    }
+    })
 }
 
 
@@ -178,15 +180,16 @@ internal fun DanmakuFollowSendDialog(text: String?, onDismiss: () -> Unit, send:
     val scope = rememberCoroutineScope()
     var busy by remember(content) { mutableStateOf(false) }
     TeakWindowDialog(show = true, title = "发送同款弹幕", summary = content, onDismissRequest = { if (!busy) onDismiss() }) {
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-            TeakSlotButton(onClick = onDismiss, enabled = !busy, modifier = Modifier.weight(1f)) { Text("取消") }
-            TeakSlotButton(enabled = !busy, modifier = Modifier.weight(1f), onClick = {
+        TeakDialogActions(horizontalSpacing = 6.dp, dismiss = { slot ->
+            TeakSlotButton(onClick = onDismiss, enabled = !busy, modifier = slot) { Text("取消") }
+        }, confirm = { slot ->
+            TeakSlotButton(enabled = !busy, modifier = slot, onClick = {
                 busy = true
                 scope.launch {
                     try { if (send(content)) onDismiss() }
                     finally { busy = false }
                 }
             }) { Text("发送") }
-        }
+        })
     }
 }

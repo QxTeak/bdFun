@@ -35,6 +35,7 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import com.aritxonly.teakui.material.TeakSlotButton
 import com.aritxonly.teakui.TeakMenuItem
+import com.aritxonly.teakui.TeakDialogActions
 import com.aritxonly.teakui.modal.TeakWindowDialog
 
 /** 危险操作统一用和首页「拉黑 UP」相同的红。 */
@@ -265,16 +266,17 @@ internal fun DynamicReportDialog(
                     repeat(2 - row.size) { Spacer(Modifier.weight(1f)) }
                 }
             }
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            TeakDialogActions(horizontalSpacing = 6.dp, dismiss = { slot ->
                 TeakSlotButton(
                     onClick = onDismiss,
                     enabled = !submitted,
-                    modifier = Modifier.weight(1f).heightIn(min = 42.dp),
+                    modifier = slot.heightIn(min = 42.dp),
                     minHeight = 42.dp,
                 ) { Text("取消") }
+            }, confirm = { slot ->
                 TeakSlotButton(
                     enabled = selected != null && !submitted,
-                    modifier = Modifier.weight(1f).heightIn(min = 42.dp),
+                    modifier = slot.heightIn(min = 42.dp),
                     minHeight = 42.dp,
                     onClick = {
                         val reason = selected ?: return@TeakSlotButton
@@ -282,7 +284,7 @@ internal fun DynamicReportDialog(
                         onSubmit(reason)
                     },
                 ) { Text("提交举报") }
-            }
+            })
         }
     }
 }
