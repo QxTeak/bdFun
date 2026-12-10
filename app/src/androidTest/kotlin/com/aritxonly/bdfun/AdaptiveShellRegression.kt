@@ -65,6 +65,87 @@ internal class AdaptiveShellRegression(private val test: Instrumentation, privat
             Bundle().apply { putString("stream", failure?.stackTraceToString() ?: "OK: adaptive icons") })
     }
 
+    fun verifyLiquidChrome() {
+        test.runOnMainSync { AppGraph.ensure(test.targetContext.applicationContext) }
+        val settings = AppGraph.settings
+        val design = settings.designStyle
+        val appearance = settings.colorStyle
+        val dark = settings.darkMode
+        val blur = settings.blurEnabled
+        val refraction = settings.refractionEnabled
+        val layout = settings.interfaceStyle
+        val failure = runCatching {
+            check(!AppGraph.api.isLoggedIn)
+            test.runOnMainSync {
+                settings.designStyle = 3
+                settings.interfaceStyle = 2
+                settings.darkMode = 1
+                settings.blurEnabled = true
+                settings.refractionEnabled = true
+                settings.colorStyle = 0
+            }
+            withActivity(MainActivity::class.java) {
+                val from = Rect().also(awaitNode("首页")::getBoundsInScreen)
+                val to = Rect().also(awaitNode("我的")::getBoundsInScreen)
+                snapshot("pink-home")
+                val down = SystemClock.uptimeMillis()
+                fun touch(action: Int, x: Float) {
+                    val e = MotionEvent.obtain(down, SystemClock.uptimeMillis(), action, x, from.exactCenterY(), 0)
+                    e.source = InputDevice.SOURCE_TOUCHSCREEN
+                    try { check(test.uiAutomation.injectInputEvent(e, true)) } finally { e.recycle() }
+                }
+                touch(MotionEvent.ACTION_DOWN, from.exactCenterX())
+                for (step in 1..10) {
+                    SystemClock.sleep(25)
+                    touch(MotionEvent.ACTION_MOVE, from.exactCenterX() + (to.exactCenterX() - from.exactCenterX()) * step / 10)
+                    if (step == 5) snapshot("drag")
+                }
+                touch(MotionEvent.ACTION_UP, to.exactCenterX())
+                awaitNode("尚未登录")
+                snapshot("pink-mine") { checkTabAccent(it, to, 0xFB7299) }
+                test.runOnMainSync { settings.colorStyle = 1 }
+                snapshot("blue-mine") { checkTabAccent(it, to, 0x3482FF) }
+                click("首页")
+                click("我的")
+                awaitNode("尚未登录")
+            }
+            for (style in listOf(0, 1)) {
+                test.runOnMainSync { settings.colorStyle = style }
+                withActivity(LibraryActivity::class.java) {
+                    awaitMatching("收藏页") { it.text?.toString() in setOf("收藏", "登录后可查看收藏与历史") }
+                    snapshot("toolbar-$style")
+                }
+            }
+            withActivity(MessageActivity::class.java) {
+                awaitNode("全部已读")
+                snapshot("separate-toolbar")
+            }
+        }.exceptionOrNull()
+        test.runOnMainSync {
+            settings.designStyle = design
+            settings.colorStyle = appearance
+            settings.interfaceStyle = layout
+            settings.darkMode = dark
+            settings.blurEnabled = blur
+            settings.refractionEnabled = refraction
+        }
+        test.finish(if (failure == null) Activity.RESULT_OK else Activity.RESULT_CANCELED,
+            Bundle().apply { putString("stream", failure?.stackTraceToString() ?: "OK: origin liquid") })
+    }
+
+    private fun checkTabAccent(bitmap: Bitmap, bounds: Rect, rgb: Int) {
+        val expected = android.graphics.Color.valueOf(rgb or android.graphics.Color.BLACK)
+        // ALG 的静止透镜叠加 10% 黑色，检查经过该层混合后的实色笔画。
+        var matched = 0
+        for (y in bounds.top until bounds.bottom) for (x in bounds.left until bounds.right) {
+            val pixel = bitmap.getColor(x, y)
+            if (kotlin.math.abs(pixel.red() - expected.red() * .9f) < .04f &&
+                kotlin.math.abs(pixel.green() - expected.green() * .9f) < .04f &&
+                kotlin.math.abs(pixel.blue() - expected.blue() * .9f) < .04f) matched++
+        }
+        check(matched >= 8) { "Tab 选中项未绘制当前主题色" }
+    }
+
     private fun verifyShell() {
         withActivity(MainActivity::class.java) {
             awaitNode("我的")

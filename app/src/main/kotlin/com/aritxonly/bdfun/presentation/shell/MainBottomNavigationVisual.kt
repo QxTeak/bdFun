@@ -34,7 +34,9 @@ internal fun rememberMainBottomNavigationVisual(
         if (tabBarCovered) 0f else 1f,
         UiSwapDurationMs,
     )
-    val barSelectedColor = if (settings.colorStyle == 1) {
+    val barSelectedColor = if (com.aritxonly.teakui.LocalTeakThemeMode.current == com.aritxonly.teakui.ThemeMode.Origin) {
+        top.yukonga.miuix.kmp.theme.MiuixTheme.colorScheme.primary
+    } else if (settings.colorStyle == 1) {
         if (dark) Color.White else Color(0xFF1B1C1F)
     } else {
         BrandPink
