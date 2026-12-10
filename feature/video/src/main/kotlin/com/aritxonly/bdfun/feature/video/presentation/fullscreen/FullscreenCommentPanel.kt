@@ -1,5 +1,7 @@
 package com.aritxonly.bdfun.ui
 
+import com.aritxonly.teakui.teakVideoOverlaySurface
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -47,6 +49,7 @@ internal fun FullscreenCommentPanel(
                     alpha = progress
                     translationX = (1f - progress) * 30.dp.toPx()
                 }
+                .teakVideoOverlaySurface(RoundedCornerShape(topStart = 28.dp, bottomStart = 28.dp))
                 // 空白处的点击不能穿透到底下的画面，否则点列表边缘会顺手收起面板。
                 .clickable(interactionSource = null, indication = null) {}
                 .padding(start = 20.dp, end = 22.dp, top = 24.dp),

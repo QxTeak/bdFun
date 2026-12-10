@@ -53,7 +53,7 @@ internal fun MainSearchLayer(settings: SettingsBindings, shell: MainShellState, 
                 .layerBackdrop(searchBackdrop),
         ) {
             CompositionLocalProvider(
-                LocalTeakBackdrop provides searchBackdrop,
+                LocalTeakBackdrop provides null,
                 LocalTeakPageScrollState provides searchChrome,
                 com.aritxonly.teakui.chrome.LocalTopBarScrollProgress provides searchChrome.materialProgress,
                 com.aritxonly.bdfun.ui.LocalSearchEditTransition provides

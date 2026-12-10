@@ -65,6 +65,54 @@ internal class AdaptiveShellRegression(private val test: Instrumentation, privat
             Bundle().apply { putString("stream", failure?.stackTraceToString() ?: "OK: adaptive icons") })
     }
 
+    fun verifyOriginPages() {
+        test.runOnMainSync { AppGraph.ensure(test.targetContext.applicationContext) }
+        val settings = AppGraph.settings
+        val original = settings.designStyle
+        val result = runCatching {
+            test.runOnMainSync { settings.designStyle = 3 }
+            withActivity(SettingsActivity::class.java) { activity ->
+                val rendered = java.util.concurrent.CountDownLatch(2)
+                test.runOnMainSync { checkOriginSurfaceDispatch(activity as SettingsActivity, rendered) }
+                check(rendered.await(5, java.util.concurrent.TimeUnit.SECONDS))
+            }
+            withActivity(MainActivity::class.java) {
+                click("搜索")
+                val field = awaitMatching("搜索输入框") { it.isEditable }
+                snapshot("origin-search")
+                val text = Bundle().apply { putCharSequence(AccessibilityNodeInfo.ACTION_ARGUMENT_SET_TEXT_CHARSEQUENCE, "Android") }
+                check(field.performAction(AccessibilityNodeInfo.ACTION_SET_TEXT, text))
+                val editor = awaitMatching("输入搜索词") { it.isEditable && it.text?.contains("Android") == true }
+                if (!editor.performAction(AccessibilityNodeInfo.AccessibilityAction.ACTION_IME_ENTER.id)) {
+                    test.sendKeyDownUpSync(KeyEvent.KEYCODE_ENTER)
+                }
+                awaitNode("筛选")
+                click("用户")
+                awaitNode("视频")
+                click("视频")
+                snapshot("origin-results")
+                click("筛选")
+                awaitNode("排序方式")
+                snapshot("origin-search-filter")
+                click("新发布")
+            }
+            val item = com.aritxonly.bdfun.core.model.video.VideoItem(
+                "BV17x411w7KC", 170001, "播放器材质验证", "", "", "", 0, 0, 0, 0, 0,
+            )
+            val route = com.aritxonly.bdfun.core.navigation.Route.Video(item.bvid, item.aid, item)
+            withActivity(VideoActivity::class.java, route) {
+                awaitNode("弹幕开关")
+                snapshot("origin-player")
+                click("弹幕开关")
+                click("弹幕开关")
+            }
+        }
+        test.runOnMainSync { settings.designStyle = original }
+        test.finish(if (result.isSuccess) Activity.RESULT_OK else Activity.RESULT_CANCELED, Bundle().apply {
+            putString("stream", result.exceptionOrNull()?.stackTraceToString() ?: "OK: origin pages")
+        })
+    }
+
     fun verifyActionMenus() {
         test.runOnMainSync { AppGraph.ensure(test.targetContext.applicationContext) }
         val settings = AppGraph.settings

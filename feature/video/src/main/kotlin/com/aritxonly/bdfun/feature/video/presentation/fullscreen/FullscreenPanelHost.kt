@@ -1,5 +1,7 @@
 package com.aritxonly.bdfun.ui
 
+import com.aritxonly.teakui.teakVideoOverlaySurface
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -57,6 +59,7 @@ internal fun FullscreenPanelHost(
                     alpha = progress
                     translationX = (1f - progress) * 30.dp.toPx()
                 }
+                .teakVideoOverlaySurface(RoundedCornerShape(topStart = 28.dp, bottomStart = 28.dp))
                 .clickable(interactionSource = null, indication = null) {}
                 .padding(start = 32.dp, end = 30.dp, top = 30.dp, bottom = 18.dp),
         ) {

@@ -66,5 +66,5 @@ internal fun ResultsTabHeader(
 
 @Composable
 internal fun FunnelGlyph() {
-    AppGlyph(teakIcons.Filter, MiuixTheme.colorScheme.onBackgroundVariant, size = TeakChromeDefaults.currentTopBarIconSize)
+    AppGlyph(teakIcons.Filter, MiuixTheme.colorScheme.onBackgroundVariant, size = TeakChromeDefaults.currentTopBarIconSize, contentDescription = "筛选")
 }
