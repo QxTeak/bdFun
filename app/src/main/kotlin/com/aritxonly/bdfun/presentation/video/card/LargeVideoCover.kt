@@ -24,7 +24,7 @@ import top.yukonga.miuix.kmp.icon.extended.VolumeUp
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 
 /** 大卡封面底部压暗；常量复用，避免每次重组重建 Brush。 */
-private val LargeCoverScrim = Brush.verticalGradient(listOf(Color.Transparent, Color(0x66000000)))
+private val LargeCoverScrim = Brush.verticalGradient(0f to Color.Transparent, 0.6f to Color(0x40000000), 1f to Color(0x70000000))
 
 @Composable
 internal fun LargeVideoCover(
@@ -38,7 +38,7 @@ internal fun LargeVideoCover(
             modifier = Modifier
                 .align(Alignment.BottomCenter)
                 .fillMaxWidth()
-                .height(48.dp)
+                .height(36.dp)
                 .background(LargeCoverScrim),
         )
         LargeCoverMetrics(video)

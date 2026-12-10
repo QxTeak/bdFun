@@ -84,12 +84,7 @@ private fun HelpFeedbackRow() {
     val context = LocalContext.current
     fun open(url: String) {
         runCatching {
-            context.startActivity(
-                android.content.Intent(
-                    android.content.Intent.ACTION_VIEW,
-                    android.net.Uri.parse(url),
-                ),
-            )
+            com.aritxonly.bdfun.openInAppWebPage(context, url)
         }.onFailure { context.showToast("无法打开链接") }
     }
     Column(

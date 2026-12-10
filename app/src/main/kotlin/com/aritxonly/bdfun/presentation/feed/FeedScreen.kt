@@ -5,6 +5,7 @@ import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.pager.HorizontalPager
+import androidx.compose.foundation.pager.PagerDefaults
 import androidx.compose.foundation.pager.PagerState
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.runtime.Composable
@@ -66,6 +67,7 @@ fun FeedScreen(
     FeedPagerSync(pager, tabs, initialTab, tabClickTick, loggedIn, onTabChange, onTabPositionChange)
     HorizontalPager(
         state = pager,
+        flingBehavior = PagerDefaults.flingBehavior(state = pager, snapAnimationSpec = com.aritxonly.teak.common.navigation.TeakPageSwitchSpec()),
         modifier = Modifier.fillMaxSize(),
         beyondViewportPageCount = 0,
         // UP 模式下横向滑动归头像栏（切上一个/下一个 UP），不再切顶部分类。
@@ -136,7 +138,7 @@ private fun FeedPagerSync(
     // 手指划到哪一页，就把分类写回 shell（顶栏、回到顶部、刷新入口都读它）。
     val latestOnTabChange by rememberUpdatedState(onTabChange)
     LaunchedEffect(pager, tabs) {
-        snapshotFlow { pager.currentPage }.collect { page ->
+        snapshotFlow { pager.settledPage }.collect { page ->
             val tab = latestTabs.getOrNull(page) ?: return@collect
             if (!programmatic) latestOnTabChange(tab.key)
         }
@@ -182,7 +184,7 @@ private fun FeedTabPage(
             EmptyHint(
                 title = "动态",
                 subtitle = "登录后可查看关注 UP 主的动态",
-                action = "扫码登录",
+                action = "登录",
                 onAction = onNeedLogin,
             )
         } else if (loggedIn) {

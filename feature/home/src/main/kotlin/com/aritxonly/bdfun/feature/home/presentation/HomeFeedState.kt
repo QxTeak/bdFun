@@ -47,6 +47,8 @@ class HomeFeedState internal constructor(private val controller: HomeFeedStateHo
      * 拆开后各读各的，只有真正变了的字段才触发重组。
      */
     private var videosState by mutableStateOf(controller.state.value.videos)
+    var refreshBoundary by mutableStateOf(controller.state.value.refreshBoundary)
+        private set
     private var loadingState by mutableStateOf(controller.state.value.loading)
     private var refreshingState by mutableStateOf(controller.state.value.refreshing)
     private var loadingMoreState by mutableStateOf(controller.state.value.loadingMore)
@@ -85,6 +87,7 @@ class HomeFeedState internal constructor(private val controller: HomeFeedStateHo
                 if (scroll || (firstCardChanged && atTop)) gridState.requestScrollToItem(0)
                 previousState = next
                 videosState = next.videos
+                refreshBoundary = next.refreshBoundary
                 loadingState = next.loading
                 refreshingState = next.refreshing
                 loadingMoreState = next.loadingMore

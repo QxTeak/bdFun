@@ -128,7 +128,7 @@ private fun FeedCardMenuRows(
         GlassPopupItem(
             text = row.label,
             enabled = row.enabled,
-            contentColor = if (row.danger) FeedDangerRed else Color.Unspecified,
+            contentColor = if (row.danger) FeedDangerRed else top.yukonga.miuix.kmp.theme.MiuixTheme.colorScheme.onSurfaceContainer,
             onClick = row.onClick,
         )
     }

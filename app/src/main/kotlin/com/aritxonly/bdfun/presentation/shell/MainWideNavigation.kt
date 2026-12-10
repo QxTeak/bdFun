@@ -29,7 +29,7 @@ internal val MainWideNavigationEdgePadding = 20.dp
 @Composable
 internal fun androidx.compose.foundation.layout.BoxScope.MainWideNavigation(
     settings: SettingsBindings, tabItems: List<TeakFloatingTabItem>, selectedKey: String,
-    onBarItem: (TeakFloatingTabItem) -> Unit, visual: MainBottomNavigationVisual,
+    onBarItem: (TeakFloatingTabItem) -> Unit, onBarDrag: (TeakFloatingTabItem) -> Unit, visual: MainBottomNavigationVisual,
     onSearch: () -> Unit, onOpenVideo: (VideoItem) -> Unit,
 ) {
     // B 站布局：唱片直接占右下角搜索键的位置，底部不再有搜索键（搜索走顶部搜索框）。
@@ -46,6 +46,7 @@ internal fun androidx.compose.foundation.layout.BoxScope.MainWideNavigation(
             items = tabItems,
             selectedKey = selectedKey,
             onItemSelected = onBarItem,
+            onItemDragged = onBarDrag,
             layout = TeakFloatingTabLayout.Stacked,
             selectedContentColor = visual.barSelectedColor,
         )

@@ -52,6 +52,7 @@ import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.painter.Painter
+import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.input.pointer.util.VelocityTracker
 import androidx.compose.ui.platform.LocalDensity
@@ -110,10 +111,11 @@ fun TeakFloatingTabBar(
     selectionVisible: Boolean = true,
     selectedContentColor: Color = Color.Unspecified,
     backdrop: Backdrop? = LocalTeakBackdrop.current,
+    onItemDragged: (TeakFloatingTabItem) -> Unit = onItemSelected,
 ) {
     if (items.isEmpty()) return
 
-    val currentOnItemSelected by androidx.compose.runtime.rememberUpdatedState(onItemSelected)
+    val currentOnItemDragged by androidx.compose.runtime.rememberUpdatedState(onItemDragged)
     val selectedIndex = items.indexOfFirst { it.key == selectedKey }.coerceAtLeast(0)
     val themedContentColor = MiuixTheme.colorScheme.onSurfaceContainer
     val isDark = themedContentColor.luminance() > 0.5f
@@ -245,7 +247,7 @@ fun TeakFloatingTabBar(
                             .fillMaxSize()
                             .pointerInput(items, itemWidthPx, isLtr, selectionVisible) {
                                 awaitEachGesture {
-                                    val down = awaitFirstDown(requireUnconsumed = false)
+                                    val down = awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial)
                                     if (!selectionVisible) return@awaitEachGesture
                                     val indicatorStartPx = if (isLtr) {
                                         motion.visualPosition * itemWidthPx
@@ -265,7 +267,7 @@ fun TeakFloatingTabBar(
                                     var cancelled = false
 
                                     while (true) {
-                                        val event = awaitPointerEvent()
+                                        val event = awaitPointerEvent(PointerEventPass.Initial)
                                         val change = event.changes.firstOrNull { it.id == down.id }
                                         if (change == null) {
                                             cancelled = true
@@ -300,7 +302,7 @@ fun TeakFloatingTabBar(
                                         )
                                         motion.finishGesture(targetIndex)
                                         motionScope.launch { motion.settleTo(targetIndex) }
-                                        currentOnItemSelected(items[targetIndex])
+                                        currentOnItemDragged(items[targetIndex])
                                     } else {
                                         motion.cancelGesture()
                                         if (cancelled) {

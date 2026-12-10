@@ -60,9 +60,6 @@ class FeedState internal constructor(
     val liked get() = interactionState.liked
     val likeCounts get() = interactionState.likeCounts
 
-    /** 供其它分类订阅共享 portal。 */
-    internal val sourceState: StateFlow<FeedUiState> get() = controller.state
-
     internal fun close() = controller.close()
     fun markSeen(mid: Long) = controller.markSeen(mid)
     suspend fun ensureLoaded(loggedIn: Boolean) = controller.ensureLoaded(loggedIn)

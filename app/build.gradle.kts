@@ -174,6 +174,7 @@ dependencies {
 
     implementation(libs.kyant.shapes)
 
+    implementation(libs.androidx.browser)
     implementation(libs.androidx.activity.compose)
     implementation(libs.androidx.window)
     implementation(libs.androidx.lifecycle.runtime.compose)

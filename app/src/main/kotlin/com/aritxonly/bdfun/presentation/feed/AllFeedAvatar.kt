@@ -66,6 +66,7 @@ internal fun AllFeedAvatar(
             ) {
                 AppGlyph(MiuixIcons.Regular.All, Color.White, size = 20.dp)
             }
+            FeedAvatarHighlight()
         }
         Text(
             text = "全部动态",
@@ -76,7 +77,7 @@ internal fun AllFeedAvatar(
             // 和 UP 名称同一条淡出：UP 页往下划时整行名字一起收掉。
             modifier = Modifier
                 .padding(top = 3.dp)
-                .feedAvatarLabelFade(LocalFeedAvatarLabelFade.current),
+                .feedAvatarLabelFade(LocalFeedAvatarScrollProgress.current),
         )
     }
 }

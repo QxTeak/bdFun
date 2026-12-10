@@ -4,6 +4,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.pager.HorizontalPager
+import androidx.compose.foundation.pager.PagerDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.State
@@ -50,6 +51,7 @@ private fun LibraryContent(runtime: LibraryRuntime, searchOverlayHost: LibrarySe
     Box(modifier = Modifier.fillMaxSize()) {
         CompositionLocalProvider(LocalViewConfiguration provides rememberStricterSwipeConfiguration()) {
             HorizontalPager(state = pagerState, modifier = Modifier.fillMaxSize(),
+                flingBehavior = PagerDefaults.flingBehavior(state = pagerState, snapAnimationSpec = com.aritxonly.teak.common.navigation.TeakPageSwitchSpec()),
                 userScrollEnabled = runtime.request.fixedMode == null,
                 beyondViewportPageCount = 0, overscrollEffect = null, pageSpacing = 12.dp) { page ->
                 LibraryPagerPage(runtime, data, interaction, progress, runtime.request.fixedMode ?: page)

@@ -8,6 +8,7 @@ import com.aritxonly.bdfun.core.model.message.MessageItem
 import kotlinx.coroutines.launch
 import com.aritxonly.bdfun.feature.message.application.MessageOpenTarget
 import com.aritxonly.bdfun.feature.message.application.messageOpenTarget
+import com.aritxonly.bdfun.feature.message.application.normalizeMessageLink
 
 internal fun openMessageItem(
     item: MessageItem, kind: MessageFeedKind,
@@ -20,7 +21,8 @@ internal fun openMessageItem(
             "root=${item.rootRpid} target=${item.targetRpid} source=${item.sourceRpid} " +
             "uri=${item.nativeUri} kind=$kind",
     )
-    val target = messageOpenTarget(item, kind)
+    val resolved = normalizeMessageLink(item)
+    val target = messageOpenTarget(resolved, kind)
     if (target is MessageOpenTarget.Feed) {
         val dynamicId = target.id
         if (dynamicId.isNullOrBlank()) {
@@ -46,8 +48,8 @@ internal fun openMessageItem(
     target as MessageOpenTarget.Video
     navigateToVideoAtComment(
         context = context,
-        aid = item.aid,
-        bvid = item.bvid,
+        aid = resolved.aid,
+        bvid = resolved.bvid,
         title = item.title,
         rootRpid = target.rootRpid,
         targetRpid = target.targetRpid,

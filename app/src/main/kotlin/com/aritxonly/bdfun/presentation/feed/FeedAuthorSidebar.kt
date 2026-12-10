@@ -65,7 +65,8 @@ internal fun FeedAuthorSidebar(
             }
         }
         items(state.authors, key = { "author-${it.mid}" }) { author ->
-            FeedAuthorRow(author.name, author.face, state.filterMid == author.mid, author.hasUpdate) {
+            val selected = state.filterMid == author.mid
+            FeedAuthorRow(author.name, author.face, selected, author.hasUpdate && !selected) {
                 if (onSelectUp != null) onSelectUp(author.mid) else scope.launch { state.filterTo(author.mid) }
             }
         }

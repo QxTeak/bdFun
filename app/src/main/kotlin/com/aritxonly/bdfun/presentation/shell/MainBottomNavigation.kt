@@ -18,7 +18,7 @@ import com.aritxonly.teak.common.interaction.blockTouches
 internal fun androidx.compose.foundation.layout.BoxScope.MainBottomNavigation(
     settings: SettingsBindings, dark: Boolean, wideNavigation: Boolean, searchVisible: Boolean,
     tabItems: List<TeakFloatingTabItem>, selectedKey: String,
-    onBarItem: (TeakFloatingTabItem) -> Unit, onSearch: () -> Unit, onOpenVideo: (VideoItem) -> Unit,
+    onBarItem: (TeakFloatingTabItem) -> Unit, onBarDrag: (TeakFloatingTabItem) -> Unit, onSearch: () -> Unit, onOpenVideo: (VideoItem) -> Unit,
     onBottomSearch: () -> Unit,
 ) {
     val visual = rememberMainBottomNavigationVisual(settings, dark, wideNavigation, searchVisible, tabItems.size)
@@ -40,7 +40,7 @@ internal fun androidx.compose.foundation.layout.BoxScope.MainBottomNavigation(
                         .blockTouches(visual.tabBarCovered),
                 )
             } else {
-                MainWideNavigation(settings, tabItems, selectedKey, onBarItem, visual, onSearch, onOpenVideo)
+                MainWideNavigation(settings, tabItems, selectedKey, onBarItem, onBarDrag, visual, onSearch, onOpenVideo)
             }
         } else if (TeakUiStyle.current.layout.edgeNavigation) {
 
@@ -58,7 +58,7 @@ internal fun androidx.compose.foundation.layout.BoxScope.MainBottomNavigation(
                     .blockTouches(visual.tabBarCovered),
             )
         } else {
-            MainFloatingNavigation(settings, tabItems, selectedKey, onBarItem, visual, onBottomSearch, onOpenVideo)
+            MainFloatingNavigation(settings, tabItems, selectedKey, onBarItem, onBarDrag, visual, onBottomSearch, onOpenVideo)
         }
         // HyperOS 4 窄屏把唱片叠进搜索键，不再额外占 bottom-end 的位置。
         // 宽屏的唱片由 MainWideNavigation 画在搜索键里/上面。

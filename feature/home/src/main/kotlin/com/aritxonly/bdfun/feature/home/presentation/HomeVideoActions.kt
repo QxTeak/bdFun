@@ -31,7 +31,7 @@ import top.yukonga.miuix.kmp.basic.Text
  * 否则玻璃会采样到包含自己的那一帧，RenderThread 递归直接闪退。
  */
 @Composable
-fun HomeVideoMorphHost(state: HomeFeedState, onMessage: (String) -> Unit) {
+fun HomeVideoMorphHost(state: HomeFeedState, onOpenWeb: (String) -> Unit, onMessage: (String) -> Unit) {
     var activeState by remember { mutableStateOf<TeakMorphMenuState?>(null) }
     var lastVideo by remember { mutableStateOf<VideoItem?>(null) }
     LaunchedEffect(state.menuState, state.menuVideo) {
@@ -86,7 +86,7 @@ fun HomeVideoMorphHost(state: HomeFeedState, onMessage: (String) -> Unit) {
         }
     }
     TeakMorphMenuHost(menuState, onDismiss = clearMenu, minWidth = 220.dp, maxWidth = 300.dp) { _ ->
-        HomeVideoMenuContent(video, busy, context, perform, closeThen, onMessage)
+        HomeVideoMenuContent(video, busy, context, perform, closeThen, onOpenWeb, onMessage)
     }
 }
 
@@ -97,6 +97,7 @@ private fun HomeVideoMenuContent(
     context: android.content.Context,
     perform: (HomeVideoAction) -> Unit,
     closeThen: (suspend () -> Unit) -> Unit,
+    onOpenWeb: (String) -> Unit,
     onMessage: (String) -> Unit,
 ) {
     // 首行 BV 号：点一下复制；第二行是发布日期，只读。
@@ -145,8 +146,7 @@ private fun HomeVideoMenuContent(
             closeThen {
                 val aid = video?.aid ?: 0L
                 runCatching {
-                    context.startActivity(android.content.Intent(android.content.Intent.ACTION_VIEW,
-                        android.net.Uri.parse("https://www.bilibili.com/appeal/?avid=$aid")))
+                    onOpenWeb("https://www.bilibili.com/appeal/?avid=$aid")
                 }.onFailure { onMessage("无法打开举报页面") }
             }
         },

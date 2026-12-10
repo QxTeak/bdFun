@@ -38,7 +38,7 @@ fun TeakVideoActionMenu(
             GlassPopupItem(
                 text = item.label,
                 onClick = { if (item.enabled) item.onClick() },
-                contentColor = if (item.danger) Color(0xFFE5484D) else Color.Unspecified,
+                contentColor = if (item.danger) Color(0xFFE5484D) else top.yukonga.miuix.kmp.theme.MiuixTheme.colorScheme.onSurfaceContainer,
                 selected = false,
             )
         }

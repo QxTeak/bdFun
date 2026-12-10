@@ -156,6 +156,11 @@ private fun FullscreenHeaderPortrait(
             )
         }
         Row(Modifier.fillMaxWidth().height(36.dp), verticalAlignment = Alignment.CenterVertically) {
+            if (appearance.showViewerCount) {
+                ViewerGlyph()
+                Spacer(Modifier.width(4.dp))
+                Text(viewerText(info), color = Color.White.copy(alpha = 0.86f), fontSize = 11.sp)
+            }
             Spacer(Modifier.weight(1f))
             FullscreenHeaderActions(info, actions, onPanelChanged, appearance)
         }
@@ -238,7 +243,7 @@ internal fun BoxScope.FullscreenAuthor(
             .align(Alignment.TopStart)
             .padding(start = if (portrait) 14.dp else 50.dp, top = if (portrait) 112.dp else 55.dp),
     ) {
-        if (appearance.showViewerCount) {
+        if (appearance.showViewerCount && !portrait) {
             Row(
                 verticalAlignment = Alignment.CenterVertically,
                 modifier = Modifier.offset(x = 29.dp),

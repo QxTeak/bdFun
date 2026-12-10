@@ -16,10 +16,14 @@ internal fun GlassEdgeOpticsSpec.fallbackAlpha(isDark: Boolean): Float =
 internal fun GlassEdgeOpticsSpec.edgeStrokeWidth(isDark: Boolean): Dp =
     fallbackWidth * if (isDark) 0.75f else 1.5f
 
-internal fun GlassEdgeOpticsSpec.edgeBrush(isDark: Boolean, optical: Boolean): Brush {
+internal fun GlassEdgeOpticsSpec.edgeBrush(
+    isDark: Boolean,
+    optical: Boolean,
+    color: Color = Color.Unspecified,
+): Brush {
     val alpha = if (optical) highlightAlpha(isDark) else fallbackAlpha(isDark)
     val gray = highlightGray.coerceIn(0f, 1f)
-    val light = Color(gray, gray, gray)
+    val light = if (color == Color.Unspecified) Color(gray, gray, gray) else color
     if (isDark) return Brush.verticalGradient(listOf(
         light.copy(alpha = alpha),
         light.copy(alpha = alpha * if (optical) 0.72f else 0.66f),
