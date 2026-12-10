@@ -106,6 +106,8 @@ internal class AdaptiveShellRegression(private val test: Instrumentation, privat
                 test.runOnMainSync { settings.colorStyle = 1 }
                 snapshot("blue-mine") { checkTabAccent(it, to, 0x3482FF) }
                 click("首页")
+                awaitNode("消息")
+                test.uiAutomation.waitForIdle(350, 5_000)
                 click("我的")
                 awaitNode("尚未登录")
             }
