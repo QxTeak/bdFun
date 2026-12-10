@@ -1067,4 +1067,4 @@ bdFun 设置页用 `TeakSettingsGroupCard` 按稳定键登记实际可见的行�
 
 ### AdaptiveTeakUIIcons
 
-bdFun 通用图标通过 `AdaptiveTeakUIIcons.current` 取得。导航返回用 `Back`，前后翻项用 `ChevronBackward` / `ChevronForward`，预设 Lucide 资源从 `drawables` 取得。在 remember 外读取当前图标集，并把它加入缓存键。播放器专用素材继续放在 bdFun。
+bdFun 通用图标通过 `AdaptiveTeakUIIcons.current` 取得。导航返回用 `Back`，前后翻项用 `ChevronBackward` / `ChevronForward`，完整 Lucide / Lucide Extended 矢量从 `lucide` 取得，已有的预设 drawable ID 从 `drawables` 取得。在 remember 外读取当前图标集，并把它加入缓存键。播放器专用素材继续放在 bdFun。

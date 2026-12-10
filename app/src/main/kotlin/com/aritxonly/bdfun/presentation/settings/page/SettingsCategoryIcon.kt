@@ -1,15 +1,9 @@
 package com.aritxonly.bdfun.ui
 
 import com.aritxonly.teakui.icons.AdaptiveTeakUIIcons.Companion.current as teakIcons
-import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.shape.RoundedCornerShape
-import com.aritxonly.teakui.icons.AppGlyph
+import com.aritxonly.teakui.settings.TeakSettingsCategoryGlyph
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Alignment
-import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.unit.dp
 import com.aritxonly.bdfun.core.model.settings.SettingsEntry
 
 @Composable
@@ -35,13 +29,5 @@ internal fun SettingsCategoryIcon(iconName: String, color: String) {
         else -> teakIcons.Settings
     }
     val tint = Color(0xFF000000 or color.removePrefix("#").toLong(16))
-    if (com.aritxonly.teakui.LocalTeakThemeMode.current == com.aritxonly.teakui.ThemeMode.Origin) {
-        AppGlyph(icon, contentDescription = null, tint = tint, size = 24.dp)
-        return
-    }
-    Box(Modifier.padding(end = 16.dp).size(32.dp)
-        .background(tint, RoundedCornerShape(9.dp)),
-        contentAlignment = Alignment.Center) {
-        AppGlyph(icon, contentDescription = null, tint = Color.White, size = 23.dp)
-    }
+    TeakSettingsCategoryGlyph(icon, tint)
 }
