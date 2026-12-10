@@ -27,7 +27,7 @@ internal fun androidx.compose.foundation.layout.RowScope.HomeSearchSurface(searc
     val recipe = material.recipe
     val backdrop = material.backdrop
     // 搜索框高度跟返回键玻璃圆面直径一致：返回键多大，胶囊就多高，并排时上下边对齐。
-    val searchHeight = TeakChromeDefaults.TopBarButtonSize
+    val searchHeight = TeakChromeDefaults.currentTopBarButtonSize
     // 经典样式：搜索框是平面浅灰胶囊，不叠玻璃高光/阴影。
     if (classic) {
         androidx.compose.foundation.layout.Box(

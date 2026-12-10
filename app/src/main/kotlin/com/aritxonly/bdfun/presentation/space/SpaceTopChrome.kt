@@ -61,11 +61,11 @@ internal fun SpaceTopChrome(state: SpaceChromeState, onBack: () -> Unit) {
     }
     val actions: @Composable androidx.compose.foundation.layout.RowScope.(Color) -> Unit = { tint ->
         TeakTopGlassButton(onClick = { state.tools.search = true }) {
-            Icon(teakIcons.Search, contentDescription = "搜索", tint = tint, modifier = Modifier.size(TeakChromeDefaults.TopBarIconSize))
+            Icon(teakIcons.Search, contentDescription = "搜索", tint = tint, modifier = Modifier.size(TeakChromeDefaults.currentTopBarIconSize))
         }
         com.aritxonly.teakui.navigation.TeakMorphMenuAnchor(state.morphMenu) { onClick ->
             TeakTopGlassButton(onClick = onClick) {
-                Icon(teakIcons.More, contentDescription = "更多", tint = tint, modifier = Modifier.size(TeakChromeDefaults.TopBarIconSize))
+                Icon(teakIcons.More, contentDescription = "更多", tint = tint, modifier = Modifier.size(TeakChromeDefaults.currentTopBarIconSize))
             }
         }
     }

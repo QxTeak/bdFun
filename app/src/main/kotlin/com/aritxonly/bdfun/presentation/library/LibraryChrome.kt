@@ -114,7 +114,7 @@ internal fun LibrarySearchGlyph() {
         imageVector = teakIcons.Search,
         contentDescription = "搜索",
         tint = teakGlassGlyphColor(),
-        modifier = Modifier.size(TeakChromeDefaults.TopBarIconSize),
+        modifier = Modifier.size(TeakChromeDefaults.currentTopBarIconSize),
     )
 }
 
@@ -124,6 +124,6 @@ internal fun LibraryThreeDotsGlyph() {
         imageVector = teakIcons.More,
         contentDescription = "更多",
         tint = teakGlassGlyphColor(),
-        modifier = Modifier.size(TeakChromeDefaults.TopBarIconSize),
+        modifier = Modifier.size(TeakChromeDefaults.currentTopBarIconSize),
     )
 }

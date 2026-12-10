@@ -23,7 +23,7 @@ fun MessageTopActions(showContacts: Boolean = false) {
         TeakTopGlassButton(
             onClick = { navigate(Route.MessageTools("contacts")) },
             modifier = Modifier.semantics { contentDescription = "联系人" },
-        ) { AppGlyph(teakIcons.ContactsBook, teakGlassGlyphColor(), size = TeakChromeDefaults.TopBarIconSize) }
+        ) { AppGlyph(teakIcons.ContactsBook, teakGlassGlyphColor(), size = TeakChromeDefaults.currentTopBarIconSize) }
     }
     TeakTopGlassButton(onClick = { MessagePageBus.requestReadAll() },
         modifier = Modifier.semantics { contentDescription = "全部已读" }) { MarkReadGlyph() }

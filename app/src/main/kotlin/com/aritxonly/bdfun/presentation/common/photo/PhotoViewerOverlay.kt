@@ -262,12 +262,12 @@ private fun PhotoViewerRotateButton(onClick: () -> Unit) {
 }
 
 /**
- * 顶部关闭键：沿用页面返回键的尺寸规范（Miuix 图标，图标占按钮 55.2%），
+ * 顶部关闭键：沿用页面返回键的尺寸规范，
  * 只是这里背后是黑底，不需要玻璃底，所以直接用白色图标。
  */
 @Composable
 private fun PhotoViewerTopBar(onDismiss: () -> Unit) {
-    val buttonSize = TeakChromeDefaults.TopBarButtonSize
+    val buttonSize = TeakChromeDefaults.currentTopBarButtonSize
     Box(Modifier.fillMaxWidth().statusBarsPadding().padding(horizontal = 16.dp)) {
         Box(
             modifier = Modifier
@@ -280,7 +280,7 @@ private fun PhotoViewerTopBar(onDismiss: () -> Unit) {
                 imageVector = teakIcons.Close,
                 contentDescription = "关闭",
                 tint = Color.White,
-                modifier = Modifier.size(TeakChromeDefaults.TopBarIconSize),
+                modifier = Modifier.size(TeakChromeDefaults.currentTopBarIconSize),
             )
         }
     }

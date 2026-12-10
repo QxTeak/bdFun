@@ -113,7 +113,8 @@ internal class AdaptiveShellRegression(private val test: Instrumentation, privat
                 test.runOnMainSync { settings.colorStyle = style }
                 withActivity(LibraryActivity::class.java) {
                     awaitMatching("收藏页") { it.text?.toString() in setOf("收藏", "登录后可查看收藏与历史") }
-                    snapshot("toolbar-$style")
+                    val search = Rect().also(awaitNode("搜索")::getBoundsInScreen)
+                    snapshot("toolbar-$style") { checkNeutralToolbar(it, search) }
                 }
             }
             withActivity(MessageActivity::class.java) {
@@ -131,6 +132,19 @@ internal class AdaptiveShellRegression(private val test: Instrumentation, privat
         }
         test.finish(if (failure == null) Activity.RESULT_OK else Activity.RESULT_CANCELED,
             Bundle().apply { putString("stream", failure?.stackTraceToString() ?: "OK: origin liquid") })
+    }
+
+    private fun checkNeutralToolbar(bitmap: Bitmap, glyph: Rect) {
+        // 收藏页的顶栏底下是纯色。取搜索图标及其周围玻璃，可以同时发现图标和底板误用品牌色。
+        val radius = (14 * test.targetContext.resources.displayMetrics.density).toInt()
+        for (y in glyph.centerY() - radius until glyph.centerY() + radius) {
+            for (x in glyph.centerX() - radius until glyph.centerX() + radius) {
+                val pixel = bitmap.getColor(x, y)
+                val chroma = maxOf(pixel.red(), pixel.green(), pixel.blue()) -
+                    minOf(pixel.red(), pixel.green(), pixel.blue())
+                check(chroma < .035f) { "收藏页顶栏工具出现主题染色" }
+            }
+        }
     }
 
     private fun checkTabAccent(bitmap: Bitmap, bounds: Rect, rgb: Int) {

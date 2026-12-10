@@ -5,6 +5,9 @@ import com.aritxonly.teakui.chrome.TeakChromeDefaults
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.Icon
+import com.aritxonly.teakui.LocalTeakThemeMode
+import com.aritxonly.teakui.ThemeMode
+import com.aritxonly.teakui.chrome.teakGlassGlyphColor
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
@@ -18,6 +21,7 @@ import top.yukonga.miuix.kmp.theme.MiuixTheme
 
 @Composable
 internal fun MineTopAppBar(showSettings: Boolean, onSettings: () -> Unit) {
+    val glyphColor = if (LocalTeakThemeMode.current == ThemeMode.Origin) teakGlassGlyphColor() else MiuixTheme.colorScheme.primary
     val material = LocalTeakMaterialSpec.current
     val recipe = remember(material) { TeakGlassRecipes.floatingNavigation(material.fineTuning) }
     val haptics = rememberTeakHaptics()
@@ -27,20 +31,20 @@ internal fun MineTopAppBar(showSettings: Boolean, onSettings: () -> Unit) {
             if (com.aritxonly.teakui.theme.TeakUiStyle.isClassic) {
                 // 经典样式：顶栏只保留图标，不加圆底。
                 androidx.compose.foundation.layout.Box(
-                    modifier = Modifier.size(TeakChromeDefaults.TopBarButtonSize)
+                    modifier = Modifier.size(TeakChromeDefaults.currentTopBarButtonSize)
                         .clickable(interactionSource = null, indication = null) {
                             haptics.tap(); onSettings()
                         },
                     contentAlignment = Alignment.Center,
                 ) {
-                    Icon(teakIcons.Settings, "设置", tint = MiuixTheme.colorScheme.primary,
-                        modifier = Modifier.size(TeakChromeDefaults.TopBarIconSize))
+                    Icon(teakIcons.Settings, "设置", tint = glyphColor,
+                        modifier = Modifier.size(TeakChromeDefaults.currentTopBarIconSize))
                 }
             } else {
-                TeakGlassIconButton(onClick = { haptics.tap(); onSettings() }, size = TeakChromeDefaults.TopBarButtonSize, recipe = recipe,
+                TeakGlassIconButton(topBarTool = true, onClick = { haptics.tap(); onSettings() }, size = TeakChromeDefaults.currentTopBarButtonSize, recipe = recipe,
                     backdrop = LocalTeakBackdrop.current, materialAlpha = 1f, materialAlphaProvider = null) {
                     Icon(teakIcons.Settings, "设置", tint = MiuixTheme.colorScheme.onSurfaceContainer,
-                        modifier = Modifier.size(TeakChromeDefaults.TopBarIconSize))
+                        modifier = Modifier.size(TeakChromeDefaults.currentTopBarIconSize))
                 }
             }
         }

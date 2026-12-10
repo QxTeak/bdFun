@@ -15,8 +15,8 @@ import top.yukonga.miuix.kmp.theme.MiuixTheme
 @Composable
 internal fun SettingsCategorySearchButton(onSearch: () -> Unit) {
     // 和页面左上角返回键同尺寸的圆形钮；经典样式由 TeakGlassIconButton 自动退化为平面圆底。
-    TeakGlassIconButton(onClick = onSearch, size = TeakChromeDefaults.TopBarButtonSize) {
-        Icon(teakIcons.Search, "搜索当前分类", tint = MiuixTheme.colorScheme.onSurface, modifier = Modifier.size(TeakChromeDefaults.TopBarIconSize))
+    TeakGlassIconButton(topBarTool = true, onClick = onSearch, size = TeakChromeDefaults.currentTopBarButtonSize) {
+        Icon(teakIcons.Search, "搜索当前分类", tint = MiuixTheme.colorScheme.onSurface, modifier = Modifier.size(TeakChromeDefaults.currentTopBarIconSize))
     }
 }
 

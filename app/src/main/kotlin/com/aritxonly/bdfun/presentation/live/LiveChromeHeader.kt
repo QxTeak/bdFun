@@ -112,7 +112,7 @@ internal fun BoxScope.LiveChromeLandscapeHeader(render: LiveChromeRender) {
                     ) {
                         Box(
                             modifier = Modifier
-                                .size(TeakChromeDefaults.TopBarButtonSize)
+                                .size(TeakChromeDefaults.currentTopBarButtonSize)
                                 .clip(CircleShape)
                                 .clickable(
                                     interactionSource = null,
@@ -127,7 +127,7 @@ internal fun BoxScope.LiveChromeLandscapeHeader(render: LiveChromeRender) {
                                 imageVector = teakBackIcon(),
                                 contentDescription = "返回",
                                 tint = Color.White,
-                                modifier = Modifier.size(TeakChromeDefaults.TopBarIconSize),
+                                modifier = Modifier.size(TeakChromeDefaults.currentTopBarIconSize),
                             )
                         }
                         Spacer(Modifier.width(3.dp))

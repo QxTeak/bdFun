@@ -53,8 +53,9 @@ internal fun ResultsTabHeader(
             autoOpen = false,
         ) { onClick ->
             TeakGlassIconButton(
+                topBarTool = true,
                 onClick = onClick,
-                size = TeakChromeDefaults.TopBarButtonSize,
+                size = TeakChromeDefaults.currentTopBarButtonSize,
                 backdrop = LocalTeakBackdrop.current,
             ) {
                 FunnelGlyph()
@@ -65,5 +66,5 @@ internal fun ResultsTabHeader(
 
 @Composable
 internal fun FunnelGlyph() {
-    AppGlyph(teakIcons.Filter, MiuixTheme.colorScheme.onBackgroundVariant, size = TeakChromeDefaults.TopBarIconSize)
+    AppGlyph(teakIcons.Filter, MiuixTheme.colorScheme.onBackgroundVariant, size = TeakChromeDefaults.currentTopBarIconSize)
 }

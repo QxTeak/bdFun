@@ -21,10 +21,10 @@ internal val ShortcutLikeGlyphSize = 26.dp
 
 @Composable
 internal fun MarkReadGlyph() {
-    AppGlyph(teakIcons.Community, teakGlassGlyphColor(), size = TeakChromeDefaults.TopBarIconSize)
+    AppGlyph(teakIcons.Community, teakGlassGlyphColor(), size = TeakChromeDefaults.currentTopBarIconSize)
 }
 
 @Composable
 internal fun ThreeDotsGlyph() {
-    AppGlyph(teakIcons.More, teakGlassGlyphColor(), size = TeakChromeDefaults.TopBarIconSize)
+    AppGlyph(teakIcons.More, teakGlassGlyphColor(), size = TeakChromeDefaults.currentTopBarIconSize)
 }

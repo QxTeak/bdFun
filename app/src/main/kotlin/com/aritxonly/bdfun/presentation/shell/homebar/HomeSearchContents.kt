@@ -30,7 +30,7 @@ internal fun androidx.compose.foundation.layout.BoxScope.HomeSearchContents(sear
     val searchInteraction = material.searchInteraction
     val onOpenSearchPage = actions.onOpenSearchPage
     Row(
-        modifier = Modifier.fillMaxWidth().padding(start = 14.dp, end = if (searchActive) TeakChromeDefaults.TopBarButtonSize else 14.dp),
+        modifier = Modifier.fillMaxWidth().padding(start = 14.dp, end = if (searchActive) TeakChromeDefaults.currentTopBarButtonSize else 14.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Icon(
@@ -52,17 +52,17 @@ internal fun androidx.compose.foundation.layout.BoxScope.HomeSearchContents(sear
         }
     }
     if (searchActive && searchResultsVisible) {
-        Box(Modifier.matchParentSize().padding(end = TeakChromeDefaults.TopBarButtonSize).clickable(
+        Box(Modifier.matchParentSize().padding(end = TeakChromeDefaults.currentTopBarButtonSize).clickable(
             interactionSource = searchInteraction, indication = null, onClick = onOpenSearchPage,
         ))
     }
     if (searchActive && search.query.isNotEmpty()) {
         androidx.compose.material3.IconButton(
             onClick = actions.onClearQuery,
-            modifier = Modifier.align(Alignment.CenterEnd).size(TeakChromeDefaults.TopBarButtonSize),
+            modifier = Modifier.align(Alignment.CenterEnd).size(TeakChromeDefaults.currentTopBarButtonSize),
         ) {
             Icon(teakIcons.SearchCleanup, "清空搜索",
-                tint = MiuixTheme.colorScheme.onBackgroundVariant, modifier = Modifier.size(TeakChromeDefaults.TopBarIconSize))
+                tint = MiuixTheme.colorScheme.onBackgroundVariant, modifier = Modifier.size(TeakChromeDefaults.currentTopBarIconSize))
         }
     }
 }

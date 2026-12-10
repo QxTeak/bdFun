@@ -55,7 +55,7 @@ internal fun LiveTopBar(
         // 返回键：纯图标，不加玻璃底（压在画面上，白箭头 + 点击热区）
         Box(
             modifier = Modifier
-                .size(TeakChromeDefaults.TopBarButtonSize)
+                .size(TeakChromeDefaults.currentTopBarButtonSize)
                 .clip(CircleShape)
                 .clickable(
                     interactionSource = remember { MutableInteractionSource() },
@@ -68,7 +68,7 @@ internal fun LiveTopBar(
                 imageVector = teakBackIcon(),
                 contentDescription = "返回",
                 tint = Color.White,
-                modifier = Modifier.size(TeakChromeDefaults.TopBarIconSize),
+                modifier = Modifier.size(TeakChromeDefaults.currentTopBarIconSize),
             )
         }
 
@@ -89,7 +89,7 @@ internal fun LiveTopBar(
         TeakMorphMenuAnchor(menuState) { onClick ->
             Box(
                 modifier = Modifier
-                    .size(TeakChromeDefaults.TopBarButtonSize)
+                    .size(TeakChromeDefaults.currentTopBarButtonSize)
                     .clip(CircleShape)
                     .clickable(
                         interactionSource = remember { MutableInteractionSource() },
@@ -102,7 +102,7 @@ internal fun LiveTopBar(
                     imageVector = teakIcons.More,
                     contentDescription = "更多",
                     tint = Color.White,
-                    modifier = Modifier.size(TeakChromeDefaults.TopBarIconSize),
+                    modifier = Modifier.size(TeakChromeDefaults.currentTopBarIconSize),
                 )
             }
         }

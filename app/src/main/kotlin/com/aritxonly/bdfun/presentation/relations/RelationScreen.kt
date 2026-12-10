@@ -51,7 +51,7 @@ private fun RelationPageContent(controller: RelationFeedStateHolder, order: Rela
             topBarActions = {
             TeakTopGlassButton(onClick = { scope.launch { controller.fetch(reset = true) } }) {
                 Icon(teakIcons.Refresh, contentDescription = "刷新$title", tint = MiuixTheme.colorScheme.onBackground,
-                    modifier = Modifier.size(TeakChromeDefaults.TopBarIconSize))
+                    modifier = Modifier.size(TeakChromeDefaults.currentTopBarIconSize))
             }
         },
         ),
