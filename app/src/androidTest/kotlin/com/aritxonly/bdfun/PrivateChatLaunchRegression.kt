@@ -20,6 +20,7 @@ class PrivateChatLaunchRegression : Instrumentation() {
     }
 
     override fun onStart() {
+        if (suite == "origin-chrome-press") { AdaptiveShellRegression(this, "device").verifyOriginChromePress(); return }
         if (suite == "scroll-material") { AdaptiveShellRegression(this, "device").verifyScrollMaterial(); return }
         if (suite == "origin-pages") { AdaptiveShellRegression(this, "device").verifyOriginPages(); return }
         if (suite == "action-menus") { AdaptiveShellRegression(this, "device").verifyActionMenus(); return }

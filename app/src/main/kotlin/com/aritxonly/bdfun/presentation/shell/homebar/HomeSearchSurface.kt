@@ -10,6 +10,10 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import com.aritxonly.teakui.material.TeakGlassSurface
+import com.aritxonly.teakui.LocalTeakThemeMode
+import com.aritxonly.teakui.ThemeMode
+import com.aritxonly.teakui.systemMaterial
+import com.aritxonly.teakui.chrome.teakOriginChromeFeedback
 import com.kyant.shapes.Capsule
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 
@@ -21,7 +25,7 @@ internal fun androidx.compose.foundation.layout.RowScope.HomeSearchSurface(searc
     val searchWidth = material.searchWidth
     val classic = material.classic
     val searchActive = search.active
-    val searchResultsVisible = search.resultsVisible
+    val origin = LocalTeakThemeMode.current == ThemeMode.Origin
     val searchInteraction = material.searchInteraction
     val onSearch = actions.onSearch
     val recipe = material.recipe
@@ -36,7 +40,7 @@ internal fun androidx.compose.foundation.layout.RowScope.HomeSearchSurface(searc
                 .height(searchHeight)
                 .background(MiuixTheme.colorScheme.surfaceContainerHigh.copy(alpha = 0.7f), Capsule())
                 .then(
-                    if (!searchActive) Modifier.clickable(
+                    if (!searchActive) Modifier.teakOriginChromeFeedback().clickable(
                         interactionSource = searchInteraction,
                         indication = null,
                         onClick = onSearch,
@@ -53,15 +57,14 @@ internal fun androidx.compose.foundation.layout.RowScope.HomeSearchSurface(searc
             .then(if (wide) Modifier.width(searchWidth) else Modifier.weight(1f))
             .height(searchHeight)
             .then(
-                when {
-                    !searchActive -> Modifier.clickable(
-                        interactionSource = searchInteraction,
-                        indication = null,
-                        onClick = onSearch,
-                    )
-                    searchResultsVisible -> Modifier
-                    else -> Modifier
-                },
+                if (origin) Modifier.systemMaterial(interactive = true) else Modifier,
+            )
+            .then(
+                if (!searchActive) Modifier.clickable(
+                    interactionSource = searchInteraction,
+                    indication = null,
+                    onClick = onSearch,
+                ) else Modifier,
             ),
         shape = Capsule(),
         neutralChrome = true,

@@ -9,6 +9,7 @@ import androidx.compose.material3.Icon
 import com.aritxonly.teakui.LocalTeakThemeMode
 import com.aritxonly.teakui.ThemeMode
 import com.aritxonly.teakui.chrome.teakGlassGlyphColor
+import com.aritxonly.teakui.chrome.teakOriginChromeFeedback
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -31,6 +32,7 @@ internal fun HomeTopBarRight(content: HomeTopBarContent, search: HomeTopBarSearc
             Box(
                 modifier = Modifier
                     .size(TeakChromeDefaults.currentTopBarButtonSize)
+                    .teakOriginChromeFeedback()
                     .clickable(interactionSource = null, indication = null, onClick = onOpenMessages),
                 contentAlignment = Alignment.Center,
             ) {

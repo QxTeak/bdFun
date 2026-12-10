@@ -8,6 +8,7 @@ import androidx.compose.material3.Icon
 import com.aritxonly.teakui.LocalTeakThemeMode
 import com.aritxonly.teakui.ThemeMode
 import com.aritxonly.teakui.chrome.teakGlassGlyphColor
+import com.aritxonly.teakui.chrome.teakOriginChromeFeedback
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
@@ -32,6 +33,7 @@ internal fun MineTopAppBar(showSettings: Boolean, onSettings: () -> Unit) {
                 // 经典样式：顶栏只保留图标，不加圆底。
                 androidx.compose.foundation.layout.Box(
                     modifier = Modifier.size(TeakChromeDefaults.currentTopBarButtonSize)
+                        .teakOriginChromeFeedback()
                         .clickable(interactionSource = null, indication = null) {
                             haptics.tap(); onSettings()
                         },

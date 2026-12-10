@@ -18,13 +18,30 @@ internal fun android.app.Instrumentation.checkNeutralToolbar(bitmap: Bitmap, gly
 
 internal fun checkTabAccent(bitmap: Bitmap, bounds: Rect, rgb: Int) {
     val expected = android.graphics.Color.valueOf(rgb or android.graphics.Color.BLACK)
-    // 静止透镜的灰色在图标和文字下面，实色笔画应与传入的主题色一致。
+    // AndroidLiquidGlass 静止透镜在采样图标上叠 10% 黑色，检测合成后的强调色。
     var matched = 0
     for (y in bounds.top until bounds.bottom) for (x in bounds.left until bounds.right) {
         val pixel = bitmap.getColor(x, y)
-        if (kotlin.math.abs(pixel.red() - expected.red()) < .04f &&
-            kotlin.math.abs(pixel.green() - expected.green()) < .04f &&
-            kotlin.math.abs(pixel.blue() - expected.blue()) < .04f) matched++
+        if (kotlin.math.abs(pixel.red() - expected.red() * .9f) < .05f &&
+            kotlin.math.abs(pixel.green() - expected.green() * .9f) < .05f &&
+            kotlin.math.abs(pixel.blue() - expected.blue() * .9f) < .05f) matched++
     }
     check(matched >= 8) { "Tab 选中项未绘制当前主题色" }
+}
+
+
+internal fun toolbarLuminance(image: Bitmap, center: Rect): IntArray = IntArray(81) { index ->
+    val x = (center.centerX() + (index % 9 - 4) * 4).coerceIn(0, image.width - 1)
+    val y = (center.centerY() + (index / 9 - 4) * 4).coerceIn(0, image.height - 1)
+    val pixel = image.getPixel(x, y)
+    android.graphics.Color.red(pixel) + android.graphics.Color.green(pixel) + android.graphics.Color.blue(pixel)
+}
+
+internal fun checkPrimarySegment(image: Bitmap, label: Rect) {
+    val area = Rect(label).apply { inset(-15, -18); intersect(0, 0, image.width, image.height) }
+    val pink = 0xFFFB7299.toInt()
+    val matching = (area.top until area.bottom).sumOf { y ->
+        (area.left until area.right).count { x -> image.getPixel(x, y) == pink }
+    }
+    check(matching >= 60) { "Origin 顶栏 Segment 选中底没有使用不透明的主题色" }
 }

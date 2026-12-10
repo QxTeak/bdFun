@@ -65,6 +65,68 @@ internal class AdaptiveShellRegression(private val test: Instrumentation, privat
             Bundle().apply { putString("stream", failure?.stackTraceToString() ?: "OK: adaptive icons") })
     }
 
+    fun verifyOriginChromePress() {
+        test.runOnMainSync { AppGraph.ensure(test.targetContext.applicationContext) }
+        val settings = AppGraph.settings
+        val original = listOf(settings.designStyle, settings.interfaceStyle, settings.darkMode, settings.colorStyle)
+        val result = runCatching {
+            try {
+                test.runOnMainSync {
+                    settings.designStyle = 3
+                    settings.interfaceStyle = 0
+                    settings.darkMode = 2
+                    settings.colorStyle = 0
+                }
+                withActivity(SettingsActivity::class.java) {
+                    click("外观与显示")
+                    checkControlFeedback("搜索当前分类", "origin-toolbar-single")
+                    awaitMatching("设置搜索框") { it.isEditable }
+                }
+                withActivity(MessageActivity::class.java) {
+                    checkControlFeedback("更多消息操作", "origin-toolbar-joined")
+                    awaitNode("刷新消息")
+                }
+                withActivity(MainActivity::class.java) {
+                    val selected = Rect().also(awaitNode("推荐")::getBoundsInScreen)
+                    snapshot("origin-primary-segment") { checkPrimarySegment(it, selected) }
+                    checkControlFeedback("搜索视频、UP 主", "origin-home-search")
+                    awaitMatching("首页搜索框") { it.isEditable }
+                }
+            } finally {
+                test.runOnMainSync {
+                    settings.designStyle = original[0]
+                    settings.interfaceStyle = original[1]
+                    settings.darkMode = original[2]
+                    settings.colorStyle = original[3]
+                }
+            }
+        }
+        test.finish(if (result.isSuccess) Activity.RESULT_OK else Activity.RESULT_CANCELED, Bundle().apply {
+            putString("stream", result.exceptionOrNull()?.stackTraceToString() ?: "OK: origin chrome press")
+        })
+    }
+
+    private fun checkControlFeedback(label: String, file: String) {
+        val bounds = Rect().also(awaitNode(label)::getBoundsInScreen)
+        var resting = IntArray(0)
+        snapshot("$file-rest") { resting = toolbarLuminance(it, bounds) }
+        val down = SystemClock.uptimeMillis()
+        fun touch(action: Int) {
+            val event = MotionEvent.obtain(down, SystemClock.uptimeMillis(), action, bounds.exactCenterX(), bounds.exactCenterY(), 0)
+            event.source = InputDevice.SOURCE_TOUCHSCREEN
+            try { check(test.uiAutomation.injectInputEvent(event, true)) } finally { event.recycle() }
+        }
+        touch(MotionEvent.ACTION_DOWN)
+        try {
+            snapshot("$file-pressed") {
+                val pressed = toolbarLuminance(it, bounds)
+                check(pressed.indices.count { i -> pressed[i] > resting[i] + 18 } >= 12) { "$label 未绘制玻璃按压高光" }
+            }
+        } finally {
+            touch(MotionEvent.ACTION_UP)
+        }
+    }
+
     fun verifyScrollMaterial() {
         test.runOnMainSync { AppGraph.ensure(test.targetContext.applicationContext) }
         val settings = AppGraph.settings
