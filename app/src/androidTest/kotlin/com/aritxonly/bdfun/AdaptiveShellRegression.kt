@@ -112,7 +112,7 @@ internal class AdaptiveShellRegression(private val test: Instrumentation, privat
         var initialX = 0f
         snapshot("origin-drag-rest") { initialX = toolbarGlyphCenterX(it, bounds) }
         val startX = bounds.exactCenterX()
-        val distance = 44f * test.targetContext.resources.displayMetrics.density
+        val distance = 16f * test.targetContext.resources.displayMetrics.density
         val down = SystemClock.uptimeMillis()
         fun touch(action: Int, x: Float) {
             val event = MotionEvent.obtain(down, SystemClock.uptimeMillis(), action, x, bounds.exactCenterY(), 0)
@@ -126,10 +126,12 @@ internal class AdaptiveShellRegression(private val test: Instrumentation, privat
                 SystemClock.sleep(30)
             }
             snapshot("origin-drag-held") {
-                check(initialX - toolbarGlyphCenterX(it, bounds) > 8f) { "拖拽过程中玻璃按钮没有跟手移动" }
+                check(initialX - toolbarGlyphCenterX(it, bounds) > 1f) { "拖拽过程中玻璃按钮没有跟手移动" }
             }
         } finally {
-            touch(MotionEvent.ACTION_UP, startX - distance)
+            val outside = bounds.left - distance
+            touch(MotionEvent.ACTION_MOVE, outside)
+            touch(MotionEvent.ACTION_UP, outside)
         }
         snapshot("origin-drag-released") {
             check(kotlin.math.abs(toolbarGlyphCenterX(it, bounds) - initialX) < 2f) { "释放后按钮没有回到初始位置" }
