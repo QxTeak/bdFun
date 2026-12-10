@@ -57,10 +57,14 @@ private fun FeedRepostSheet(show: Boolean, busy: Boolean, onDismiss: () -> Unit,
             }
         },
     ) { padding ->
-        OutlinedTextField(
+        val fieldModifier = Modifier.fillMaxWidth().padding(padding).padding(horizontal = 20.dp)
+        if (com.aritxonly.teakui.LocalTeakThemeMode.current == com.aritxonly.teakui.ThemeMode.Origin) {
+            com.aritxonly.teakui.TeakPlainTextField(message, { message = it }, "说点什么", fieldModifier,
+                singleLine = false, minLines = 3)
+        } else OutlinedTextField(
             value = message,
             onValueChange = { message = it },
-            modifier = Modifier.fillMaxWidth().padding(padding).padding(horizontal = 20.dp),
+            modifier = fieldModifier,
             minLines = 3,
             placeholder = { Text("说点什么") },
         )

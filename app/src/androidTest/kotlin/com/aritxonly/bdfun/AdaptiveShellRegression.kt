@@ -112,6 +112,26 @@ internal class AdaptiveShellRegression(private val test: Instrumentation, privat
                 awaitNode("尚未登录")
             }
             verifyOriginSettings()
+            for ((designStyle, name) in listOf(1 to "hyper", 2 to "color", 3 to "origin")) {
+                test.runOnMainSync { settings.designStyle = designStyle }
+                withActivity(SettingsActivity::class.java) { activity ->
+                    test.runOnMainSync { showOriginControls(activity as SettingsActivity) }
+                    val field = awaitMatching("分组内的输入框") { it.isEditable }
+                    val text = Bundle().apply {
+                        putCharSequence(AccessibilityNodeInfo.ACTION_ARGUMENT_SET_TEXT_CHARSEQUENCE, "海淀")
+                    }
+                    check(field.performAction(AccessibilityNodeInfo.ACTION_SET_TEXT, text))
+                    awaitMatching("输入地点") { it.isEditable && it.text?.contains("海淀") == true }
+                    if (designStyle == 3) {
+                        click("5 分钟前")
+                        awaitCheckState("5 分钟前", false)
+                        click("5 分钟前")
+                        awaitCheckState("5 分钟前", true)
+                        click("闹钟提醒")
+                    }
+                    snapshot("$name-selection")
+                }
+            }
             withActivity(SpaceActivity::class.java, com.aritxonly.bdfun.core.navigation.Route.Space(2L)) {
                 click("更多"); click("拉黑")
                 awaitNode("取消")
@@ -125,6 +145,10 @@ internal class AdaptiveShellRegression(private val test: Instrumentation, privat
                 val action = awaitMatching("转发动态") { node -> node.actionList.any { it.label == "转发" } }
                 check(action.performAction(AccessibilityNodeInfo.ACTION_CLICK))
                 awaitNode("说点什么"); snapshot("origin-sheet")
+                click("说点什么")
+                awaitMatching("转发输入框获得焦点") { it.isEditable && it.isFocused }
+                snapshot("origin-sheet-focused")
+                test.sendKeyDownUpSync(KeyEvent.KEYCODE_BACK)
                 test.sendKeyDownUpSync(KeyEvent.KEYCODE_BACK)
             }
             for (style in listOf(0, 1)) {
@@ -164,10 +188,15 @@ internal class AdaptiveShellRegression(private val test: Instrumentation, privat
             awaitNode("浅色")
             snapshot("origin-dark-options")
             test.sendKeyDownUpSync(KeyEvent.KEYCODE_BACK)
-            test.uiAutomation.waitForIdle(350, 5_000)
+            val deadline = SystemClock.uptimeMillis() + 5_000
+            while (findInWindows { it.text?.toString() == "浅色" } != null) {
+                check(SystemClock.uptimeMillis() < deadline) { "返回后主题菜单仍然可见" }
+                SystemClock.sleep(100)
+            }
             click("主题")
-            awaitNode("浅色")
-            click("浅色")
+            var lightOption = awaitNode("浅色")
+            while (!lightOption.isClickable) lightOption = checkNotNull(lightOption.parent)
+            check(lightOption.performAction(AccessibilityNodeInfo.ACTION_CLICK))
             awaitMatching("浅色主题已选中") { AppGraph.settings.darkMode == 1 && it.text?.toString() == "主题" }
             awaitNode("高级材质")
             snapshot("origin-switch-on")
@@ -302,6 +331,13 @@ internal class AdaptiveShellRegression(private val test: Instrumentation, privat
                 if (oldLayout == 1) settings.interfaceStyle = oldLayout
                 if (oldDark != 1) settings.darkMode = oldDark
             }
+        }
+    }
+
+    private fun awaitCheckState(label: String, expected: Boolean) {
+        awaitMatching(label) { node ->
+            node.text?.toString() == label && generateSequence(node) { it.parent }
+                .firstOrNull { it.isCheckable }?.isChecked == expected
         }
     }
 
