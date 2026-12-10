@@ -4,6 +4,8 @@ import com.aritxonly.teakui.theme.TeakStyle
 
 import com.aritxonly.bdfun.navigateToVideo
 import androidx.compose.runtime.Composable
+import com.aritxonly.teakui.LocalTeakThemeMode
+import com.aritxonly.teakui.ThemeMode
 import com.aritxonly.teakui.AdaptiveDockItem
 import com.aritxonly.bdfun.feature.settings.presentation.SettingsBindings
 import com.aritxonly.bdfun.ui.rememberTeakHaptics
@@ -18,7 +20,8 @@ internal fun androidx.compose.foundation.layout.BoxScope.MainShellNavigation(set
     val destinations = shell.navigation.destinations
     val tabItems = shell.navigation.items
     val appScope = shell.navigation.scope
-    val selected = tabPagerState.currentPage
+    // 跨两页时 pager 还会经过中间页；松手的透镜应直接停在所选目的地。
+    val selected = if (LocalTeakThemeMode.current == ThemeMode.Origin) tabPagerState.targetPage else tabPagerState.currentPage
     val searchChrome = shell.chrome.search
     val wideNavigation = shell.backdrops.wideNavigation
     val haptics = rememberTeakHaptics()
