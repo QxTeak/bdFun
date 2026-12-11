@@ -1,9 +1,9 @@
 package com.aritxonly.bdfun.ui
 
+import com.aritxonly.teakui.teakContainerShape
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -15,7 +15,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.aritxonly.bdfun.core.model.video.VideoEpisode
 import com.aritxonly.bdfun.core.model.video.VideoPage
-import com.aritxonly.teak.common.theme.LocalTeakContentColors
+import com.aritxonly.teakui.theme.LocalTeakContentColors
 
 @Composable
 internal fun VideoCollectionCard(
@@ -36,7 +36,7 @@ internal fun VideoCollectionCard(
             VideoPage(episode.cid, index + 1, episode.title, episode.duration, episode.cover)
         }
     }
-    Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp))
+    Column(Modifier.fillMaxWidth().clip(teakContainerShape(14.dp))
         .background(LocalTeakContentColors.current.groupedBackground)) {
         VideoCollectionHeader(title, episodes.size, currentIndex) { open = true }
     }

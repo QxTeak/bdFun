@@ -10,7 +10,7 @@ import com.aritxonly.bdfun.navigateToLibrary
 import com.aritxonly.bdfun.navigateToHistory
 import com.aritxonly.bdfun.navigateToFeed
 import com.aritxonly.bdfun.navigateToCache
-import com.aritxonly.teak.common.navigation.TeakPageSwitchSpec
+import com.aritxonly.teakui.navigation.TeakPageSwitchSpec
 import androidx.compose.foundation.layout.fillMaxSize
 import top.yukonga.miuix.kmp.utils.pagerGestureOverride
 import androidx.compose.foundation.pager.HorizontalPager

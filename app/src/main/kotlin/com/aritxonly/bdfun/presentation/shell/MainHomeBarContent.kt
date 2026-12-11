@@ -1,6 +1,6 @@
 package com.aritxonly.bdfun
 
-import com.aritxonly.teak.common.theme.TeakStyle
+import com.aritxonly.teakui.theme.TeakStyle
 
 import com.aritxonly.bdfun.navigateToMessages
 import com.aritxonly.bdfun.navigateToLogin
@@ -80,7 +80,7 @@ internal fun MainHomeBarContent(settings: SettingsBindings, shell: MainShellStat
                 ui.dynamicTabRequested = false
                 tabPagerState.animateScrollToPage(
                     2,
-                    animationSpec = com.aritxonly.teak.common.navigation.TeakPageSwitchSpec(),
+                    animationSpec = com.aritxonly.teakui.navigation.TeakPageSwitchSpec(),
                 )
             }
         },

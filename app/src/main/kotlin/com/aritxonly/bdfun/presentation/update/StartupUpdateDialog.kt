@@ -3,8 +3,8 @@ package com.aritxonly.bdfun.presentation.update
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import com.aritxonly.bdfun.core.domain.update.UpdateRelease
-import com.aritxonly.teak.common.modal.AlertDialog
-import com.aritxonly.teak.common.modal.TextButton
+import com.aritxonly.teakui.modal.AlertDialog
+import com.aritxonly.teakui.modal.TextButton
 
 @Composable
 internal fun StartupUpdateDialog(release: UpdateRelease?, onDismiss: () -> Unit, onOpenUpdate: () -> Unit) {

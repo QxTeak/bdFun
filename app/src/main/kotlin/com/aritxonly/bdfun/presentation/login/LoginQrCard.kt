@@ -1,5 +1,6 @@
 package com.aritxonly.bdfun.ui
 
+import com.aritxonly.teakui.TeakContainer
 import android.graphics.Bitmap
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.Image
@@ -28,11 +29,10 @@ import top.yukonga.miuix.kmp.theme.MiuixTheme
 @Composable
 internal fun LoginQrCard(bitmap: Bitmap?, loading: Boolean, saveQr: () -> Unit) {
     val colors = MiuixTheme.colorScheme
-    Box(
+    TeakContainer(
+        color = colors.surfaceContainerHigh,
         modifier = Modifier
             .size(240.dp)
-            .clip(ContinuousCornerShape(24.dp))
-            .background(colors.surfaceContainerHigh)
             // 长按二维码也能保存
             .combinedClickable(
                 interactionSource = null,

@@ -9,7 +9,7 @@ import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
-import com.aritxonly.teak.common.material.teakGlassEdgeHighlight
+import com.aritxonly.teakui.material.teakGlassEdgeHighlight
 
 /**
  * UP 页滚动进度同时驱动头像描边和名称淡出，普通动态页无需参与。

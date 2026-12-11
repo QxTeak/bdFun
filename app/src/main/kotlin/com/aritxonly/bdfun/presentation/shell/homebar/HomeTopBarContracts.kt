@@ -32,5 +32,5 @@ internal data class HomeTopBarActions(val onSearch: () -> Unit, val onOpenMessag
     val onOpenProfile: () -> Unit, val onQueryChange: (String) -> Unit = {}, val onSubmitSearch: () -> Unit = {},
     val onFocusRequestConsumed: () -> Unit = {}, val onCancelSearch: () -> Unit = {}, val onClearQuery: () -> Unit = {}, val onOpenSearchPage: () -> Unit = {})
 internal class HomeTopBarMaterial(val wide: Boolean, val searchWidth: Dp,
-    val recipe: com.aritxonly.teak.common.material.GlassMaterialRecipe,
+    val recipe: com.aritxonly.teakui.material.GlassMaterialRecipe,
     val backdrop: top.yukonga.miuix.kmp.blur.Backdrop?, val searchInteraction: MutableInteractionSource, val classic: Boolean)

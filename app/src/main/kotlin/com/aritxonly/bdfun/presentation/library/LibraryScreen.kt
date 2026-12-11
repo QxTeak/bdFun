@@ -49,7 +49,7 @@ private fun LibraryContent(runtime: LibraryRuntime, searchOverlayHost: LibrarySe
         }
     }
     Box(modifier = Modifier.fillMaxSize()) {
-        val pagerFling = PagerDefaults.flingBehavior(state = pagerState, snapAnimationSpec = com.aritxonly.teak.common.navigation.TeakPageSwitchSpec())
+        val pagerFling = PagerDefaults.flingBehavior(state = pagerState, snapAnimationSpec = com.aritxonly.teakui.navigation.TeakPageSwitchSpec())
         HorizontalPager(state = pagerState, modifier = Modifier.fillMaxSize().pagerGestureOverride(pagerState, pagerFling, enabled = runtime.request.fixedMode == null),
                 flingBehavior = pagerFling,
                 pageNestedScrollConnection = PagerGestureNestedScrollConnection,
@@ -70,14 +70,14 @@ internal fun LibraryPagerPage(
     val allowTransfer = mode == 0
     val morphMenu = rememberVideoCardMorphMenuHandler { video ->
         buildList {
-            add(com.aritxonly.teak.common.navigation.TeakMorphMenuItem("删除", danger = true) {
+            add(com.aritxonly.teakui.navigation.TeakMorphMenuItem("删除", danger = true) {
                 runtime.sheetAction("delete", video)
             })
             if (allowTransfer) {
-                add(com.aritxonly.teak.common.navigation.TeakMorphMenuItem("移动到收藏夹") {
+                add(com.aritxonly.teakui.navigation.TeakMorphMenuItem("移动到收藏夹") {
                     runtime.sheetAction("move", video)
                 })
-                add(com.aritxonly.teak.common.navigation.TeakMorphMenuItem("复制到收藏夹") {
+                add(com.aritxonly.teakui.navigation.TeakMorphMenuItem("复制到收藏夹") {
                     runtime.sheetAction("copy", video)
                 })
             }

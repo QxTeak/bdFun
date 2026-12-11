@@ -1,5 +1,6 @@
 package com.aritxonly.bdfun.ui
 
+import com.aritxonly.teakui.icons.AdaptiveTeakUIIcons.Companion.current as teakIcons
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -35,13 +36,10 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.aritxonly.bdfun.core.model.video.VideoDetail
 import com.aritxonly.bdfun.core.model.video.VideoPage
-import com.aritxonly.teak.common.icons.AppGlyph
-import com.aritxonly.teak.common.icons.LucideIcons
-import com.aritxonly.teak.common.modal.MiuixBottomSheet
-import com.aritxonly.teak.common.modal.SheetHeight
+import com.aritxonly.teakui.icons.AppGlyph
+import com.aritxonly.teakui.modal.MiuixBottomSheet
+import com.aritxonly.teakui.modal.SheetHeight
 import kotlinx.coroutines.launch
-import top.yukonga.miuix.kmp.icon.MiuixIcons
-import top.yukonga.miuix.kmp.icon.extended.ChevronForward
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 
 /**
@@ -55,7 +53,7 @@ internal fun VideoPagesSection(
     cover: @Composable (String, Modifier) -> Unit,
     maxBodyHeight: androidx.compose.ui.unit.Dp,
 ) {
-    val tapFeedback = com.aritxonly.teak.common.theme.rememberTeakTapFeedback()
+    val tapFeedback = com.aritxonly.teakui.theme.rememberTeakTapFeedback()
     var open by remember { mutableStateOf(false) }
     val colors = MiuixTheme.colorScheme
     // 必须自己套一层 Column：调用方把本组件放在 Box 里，Row / Spacer / VideoPageStrip
@@ -83,7 +81,7 @@ internal fun VideoPagesSection(
                 fontSize = 12.sp,
             )
             Spacer(Modifier.width(4.dp))
-            AppGlyph(MiuixIcons.Regular.ChevronForward, colors.onBackgroundVariant, size = 17.dp)
+            AppGlyph(teakIcons.ChevronForward, colors.onBackgroundVariant, size = 17.dp)
         }
         // 原来的横向分 P 卡片保留；上面的行只负责打开完整列表。
         Spacer(Modifier.height(6.dp))
@@ -139,11 +137,11 @@ internal fun VideoPagesSheet(
         maxBodyHeight = maxBodyHeight,
         endAction = {
             Row(horizontalArrangement = Arrangement.spacedBy(2.dp)) {
-                PageScrollButton(LucideIcons.ArrowUpToLine) { scope.launch { listState.animateScrollToItem(0) } }
-                PageScrollButton(LucideIcons.ArrowDownToLine) {
+                PageScrollButton(teakIcons.drawables.ArrowUpToLine) { scope.launch { listState.animateScrollToItem(0) } }
+                PageScrollButton(teakIcons.drawables.ArrowDownToLine) {
                     scope.launch { listState.animateScrollToItem(pages.lastIndex.coerceAtLeast(0)) }
                 }
-                PageScrollButton(LucideIcons.LocateFixedFilled) {
+                PageScrollButton(teakIcons.drawables.LocateFixedFilled) {
                     scope.launch { listState.animateScrollToItem(currentIndex) }
                 }
             }

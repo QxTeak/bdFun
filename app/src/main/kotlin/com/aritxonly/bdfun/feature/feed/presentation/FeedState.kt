@@ -24,7 +24,7 @@ class FeedState internal constructor(
     val listState = LazyStaggeredGridState()
     var showLive by mutableStateOf(true)
     /** 卡片省略号/长按共用的形变菜单：每张卡有自己的锚点，当前打开的那条放在这里。 */
-    var menuState by mutableStateOf<com.aritxonly.teak.common.navigation.TeakMorphMenuState?>(null)
+    var menuState by mutableStateOf<com.aritxonly.teakui.navigation.TeakMorphMenuState?>(null)
     var menuItem by mutableStateOf<FeedItem?>(null)
     /** 举报弹窗的目标：菜单收起后由页面继续持有，弹窗独立于菜单宿主。 */
     var reportItem by mutableStateOf<FeedItem?>(null)

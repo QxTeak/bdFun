@@ -1,6 +1,8 @@
 package com.aritxonly.bdfun.ui
 
-import com.aritxonly.teak.common.interaction.blockTouches
+import com.aritxonly.teakui.TeakTopBarSurface
+
+import com.aritxonly.teakui.interaction.blockTouches
 
 
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -25,9 +27,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import com.aritxonly.teak.common.material.TeakGlassRecipes
-import com.aritxonly.teak.common.material.LocalTeakBackdrop
-import com.aritxonly.teak.common.material.LocalTeakMaterialSpec
+import com.aritxonly.teakui.material.TeakGlassRecipes
+import com.aritxonly.teakui.material.LocalTeakBackdrop
+import com.aritxonly.teakui.material.LocalTeakMaterialSpec
 
 
 val HomeTopBarHeight: Dp = 64.dp
@@ -65,7 +67,7 @@ internal fun HomeTopBar(content: HomeTopBarContent, search: HomeTopBarSearch, ac
     val searchInteraction = remember { MutableInteractionSource() }
     val statusBarTop = WindowInsets.statusBars.asPaddingValues().calculateTopPadding()
 
-    val classic = com.aritxonly.teak.common.theme.TeakUiStyle.isClassic
+    val classic = com.aritxonly.teakui.theme.TeakUiStyle.isClassic
     val material = remember(wide, searchWidth, recipe, backdrop, searchInteraction, classic) {
         HomeTopBarMaterial(wide, searchWidth, recipe, backdrop, searchInteraction, classic)
     }
@@ -78,8 +80,7 @@ internal fun HomeTopBar(content: HomeTopBarContent, search: HomeTopBarSearch, ac
     val tabsBelowSearch = visibleTabs?.belowSearch == true && !singleRowSearchTabs
     // 分段条高度固定，收起只做淡出+轻微上移：高度收缩 + clipToBounds 会在顶栏底部留下一条硬切线。
     val totalHeight = HomeTopBarHeight + if (tabsBelowSearch) HomeTopBarTabsHeight else 0.dp
-    Box(modifier = modifier.fillMaxWidth().height(totalHeight + statusBarTop)) {
-        HomeTopBarBackground(classic)
+    TeakTopBarSurface(modifier = modifier.fillMaxWidth().height(totalHeight + statusBarTop)) {
         Column(modifier = Modifier.fillMaxWidth().statusBarsPadding()) {
             val inline = visibleTabs
             val inlineTabs = inline != null && !tabsBelowSearch

@@ -35,7 +35,7 @@ fun HomeScreen(
     HomeLargeCardAutoPlayEffect(state, ui, enabled = largeCards && autoPlay.enabled && interactive)
     BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
         if (ui.pressPoint != androidx.compose.ui.geometry.Offset.Zero) {
-            com.aritxonly.teak.common.navigation.TeakMorphPointAnchor(ui.pointMenuState, ui.pressPoint)
+            com.aritxonly.teakui.navigation.TeakMorphPointAnchor(ui.pointMenuState, ui.pressPoint)
         }
         androidx.compose.runtime.CompositionLocalProvider(
             LocalHomeBlurredBvids provides state.blurredBvids,

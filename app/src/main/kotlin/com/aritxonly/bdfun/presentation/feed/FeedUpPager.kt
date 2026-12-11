@@ -1,7 +1,5 @@
 package com.aritxonly.bdfun.ui
 
-import androidx.compose.animation.core.animate
-import androidx.compose.animation.core.spring
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -23,7 +21,6 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
-import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -40,12 +37,14 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.aritxonly.bdfun.AppGraph
 import com.aritxonly.bdfun.feature.settings.presentation.LocalSettingsBindings
-import com.aritxonly.teak.common.chrome.TeakGrabberStripHeight
-import com.aritxonly.teak.common.chrome.LocalTopBarScrollProgress
-import com.aritxonly.teak.common.chrome.ProgressiveTopBarMaterial
-import com.aritxonly.teak.common.material.LocalTeakBackdrop
-import com.aritxonly.teak.common.interaction.blockTouches
-import com.aritxonly.teak.common.theme.TeakUiStyle
+import com.aritxonly.teakui.chrome.TeakGrabberStripHeight
+import com.aritxonly.teakui.TeakOverlayTopBarMaterial
+import com.aritxonly.teakui.chrome.TeakRootLayerPage
+import com.aritxonly.teakui.chrome.TeakPageSourceBox
+import com.aritxonly.teakui.chrome.teakPageCapture
+import com.aritxonly.teakui.chrome.teakProgressiveBarBlur
+import com.aritxonly.teakui.interaction.blockTouches
+import com.aritxonly.teakui.theme.TeakUiStyle
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
 import top.yukonga.miuix.kmp.blur.layerBackdrop
@@ -83,8 +82,7 @@ private fun feedUpGrid(
  * UP 模式的内容层：和空间页一样用真正的 [HorizontalPager] 翻页。
  *
  * 窄屏的头像行就是这一页的顶栏：悬浮在内容之上，背后是渐进模糊，卡片从下面穿过去。
- * 宽屏保持作者侧栏 + pager 的两栏结构。
- *
+ * 宽屏使用作者侧栏和 pager。
  * 相邻页保持组合（`beyondViewportPageCount = 1`）：滑到一半时下一 UP 的首屏
  * 已经就位。每个 UP 的首屏会预取到 [FeedState] 的预览缓存，真正停稳后才提交筛选。
  */
@@ -214,8 +212,12 @@ private fun FeedUpFloatingPage(
         drawRect(pageBackground)
         drawContent()
     }
-    Box(rootModifier) {
-        Box(Modifier.fillMaxSize().layerBackdrop(backdrop)) {
+    val materialVisible by remember(headerProgress) {
+        androidx.compose.runtime.derivedStateOf { headerProgress.value > 0f }
+    }
+    TeakRootLayerPage(rootModifier, backdrop) {
+        val capture = if (materialVisible) Modifier.layerBackdrop(backdrop) else Modifier
+        TeakPageSourceBox(Modifier.fillMaxSize().teakPageCapture().then(capture)) {
             UpPager(
                 pager = feed.pager, order = feed.order, state = feed.state, actions = feed.actions,
                 media = feed.media, liveMids = feed.liveMids, columns = feed.columns,
@@ -230,32 +232,35 @@ private fun FeedUpFloatingPage(
                 modifier = Modifier.fillMaxSize(),
             )
         }
-        CompositionLocalProvider(
-            LocalTeakBackdrop provides backdrop,
-            LocalTopBarScrollProgress provides (if (atTop) 0f else 1f),
-            LocalFeedAvatarScrollProgress provides headerProgress,
+        Box(
+            Modifier.fillMaxWidth().align(Alignment.TopCenter).onSizeChanged { barHeightPx = it.height },
         ) {
-            ProgressiveTopBarMaterial(
-                modifier = Modifier.fillMaxWidth().align(Alignment.TopCenter)
-                    .onSizeChanged { barHeightPx = it.height },
-            ) {
-                FeedAvatarRow(
-                    state = feed.state,
-                    ring = ring,
-                    selectedMid = ringMid,
-                    onSelectUp = selectUp,
-                    onExitUp = onExitUp,
-                    includeLive = false,
-                    modifier = Modifier.padding(
-                        start = TeakUiStyle.design.contentInset(8.dp),
-                        end = TeakUiStyle.design.contentInset(8.dp),
-                        top = statusTop + 4.dp,
-                        bottom = 4.dp,
-                    ),
-                    contentPadding = PaddingValues(horizontal = 2.dp, vertical = 6.dp),
-                    // 环进场直接套在当前 UP 上，之后切换（左右滑 / 点头像）才播环绕动画。
-                    snapRingOnEnter = true,
-                )
+            CompositionLocalProvider(LocalFeedAvatarScrollProgress provides headerProgress) {
+                TeakOverlayTopBarMaterial(scrollProgress = headerProgress.value, fallback = {
+                    if (materialVisible) {
+                        Box(Modifier.matchParentSize().teakProgressiveBarBlur(
+                            backdropOverride = backdrop, materialProgress = headerProgress,
+                        ))
+                    }
+                }) {
+                    FeedAvatarRow(
+                        state = feed.state,
+                        ring = ring,
+                        selectedMid = ringMid,
+                        onSelectUp = selectUp,
+                        onExitUp = onExitUp,
+                        includeLive = false,
+                        modifier = Modifier.padding(
+                            start = TeakUiStyle.design.contentInset(8.dp),
+                            end = TeakUiStyle.design.contentInset(8.dp),
+                            top = statusTop + 4.dp,
+                            bottom = 4.dp,
+                        ),
+                        contentPadding = PaddingValues(horizontal = 2.dp, vertical = 6.dp),
+                        // 环进场直接套在当前 UP 上，之后切换才播环绕动画。
+                        snapRingOnEnter = true,
+                    )
+                }
             }
         }
         // 拖拽条挂在顶栏下沿，属于这一页的固定顶栏而不是某个 UP 的列表：
@@ -292,7 +297,7 @@ private fun rememberFeedUpPagerHandle(
         if (!interactive) return@LaunchedEffect
         val index = order.indexOf(state.filterMid)
         if (index >= 0 && pager.settledPage != index && !pager.isScrollInProgress) {
-            pager.animateScrollToPage(index, animationSpec = com.aritxonly.teak.common.navigation.TeakPageSwitchSpec())
+            pager.animateScrollToPage(index, animationSpec = com.aritxonly.teakui.navigation.TeakPageSwitchSpec())
         }
     }
     LaunchedEffect(pager, order, interactive) {
@@ -314,7 +319,7 @@ private fun rememberFeedUpPagerHandle(
                 // 再点当前 UP = 刷新。
                 scope.launch { state.filterTo(mid) }
             } else {
-                scope.launch { pager.animateScrollToPage(index, animationSpec = com.aritxonly.teak.common.navigation.TeakPageSwitchSpec()) }
+                scope.launch { pager.animateScrollToPage(index, animationSpec = com.aritxonly.teakui.navigation.TeakPageSwitchSpec()) }
             }
         }
     }
@@ -337,7 +342,7 @@ private fun UpPager(
     modifier: Modifier,
 ) {
     val previewMedia = remember(media) { media.copy(autoPlay = false) }
-    val pagerFling = PagerDefaults.flingBehavior(state = pager, snapAnimationSpec = com.aritxonly.teak.common.navigation.TeakPageSwitchSpec())
+    val pagerFling = PagerDefaults.flingBehavior(state = pager, snapAnimationSpec = com.aritxonly.teakui.navigation.TeakPageSwitchSpec())
     HorizontalPager(
         state = pager,
         flingBehavior = pagerFling,
