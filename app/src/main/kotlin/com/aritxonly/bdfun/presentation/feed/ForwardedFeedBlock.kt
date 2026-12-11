@@ -1,5 +1,6 @@
 package com.aritxonly.bdfun.ui
 
+import com.aritxonly.teakui.teakContainerShape
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
@@ -8,7 +9,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
@@ -37,7 +37,7 @@ internal fun ForwardedFeedBlock(
         modifier = Modifier
             .then(forwardedOneTake.modifier)
             .fillMaxWidth()
-            .clip(ContinuousCornerShape(12.dp))
+            .clip(teakContainerShape(12.dp))
             .background(colors.surfaceContainerHigh)
             .clickable(interactionSource = null, indication = null) {
                 forwardedOneTake.openFeed(context, item, forwardedRadiusPx) { onOpen() }

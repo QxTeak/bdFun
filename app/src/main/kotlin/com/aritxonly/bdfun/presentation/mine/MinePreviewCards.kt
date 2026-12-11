@@ -1,5 +1,6 @@
 package com.aritxonly.bdfun.ui
 
+import com.aritxonly.teakui.teakContainerShape
 import com.aritxonly.teakui.icons.AdaptiveTeakUIIcons.Companion.current as teakIcons
 import com.aritxonly.teakui.theme.TeakUiStyle
 
@@ -45,7 +46,7 @@ internal fun MinePreviewCard(kind: MinePreviewKind, section: MinePreviewSection,
     val surfaceColor = MiuixTheme.colorScheme.surfaceContainer
     val dividerColor = MiuixTheme.colorScheme.onBackground.copy(alpha = 0.12f)
     Column(Modifier.fillMaxWidth().clip(
-        TeakUiStyle.design.cardShape(ContinuousCornerShape(22.dp)),
+        TeakUiStyle.design.cardShape(teakContainerShape(22.dp)),
     )
         .background(surfaceColor)
         .padding(16.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {

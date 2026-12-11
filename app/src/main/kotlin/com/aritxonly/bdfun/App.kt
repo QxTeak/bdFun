@@ -1,5 +1,6 @@
 package com.aritxonly.bdfun
 
+import androidx.compose.ui.unit.dp
 import com.aritxonly.bdfun.feature.settings.presentation.designThemeMode
 import androidx.compose.foundation.background
 import androidx.compose.runtime.Composable
@@ -10,6 +11,8 @@ import com.aritxonly.teakui.material.LocalTeakBackdrop
 import com.aritxonly.teakui.TeakUITheme
 import com.aritxonly.bdfun.data.SettingsStore
 
+internal val BdFunContainerRadius = 16.dp
+
 @Composable
 fun BdFunApp(settings: SettingsStore, overlay: @Composable () -> Unit = {}) {
     com.aritxonly.bdfun.ui.PageChromeScope {
@@ -17,6 +20,7 @@ fun BdFunApp(settings: SettingsStore, overlay: @Composable () -> Unit = {}) {
         SideEffect { TeakUiStyle.style = settings.interfaceStyle }
         TeakUITheme(
             mode = settings.designThemeMode,
+            cornerRadius = BdFunContainerRadius,
             dark = theme.dark,
             lightColors = theme.light,
             darkColors = theme.darkColors,

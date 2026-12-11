@@ -1,5 +1,7 @@
 package com.aritxonly.bdfun.ui
 
+import com.aritxonly.teakui.teakContainerShape
+import com.aritxonly.teakui.teakContainerRadius
 import com.aritxonly.teakui.theme.TeakUiStyle
 
 import androidx.compose.foundation.background
@@ -35,9 +37,9 @@ internal fun FeedCard(
     val context = LocalContext.current
     val classic = TeakUiStyle.isClassic
     val shape: androidx.compose.ui.graphics.Shape =
-        TeakUiStyle.design.cardShape(ContinuousCornerShape(16.dp))
+        TeakUiStyle.design.cardShape(teakContainerShape(16.dp))
     val oneTake = rememberOneTakeAnchor()
-    val cardRadiusPx = if (classic) 0f else with(LocalDensity.current) { 16.dp.toPx() }
+    val cardRadiusPx = if (classic) 0f else with(LocalDensity.current) { teakContainerRadius(16.dp).toPx() }
     val photo = LocalPhotoViewer.current
     Column(
         modifier = modifier

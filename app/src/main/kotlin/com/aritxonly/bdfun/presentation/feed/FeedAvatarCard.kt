@@ -1,5 +1,6 @@
 package com.aritxonly.bdfun.ui
 
+import com.aritxonly.teakui.teakContainerShape
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
@@ -35,7 +36,7 @@ internal fun FeedAvatarCard(
     val colors = MiuixTheme.colorScheme
     Box(
         modifier.fillMaxWidth()
-            .clip(TeakUiStyle.design.cardShape(ContinuousCornerShape(18.dp)))
+            .clip(TeakUiStyle.design.cardShape(teakContainerShape(18.dp)))
             .background(colors.surfaceContainer),
     ) {
         FeedAvatarRow(

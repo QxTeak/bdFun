@@ -1,5 +1,6 @@
 package com.aritxonly.bdfun.ui
 
+import com.aritxonly.teakui.teakContainerShape
 import com.aritxonly.teakui.icons.AdaptiveTeakUIIcons.Companion.current as teakIcons
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -11,7 +12,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.derivedStateOf
@@ -165,12 +165,7 @@ internal fun CommentListCard(
     val disliked = state.disliked
                     val isFirst = index == 0
                     val isLast = index == lastIndex && end
-                    val shape = RoundedCornerShape(
-                        topStart = if (isFirst) 16.dp else 0.dp,
-                        topEnd = if (isFirst) 16.dp else 0.dp,
-                        bottomStart = if (isLast) 16.dp else 0.dp,
-                        bottomEnd = if (isLast) 16.dp else 0.dp,
-                    )
+                    val shape = teakContainerShape(16.dp, roundTop = isFirst, roundBottom = isLast)
                     val classicComment = com.aritxonly.teakui.theme.TeakUiStyle.isClassic
                     val baseColor = if (flatList) {
                         androidx.compose.ui.graphics.Color.Transparent

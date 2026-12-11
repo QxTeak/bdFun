@@ -1,5 +1,6 @@
 package com.aritxonly.bdfun.ui
 
+import com.aritxonly.bdfun.BdFunContainerRadius
 import com.aritxonly.bdfun.feature.settings.presentation.designThemeMode
 import com.aritxonly.bdfun.navigateToVideo
 import com.aritxonly.bdfun.PageBottomShade
@@ -171,6 +172,7 @@ fun TeakBareTheme(
     }
     TeakUITheme(
         mode = settings.designThemeMode,
+        cornerRadius = BdFunContainerRadius,
         dark = dark,
         lightColors = lightColors,
         darkColors = darkColors,

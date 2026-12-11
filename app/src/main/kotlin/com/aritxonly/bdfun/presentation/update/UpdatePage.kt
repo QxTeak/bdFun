@@ -2,6 +2,7 @@
  * See docs/SETTINGS_DEADLINER_PROVENANCE.md. */
 package com.aritxonly.bdfun.presentation.update
 
+import com.aritxonly.teakui.teakContainerShape
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.EnterTransition
 import androidx.compose.animation.ExitTransition
@@ -14,7 +15,6 @@ import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
@@ -95,7 +95,7 @@ private fun UpdateCheckContent(current: String, state: UpdateUiState, download: 
 private fun UpdateNotesCard(release: UpdateRelease, current: String, onBrowser: (String) -> Unit) {
     val lines = remember(release.notes) { releaseNoteLines(release.notes) }
     Column(Modifier.fillMaxWidth().background(MiuixTheme.colorScheme.surfaceContainer,
-        RoundedCornerShape(20.dp)).padding(20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        teakContainerShape(20.dp)).padding(20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text(release.version.name + if (release.version.name == current) " · 当前版本" else "",
                 modifier = Modifier.weight(1f), fontWeight = FontWeight.SemiBold)

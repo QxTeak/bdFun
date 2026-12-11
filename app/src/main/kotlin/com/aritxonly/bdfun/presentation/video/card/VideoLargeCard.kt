@@ -1,5 +1,6 @@
 package com.aritxonly.bdfun.ui
 
+import com.aritxonly.teakui.teakContainerShape
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
@@ -61,7 +62,7 @@ internal fun VideoLargeCard(
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .clip(ContinuousCornerShape(14.dp))
+                .clip(teakContainerShape(14.dp))
                 .background(colors.surfaceContainer)
                 .pointerInput(Unit) {
                     awaitPointerEventScope {
