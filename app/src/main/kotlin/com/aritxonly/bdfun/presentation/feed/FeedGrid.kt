@@ -27,6 +27,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.aritxonly.bdfun.core.model.feed.FeedItem
 import kotlin.math.roundToInt
+import top.yukonga.miuix.kmp.utils.overScrollVertical
 
 @Composable
 internal fun FeedGrid(
@@ -117,7 +118,8 @@ internal fun FeedCardsGrid(
     LazyVerticalStaggeredGrid(
         columns = columns,
         state = listState,
-        modifier = modifier,
+        modifier = modifier.overScrollVertical(),
+        overscrollEffect = null,
         contentPadding = contentPadding,
         verticalItemSpacing = TeakUiStyle.design.itemSpacing(10.dp, 8.dp),
         horizontalArrangement = Arrangement.spacedBy(12.dp, Alignment.CenterHorizontally),

@@ -30,13 +30,13 @@ internal fun QualityPanel(
     accentColor: Color,
 ) {
     val qualities = playback.qualities.filter { it.id >= 64 }.ifEmpty { playback.qualities }
-    PanelCard(title = "画质", maxContentHeight = OptionRowHeight * (qualities.size + 1) + 20.dp, centerVertically = true) {
+    PanelCard(title = "画质", maxContentHeight = (OptionRowHeight + 8.dp) * (qualities.size + 1) + 20.dp, centerVertically = true) {
         if (playback.qualities.isEmpty()) {
             Text("暂无可用画质", color = Color.White.copy(alpha = 0.5f), fontSize = 15.sp)
         }
         Column(
             modifier = Modifier.fillMaxWidth().verticalScroll(rememberScrollState()),
-            verticalArrangement = Arrangement.Top,
+            verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             AutomaticQualityRow(playback.autoQuality, actions, onClose, accentColor, Modifier.height(OptionRowHeight))
             qualities.forEach { item ->

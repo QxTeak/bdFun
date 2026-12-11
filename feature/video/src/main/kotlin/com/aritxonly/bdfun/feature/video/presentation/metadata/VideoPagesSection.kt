@@ -245,9 +245,6 @@ private fun VideoPageRow(
 private fun formatVideoDate(seconds: Long): String {
     if (seconds <= 0L) return "未知日期"
     return runCatching {
-        java.time.Instant.ofEpochSecond(seconds)
-            .atZone(java.time.ZoneId.systemDefault())
-            .toLocalDate()
-            .toString()
+        com.aritxonly.bdfun.core.common.formatDate(seconds)
     }.getOrDefault("未知日期")
 }

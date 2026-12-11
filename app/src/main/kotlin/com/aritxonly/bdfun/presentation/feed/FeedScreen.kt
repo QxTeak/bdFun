@@ -4,6 +4,8 @@ import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
+import top.yukonga.miuix.kmp.utils.PagerGestureNestedScrollConnection
+import top.yukonga.miuix.kmp.utils.pagerGestureOverride
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.PagerDefaults
 import androidx.compose.foundation.pager.PagerState
@@ -65,13 +67,15 @@ fun FeedScreen(
     val currentKey = tabs.getOrNull(pager.currentPage)?.key ?: tabs.first().key
     val upFocus = AppGraph.dynamicFeedStateFor(currentKey).filterMid != null
     FeedPagerSync(pager, tabs, initialTab, tabClickTick, loggedIn, onTabChange, onTabPositionChange)
+    val pagerFling = PagerDefaults.flingBehavior(state = pager, snapAnimationSpec = com.aritxonly.teak.common.navigation.TeakPageSwitchSpec())
     HorizontalPager(
         state = pager,
-        flingBehavior = PagerDefaults.flingBehavior(state = pager, snapAnimationSpec = com.aritxonly.teak.common.navigation.TeakPageSwitchSpec()),
-        modifier = Modifier.fillMaxSize(),
+        flingBehavior = pagerFling,
+        modifier = Modifier.fillMaxSize().pagerGestureOverride(pager, pagerFling, enabled = !upFocus),
+        pageNestedScrollConnection = PagerGestureNestedScrollConnection,
         beyondViewportPageCount = 0,
         // UP 模式下横向滑动归头像栏（切上一个/下一个 UP），不再切顶部分类。
-        userScrollEnabled = !upFocus,
+        userScrollEnabled = false,
         overscrollEffect = null,
     ) { page ->
         val tab = tabs.getOrNull(page) ?: return@HorizontalPager

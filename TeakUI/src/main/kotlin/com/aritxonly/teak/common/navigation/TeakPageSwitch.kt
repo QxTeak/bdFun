@@ -1,22 +1,11 @@
 package com.aritxonly.teak.common.navigation
 
 import androidx.compose.animation.core.AnimationSpec
-import androidx.compose.animation.core.Easing
-import androidx.compose.animation.core.tween
-
-// 文件管理 ViewPager 的 350 ms 与 DecelerateInterpolator(1.5f)。
-const val TeakPageSwitchDurationMs = 350
-
-val TeakPageSwitchEasing: Easing = Easing { fraction ->
-    val remaining = 1f - fraction
-    1f - remaining * remaining * remaining
-}
+import androidx.compose.animation.core.spring
 
 fun TeakPageSwitchSpec(): AnimationSpec<Float> = PageSwitchSpec
 
-/**
- * 共享同一个 spec 实例：pager 在滚动时每帧都会重组，
- * 每次 `tween()` 新对象会让 `PagerDefaults.flingBehavior` 的 remember 失效。
- */
+// 小米时钟 OriginalViewPager 的 SpringScroller 使用阻尼比 0.9、周期 0.35 秒。
+// SpringOperator 的张力公式是 (2π / 周期)²；Compose spring 使用相同的单位质量模型。
 private val PageSwitchSpec: AnimationSpec<Float> =
-    tween(durationMillis = TeakPageSwitchDurationMs, easing = TeakPageSwitchEasing)
+    spring(dampingRatio = 0.9f, stiffness = 322.27f)
