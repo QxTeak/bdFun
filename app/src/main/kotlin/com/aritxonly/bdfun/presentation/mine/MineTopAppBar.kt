@@ -1,6 +1,6 @@
 package com.aritxonly.bdfun.ui
 
-import com.aritxonly.teakui.icons.AdaptiveTeakUIIcons.Companion.current as teakIcons
+import com.aritxonly.teakui.icons.TeakIcons
 import com.aritxonly.teakui.chrome.TeakChromeDefaults
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.size
@@ -39,13 +39,13 @@ internal fun MineTopAppBar(showSettings: Boolean, onSettings: () -> Unit) {
                         },
                     contentAlignment = Alignment.Center,
                 ) {
-                    Icon(teakIcons.Settings, "设置", tint = glyphColor,
+                    Icon(TeakIcons.Settings, "设置", tint = glyphColor,
                         modifier = Modifier.size(TeakChromeDefaults.currentTopBarIconSize))
                 }
             } else {
                 TeakGlassIconButton(topBarTool = true, onClick = { haptics.tap(); onSettings() }, size = TeakChromeDefaults.currentTopBarButtonSize, recipe = recipe,
                     backdrop = LocalTeakBackdrop.current, materialAlpha = 1f, materialAlphaProvider = null) {
-                    Icon(teakIcons.Settings, "设置", tint = MiuixTheme.colorScheme.onSurfaceContainer,
+                    Icon(TeakIcons.Settings, "设置", tint = MiuixTheme.colorScheme.onSurfaceContainer,
                         modifier = Modifier.size(TeakChromeDefaults.currentTopBarIconSize))
                 }
             }
