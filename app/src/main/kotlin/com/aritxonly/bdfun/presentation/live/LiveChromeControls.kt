@@ -3,8 +3,8 @@ package com.aritxonly.bdfun.ui
 import com.aritxonly.teakui.icons.AdaptiveTeakUIIcons.Companion.current as teakIcons
 import com.aritxonly.teakui.icons.ResourceGlyph
 
-import com.aritxonly.teakui.player.PlayGlyph
-import com.aritxonly.teakui.player.PauseGlyph
+import com.aritxonly.bdfun.design.PlayGlyph
+import com.aritxonly.bdfun.design.PauseGlyph
 
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.clickable

@@ -1,8 +1,8 @@
 package com.aritxonly.bdfun.ui
 
 import com.aritxonly.teakui.icons.AdaptiveTeakUIIcons.Companion.current as teakIcons
-import com.aritxonly.teakui.player.PlayGlyph
-import com.aritxonly.teakui.player.PauseGlyph
+import com.aritxonly.bdfun.design.PlayGlyph
+import com.aritxonly.bdfun.design.PauseGlyph
 import top.yukonga.miuix.kmp.basic.Icon
 
 import androidx.compose.foundation.background

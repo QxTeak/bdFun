@@ -2,8 +2,8 @@ package com.aritxonly.bdfun.ui
 
 import com.aritxonly.teakui.icons.ResourceGlyph
 
-import com.aritxonly.teakui.player.PlayGlyph
-import com.aritxonly.teakui.player.PauseGlyph
+import com.aritxonly.bdfun.design.PlayGlyph
+import com.aritxonly.bdfun.design.PauseGlyph
 
 import android.app.Activity
 import androidx.compose.foundation.Canvas
@@ -228,7 +228,7 @@ fun BoostTriangles(playIcon: Int) {
         repeat(3) { index ->
             val pulse = ((phase + index * 0.5f) % 2f).let { if (it > 1f) 2f - it else it }
             val alpha = 0.25f + 0.75f * pulse
-            com.aritxonly.teakui.player.PixelIcon(
+            com.aritxonly.bdfun.design.PixelIcon(
                 res = playIcon,
                 modifier = Modifier.size(width = 8.dp, height = 11.dp),
                 tint = Color.White.copy(alpha = alpha),
