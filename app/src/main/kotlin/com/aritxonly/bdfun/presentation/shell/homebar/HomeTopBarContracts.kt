@@ -26,6 +26,7 @@ internal data class HomeTopBarTabs(
     val position: androidx.compose.runtime.State<Float>? = null,
     /** 哔哩哔哩（官方）风格：搜索框保持，分段条另起一行放在它下面。 */
     val belowSearch: Boolean = false,
+    val fillWidthOnPhone: Boolean = false,
 )
 @androidx.compose.runtime.Immutable
 internal data class HomeTopBarActions(val onSearch: () -> Unit, val onOpenMessages: () -> Unit,
