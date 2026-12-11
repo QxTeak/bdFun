@@ -60,6 +60,7 @@ internal fun rememberMainShellState(background: Color): MainShellState {
     LaunchedEffect(mainTabRequests.pendingHome) {
         if (mainTabRequests.pendingHome) {
             ui.dynamicTabRequested = false
+            ui.cancelTabTransition()
             tabPagerState.scrollToPage(0)
             ui.homeSection = 0
             mainTabRequests.consumeHome()

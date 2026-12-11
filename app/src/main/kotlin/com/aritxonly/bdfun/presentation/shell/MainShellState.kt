@@ -6,8 +6,23 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import com.aritxonly.teakui.AdaptiveDockItem
+import com.aritxonly.teakui.navigation.TeakPageSwitchSpec
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.launch
 
 internal class MainShellUiStateHolder {
+    private var tabTransition: Job? = null
+    val tabTransitionInProgress: Boolean get() = tabTransition?.isActive == true
+
+    fun animateTab(scope: CoroutineScope, pager: androidx.compose.foundation.pager.PagerState, index: Int) {
+        // 回点原页可能发生在旧动画的首帧之前；先取消旧请求。
+        cancelTabTransition()
+        tabTransition = scope.launch { pager.animateScrollToPage(index, animationSpec = TeakPageSwitchSpec()) }
+    }
+
+    fun cancelTabTransition() { tabTransition?.cancel() }
+
     var showSearch by mutableStateOf(false)
     var searchQuery by mutableStateOf("")
     var searchReturnTarget by mutableStateOf<Pair<String, String>?>(null)

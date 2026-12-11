@@ -27,7 +27,8 @@ internal fun androidx.compose.foundation.layout.BoxScope.MainShellNavigation(set
     val haptics = rememberTeakHaptics()
     val selectBarItem: (AdaptiveDockItem, Boolean) -> Unit = select@{ item, fromTap ->
         val index = destinations.indexOfFirst { it.key == item.key }.coerceAtLeast(0)
-        val alreadySelected = index == tabPagerState.settledPage && !tabPagerState.isScrollInProgress
+        val alreadySelected = index == tabPagerState.settledPage &&
+            !tabPagerState.isScrollInProgress && !ui.tabTransitionInProgress
         if (!fromTap && alreadySelected) return@select
         haptics.tap()
         // 切页时先收掉长按形变菜单：它挂在主壳采样树外，不会随首页一起离开，
@@ -38,13 +39,7 @@ internal fun androidx.compose.foundation.layout.BoxScope.MainShellNavigation(set
         if (alreadySelected) {
             handleMainTabReselect(index, ui, shell, settings, appScope)
         } else {
-            // 主 tab 不能左右滑；点底栏切换仍保留横向滑动，但用先快后慢的缓动。
-            appScope.launch {
-                tabPagerState.animateScrollToPage(
-                    index,
-                    animationSpec = com.aritxonly.teakui.navigation.TeakPageSwitchSpec(),
-                )
-            }
+            ui.animateTab(appScope, tabPagerState, index)
         }
     }
     MainBottomNavigation(
