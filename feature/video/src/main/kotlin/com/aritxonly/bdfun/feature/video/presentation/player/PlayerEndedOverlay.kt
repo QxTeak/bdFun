@@ -36,7 +36,7 @@ import com.aritxonly.teakui.icons.AppGlyph
 import com.aritxonly.teakui.navigation.teakPressScale
 import com.kyant.shapes.Capsule
 import top.yukonga.miuix.kmp.icon.MiuixIcons
-import top.yukonga.miuix.kmp.icon.glass.HomeOutline
+import top.yukonga.miuix.kmp.icon.extended.Home
 import top.yukonga.miuix.kmp.icon.glass.StarOutline
 
 @Composable
@@ -148,7 +148,7 @@ private fun InlineEndedContent(
     Column(Modifier.fillMaxSize().padding(horizontal = 12.dp)) {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             EndIconButton(teakBackIcon(), "返回", navigation.onBackClick, openStack)
-            EndIconButton(MiuixIcons.Glass.HomeOutline, "返回首页", navigation.onHomeClick, openStack)
+            EndIconButton(MiuixIcons.Regular.Home, "返回首页", navigation.onHomeClick, openStack)
             Spacer(Modifier.weight(1f))
             EndIconButton(teakIcons.More, "更多", onMore)
         }

@@ -10,16 +10,18 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Paint
 import androidx.compose.ui.unit.dp
 
+internal const val PortraitPanelShadeFraction = 0.45f
+
 internal fun Modifier.fullscreenPlayerShade(
     portrait: Boolean,
     comments: Boolean,
     controlsOpacity: () -> Float,
     panelOpacity: () -> Float,
 ): Modifier = drawWithCache {
-    val topHeight = (if (portrait) 260.dp else 190.dp).toPx()
-    val bottomHeight = 235.dp.toPx()
+    val topHeight = (if (portrait) 112.dp else 117.dp).toPx()
+    val bottomHeight = (if (portrait) 226.dp else 124.dp).toPx()
     val screenHeight = size.height.coerceAtLeast(1f)
-    val bandHeight = (topHeight + bottomHeight).coerceAtLeast(screenHeight)
+    val bandHeight = (topHeight + bottomHeight).div(0.9f).coerceAtLeast(screenHeight)
     val top = topHeight / bandHeight
     val bottom = bottomHeight / bandHeight
     val controls = Brush.verticalGradient(
@@ -30,7 +32,7 @@ internal fun Modifier.fullscreenPlayerShade(
         1f - bottom * 0.55f to Color.Black.copy(alpha = 0.35f),
         1f to Color.Black.copy(alpha = 0.82f),
     )
-    val panel = fullscreenPanelGradient(comments)
+    val panel = fullscreenPanelGradient(portrait, comments)
     val bounds = Rect(Offset.Zero, size)
     val shadePaint = Paint()
     onDrawBehind {
@@ -51,11 +53,18 @@ internal fun Modifier.fullscreenPlayerShade(
     }
 }
 
-private fun fullscreenPanelGradient(comments: Boolean): Brush = Brush.horizontalGradient(
-    0f to Color.Transparent,
-    (if (comments) 0.28f else 0.25f) to Color.Transparent,
-    (if (comments) 0.48f else 0.45f) to Color.Black.copy(alpha = 0.25f),
-    (if (comments) 0.62f else 0.58f) to Color.Black.copy(alpha = 0.74f),
-    (if (comments) 0.72f else 0.68f) to Color.Black.copy(alpha = 0.95f),
-    1f to Color.Black,
-)
+private fun fullscreenPanelGradient(portrait: Boolean, comments: Boolean): Brush {
+    val stops = arrayOf(
+        0f to Color.Transparent,
+        (if (comments) 0.28f else 0.25f) to Color.Transparent,
+        (if (comments) 0.48f else 0.45f) to Color.Black.copy(alpha = 0.25f),
+        when {
+            comments -> 0.62f
+            portrait -> 1f - PortraitPanelShadeFraction
+            else -> 0.58f
+        } to Color.Black.copy(alpha = 0.74f),
+        (if (comments) 0.72f else 0.68f) to Color.Black.copy(alpha = 0.95f),
+        1f to Color.Black,
+    )
+    return if (portrait && !comments) Brush.verticalGradient(*stops) else Brush.horizontalGradient(*stops)
+}

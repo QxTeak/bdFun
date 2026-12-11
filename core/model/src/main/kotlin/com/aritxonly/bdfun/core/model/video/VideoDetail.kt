@@ -35,6 +35,7 @@ data class VideoDetail(
     /** PGC 当前集 ID；普通稿件为 0。 */
     val epId get() = info.epId
     val seasonId get() = info.seasonId
+    val isCharge get() = info.isCharge
     val isPgc get() = info.epId > 0L
     val isFollowed get() = interaction.isFollowed
     val liked get() = interaction.liked
@@ -77,6 +78,7 @@ data class VideoDetailInfo(
     val epId: Long = 0L,
     /** PGC 所属 season_id；普通稿件为 0。 */
     val seasonId: Long = 0L,
+    val isCharge: Boolean = false,
 )
 
 data class VideoDetailInteraction(

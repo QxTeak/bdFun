@@ -31,6 +31,7 @@ internal fun AuthorAvatar(
     hasUpdate: Boolean = false,
     badge: String? = null,
     avatarModifier: Modifier = Modifier,
+    selected: Boolean = false,
     onClick: () -> Unit,
 ) {
     val colors = MiuixTheme.colorScheme
@@ -55,6 +56,7 @@ internal fun AuthorAvatar(
                     .clip(CircleShape)
                     .background(colors.surfaceContainerHigh),
             )
+            FeedAvatarHighlight(selected)
             if (hasUpdate) {
                 Box(Modifier.align(Alignment.TopEnd).size(8.dp).background(colors.primary, CircleShape))
             }
@@ -74,7 +76,7 @@ internal fun AuthorAvatar(
             // 名称跟着顶栏材质一起淡出/回来；只改绘制期 alpha，行高不变。
             modifier = Modifier
                 .padding(top = 3.dp)
-                .feedAvatarLabelFade(LocalFeedAvatarLabelFade.current),
+                .feedAvatarLabelFade(LocalFeedAvatarScrollProgress.current),
         )
     }
 }

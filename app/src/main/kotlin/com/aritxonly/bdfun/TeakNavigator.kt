@@ -89,7 +89,8 @@ fun navigateToFeed(
 fun navigateToVideo(context: Context, video: VideoItem, fromVideoPage: Boolean = false) {
     context.teakTapHaptic()
     context.startActivity(createRouteIntent(context,
-        Route.Video(video.bvid, video.aid, video, fromVideoPage)))
+        Route.Video(video.bvid, video.aid, video, fromVideoPage,
+            seekMs = if (video.extras.startPositionIsExplicit) video.startPositionMs.coerceAtLeast(1L) else 0L)))
 }
 
 /** 只有 BV 号时直接开播放页，由 VideoActivity 自己拉详情。 */

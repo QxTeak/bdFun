@@ -40,7 +40,7 @@ fun TeakVideoActionMenu(
                 text = item.label,
                 onClick = item.onClick,
                 enabled = item.enabled,
-                contentColor = if (item.danger) Color(0xFFE5484D) else Color.Unspecified,
+                contentColor = if (item.danger) Color(0xFFE5484D) else top.yukonga.miuix.kmp.theme.MiuixTheme.colorScheme.onSurfaceContainer,
                 selected = false,
             )
         }

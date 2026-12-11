@@ -64,11 +64,7 @@ private fun BoxScope.PlayerBoostOverlay(ui: VideoPlayerUiStateHolder, fullscreen
                 BoostTriangles(playIcon)
                 Spacer(Modifier.width(8.dp))
                 Text(
-                    text = String.format(
-                        java.util.Locale.US,
-                        "%.1f× 倍速播放中",
-                        boostSpeed,
-                    ),
+                    text = "${trimSpeed(boostSpeed)}×播放中",
                     color = Color.White,
                     fontSize = 12.sp,
                 )

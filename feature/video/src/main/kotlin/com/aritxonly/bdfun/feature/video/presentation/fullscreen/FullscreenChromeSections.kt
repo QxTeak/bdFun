@@ -152,6 +152,12 @@ private fun FullscreenHeaderPortrait(
             )
         }
         Row(Modifier.fillMaxWidth().height(36.dp), verticalAlignment = Alignment.CenterVertically) {
+            if (appearance.showViewerCount) {
+                Spacer(Modifier.width(8.dp))
+                ViewerGlyph()
+                Spacer(Modifier.width(4.dp))
+                Text(viewerText(info), color = Color.White.copy(alpha = 0.86f), fontSize = 11.sp)
+            }
             Spacer(Modifier.weight(1f))
             FullscreenHeaderActions(info, actions, onPanelChanged, appearance)
         }
@@ -231,10 +237,10 @@ internal fun BoxScope.FullscreenAuthor(
     // 观看人数 + UP 头像 / 昵称；竖屏排在两行标题/操作下面。
     Column(
         modifier = Modifier
-            .align(Alignment.TopStart)
-            .padding(start = if (portrait) 14.dp else 50.dp, top = if (portrait) 112.dp else 55.dp),
+            .align(if (portrait) Alignment.BottomStart else Alignment.TopStart)
+            .padding(start = if (portrait) 14.dp else 50.dp, top = if (portrait) 0.dp else 55.dp, bottom = if (portrait) 158.dp else 0.dp),
     ) {
-        if (appearance.showViewerCount) {
+        if (appearance.showViewerCount && !portrait) {
             Row(
                 verticalAlignment = Alignment.CenterVertically,
                 modifier = Modifier.offset(x = 29.dp),
@@ -321,7 +327,7 @@ internal fun BoxScope.FullscreenTimeline(
             .padding(start = edge, end = edge, bottom = if (portrait) 82.dp else 52.dp)
             .height(58.dp),
     ) {
-        Text(
+        if (!portrait) Text(
             text = "${formatPlayTime(playback.positionMs)}/${formatPlayTime(playback.durationMs)}",
             color = Color.White.copy(alpha = 0.95f),
             fontSize = 11.5.sp,

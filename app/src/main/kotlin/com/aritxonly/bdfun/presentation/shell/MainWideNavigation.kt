@@ -20,19 +20,18 @@ import com.aritxonly.bdfun.ui.BackgroundPlayDisc
 import com.aritxonly.teakui.interaction.blockTouches
 import com.aritxonly.teakui.systemMaterial
 import com.aritxonly.teakui.material.TeakGlassIconButton
-import com.aritxonly.teakui.navigation.TeakFloatingTabBar
 import com.aritxonly.teakui.LocalTeakThemeMode
 import com.aritxonly.teakui.ThemeMode
 import com.aritxonly.teakui.navigation.TeakFloatingTabBarDefaults
 import com.aritxonly.teakui.AdaptiveDockItem
-import com.aritxonly.teakui.navigation.TeakFloatingTabLayout
 
 internal val MainWideNavigationEdgePadding = 20.dp
 
 @Composable
 internal fun androidx.compose.foundation.layout.BoxScope.MainWideNavigation(
     settings: SettingsBindings, tabItems: List<AdaptiveDockItem>, selectedKey: String,
-    onBarItem: (AdaptiveDockItem) -> Unit, visual: MainBottomNavigationVisual,
+    onBarItem: (AdaptiveDockItem) -> Unit, onBarDrag: (AdaptiveDockItem) -> Unit,
+    visual: MainBottomNavigationVisual,
     onSearch: () -> Unit, onOpenVideo: (VideoItem) -> Unit,
 ) {
     // B 站布局：唱片直接占右下角搜索键的位置，底部不再有搜索键（搜索走顶部搜索框）。
@@ -50,6 +49,7 @@ internal fun androidx.compose.foundation.layout.BoxScope.MainWideNavigation(
         ) {
             com.aritxonly.teakui.AdaptiveDock(tabItems, selectedKey,
                 { key -> tabItems.firstOrNull { it.key == key }?.let(onBarItem) },
+                onDragSelect = { key -> tabItems.firstOrNull { it.key == key }?.let(onBarDrag) },
                 modifier = Modifier.widthIn(max = TeakFloatingTabBarDefaults.MaximumWidth),
                 selectedColor = visual.barSelectedColor)
         }

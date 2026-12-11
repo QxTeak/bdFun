@@ -110,6 +110,7 @@ class RouteJsonCodec {
         put("id", d.id); put("name", d.name); put("face", d.face); put("mid", d.mid); put("time", d.time)
         put("text", d.text); put("images", JSONArray(d.images)); put("video", d.video?.let(::video))
         if (d.mentions.isNotEmpty()) put("mentions", JSONObject(d.mentions))
+        if (d.emotes.isNotEmpty()) put("emotes", JSONObject(d.emotes))
         put("like", d.like); put("comment", d.comment); put("forward", d.forward); put("liked", d.liked)
         put("favorited", d.counts.favorited); d.counts.favoriteCount?.let { put("favoriteCount", it) }
         put("commentOid", d.commentOid); put("commentType", d.commentType); put("title", d.title)
@@ -134,9 +135,14 @@ class RouteJsonCodec {
         ),
         time = d.getString("time"),
         text = d.getString("text"),
-        mentions = d.optJSONObject("mentions")?.let { mentions ->
-            mentions.keys().asSequence().associateWith(mentions::optLong)
-        }.orEmpty(),
+        richText = FeedRichText(
+            mentions = d.optJSONObject("mentions")?.let { mentions ->
+                mentions.keys().asSequence().associateWith(mentions::optLong)
+            }.orEmpty(),
+            emotes = d.optJSONObject("emotes")?.let { emotes ->
+                emotes.keys().asSequence().associateWith { emotes.optString(it) }
+            }.orEmpty(),
+        ),
         images = d.getJSONArray("images").let { a -> List(a.length()) { a.getString(it) } },
         video = d.optJSONObject("video")?.let(::readVideo),
         counts = FeedCounts(

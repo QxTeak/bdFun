@@ -10,7 +10,10 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.staggeredgrid.LazyStaggeredGridState
 import androidx.compose.foundation.lazy.staggeredgrid.StaggeredGridCells
+import top.yukonga.miuix.kmp.utils.PagerGestureNestedScrollConnection
+import top.yukonga.miuix.kmp.utils.pagerGestureOverride
 import androidx.compose.foundation.pager.HorizontalPager
+import androidx.compose.foundation.pager.PagerDefaults
 import androidx.compose.foundation.pager.PagerState
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.runtime.Composable
@@ -79,8 +82,7 @@ private fun feedUpGrid(
  * UP 模式的内容层：和空间页一样用真正的 [HorizontalPager] 翻页。
  *
  * 窄屏的头像行就是这一页的顶栏：悬浮在内容之上，背后是渐进模糊，卡片从下面穿过去。
- * 宽屏保持作者侧栏 + pager 的两栏结构。
- *
+ * 宽屏使用作者侧栏和 pager。
  * 相邻页保持组合（`beyondViewportPageCount = 1`）：滑到一半时下一 UP 的首屏
  * 已经就位。每个 UP 的首屏会预取到 [FeedState] 的预览缓存，真正停稳后才提交筛选。
  */
@@ -126,6 +128,7 @@ internal fun FeedUpPagerLayout(
     val selectUp: (Long) -> Unit = { mid ->
         // 点头像：环立刻出发，pager 同时开始滑。
         ringMid = mid
+        state.markSeen(mid)
         handle.selectUp(mid)
     }
     // 网格配置在重组之间复用：转场期间本函数逐帧组合，直播集合/列数不必重算。
@@ -230,19 +233,16 @@ private fun FeedUpFloatingPage(
             )
         }
         Box(
-            Modifier
-                .fillMaxWidth()
-                .align(Alignment.TopCenter)
-                .onSizeChanged { barHeightPx = it.height },
+            Modifier.fillMaxWidth().align(Alignment.TopCenter).onSizeChanged { barHeightPx = it.height },
         ) {
-            TeakOverlayTopBarMaterial(fallback = {
-                if (materialVisible) {
-                    Box(Modifier.matchParentSize().teakProgressiveBarBlur(
-                        backdropOverride = backdrop, materialProgress = headerProgress,
-                    ))
-                }
-            }) {
-                CompositionLocalProvider(LocalFeedAvatarLabelFade provides headerProgress) {
+            CompositionLocalProvider(LocalFeedAvatarScrollProgress provides headerProgress) {
+                TeakOverlayTopBarMaterial(scrollProgress = headerProgress.value, fallback = {
+                    if (materialVisible) {
+                        Box(Modifier.matchParentSize().teakProgressiveBarBlur(
+                            backdropOverride = backdrop, materialProgress = headerProgress,
+                        ))
+                    }
+                }) {
                     FeedAvatarRow(
                         state = feed.state,
                         ring = ring,
@@ -257,7 +257,7 @@ private fun FeedUpFloatingPage(
                             bottom = 4.dp,
                         ),
                         contentPadding = PaddingValues(horizontal = 2.dp, vertical = 6.dp),
-                        // 环进场直接套在当前 UP 上，之后切换（左右滑 / 点头像）才播环绕动画。
+                        // 环进场直接套在当前 UP 上，之后切换才播环绕动画。
                         snapRingOnEnter = true,
                     )
                 }
@@ -297,7 +297,7 @@ private fun rememberFeedUpPagerHandle(
         if (!interactive) return@LaunchedEffect
         val index = order.indexOf(state.filterMid)
         if (index >= 0 && pager.settledPage != index && !pager.isScrollInProgress) {
-            pager.animateScrollToPage(index)
+            pager.animateScrollToPage(index, animationSpec = com.aritxonly.teakui.navigation.TeakPageSwitchSpec())
         }
     }
     LaunchedEffect(pager, order, interactive) {
@@ -319,7 +319,7 @@ private fun rememberFeedUpPagerHandle(
                 // 再点当前 UP = 刷新。
                 scope.launch { state.filterTo(mid) }
             } else {
-                scope.launch { pager.animateScrollToPage(index) }
+                scope.launch { pager.animateScrollToPage(index, animationSpec = com.aritxonly.teakui.navigation.TeakPageSwitchSpec()) }
             }
         }
     }
@@ -342,9 +342,13 @@ private fun UpPager(
     modifier: Modifier,
 ) {
     val previewMedia = remember(media) { media.copy(autoPlay = false) }
+    val pagerFling = PagerDefaults.flingBehavior(state = pager, snapAnimationSpec = com.aritxonly.teakui.navigation.TeakPageSwitchSpec())
     HorizontalPager(
         state = pager,
-        modifier = modifier.fillMaxSize(),
+        flingBehavior = pagerFling,
+        modifier = modifier.fillMaxSize().pagerGestureOverride(pager, pagerFling),
+        pageNestedScrollConnection = PagerGestureNestedScrollConnection,
+        userScrollEnabled = false,
         // 相邻页也保持组合，滑过去时内容已经就位。
         beyondViewportPageCount = 1,
         overscrollEffect = null,

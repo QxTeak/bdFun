@@ -63,7 +63,8 @@ internal fun FullscreenRecommendationRow(
     cardSurface: Color = FullscreenOptionPanelFill,
 ) {
     BoxWithConstraints(modifier.fillMaxWidth()) {
-        val cardWidth = (maxWidth * 0.22f).coerceIn(128.dp, 190.dp)
+        // 固定卡片宽度让标题和作者行在横竖屏保持相同的整体比例。
+        val cardWidth = 176.dp
         LazyRow(
             modifier = Modifier.fillMaxWidth(),
             contentPadding = PaddingValues(start = fullscreenRecommendationInset(maxWidth)),

@@ -71,7 +71,6 @@ fun FullscreenPlayerChrome(
             FullscreenBottomControls(info, playback, actions, onPanelChanged, appearance, portrait)
         }
 
-        // 二级面板：统一右侧渐变遮罩
         if (panelVisible) {
             FullscreenPanelHost(
                 panel = lastPanel,
@@ -83,6 +82,7 @@ fun FullscreenPlayerChrome(
                 accentColor = appearance.accentColor,
                 danmakuSettings = slots.danmakuSettings,
                 slots = slots,
+                portrait = portrait,
             )
         }
     }

@@ -8,6 +8,13 @@ import org.junit.Test
 
 /** 迁移前字段形状回归；不是登录、直播在线状态或账号写操作验收。 */
 class RemainingResponseMapperTest {
+    @Test fun sponsorSegmentsRespectCidAndAction() {
+        val text = """[{"cid":"564881041","category":"sponsor","actionType":"skip","segment":[18.913,32.876],"UUID":"abc"},{"cid":"564881042","actionType":"skip","segment":[1,2]},{"cid":"564881041","actionType":"mute","segment":[3,4]}]"""
+        val segments = mapSponsorSegments(text, 564881041L)
+        assertEquals(1, segments.size)
+        assertEquals(18913L, segments.single().startMs)
+        assertEquals("abc", segments.single().uuid)
+    }
     private fun live(playurl: JSONObject) = JSONObject().put("data", JSONObject()
         .put("playurl_info", JSONObject().put("playurl", playurl)))
     private fun stream(format: String, codec: String, host: String, path: String) = JSONObject()

@@ -11,6 +11,13 @@ import org.junit.Test
 class VideoDetailMapperTest {
     private fun sample(name: String): JSONObject = javaClass.classLoader!!
         .getResourceAsStream("json/$name")!!.bufferedReader().use { JSONObject(it.readText()) }
+    @org.junit.Test fun chargeFlagFlowsFromDetailResponse() {
+        val charged = mapVideoDetail(readVideoDetail(JSONObject("""{"is_upower_exclusive":true}"""))) { it }
+        val ordinary = mapVideoDetail(readVideoDetail(JSONObject())) { it }
+        org.junit.Assert.assertTrue(charged.isCharge)
+        org.junit.Assert.assertFalse(ordinary.isCharge)
+    }
+
     private fun detail(name: String) = mapVideoDetail(
         readVideoDetail(sample(name).getJSONObject("data")), { it },
     )

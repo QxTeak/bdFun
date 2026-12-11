@@ -8,11 +8,13 @@ import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.unit.dp
@@ -28,6 +30,7 @@ internal fun FullscreenPanelHost(
     accentColor: Color,
     danmakuSettings: @Composable (List<com.aritxonly.bdfun.core.model.video.DanmakuItem>) -> Unit,
     slots: FullscreenChromeSlots,
+    portrait: Boolean,
 ) {
 
     // 评论面板自成一套宽度与排版，直接交给它自己的外壳，不挤在标准右栏里。
@@ -43,7 +46,10 @@ internal fun FullscreenPanelHost(
     }
 
     BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
-        val panelWidth = (maxWidth.value * 0.41f).dp.coerceAtLeast(360.dp)
+        val compact = panel == FullscreenPanel.Speed || panel == FullscreenPanel.Quality ||
+            panel == FullscreenPanel.Cache || panel == FullscreenPanel.Subtitles
+        val panelWidth = if (compact) minOf(252.dp, maxWidth * 0.72f)
+            else (maxWidth * 0.41f).coerceAtLeast(360.dp)
         Box(
             modifier = Modifier
                 .fillMaxSize()
@@ -51,24 +57,25 @@ internal fun FullscreenPanelHost(
         )
         Column(
             modifier = Modifier
-                .align(Alignment.CenterEnd)
-                .width(panelWidth)
-                .fillMaxHeight()
+                .align(if (portrait) Alignment.BottomCenter else Alignment.CenterEnd)
+                .then(if (portrait) Modifier.fillMaxWidth().fillMaxHeight(PortraitPanelShadeFraction).clipToBounds()
+                    else Modifier.width(panelWidth).fillMaxHeight())
                 .graphicsLayer {
                     val progress = reveal()
                     alpha = progress
-                    translationX = (1f - progress) * 30.dp.toPx()
+                    if (portrait) translationY = (1f - progress) * 30.dp.toPx()
+                    else translationX = (1f - progress) * 30.dp.toPx()
                 }
                 .teakVideoOverlaySurface(RoundedCornerShape(topStart = 28.dp, bottomStart = 28.dp))
                 .clickable(interactionSource = null, indication = null) {}
-                .padding(start = 32.dp, end = 30.dp, top = 30.dp, bottom = 18.dp),
+                .padding(start = if (portrait) 18.dp else if (compact) 0.dp else 32.dp, end = 18.dp, top = 30.dp, bottom = 18.dp),
         ) {
             when (panel) {
                 FullscreenPanel.Favorite -> FavoritePanel(info, actions, onClose, accentColor)
                 FullscreenPanel.More -> MorePanel(info, playback, actions, onClose, accentColor)
                 FullscreenPanel.Danmaku -> DanmakuPanel(info, onClose, danmakuSettings)
                 FullscreenPanel.Episodes -> EpisodesPanel(info, actions, onClose, accentColor)
-                FullscreenPanel.Speed -> SpeedPanel(playback, actions, onClose, accentColor)
+                FullscreenPanel.Speed -> SpeedPanel(playback, actions, onClose, accentColor, portrait)
                 FullscreenPanel.Quality -> QualityPanel(playback, actions, onClose, accentColor)
                 FullscreenPanel.Cache -> CachePanel(playback, actions, onClose, accentColor)
                 FullscreenPanel.Subtitles -> SubtitlesPanel(info, actions, onClose, accentColor)

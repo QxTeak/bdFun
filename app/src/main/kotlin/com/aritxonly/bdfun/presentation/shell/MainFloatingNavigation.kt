@@ -17,19 +17,18 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.unit.dp
-import com.aritxonly.teakui.navigation.TeakFloatingTabBar
 import com.aritxonly.teakui.LocalTeakThemeMode
 import com.aritxonly.teakui.ThemeMode
 import com.aritxonly.teakui.navigation.TeakFloatingTabBarDefaults
 import com.aritxonly.teakui.AdaptiveDockItem
-import com.aritxonly.teakui.navigation.TeakFloatingTabLayout
 import com.aritxonly.bdfun.feature.settings.presentation.SettingsBindings
 import com.aritxonly.teakui.interaction.blockTouches
 
 @Composable
 internal fun androidx.compose.foundation.layout.BoxScope.MainFloatingNavigation(
     settings: SettingsBindings, tabItems: List<AdaptiveDockItem>, selectedKey: String,
-    onBarItem: (AdaptiveDockItem) -> Unit, visual: MainBottomNavigationVisual, onBottomSearch: () -> Unit,
+    onBarItem: (AdaptiveDockItem) -> Unit, onBarDrag: (AdaptiveDockItem) -> Unit,
+    visual: MainBottomNavigationVisual, onBottomSearch: () -> Unit,
     onOpenVideo: (com.aritxonly.bdfun.core.model.video.VideoItem) -> Unit,
 ) {
 
@@ -67,6 +66,7 @@ internal fun androidx.compose.foundation.layout.BoxScope.MainFloatingNavigation(
             com.aritxonly.teakui.AdaptiveDock(
                 items = tabItems, selectedKey = selectedKey,
                 onSelect = { key -> tabItems.firstOrNull { it.key == key }?.let(onBarItem) },
+                onDragSelect = { key -> tabItems.firstOrNull { it.key == key }?.let(onBarDrag) },
                 modifier = Modifier.wrapContentWidth().widthIn(max = maximumDockWidth).fillMaxWidth()
                     .padding(horizontal = TeakFloatingTabBarDefaults.DockHorizontalPadding),
                 selectedColor = visual.barSelectedColor,

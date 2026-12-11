@@ -135,6 +135,7 @@ private fun MineVideoPreviews(section: MinePreviewSection, history: Boolean, nav
                     .background(MiuixTheme.colorScheme.surfaceContainerHigh)) {
                     AsyncImage(rememberImageRequest(entry.cover), null, contentScale = ContentScale.Crop,
                         modifier = Modifier.fillMaxSize())
+                    VideoChargeBadge(video.isCharge)
                     val progress = if (history) entry.historyProgress() else null
                     if (progress != null || entry.duration > 0) Text(progress?.label ?: formatDuration(entry.duration), color = Color.White,
                         fontSize = 10.sp, modifier = Modifier.align(Alignment.BottomEnd).padding(6.dp)

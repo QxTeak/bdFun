@@ -66,10 +66,11 @@ internal fun PanelCard(
     title: String,
     maxContentHeight: androidx.compose.ui.unit.Dp? = null,
     centerVertically: Boolean = false,
+    modifier: Modifier = Modifier.fillMaxSize(),
     content: @Composable androidx.compose.foundation.layout.ColumnScope.() -> Unit,
 ) {
 
-    Column(modifier = Modifier.fillMaxSize()) {
+    Column(modifier = modifier) {
         if (centerVertically) Spacer(Modifier.weight(1f))
         Text(
             text = title,

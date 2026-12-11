@@ -25,17 +25,17 @@ internal fun androidx.compose.foundation.layout.BoxScope.MainShellNavigation(set
     val searchChrome = shell.chrome.search
     val wideNavigation = shell.backdrops.wideNavigation
     val haptics = rememberTeakHaptics()
-    val onBarItem: (AdaptiveDockItem) -> Unit = { item ->
+    val selectBarItem: (AdaptiveDockItem, Boolean) -> Unit = select@{ item, fromTap ->
+        val index = destinations.indexOfFirst { it.key == item.key }.coerceAtLeast(0)
+        val alreadySelected = index == tabPagerState.settledPage && !tabPagerState.isScrollInProgress
+        if (!fromTap && alreadySelected) return@select
         haptics.tap()
         // 切页时先收掉长按形变菜单：它挂在主壳采样树外，不会随首页一起离开，
         // 留着会停在新页面上，锚点也还是旧卡片的位置。
         homeFeed.dismissMenu()
         AppGraph.dynamicFeedStateFor(ui.dynamicTab).dismissMenu()
-        val index = destinations
-            .indexOfFirst { it.key == item.key }
-            .coerceAtLeast(0)
-        ui.dynamicTabRequested = item.key == "dynamics"
-        if (index == tabPagerState.settledPage && !tabPagerState.isScrollInProgress) {
+        ui.dynamicTabRequested = fromTap && item.key == "dynamics"
+        if (alreadySelected) {
             handleMainTabReselect(index, ui, shell, settings, appScope)
         } else {
             // 主 tab 不能左右滑；点底栏切换仍保留横向滑动，但用先快后慢的缓动。
@@ -49,9 +49,10 @@ internal fun androidx.compose.foundation.layout.BoxScope.MainShellNavigation(set
     }
     MainBottomNavigation(
         settings, dark, wideNavigation, ui.showSearch, tabItems, destinations[selected].key,
-        onBarItem = onBarItem,
+        onBarItem = { selectBarItem(it, true) },
+        onBarDrag = { selectBarItem(it, false) },
         onSearch = {
-            haptics.tap()
+            haptics.searchTap()
             if (TeakStyle.fromStoredValue(settings.interfaceStyle).layout.hasBottomSearch ||
                 tabPagerState.settledPage != 0
             ) {
@@ -63,7 +64,12 @@ internal fun androidx.compose.foundation.layout.BoxScope.MainShellNavigation(set
                 ui.searchSubmitted = null
             }
         },
-        onBottomSearch = { haptics.tap(); shell.bottom.open() },
+        onBottomSearch = {
+            if (!shell.bottom.showBottomSearch) {
+                haptics.searchTap()
+                shell.bottom.open()
+            }
+        },
         onOpenVideo = { navigateToVideo(context, it) },
     )
 
