@@ -2,14 +2,13 @@ package com.aritxonly.bdfun.ui
 
 import androidx.compose.foundation.Canvas
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.State
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
-import androidx.compose.ui.layout.boundsInRoot
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.positionInRoot
 import androidx.compose.ui.platform.LocalDensity
@@ -68,7 +67,9 @@ internal fun feedRingNearestSide(rect: Rect, viewportWidth: Float): FeedRingSide
 
 /** 给头像圆加这一颗的测量点。 */
 internal fun Modifier.feedAvatarAnchor(state: FeedAvatarRingState, key: Any): Modifier =
-    onGloballyPositioned { state.onAnchor(key, it.boundsInRoot()) }
+    onGloballyPositioned {
+        state.onAnchor(key, Rect(it.positionInRoot(), Size(it.size.width.toFloat(), it.size.height.toFloat())))
+    }
 
 /** 环的绘制入口：状态在 [FeedAvatarRingState]，这里只负责把它画到覆盖层上。 */
 @Composable
@@ -77,7 +78,7 @@ internal fun FeedAvatarRingOverlay(
     color: Color,
     modifier: Modifier = Modifier,
     strokeWidth: Dp = 2.dp,
-    highlightProgress: State<Float>? = null,
+    outsideAvatar: Boolean = false,
 ) {
     // Stroke 每帧都要传进 drawArc，提到组合里复用，动画期间不再逐帧新建。
     val strokePx = with(LocalDensity.current) { strokeWidth.toPx() }
@@ -86,8 +87,8 @@ internal fun FeedAvatarRingOverlay(
         state.originInRoot = it.positionInRoot()
         state.onViewportWidth(it.size.width)
     }) {
-        val opacity = 1f - (highlightProgress?.value ?: 0f).coerceIn(0f, 1f)
-        if (opacity > 0f) state.drawInto(this, color.copy(alpha = color.alpha * opacity), stroke)
+        val radiusOffset = if (outsideAvatar) stroke.width / 2f else -stroke.width / 2f
+        state.drawInto(this, color, stroke, radiusOffset)
     }
 }
 
@@ -95,3 +96,10 @@ internal fun FeedAvatarRingOverlay(
 internal fun Rect?.desc(): String =
     this?.let { "${it.left.toInt()},${it.top.toInt()} ${it.width.toInt()}x${it.height.toInt()}" } ?: "null"
 
+
+/** 列表滚动和回收可见项时，用同一个列表坐标计算头像位置。 */
+internal fun feedRingAvatarX(
+    viewportStart: Int, firstOffset: Int, firstIndex: Int, targetIndex: Int,
+    pitch: Float, itemWidth: Int, avatarWidth: Float,
+): Float = -viewportStart + firstOffset + pitch * (targetIndex - firstIndex) +
+    (itemWidth - avatarWidth) / 2f

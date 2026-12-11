@@ -14,6 +14,8 @@ private fun appearanceBindings(repository: SettingsRepository) = mapOf(
         { repository.appearance.dynamicUpdateReminder = (it as SettingValue.Flag).value }),
     "home_card_style" to IndexedSettingBinding({ SettingValue.Number(repository.appearance.homeCardStyle) },
         { repository.appearance.homeCardStyle = (it as SettingValue.Number).value }),
+    "show_recommendation_tags" to IndexedSettingBinding({ SettingValue.Flag(repository.appearance.showRecommendationTags) },
+        { repository.appearance.showRecommendationTags = (it as SettingValue.Flag).value }),
     "dark_mode" to IndexedSettingBinding({ SettingValue.Number(repository.appearance.darkMode) },
         { repository.appearance.darkMode = (it as SettingValue.Number).value }),
     "color_style" to IndexedSettingBinding({ SettingValue.Number(repository.appearance.colorStyle) },

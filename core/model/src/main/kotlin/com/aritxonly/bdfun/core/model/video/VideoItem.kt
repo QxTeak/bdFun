@@ -21,6 +21,7 @@ data class VideoItem(
     val categoryName get() = extras.categoryName
     val recommendationTrackId get() = extras.recommendationTrackId
     val appRecommendation get() = extras.appRecommendation
+    val recommendationEpisodeId get() = extras.recommendationEpisodeId
     val dislikeReasons get() = extras.dislikeReasons
     val isCharge get() = extras.isCharge
 }
@@ -40,4 +41,6 @@ data class VideoItemExtras(
     val dislikeReasons: List<RecommendationReason> = emptyList(),
     /** 包月充电专属视频：列表封面显示黄色「充电」标识。 */
     val isCharge: Boolean = false,
+    /** 首页 App 推荐的番剧卡片以剧集 ID 打开。 */
+    val recommendationEpisodeId: Long = 0L,
 )

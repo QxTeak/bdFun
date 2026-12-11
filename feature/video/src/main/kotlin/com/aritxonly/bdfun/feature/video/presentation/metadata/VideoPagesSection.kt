@@ -122,6 +122,7 @@ internal fun VideoPagesSheet(
     onPage: (VideoPage) -> Unit,
     cover: @Composable (String, Modifier) -> Unit,
     maxBodyHeight: androidx.compose.ui.unit.Dp,
+    startAction: (@Composable () -> Unit)? = null,
 ) {
     val colors = MiuixTheme.colorScheme
     val listState = rememberLazyListState()
@@ -135,6 +136,7 @@ internal fun VideoPagesSheet(
         onDismissRequest = onDismiss,
         sheetHeight = SheetHeight.MEDIUM,
         maxBodyHeight = maxBodyHeight,
+        startAction = startAction,
         endAction = {
             Row(horizontalArrangement = Arrangement.spacedBy(2.dp)) {
                 PageScrollButton(teakIcons.drawables.ArrowUpToLine) { scope.launch { listState.animateScrollToItem(0) } }
@@ -172,7 +174,7 @@ internal fun VideoPagesSheet(
 }
 
 @Composable
-private fun PageScrollButton(icon: Int, onClick: () -> Unit) {
+internal fun PageScrollButton(icon: Int, tint: Color = Color.Black, onClick: () -> Unit) {
     Box(
         modifier = Modifier
             // 合集和分 P 共用 24dp 按钮。
@@ -181,7 +183,7 @@ private fun PageScrollButton(icon: Int, onClick: () -> Unit) {
             .clickable(interactionSource = null, indication = null, onClick = onClick),
         contentAlignment = Alignment.Center,
     ) {
-        AppGlyph(icon, Color.Black, size = 15.dp)
+        AppGlyph(icon, tint, size = 15.dp)
     }
 }
 

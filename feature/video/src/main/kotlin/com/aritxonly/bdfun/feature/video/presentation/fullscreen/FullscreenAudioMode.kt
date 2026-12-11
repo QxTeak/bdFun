@@ -146,7 +146,6 @@ private fun FullscreenAudioTimeline(playback: FullscreenPlaybackState, onSeek: (
         positionMs = playback.positionMs,
         durationMs = playback.durationMs,
         bufferedMs = playback.bufferedMs,
-        onInteract = {},
         onSeek = onSeek,
         modifier = Modifier.fillMaxWidth(),
         externalPressed = playback.scrubbing,

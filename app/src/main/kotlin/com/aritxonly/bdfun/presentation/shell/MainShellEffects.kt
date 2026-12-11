@@ -1,7 +1,6 @@
 package com.aritxonly.bdfun
 
 import com.aritxonly.teakui.chrome.TeakPageChrome
-import com.aritxonly.bdfun.input.DismissOnBlank
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -12,9 +11,6 @@ internal fun MainShellEffects(shell: MainShellState) {
     val tabPagerState = shell.navigation.pager
     val selected = tabPagerState.currentPage
     val scope = androidx.compose.runtime.rememberCoroutineScope()
-    DismissOnBlank(ui.showSearch || shell.bottom.showBottomSearch) {
-        shell.searchInput(bottomSearch = shell.bottom.showBottomSearch).goBack()
-    }
     androidx.activity.compose.BackHandler(enabled = selected != 0 && !ui.showSearch && !shell.bottom.showBottomSearch) {
         ui.dynamicTabRequested = false
         ui.animateTab(scope, tabPagerState, 0)

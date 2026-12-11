@@ -33,7 +33,7 @@ internal fun FullscreenCommentPanel(
 ) {
     BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
         // 横屏宽度普遍在 780dp 以上，0.44 约 340dp 起步，最窄也留 400dp 给正文。
-        val panelWidth = (maxWidth.value * 0.44f).dp.coerceAtLeast(400.dp)
+        val panelWidth = fullscreenSidePanelWidth(FullscreenPanel.Comments, maxWidth)
         Box(
             modifier = Modifier
                 .fillMaxSize()

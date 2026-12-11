@@ -42,12 +42,17 @@ internal fun SpeedPanel(
         val height = OptionRowHeight * FullscreenSpeeds.size + spacing * (FullscreenSpeeds.size - 1) + 20.dp
         Box(Modifier.fillMaxSize(), contentAlignment = Alignment.BottomCenter) {
             PanelCard(title = "倍速", maxContentHeight = height, modifier = Modifier.fillMaxWidth()) {
-                SpeedOptions(playback, actions, onClose, accentColor, Modifier, Arrangement.spacedBy(spacing))
+                BoxWithConstraints(Modifier.fillMaxWidth()) {
+                    val rowHeight = ((maxHeight - spacing * (FullscreenSpeeds.size - 1)) / FullscreenSpeeds.size)
+                        .coerceIn(1.dp, OptionRowHeight)
+                    SpeedOptions(playback, actions, onClose, accentColor, Modifier, Arrangement.spacedBy(spacing), rowHeight)
+                }
             }
         }
     } else PanelCard(title = "倍速") {
         BoxWithConstraints(Modifier.fillMaxSize()) {
-            SpeedOptions(playback, actions, onClose, accentColor, Modifier.heightIn(min = maxHeight), Arrangement.SpaceEvenly)
+            SpeedOptions(playback, actions, onClose, accentColor,
+                Modifier.verticalScroll(rememberScrollState()).heightIn(min = maxHeight), Arrangement.SpaceEvenly)
         }
     }
 }
@@ -56,9 +61,10 @@ internal fun SpeedPanel(
 private fun SpeedOptions(
     playback: FullscreenPlaybackState, actions: FullscreenActions, onClose: () -> Unit, accentColor: Color,
     modifier: Modifier, arrangement: Arrangement.Vertical,
+    rowHeight: androidx.compose.ui.unit.Dp = OptionRowHeight,
 ) {
     Column(
-        modifier = Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).then(modifier),
+        modifier = Modifier.fillMaxWidth().then(modifier),
         verticalArrangement = arrangement,
     ) {
         FullscreenSpeeds.forEach { speed ->
@@ -66,7 +72,7 @@ private fun SpeedOptions(
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(OptionRowHeight)
+                    .height(rowHeight)
                     .clip(RoundedCornerShape(12.dp))
                     .background(
                         if (active) accentColor.copy(alpha = 0.18f) else Color.Transparent,
@@ -75,7 +81,7 @@ private fun SpeedOptions(
                         actions.onSpeedSelected(speed)
                         onClose()
                     }
-                    .padding(horizontal = 12.dp, vertical = 8.dp),
+                    .padding(horizontal = 12.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Text(

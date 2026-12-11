@@ -25,13 +25,13 @@ internal fun openMessageItem(
     val target = messageOpenTarget(resolved, kind)
     if (target is MessageOpenTarget.Feed) {
         val dynamicId = target.id
-        if (dynamicId.isNullOrBlank()) {
+        if (dynamicId == null && target.albumId == null) {
             context.showToast("这条消息未提供可打开的动态链接")
             return
         }
         scope.launch {
             try {
-                val dynamic = when (val result = controller.dynamic(dynamicId)) {
+                val dynamic = when (val result = controller.dynamic(dynamicId, target.albumId)) {
                     is Outcome.Success -> result.value ?: error("动态已删除或暂不可用")
                     is Outcome.Failure -> error(result.error.messageOr("动态加载失败"))
                 }

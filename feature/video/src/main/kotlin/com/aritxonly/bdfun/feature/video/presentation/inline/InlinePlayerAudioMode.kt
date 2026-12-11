@@ -178,7 +178,6 @@ private fun BoxScope.HalfAudioControls(
         FullscreenSeekBar(
             positionMs = positionMs,
             durationMs = durationMs,
-            onInteract = {},
             onSeek = onSeek,
             modifier = Modifier.fillMaxWidth(),
         )

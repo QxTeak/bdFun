@@ -778,6 +778,12 @@
             "visible_when": "home_card_style=1&&home_large_auto_play"
           },
           {
+            "pref_name": "show_recommendation_tags",
+            "type": "switch",
+            "title": "视频推荐理由显示",
+            "default": true
+          },
+          {
             "pref_name": "recommend_web",
             "type": "switch",
             "title": "首页使用 Web 端推荐",

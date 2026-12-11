@@ -40,6 +40,8 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.kyant.shapes.Capsule
@@ -121,6 +123,9 @@ private fun BoxScope.InlineChromeTopActions(state: InlineChromeState, actions: I
         horizontalArrangement = Arrangement.spacedBy(6.dp),
     ) {
         InlineTopIcon(size = 34.dp, onClick = actions.onListen) { InlineHeadphoneGlyph() }
+        InlineTopIcon(size = 34.dp, onClick = actions.onPictureInPicture, description = "小窗播放") {
+            PipGlyphSmall(sizeDp = 22.dp)
+        }
         InlineTopIcon(size = 34.dp, onClick = actions.onCast) { InlineCastGlyph() }
         InlineTopIcon(size = 38.dp, onClick = { tapFeedback(); actions.onMore() }) {
             InlineMoreGlyph(tint = Color.White)
@@ -131,6 +136,10 @@ private fun BoxScope.InlineChromeTopActions(state: InlineChromeState, actions: I
 
 @Composable
 private fun BoxScope.InlineChromeTransport(state: InlineChromeState, actions: InlineChromeActions, appearance: InlinePlayerAppearance) {
+    if (state.chapters.isNotEmpty()) {
+        ChapterTitleAction(state.chapters.chapterAt(state.positionMs)?.title ?: "章节", actions.onOpenChapters,
+            Modifier.align(Alignment.BottomStart).padding(start = 39.dp, bottom = 39.dp))
+    }
     Row(
         modifier = Modifier
             .align(Alignment.BottomCenter)
@@ -147,7 +156,7 @@ private fun BoxScope.InlineChromeTransport(state: InlineChromeState, actions: In
             positionMs = state.positionMs,
             durationMs = state.durationMs,
             bufferedMs = state.bufferedMs,
-            onInteract = {},
+            chapters = state.chapters,
             onSeek = actions.onSeek,
             modifier = Modifier.weight(1f),
             externalPressed = state.scrubbing,
@@ -176,6 +185,7 @@ internal fun InlineTopIcon(
     onClick: () -> Unit,
     size: androidx.compose.ui.unit.Dp = 34.dp,
     onLongClick: (() -> Unit)? = null,
+    description: String? = null,
     content: @Composable () -> Unit,
 ) {
 
@@ -183,6 +193,7 @@ internal fun InlineTopIcon(
         modifier = Modifier
             .size(size)
             .clip(RoundedCornerShape(50))
+            .then(if (description != null) Modifier.semantics { contentDescription = description } else Modifier)
             .combinedClickable(interactionSource = null, indication = null, onClick = onClick, onLongClick = onLongClick),
         contentAlignment = Alignment.Center,
     ) {

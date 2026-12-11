@@ -67,7 +67,7 @@ internal fun BoxScope.FullscreenChromeStatus(
             modifier = Modifier
                 .align(if (portrait) Alignment.TopStart else Alignment.TopCenter)
                 .fillMaxWidth()
-                .padding(start = if (portrait) 18.dp else edge, top = if (portrait) 2.dp else timeTopInset),
+                .padding(start = if (portrait) 22.dp else edge, top = if (portrait) 6.dp else timeTopInset),
             alignStart = portrait,
         )
     }
@@ -76,7 +76,7 @@ internal fun BoxScope.FullscreenChromeStatus(
         status = deviceStatus(),
         modifier = Modifier
             .align(Alignment.TopEnd)
-            .padding(end = if (portrait) 28.dp else 52.dp, top = if (portrait) 2.dp else timeTopInset),
+            .padding(end = if (portrait) 32.dp else 52.dp, top = if (portrait) 6.dp else timeTopInset),
     )
 
 }
@@ -317,6 +317,8 @@ fun UpFollowChip(
 internal fun BoxScope.FullscreenTimeline(
     playback: FullscreenPlaybackState, actions: FullscreenActions, scrub: FullscreenScrubActions,
     portrait: Boolean = false,
+    chapters: List<com.aritxonly.bdfun.core.model.video.VideoChapter> = emptyList(),
+    onOpenChapters: () -> Unit = {},
 ) {
     val edge = if (portrait) 14.dp else 42.dp
     // 进度：时长在上，进度条紧贴在下；竖屏全屏时底部控件整体抬高，进度条再留一点空隙。
@@ -325,17 +327,19 @@ internal fun BoxScope.FullscreenTimeline(
             .align(Alignment.BottomCenter)
             .fillMaxWidth()
             .padding(start = edge, end = edge, bottom = if (portrait) 82.dp else 52.dp)
-            .height(58.dp),
+            .height(if (chapters.isEmpty()) 58.dp else 70.dp),
     ) {
-        if (!portrait) Text(
-            text = "${formatPlayTime(playback.positionMs)}/${formatPlayTime(playback.durationMs)}",
-            color = Color.White.copy(alpha = 0.95f),
-            fontSize = 11.5.sp,
-            modifier = Modifier
-                .align(Alignment.BottomStart)
-                .offset(x = 10.dp)
-                .padding(bottom = 36.dp),
-        )
+        if (!portrait) Row(
+            Modifier.align(Alignment.BottomStart).fillMaxWidth().padding(start = 10.dp, bottom = 36.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Text("${formatPlayTime(playback.positionMs)}/${formatPlayTime(playback.durationMs)}",
+                color = Color.White.copy(alpha = 0.95f), fontSize = 11.5.sp)
+            if (chapters.isNotEmpty()) {
+                ChapterTitleAction(chapters.chapterAt(playback.positionMs)?.title ?: "章节", onOpenChapters,
+                    Modifier.weight(1f, fill = false))
+            }
+        }
         if (playback.sleepAtMs > System.currentTimeMillis()) {
             val left = (playback.sleepAtMs - System.currentTimeMillis()) / 1000L
             Text(
@@ -349,7 +353,6 @@ internal fun BoxScope.FullscreenTimeline(
             positionMs = playback.positionMs,
             durationMs = playback.durationMs,
             bufferedMs = playback.bufferedMs,
-            onInteract = {},
             onSeek = actions.onSeek,
             modifier = Modifier
                 .align(Alignment.BottomCenter)
@@ -361,6 +364,7 @@ internal fun BoxScope.FullscreenTimeline(
             onScrubEnd = scrub.onScrubEnd,
             onLookChanged = scrub.onScrubLook,
             onScrubPreview = scrub.onScrubPreview,
+            chapters = chapters,
         )
     }
 

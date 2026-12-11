@@ -101,6 +101,14 @@ internal class AppearanceSettingsStateHolder(
         }
 
     private val homeCardStyleState = stateCell("homeCardStyleState", prefs.getInt("home_card_style", 0))
+    private val showRecommendationTagsState = stateCell("showRecommendationTagsState", prefs.getBoolean("show_recommendation_tags", true))
+
+    override var showRecommendationTags: Boolean
+        get() = showRecommendationTagsState.value
+        set(value) {
+            showRecommendationTagsState.value = value
+            prefs.edit().putBoolean("show_recommendation_tags", value).apply()
+        }
 
     /** 大卡自动播放：默认关闭，只有显式打开后才请求预览地址。 */
 

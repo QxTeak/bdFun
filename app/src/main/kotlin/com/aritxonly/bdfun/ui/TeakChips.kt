@@ -25,6 +25,7 @@ import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -51,38 +52,26 @@ fun AnchorBadge() = RoleBadge("主播")
 
 /** 身份小胶囊的统一实现：UP / 主播 都用它，避免两处样式漂移。 */
 @Composable
-fun RoleBadge(text: String, color: Color = BrandPink) {
+fun RoleBadge(
+    text: String,
+    color: Color = BrandPink,
+    modifier: Modifier = Modifier,
+    backgroundAlpha: Float = 0.14f,
+    textColor: Color = color,
+) {
     Box(
-        modifier = Modifier
+        modifier = modifier
             .clip(Capsule())
-            .background(color.copy(alpha = 0.14f))
+            .background(color.copy(alpha = backgroundAlpha))
             .padding(horizontal = 4.dp, vertical = 1.dp),
     ) {
         Text(
             text = text,
-            color = color,
+            color = textColor,
             fontSize = 9.sp,
             lineHeight = 10.sp,
-            fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold,
-        )
-    }
-}
-
-/** 首页推荐里已关注 UP 的橙色小胶囊，尺寸和 UP 标签完全一致。 */
-@Composable
-fun FollowedBadge() {
-    val orange = Color(0xFFFF8A00)
-    Box(
-        modifier = Modifier
-            .clip(Capsule())
-            .background(orange.copy(alpha = 0.14f))
-            .padding(horizontal = 4.dp, vertical = 1.dp),
-    ) {
-        Text(
-            text = "已关注",
-            color = orange,
-            fontSize = 9.sp,
-            lineHeight = 10.sp,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
             fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold,
         )
     }

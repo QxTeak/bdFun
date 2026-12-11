@@ -134,6 +134,7 @@ open class BiliBackend(context: Context, debug: Boolean, log: (String, String) -
     override suspend fun dynamicPortal() = api.dynamicPortal()
     override suspend fun dynamicUpList(offset: String) = api.dynamicUpList(offset)
     suspend fun dynamicDetail(id: String) = api.dynamicDetail(id)
+    internal suspend fun dynamicDetailByAlbum(albumId: String) = api.dynamicDetailByAlbum(albumId)
     suspend fun favoriteDynamic(id: String, saved: Boolean) = api.favoriteDynamic(id, saved)
     suspend fun repostDynamic(id: String, message: String) = api.repostDynamic(id, message)
     suspend fun likeFeed(id: String, like: Boolean) = api.likeFeed(id, like)

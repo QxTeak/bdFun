@@ -46,10 +46,8 @@ internal fun FullscreenPanelHost(
     }
 
     BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
-        val compact = panel == FullscreenPanel.Speed || panel == FullscreenPanel.Quality ||
-            panel == FullscreenPanel.Cache || panel == FullscreenPanel.Subtitles
-        val panelWidth = if (compact) minOf(252.dp, maxWidth * 0.72f)
-            else (maxWidth * 0.41f).coerceAtLeast(360.dp)
+        val compact = panel.isCompactSidePanel()
+        val panelWidth = fullscreenSidePanelWidth(panel, maxWidth)
         Box(
             modifier = Modifier
                 .fillMaxSize()
@@ -75,6 +73,9 @@ internal fun FullscreenPanelHost(
                 FullscreenPanel.More -> MorePanel(info, playback, actions, onClose, accentColor)
                 FullscreenPanel.Danmaku -> DanmakuPanel(info, onClose, danmakuSettings)
                 FullscreenPanel.Episodes -> EpisodesPanel(info, actions, onClose, accentColor)
+                FullscreenPanel.Chapters -> ChaptersPanel(info.chapters, playback.positionMs,
+                    playback.chapterProgress.alwaysVisible, playback.chapterProgress.onAlwaysVisibleChanged,
+                    { actions.onSeek(it); onClose() }, accentColor)
                 FullscreenPanel.Speed -> SpeedPanel(playback, actions, onClose, accentColor, portrait)
                 FullscreenPanel.Quality -> QualityPanel(playback, actions, onClose, accentColor)
                 FullscreenPanel.Cache -> CachePanel(playback, actions, onClose, accentColor)
