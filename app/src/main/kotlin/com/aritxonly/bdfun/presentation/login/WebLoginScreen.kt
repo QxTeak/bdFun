@@ -31,8 +31,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
 import com.aritxonly.bdfun.core.model.user.UserProfile
 import com.aritxonly.bdfun.feature.login.application.WebLoginStateHolder
-import com.aritxonly.teak.common.chrome.TeakChromeDefaults
-import com.aritxonly.teak.common.chrome.isWideFoldTopBar
+import com.aritxonly.teakui.chrome.TeakChromeDefaults
+import com.aritxonly.teakui.chrome.isWideFoldTopBar
 import kotlinx.coroutines.delay
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 import top.yukonga.miuix.kmp.basic.TopAppBarDefaults

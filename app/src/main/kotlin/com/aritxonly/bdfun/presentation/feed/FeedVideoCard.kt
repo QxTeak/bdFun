@@ -1,5 +1,6 @@
 package com.aritxonly.bdfun.ui
 
+import com.aritxonly.teakui.teakContainerShape
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
@@ -47,7 +48,7 @@ internal fun FeedVideoCard(
         modifier = Modifier
             .fillMaxWidth()
             .aspectRatio(16f / 9f)
-            .clip(ContinuousCornerShape(12.dp))
+            .clip(teakContainerShape(12.dp))
             .background(colors.surfaceContainerHigh)
             .clickable(interactionSource = null, indication = null) {
                 val position = inlineController?.takePlayingPositionMs()

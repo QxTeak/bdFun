@@ -126,7 +126,7 @@ private fun PlayerChapterProgressOverlay(
     val panelExiting = panelClosed && ui.fsPanelTransitionVisible.value && !ui.fsAudioOnly.value
     val visible = panelClosed && (!chromeVisible || panelExiting) && !ui.fsScrubbing.value &&
         !ui.fsInputOpen.value && ui.recommendationDrawer.fraction == 0f && durationMs > 0L
-    val enter = if (panelExiting && com.aritxonly.teak.common.chrome.TeakMotion.enabled) {
+    val enter = if (panelExiting && com.aritxonly.teakui.chrome.TeakMotion.enabled) {
         slideInVertically(tween(180, easing = LinearOutSlowInEasing)) { it }
     } else EnterTransition.None
     Box(Modifier.fillMaxSize().zIndex(if (panelExiting) 9f else 12f).clipToBounds()) {

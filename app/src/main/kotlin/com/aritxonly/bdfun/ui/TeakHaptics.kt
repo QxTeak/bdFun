@@ -8,7 +8,7 @@ import android.view.View
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.platform.LocalView
-import com.aritxonly.teak.common.theme.LocalHapticsEnabled
+import com.aritxonly.teakui.theme.LocalHapticsEnabled
 
 /**
  * 统一的轻触反馈。

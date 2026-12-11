@@ -8,7 +8,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -23,8 +22,9 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.aritxonly.bdfun.core.model.video.VideoEpisode
 import com.aritxonly.bdfun.core.model.video.VideoPage
-import com.aritxonly.teak.common.theme.LocalTeakContentColors
-import com.aritxonly.teak.common.icons.AppGlyph
+import com.aritxonly.teakui.theme.LocalTeakContentColors
+import com.aritxonly.teakui.icons.AppGlyph
+import com.aritxonly.teakui.teakContainerShape
 import top.yukonga.miuix.kmp.icon.MiuixIcons
 import top.yukonga.miuix.kmp.icon.extended.Add
 import top.yukonga.miuix.kmp.icon.extended.Ok
@@ -52,7 +52,7 @@ internal fun VideoCollectionCard(
             VideoPage(episode.cid, index + 1, episode.title, episode.duration, episode.cover)
         }
     }
-    Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp))
+    Column(Modifier.fillMaxWidth().clip(teakContainerShape(14.dp))
         .background(LocalTeakContentColors.current.groupedBackground)) {
         VideoCollectionHeader(title, episodes.size, currentIndex) { open = true }
     }

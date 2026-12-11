@@ -26,8 +26,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import coil.compose.AsyncImage
 import com.aritxonly.bdfun.core.model.video.VideoChapter
-import com.aritxonly.teak.common.icons.AppGlyph
-import com.aritxonly.teak.common.icons.LucideIcons
+import com.aritxonly.teakui.icons.AppGlyph
+import com.aritxonly.teakui.icons.LucideIcons
 import top.yukonga.miuix.kmp.basic.Switch
 
 @Composable

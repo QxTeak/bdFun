@@ -1,5 +1,6 @@
 package com.aritxonly.bdfun.ui
 
+import com.aritxonly.teakui.icons.AdaptiveTeakUIIcons.Companion.current as teakIcons
 import com.aritxonly.bdfun.core.common.formatCount
 import com.aritxonly.bdfun.core.common.formatDateTime
 
@@ -10,8 +11,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import com.aritxonly.teak.common.icons.AppGlyph
-import com.aritxonly.teak.common.icons.LucideIcons
+import com.aritxonly.teakui.icons.AppGlyph
 import androidx.compose.foundation.layout.width
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -76,7 +76,7 @@ internal fun VideoMetadataStatistics(content: VideoMetadataContent, slots: Video
         }
         if (onlineCount > 0 || onlineText.isNotBlank()) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                AppGlyph(LucideIcons.Users, colors.onBackgroundVariant, size = 12.dp)
+                AppGlyph(teakIcons.drawables.Users, colors.onBackgroundVariant, size = 12.dp)
                 Spacer(Modifier.width(3.dp))
                 Text("${onlineText.ifBlank { formatCount(onlineCount) }} 人",
                     color = colors.onBackgroundVariant, fontSize = 12.sp, maxLines = 1)

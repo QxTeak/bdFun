@@ -16,7 +16,7 @@ import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import com.aritxonly.bdfun.BuildConfig
 import com.aritxonly.bdfun.data.LogCollector
-import com.aritxonly.teak.common.chrome.TeakMotion
+import com.aritxonly.teakui.chrome.TeakMotion
 import kotlin.math.abs
 
 /** 「全部动态」头像在环里的 key；UP 头像直接用 mid。 */

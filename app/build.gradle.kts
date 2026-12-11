@@ -159,6 +159,7 @@ dependencies {
     testImplementation("junit:junit:4.13.2")
     implementation(project(":core:model"))
     implementation(project(":TeakUI"))
+    implementation(libs.adaptive.teakui)
     implementation(project(":danmaku-engine"))
 
     implementation(libs.compose.runtime)

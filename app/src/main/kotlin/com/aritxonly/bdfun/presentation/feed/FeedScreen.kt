@@ -67,7 +67,7 @@ fun FeedScreen(
     val currentKey = tabs.getOrNull(pager.currentPage)?.key ?: tabs.first().key
     val upFocus = AppGraph.dynamicFeedStateFor(currentKey).filterMid != null
     FeedPagerSync(pager, tabs, initialTab, tabClickTick, loggedIn, onTabChange, onTabPositionChange)
-    val pagerFling = PagerDefaults.flingBehavior(state = pager, snapAnimationSpec = com.aritxonly.teak.common.navigation.TeakPageSwitchSpec())
+    val pagerFling = PagerDefaults.flingBehavior(state = pager, snapAnimationSpec = com.aritxonly.teakui.navigation.TeakPageSwitchSpec())
     HorizontalPager(
         state = pager,
         flingBehavior = pagerFling,
@@ -124,7 +124,7 @@ private fun FeedPagerSync(
             try {
                 pager.animateScrollToPage(
                     target,
-                    animationSpec = com.aritxonly.teak.common.navigation.TeakPageSwitchSpec(),
+                    animationSpec = com.aritxonly.teakui.navigation.TeakPageSwitchSpec(),
                 )
             } finally {
                 programmatic = false
@@ -202,7 +202,7 @@ private fun FeedTabPage(
 @Composable
 private fun FeedCardMenuAnchorHost(menuUi: FeedCardMenuUi) {
     if (menuUi.point != androidx.compose.ui.geometry.Offset.Zero) {
-        com.aritxonly.teak.common.navigation.TeakMorphPointAnchor(
+        com.aritxonly.teakui.navigation.TeakMorphPointAnchor(
             menuUi.pointMenu,
             menuUi.point,
         )

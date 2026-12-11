@@ -41,7 +41,7 @@ import androidx.compose.ui.unit.sp
 import coil.compose.AsyncImage
 import com.aritxonly.bdfun.data.SearchUser
 import com.aritxonly.bdfun.data.VideoItem
-import top.yukonga.miuix.kmp.basic.Checkbox
+import com.aritxonly.teakui.settings.TeakCheckbox
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 
 @Composable
@@ -115,7 +115,7 @@ internal fun SearchResultRow(
     onLongPressRect: ((Rect) -> Unit)? = null,
     onMoreClick: ((Rect) -> Unit)? = null,
     /** 省略号形变菜单：每行独立锚点，点击后由页面决定菜单内容。 */
-    morphState: com.aritxonly.teak.common.navigation.TeakMorphMenuState? = null,
+    morphState: com.aritxonly.teakui.navigation.TeakMorphMenuState? = null,
     onMorphOpen: (() -> Unit)? = null,
     /** 批量管理：null 表示不显示勾选，true/false 表示已选/未选。 */
     selection: Boolean? = null,
@@ -170,7 +170,7 @@ internal fun SearchResultRow(
         }
         // 批量管理勾选直接复用 Miuix 的 Checkbox（和选收藏夹的面板同款）。
         if (selection != null) {
-            Checkbox(
+            TeakCheckbox(
                 state = if (selection) ToggleableState.On else ToggleableState.Off,
                 onClick = null,
                 modifier = Modifier
@@ -279,7 +279,7 @@ internal fun SearchVideoCover(
 }
 
 private class SearchRowMorph(
-    val state: com.aritxonly.teak.common.navigation.TeakMorphMenuState?,
+    val state: com.aritxonly.teakui.navigation.TeakMorphMenuState?,
     val open: (() -> Unit)?,
     val longPress: ((Rect) -> Unit)?,
 )
@@ -311,16 +311,16 @@ private fun Modifier.searchRowClicks(
 @Composable
 private fun rememberSearchRowMorph(
     video: com.aritxonly.bdfun.data.VideoItem,
-    state: com.aritxonly.teak.common.navigation.TeakMorphMenuState?,
+    state: com.aritxonly.teakui.navigation.TeakMorphMenuState?,
     open: (() -> Unit)?,
     longPress: ((Rect) -> Unit)?,
 ): SearchRowMorph {
     val local = LocalVideoCardMorphMenu.current
     val moreState = state ?: if (local != null) {
-        remember(video.bvid) { com.aritxonly.teak.common.navigation.TeakMorphMenuState() }
+        remember(video.bvid) { com.aritxonly.teakui.navigation.TeakMorphMenuState() }
     } else null
     val pointState = if (local != null && state == null) {
-        remember(video.bvid) { com.aritxonly.teak.common.navigation.TeakMorphMenuState() }
+        remember(video.bvid) { com.aritxonly.teakui.navigation.TeakMorphMenuState() }
     } else null
     val resolvedLongPress = longPress ?: if (local != null && pointState != null) {
         { rect: Rect -> local.show(video, pointState, Offset(rect.left, rect.top)) }

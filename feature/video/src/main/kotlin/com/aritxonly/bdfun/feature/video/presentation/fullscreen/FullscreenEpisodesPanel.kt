@@ -1,8 +1,8 @@
 package com.aritxonly.bdfun.ui
 
 import com.aritxonly.bdfun.core.common.formatDuration
-import com.aritxonly.teak.common.icons.AppGlyph
-import com.aritxonly.teak.common.icons.LucideIcons
+import com.aritxonly.teakui.icons.AppGlyph
+import com.aritxonly.teakui.icons.LucideIcons
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable

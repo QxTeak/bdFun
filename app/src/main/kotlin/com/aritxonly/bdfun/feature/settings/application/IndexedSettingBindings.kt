@@ -20,6 +20,8 @@ private fun appearanceBindings(repository: SettingsRepository) = mapOf(
         { repository.appearance.darkMode = (it as SettingValue.Number).value }),
     "color_style" to IndexedSettingBinding({ SettingValue.Number(repository.appearance.colorStyle) },
         { repository.appearance.colorStyle = (it as SettingValue.Number).value }),
+    "design_style" to IndexedSettingBinding({ SettingValue.Number(repository.appearance.designStyle) },
+        { repository.appearance.designStyle = (it as SettingValue.Number).value }),
     "interface_style" to IndexedSettingBinding({ SettingValue.Number(repository.appearance.interfaceStyle) },
         { repository.appearance.interfaceStyle = (it as SettingValue.Number).value }),
     "blur" to IndexedSettingBinding({ SettingValue.Flag(repository.appearance.blurEnabled) },

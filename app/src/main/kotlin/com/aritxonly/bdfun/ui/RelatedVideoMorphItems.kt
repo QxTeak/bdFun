@@ -10,7 +10,7 @@ import com.aritxonly.bdfun.AppGraph
 import com.aritxonly.bdfun.core.common.Outcome
 import com.aritxonly.bdfun.core.model.video.RecommendationReason
 import com.aritxonly.bdfun.core.model.video.VideoItem
-import com.aritxonly.teak.common.navigation.TeakMorphMenuItem
+import com.aritxonly.teakui.navigation.TeakMorphMenuItem
 import kotlinx.coroutines.launch
 
 /**

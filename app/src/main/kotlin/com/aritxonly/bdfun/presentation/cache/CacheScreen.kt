@@ -9,8 +9,8 @@ import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.activity.compose.BackHandler
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
-import com.aritxonly.teak.common.navigation.TeakBatchAction
-import com.aritxonly.teak.common.navigation.TeakBatchActionBar
+import com.aritxonly.teakui.navigation.TeakBatchAction
+import com.aritxonly.teakui.navigation.TeakBatchActionBar
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.Text
@@ -26,16 +26,16 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.aritxonly.teak.common.settings.TeakSettingsPage
-import com.aritxonly.teak.common.motion.TeakParticleBurstLayer
-import com.aritxonly.teak.common.motion.TeakParticleRemovalSync
-import com.aritxonly.teak.common.motion.rememberTeakParticleBurstState
-import com.aritxonly.teak.common.motion.teakParticleAnchor
-import com.aritxonly.teak.common.chrome.TeakTopGlassButton
-import com.aritxonly.teak.common.navigation.TeakMorphMenuAnchor
-import com.aritxonly.teak.common.navigation.TeakMorphMenuHost
+import com.aritxonly.teakui.settings.TeakSettingsPage
+import com.aritxonly.teakui.motion.TeakParticleBurstLayer
+import com.aritxonly.teakui.motion.TeakParticleRemovalSync
+import com.aritxonly.teakui.motion.rememberTeakParticleBurstState
+import com.aritxonly.teakui.motion.teakParticleAnchor
+import com.aritxonly.teakui.chrome.TeakTopGlassButton
+import com.aritxonly.teakui.navigation.TeakMorphMenuAnchor
+import com.aritxonly.teakui.navigation.TeakMorphMenuHost
 import top.yukonga.miuix.kmp.theme.MiuixTheme
-import top.yukonga.miuix.kmp.glass.GlassPopupItem
+import com.aritxonly.teakui.TeakMenuItem
 
 import com.aritxonly.bdfun.core.application.DownloadQueueStateHolder
 import com.aritxonly.bdfun.core.model.video.VideoItem
@@ -139,8 +139,8 @@ internal fun CacheTopActions() {
 internal fun CachePageMenu(onBatch: () -> Unit) {
     val chrome = LocalPageChromeState.current
     TeakMorphMenuHost(chrome.moreMenu) { dismiss ->
-        GlassPopupItem(text = "回到顶部", onClick = { dismiss { chrome.action?.invoke() } })
-        GlassPopupItem(text = "批量管理", onClick = { dismiss { onBatch() } })
+        TeakMenuItem(text = "回到顶部", onClick = { dismiss { chrome.action?.invoke() } })
+        TeakMenuItem(text = "批量管理", onClick = { dismiss { onBatch() } })
     }
 }
 
@@ -178,7 +178,7 @@ internal fun CacheBatchOverlay(batch: CacheBatchState) {
 private fun CacheBatchBindings(
     batch: CacheBatchState,
     entries: List<com.aritxonly.bdfun.core.model.cache.CachedVideo>,
-    particle: com.aritxonly.teak.common.motion.TeakParticleBurstState,
+    particle: com.aritxonly.teakui.motion.TeakParticleBurstState,
     scope: kotlinx.coroutines.CoroutineScope,
     queue: DownloadQueueStateHolder,
 ) {

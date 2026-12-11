@@ -5,8 +5,8 @@ import androidx.compose.ui.graphics.Color
 import com.aritxonly.bdfun.BuildConfig
 import com.aritxonly.bdfun.R
 import com.aritxonly.bdfun.core.model.settings.Setting
-import com.aritxonly.teak.common.settings.TeakSettingsActionRow
-import com.aritxonly.teak.common.settings.TeakSettingsValueRow
+import com.aritxonly.teakui.settings.TeakSettingsActionRow
+import com.aritxonly.teakui.settings.TeakSettingsValueRow
 
 /** 索引仅选择已注册动作，不能注入 Intent、URL 或执行代码。 */
 @Composable

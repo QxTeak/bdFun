@@ -50,13 +50,13 @@ internal fun VideoGridCard(
     val localMorph = LocalVideoCardMorphMenu.current.takeUnless { video.recommendationEpisodeId > 0L }
     val moreMorphState = more?.state
     val morphState = moreMorphState ?: if (localMorph != null) {
-        remember(video.bvid) { com.aritxonly.teak.common.navigation.TeakMorphMenuState() }
+        remember(video.bvid) { com.aritxonly.teakui.navigation.TeakMorphMenuState() }
     } else null
     val morphTrigger = more?.onTrigger ?: if (localMorph != null && morphState != null) {
         { localMorph.show(video, morphState, null) }
     } else null
     val pointState = if (localMorph != null && moreMorphState == null) {
-        remember(video.bvid) { com.aritxonly.teak.common.navigation.TeakMorphMenuState() }
+        remember(video.bvid) { com.aritxonly.teakui.navigation.TeakMorphMenuState() }
     } else null
     val longPressRect = onLongPressRect ?: if (localMorph != null && pointState != null) {
         { rect -> localMorph.show(video, pointState, androidx.compose.ui.geometry.Offset(rect.left, rect.top)) }
