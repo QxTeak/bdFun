@@ -30,6 +30,7 @@ import androidx.compose.ui.unit.dp
 import com.aritxonly.teakui.material.TeakGlassRecipes
 import com.aritxonly.teakui.material.LocalTeakBackdrop
 import com.aritxonly.teakui.material.LocalTeakMaterialSpec
+import com.aritxonly.teakui.navigation.AdaptiveScrollableTabs
 
 
 val HomeTopBarHeight: Dp = 64.dp
@@ -193,6 +194,17 @@ private fun HomeTopBarTabsBelow(tabs: HomeTopBarTabs) {
         modifier = Modifier.fillMaxWidth().height(HomeTopBarTabsHeight),
         contentAlignment = Alignment.Center,
     ) {
+        if (tabs.fillWidthOnPhone && maxWidth < 600.dp) {
+            AdaptiveScrollableTabs(
+                options = tabs.options,
+                selected = tabs.selected,
+                onSelect = tabs.onSelect,
+                modifier = Modifier.padding(horizontal = 12.dp),
+                position = tabs.position,
+                fullWidth = true,
+            )
+            return@BoxWithConstraints
+        }
         // 与同一行搜索框同宽：窄屏 = 窗宽 - 左侧头像/间距/右侧消息/页面边距；
         // 宽屏沿用 HomeTopBarSearch 的 45% 夹 280..480dp。
         val searchWidth = if (maxWidth >= 600.dp) {

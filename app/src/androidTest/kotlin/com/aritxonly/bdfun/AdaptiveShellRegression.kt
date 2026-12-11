@@ -65,6 +65,52 @@ internal class AdaptiveShellRegression(private val test: Instrumentation, privat
             Bundle().apply { putString("stream", failure?.stackTraceToString() ?: "OK: adaptive icons") })
     }
 
+    fun verifyPhoneHomeSegment() {
+        test.runOnMainSync { AppGraph.ensure(test.targetContext.applicationContext) }
+        val settings = AppGraph.settings
+        val originalStyle = settings.interfaceStyle
+        val originalDesign = settings.designStyle
+        val originalDark = settings.darkMode
+        val originalChannels = settings.homeChannels
+        val originalOrder = settings.homeChannelOrder
+        val policy = com.aritxonly.bdfun.core.domain.HomeChannelPolicy
+        val appearance = listOf(Triple(1, 1, "hyper"), Triple(2, 1, "color"),
+            Triple(3, 1, "origin-light"), Triple(3, 2, "origin-dark"))
+        val failure = runCatching {
+            try {
+                for ((design, darkMode, name) in appearance) {
+                    test.runOnMainSync {
+                        settings.interfaceStyle = 0
+                        settings.designStyle = design
+                        settings.darkMode = darkMode
+                        settings.homeChannels = policy.defaults
+                        settings.homeChannelOrder = policy.defaultOrder
+                    }
+                    withActivity(MainActivity::class.java) { activity ->
+                        val window = activity.windowManager.currentWindowMetrics.bounds
+                        val density = activity.resources.displayMetrics.density
+                        check(window.width() / density < 600)
+                        val first = homeSegmentBounds("推荐")
+                        val last = homeSegmentBounds("影视")
+                        check((first.left - window.left) / density in 10f..24f) { "$name 首个选项：$first" }
+                        check((window.right - last.right) / density in 10f..24f) { "$name 最后一个选项：$last" }
+                        snapshot("home-segment-$name")
+                    }
+                }
+            } finally {
+                test.runOnMainSync {
+                    settings.interfaceStyle = originalStyle
+                    settings.designStyle = originalDesign
+                    settings.darkMode = originalDark
+                    settings.homeChannels = originalChannels
+                    settings.homeChannelOrder = originalOrder
+                }
+            }
+        }.exceptionOrNull()
+        test.finish(if (failure == null) Activity.RESULT_OK else Activity.RESULT_CANCELED,
+            Bundle().apply { putString("stream", failure?.stackTraceToString() ?: "OK: full-width home segment") })
+    }
+
     fun verifyOriginChromePress() {
         test.runOnMainSync { AppGraph.ensure(test.targetContext.applicationContext) }
         val settings = AppGraph.settings
@@ -765,6 +811,15 @@ internal class AdaptiveShellRegression(private val test: Instrumentation, privat
             node.text?.toString() == label && generateSequence(node) { it.parent }
                 .firstOrNull { it.isCheckable }?.isChecked == expected
         }
+    }
+
+    private fun homeSegmentBounds(label: String): Rect {
+        val tab = awaitMatching(label) { node ->
+            node.text?.toString() == label && generateSequence(node) { it.parent }
+                .any { it.isSelected || it.isClickable }
+        }
+        val slot = generateSequence(tab) { it.parent }.first { it.isSelected || it.isClickable }
+        return Rect().also(slot::getBoundsInScreen)
     }
 
     private fun clickableBounds(label: String): Rect {
