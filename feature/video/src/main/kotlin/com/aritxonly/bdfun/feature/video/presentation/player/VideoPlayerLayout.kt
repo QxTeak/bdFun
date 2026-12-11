@@ -72,7 +72,7 @@ fun VideoPlayerLayout(
 // 听视频会把视频轨关掉，整屏只剩一块听视频界面，没有能看的画面，锁按钮也没有意义。
         val audioOnly by ui.fsAudioOnly
         if (!audioOnly) PlayerLockOverlay(ui, fullscreen, ports.page)
-        PlayerScrubOverlay(ui, fullscreen, positionMs, durationMs, bufferedMs)
+        PlayerScrubOverlay(ui, fullscreen, positionMs, durationMs, bufferedMs, presentation.fullscreenInfo.chapters)
         if (!audioOnly && !presentation.pictureInPicture) {
             PlayerSeekFeedback(ui, fullscreen, durationMs, ports.feedback.seekThumbnail)
         }

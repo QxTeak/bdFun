@@ -140,12 +140,7 @@ private fun GridVideoOwnerRow(
                     .padding(vertical = 2.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                UpBadge()
-                if (video.isFollowed) {
-                    Spacer(Modifier.width(4.dp))
-                    FollowedBadge()
-                }
-                Spacer(Modifier.width(5.dp))
+                VideoOwnerBadges(video)
                 Text(
                     text = video.ownerName,
                     color = colors.onBackgroundVariant,

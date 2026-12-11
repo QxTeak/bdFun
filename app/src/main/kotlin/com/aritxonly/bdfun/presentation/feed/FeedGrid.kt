@@ -60,6 +60,8 @@ internal fun FeedGrid(
                 modifier = Modifier.width(sidebarWidth),
                 topPadding = statusTop + FeedTopBarHeight,
                 bottomPadding = 100.dp,
+                onSelectUp = onSelectUp,
+                onExitUp = onExitUp,
             )
             FeedCardsGrid(
                 state = state,

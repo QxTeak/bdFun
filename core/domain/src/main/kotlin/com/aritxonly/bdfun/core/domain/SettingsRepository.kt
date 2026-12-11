@@ -20,6 +20,7 @@ interface AppearanceSettings {
     var dynamicFeedTabOrder: List<String>
     var dynamicUpdateReminder: Boolean
     var homeCardStyle: Int
+    var showRecommendationTags: Boolean
     /** 首页大卡自动播放：只在大卡样式下生效，默认关闭（避免首页一进来就耗流量）。 */
     var homeLargeAutoPlay: Boolean
     /** 首页大卡自动播放是否静音（默认静音，卡片上的喇叭按钮切换）。 */
@@ -85,6 +86,7 @@ interface PlaybackSettings {
     /** 详情页「评论」标签是否附带评论数（如「评论 406」）。 */
     var showCommentCount: Boolean
     var progressBarMode: Int
+    var chapterProgressAlwaysVisible: Boolean
     /** 空降助手：0 关闭 / 1 提示 / 2 自动跳过。 */
     var sponsorSkipMode: Int
     var bluetoothLatencyMs: Int

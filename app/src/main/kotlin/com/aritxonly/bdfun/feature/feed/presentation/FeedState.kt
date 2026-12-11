@@ -67,6 +67,7 @@ class FeedState internal constructor(
     suspend fun switchTo(next: String, loggedIn: Boolean) = controller.switchTo(next, loggedIn)
     suspend fun clearFilter() = controller.clearFilter()
     suspend fun filterTo(mid: Long) = controller.filterTo(mid)
+    internal suspend fun selectUpPage(mid: Long, refresh: Boolean = false) = controller.selectUpPage(mid, refresh)
     suspend fun refresh(loggedIn: Boolean) = controller.refresh(loggedIn)
     suspend fun loadMore(loggedIn: Boolean) = controller.loadMore(loggedIn)
     suspend fun retry(loggedIn: Boolean) = controller.retry(loggedIn)

@@ -31,7 +31,6 @@ internal fun AuthorAvatar(
     hasUpdate: Boolean = false,
     badge: String? = null,
     avatarModifier: Modifier = Modifier,
-    selected: Boolean = false,
     onClick: () -> Unit,
 ) {
     val colors = MiuixTheme.colorScheme
@@ -56,7 +55,7 @@ internal fun AuthorAvatar(
                     .clip(CircleShape)
                     .background(colors.surfaceContainerHigh),
             )
-            FeedAvatarHighlight(selected)
+            FeedAvatarHighlight()
             if (hasUpdate) {
                 Box(Modifier.align(Alignment.TopEnd).size(8.dp).background(colors.primary, CircleShape))
             }

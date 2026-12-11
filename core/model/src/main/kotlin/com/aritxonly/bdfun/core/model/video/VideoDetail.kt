@@ -30,6 +30,7 @@ data class VideoDetail(
     val pages get() = info.pages
     val episodes get() = info.episodes
     val seasonTitle get() = info.seasonTitle
+    val ugcSeasonId get() = info.ugcSeasonId
     /** 1 = 原创，2 = 转载；接口缺失时为 0。 */
     val copyright get() = info.copyright
     /** PGC 当前集 ID；普通稿件为 0。 */
@@ -79,6 +80,7 @@ data class VideoDetailInfo(
     /** PGC 所属 season_id；普通稿件为 0。 */
     val seasonId: Long = 0L,
     val isCharge: Boolean = false,
+    val ugcSeasonId: Long = 0L,
 )
 
 data class VideoDetailInteraction(

@@ -24,13 +24,13 @@ import androidx.compose.ui.unit.dp
 import com.kyant.shapes.Capsule
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
+import com.aritxonly.bdfun.core.model.video.VideoChapter
 
 @Composable
 fun FullscreenSeekBar(
     positionMs: Long,
     durationMs: Long,
     bufferedMs: Long = 0L,
-    onInteract: () -> Unit,
     onSeek: (Long) -> Unit,
     modifier: Modifier = Modifier,
     externalPressed: Boolean = false,
@@ -39,6 +39,7 @@ fun FullscreenSeekBar(
     onScrubEnd: () -> Unit = {},
     onLookChanged: (Float) -> Unit = {},
     onScrubPreview: (Long) -> Unit = {},
+    chapters: List<VideoChapter> = emptyList(),
 ) {
 
     val ui = remember { FullscreenSeekBarUiStateHolder() }
@@ -54,16 +55,16 @@ fun FullscreenSeekBar(
     BoxWithConstraints(
         modifier = modifier
             .height(24.dp)
-            .fullscreenSeekGestures(durationMs, ui, onInteract, onSeek, onScrubStart, onScrubEnd, onLookChanged, onScrubPreview),
+            .fullscreenSeekGestures(durationMs, ui, onSeek, onScrubStart, onScrubEnd, onLookChanged, onScrubPreview),
         contentAlignment = Alignment.CenterStart,
     ) {
-        FullscreenSeekTrack(maxWidth, shown, durationMs, bufferedMs, pressed || externalPressed, dragLook, externalLook)
+        FullscreenSeekTrack(maxWidth, shown, durationMs, bufferedMs, pressed || externalPressed, dragLook, externalLook, chapters)
     }
 }
 
 private fun Modifier.fullscreenSeekGestures(
     durationMs: Long, ui: FullscreenSeekBarUiStateHolder,
-    onInteract: () -> Unit, onSeek: (Long) -> Unit,
+    onSeek: (Long) -> Unit,
     onScrubStart: () -> Unit, onScrubEnd: () -> Unit,
     onLookChanged: (Float) -> Unit, onScrubPreview: (Long) -> Unit,
 ): Modifier {
@@ -78,7 +79,6 @@ private fun Modifier.fullscreenSeekGestures(
             onScrubStart()
             onLookChanged(0f)
             var lastX = down.position.x
-            onInteract()
             if (durationMs > 0) {
                 dragRatio = (down.position.x / size.width).coerceIn(0f, 1f)
                 onScrubPreview((dragRatio * durationMs).toLong())
@@ -117,35 +117,23 @@ private fun Modifier.fullscreenSeekGestures(
 private fun FullscreenSeekTrack(
     w: androidx.compose.ui.unit.Dp, shown: Float, durationMs: Long, bufferedMs: Long,
     thick: Boolean, dragLook: Float, externalLook: Float,
+    chapters: List<VideoChapter>,
 ) {
     val thickness = if (thick) 4.dp else 2.5.dp
     val seekPink = Color(0xFFFB7299)
-    Box(
-        modifier = Modifier
-            .fillMaxWidth()
-            .height(thickness)
-            .clip(Capsule())
-            .background(Color.White.copy(alpha = 0.3f)),
-    )
     val bufferedRatio = if (durationMs > 0) {
         (bufferedMs.toFloat() / durationMs).coerceIn(shown, 1f)
     } else {
         0f
     }
-    Box(
-        modifier = Modifier
-            .width(w * bufferedRatio)
-            .height(thickness)
-            .clip(Capsule())
-            .background(Color.White.copy(alpha = 0.52f)),
-    )
-    Box(
-        modifier = Modifier
-            .width(w * shown)
-            .height(thickness)
-            .clip(Capsule())
-            .background(seekPink),
-    )
+    if (chapters.isNotEmpty() && durationMs > 0L) {
+        ChapterProgressTrack(chapters, durationMs, shown, bufferedRatio, seekPink,
+            Modifier.fillMaxWidth().height(thickness))
+    } else {
+        Box(Modifier.fillMaxWidth().height(thickness).clip(Capsule()).background(Color.White.copy(alpha = 0.3f)))
+        Box(Modifier.width(w * bufferedRatio).height(thickness).clip(Capsule()).background(Color.White.copy(alpha = 0.52f)))
+        Box(Modifier.width(w * shown).height(thickness).clip(Capsule()).background(seekPink))
+    }
     val thumbSize = 17.6.dp
     val activeLook = if (kotlin.math.abs(dragLook) > 0.01f) dragLook else externalLook
     val thumbX = (w * shown - thumbSize / 2f)

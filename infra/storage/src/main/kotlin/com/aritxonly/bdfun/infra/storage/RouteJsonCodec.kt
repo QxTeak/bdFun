@@ -79,6 +79,7 @@ class RouteJsonCodec {
         put("cid", v.cid); put("reason", v.reason); put("isFollowed", v.isFollowed)
         put("startPositionMs", v.startPositionMs); put("categoryName", v.categoryName)
         put("recommendationTrackId", v.recommendationTrackId); put("appRecommendation", v.appRecommendation)
+        put("recommendationEpisodeId", v.recommendationEpisodeId)
         put("dislikeReasons", JSONArray(v.dislikeReasons.map { JSONObject().put("id", it.id).put("name", it.name) }))
     }
 
@@ -102,6 +103,7 @@ class RouteJsonCodec {
             categoryName = v.optString("categoryName"),
             recommendationTrackId = v.optString("recommendationTrackId"),
             appRecommendation = v.optBoolean("appRecommendation"),
+            recommendationEpisodeId = v.optLong("recommendationEpisodeId"),
             dislikeReasons = v.optJSONArray("dislikeReasons").objects().map { RecommendationReason(it.getLong("id"), it.getString("name")) },
         ),
     )

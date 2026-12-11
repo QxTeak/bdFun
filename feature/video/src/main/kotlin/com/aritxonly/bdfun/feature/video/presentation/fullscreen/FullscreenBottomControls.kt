@@ -35,7 +35,8 @@ internal fun androidx.compose.foundation.layout.BoxScope.FullscreenBottomControl
         val hasNext = hasNextPage(info)
         if (portrait) {
             Row(
-                modifier = Modifier.align(Alignment.BottomStart).padding(start = 12.dp, bottom = 112.dp).height(40.dp),
+                modifier = Modifier.align(Alignment.BottomStart).fillMaxWidth()
+                    .padding(start = 12.dp, end = 18.dp, bottom = 112.dp).height(40.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 PlayerIconButton(onClick = actions.onPlayPause, size = 40.dp) {
@@ -47,6 +48,10 @@ internal fun androidx.compose.foundation.layout.BoxScope.FullscreenBottomControl
                 }
                 Spacer(Modifier.width(8.dp))
                 Text("${formatPlayTime(playback.positionMs)}/${formatPlayTime(playback.durationMs)}", color = Color.White, fontSize = 11.5.sp)
+                if (info.chapters.isNotEmpty()) {
+                    ChapterTitleAction(info.chapters.chapterAt(playback.positionMs)?.title ?: "章节",
+                        { onPanelChanged(FullscreenPanel.Chapters) }, Modifier.weight(1f, fill = false))
+                }
             }
         }
         Row(
@@ -138,6 +143,7 @@ private fun androidx.compose.foundation.layout.RowScope.FullscreenSendDanmakuAct
                 modifier = Modifier
                     .weight(1f)
                     .height(30.dp)
+                    .padding(horizontal = if (portrait) 4.dp else 0.dp)
                     .clip(Capsule())
                     .background(Color.White.copy(alpha = 0.8f))
                     .clickable(interactionSource = null, indication = null) {
@@ -147,7 +153,7 @@ private fun androidx.compose.foundation.layout.RowScope.FullscreenSendDanmakuAct
                 contentAlignment = Alignment.CenterStart,
             ) {
                 Text(
-                    text = "发个友善的弹幕见证当下",
+                    text = "发送弹幕",
                     color = Color.Black.copy(alpha = 0.62f),
                     fontSize = 13.sp,
                     maxLines = 1,

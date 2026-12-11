@@ -181,6 +181,12 @@ internal class FeedStateHolder(
         else select("up", mid, true)
     }
 
+    internal suspend fun selectUpPage(mid: Long, refresh: Boolean) {
+        val current = filterMid ?: return
+        val isCurrent = mid == current
+        if (isCurrent == refresh) filterTo(mid)
+    }
+
     private suspend fun select(next: String, mid: Long?, loggedIn: Boolean) {
         if (closed) return
         generation++

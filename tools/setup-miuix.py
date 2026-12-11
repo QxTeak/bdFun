@@ -18,6 +18,8 @@ URL = f'https://codeload.github.com/compose-miuix-ui/miuix/tar.gz/{COMMIT}'
 # reuse the same transition with and without finger tracking. Keep this list small and
 # refresh the file when bumping COMMIT.
 OVERRIDE_FILES = {
+    # 保留方向识别，只降低水平翻页的松手阈值。
+    'miuix-ui/src/commonMain/kotlin/top/yukonga/miuix/kmp/utils/PagerGestureUtils.kt': 'PagerGestureUtils.kt',
     'miuix-nav/src/commonMain/kotlin/top/yukonga/miuix/kmp/nav/core/NavDisplay.kt': 'NavDisplay.kt',
     # 菜单退场只保留绘制、立即释放触摸，避免回弹动画期间页面点不动。
     'miuix-glass/src/commonMain/kotlin/top/yukonga/miuix/kmp/glass/GlassPopupSurface.kt': 'GlassPopupSurface.kt',

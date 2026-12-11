@@ -178,8 +178,6 @@ private fun FeedTabPage(
     val actions = rememberFeedActions(
         state, scope, context, loggedIn, menuUi, onOpenVideo, onOpenFeed,
     )
-    // 环放在页面级持有：头像卡片是懒列表第一项，滚出屏幕会被回收；状态挂在卡片里会丢。
-    val ring = remember { FeedAvatarRingState() }
     val media = rememberFeedMedia(state, active && loggedIn)
     val up = rememberFeedUpTransition(state, tabKey, loggedIn, scope, onUpProgress)
     Box(Modifier.fillMaxSize()) {
@@ -193,7 +191,7 @@ private fun FeedTabPage(
             )
         } else if (loggedIn) {
             // 底层列表 + UP 页两层的转场（退让 / 上移 / 淡入）都在 FeedUpTransition.kt。
-            FeedUpLayers(state, statusTop, actions, media, ring, up, loggedIn, showRefresh)
+            FeedUpLayers(state, statusTop, actions, media, up, loggedIn, showRefresh)
             FeedIndicators(state, statusTop)
         }
         FeedReportHost(state, scope, context)

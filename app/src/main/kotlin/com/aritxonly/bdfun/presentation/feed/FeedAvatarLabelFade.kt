@@ -7,7 +7,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.State
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import com.aritxonly.teak.common.material.teakGlassEdgeHighlight
 
@@ -28,15 +27,11 @@ internal fun Modifier.feedAvatarLabelFade(fade: State<Float>?): Modifier =
     if (fade == null) this else graphicsLayer { alpha = 1f - fade.value.coerceIn(0f, 1f) }
 
 @Composable
-internal fun BoxScope.FeedAvatarHighlight(selected: Boolean = false) {
+internal fun BoxScope.FeedAvatarHighlight() {
     val progress = LocalFeedAvatarScrollProgress.current ?: return
     Box(
         Modifier.matchParentSize()
             .graphicsLayer { alpha = progress.value.coerceIn(0f, 1f) }
-            .teakGlassEdgeHighlight(
-                shape = CircleShape,
-                color = if (selected) Color(0xFFFB7299) else Color.Unspecified,
-                widthScale = if (selected) 2f else 1f,
-            ),
+            .teakGlassEdgeHighlight(shape = CircleShape),
     )
 }

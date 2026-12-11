@@ -41,7 +41,7 @@ internal fun VideoLargeCard(
     val bounds = remember { CardBoundsHolder() }
     // 长按起点只在指针事件和长按回调里读写，用普通字段，避免滚动时写快照状态。
     val press = remember { CardPressPoint() }
-    val localMorph = LocalVideoCardMorphMenu.current
+    val localMorph = LocalVideoCardMorphMenu.current.takeUnless { video.recommendationEpisodeId > 0L }
     val morphState = moreMorphState ?: if (localMorph != null) {
         remember(video.bvid) { com.aritxonly.teak.common.navigation.TeakMorphMenuState() }
     } else null

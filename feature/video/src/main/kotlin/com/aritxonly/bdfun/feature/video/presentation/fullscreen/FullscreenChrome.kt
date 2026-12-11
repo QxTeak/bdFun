@@ -56,7 +56,7 @@ fun FullscreenPlayerChrome(
     val panelOpacity = { if (panelVisible) ui.shade.value.y else 0f }
     Box(
         modifier = modifier.fillMaxSize().fullscreenPlayerShade(
-            portrait, lastPanel == FullscreenPanel.Comments, controlsOpacity, panelOpacity,
+            portrait, lastPanel, controlsOpacity, panelOpacity,
         ),
     ) {
         Box(
@@ -67,7 +67,8 @@ fun FullscreenPlayerChrome(
             FullscreenChromeStatus(appearance, portrait, slots.deviceStatus)
             FullscreenHeader(info, actions, onPanelChanged, appearance, portrait, playback.danmakuEnabled)
             FullscreenAuthor(info, actions, appearance, slots, portrait)
-            FullscreenTimeline(playback, actions, scrub, portrait)
+            FullscreenTimeline(playback, actions, scrub, portrait, info.chapters,
+                onOpenChapters = { onPanelChanged(FullscreenPanel.Chapters) })
             FullscreenBottomControls(info, playback, actions, onPanelChanged, appearance, portrait)
         }
 

@@ -27,6 +27,7 @@ class VideoDetailMapperTest {
         assertEquals("BV1orW46aEba", video.bvid)
         assertEquals(117584544403664L, video.aid)
         assertEquals(43443290870L, video.cid)
+        assertEquals(9057050L, video.ugcSeasonId)
         assertEquals(2283296L, video.ownerMid)
         assertEquals("小猪P_", video.ownerName)
         assertEquals("灭建国的爸爸叫什么", video.title)
@@ -46,6 +47,7 @@ class VideoDetailMapperTest {
         assertEquals(548824L, video.ownerMid)
         assertEquals("“灭建国是谁呀😄？？”", video.title)
         assertTrue(video.episodes.isEmpty())
+        assertEquals(0L, video.ugcSeasonId)
         assertEquals("", video.seasonTitle)
     }
 

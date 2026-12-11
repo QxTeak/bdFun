@@ -42,7 +42,7 @@ internal fun LargeVideoCover(
                 .background(LargeCoverScrim),
         )
         LargeCoverMetrics(video)
-        VideoChargeBadge(video.isCharge)
+        VideoCoverBadges(video)
         if (onToggleMute != null) {
             LargeCoverMuteButton(muted, onToggleMute)
         }

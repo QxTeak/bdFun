@@ -77,7 +77,8 @@ private fun DanmakuInlineToggle(enabled: Boolean, onToggle: () -> Unit) {
                 contentDescription = "弹幕开关"
                 stateDescription = if (enabled) "已开启" else "已关闭"
             }
-            .toggleable(value = enabled, role = Role.Switch, onValueChange = { onToggle() }),
+            .toggleable(value = enabled, interactionSource = null, indication = null,
+                role = Role.Switch, onValueChange = { onToggle() }),
         contentAlignment = Alignment.Center,
     ) {
         Box(Modifier.size(32.dp).background(

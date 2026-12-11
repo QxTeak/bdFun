@@ -110,6 +110,22 @@ class FeedStateTest {
         assertFalse(state.refreshing)
     }
 
+    @Test fun settledPageAndRefreshCannotReopenAnExitedAuthorFeed() = runBlocking {
+        val source = Source()
+        val state = FeedStateHolder(source, "video")
+        state.filterTo(7)
+        state.selectUpPage(8, refresh = false)
+        state.selectUpPage(7, refresh = true)
+        assertEquals(8L, state.filterMid)
+        assertEquals(listOf(7L, 8L), source.requests.mapNotNull { it.third })
+        state.switchTo("video", true)
+        state.selectUpPage(9, refresh = false)
+        state.selectUpPage(8, refresh = true)
+        assertNull(state.filterMid)
+        assertEquals("video", state.type)
+        assertEquals(listOf(7L, 8L), source.requests.mapNotNull { it.third })
+    }
+
     @Test fun selectingAnAuthorClearsTheSharedPortalDotWhileRefreshing() = runBlocking {
         val unread = FeedPortal(
             FeedUpPage(listOf(FeedAuthor(7, "UP", "", true), FeedAuthor(8, "另一位", "", true)), "", false),
