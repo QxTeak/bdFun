@@ -1,5 +1,9 @@
 # 更新日志
 
+## 顶栏材质 API
+
+首页、空间、媒体库搜索和视频分段栏把页面进度传给 AdaptiveTeakUI 的 `scrollProgress` 参数。Hyper 的柔光玻璃随滚动渐显，Color 和 Origin 保持常驻。
+
 ## 1.1.0
 
 ### 新增

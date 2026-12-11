@@ -10,19 +10,11 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.CompositionLocalProvider
-import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.unit.dp
 import com.aritxonly.teakui.TeakOverlayTopBarMaterial
-import com.aritxonly.teakui.chrome.LocalProgressiveTopBarMaterialHosted
-import com.aritxonly.teakui.chrome.LocalTopBarButtonMaterialProgress
-import com.aritxonly.teakui.chrome.LocalTopBarScrollProgress
-import com.aritxonly.teakui.chrome.rememberManualProgress
-import com.aritxonly.teakui.chrome.topBarToolMaterialProgress
 import com.aritxonly.teakui.navigation.TeakPagerTabs
 import com.aritxonly.teakui.navigation.TeakTabIndicatorStyle
 
@@ -48,11 +40,6 @@ fun androidx.compose.foundation.layout.BoxScope.VideoPageTabs(
     // 分栏时详情栏最窄 360dp，70dp 两格加弹幕控件仍能排下。
     val tabItemWidth = if (splitPanes) 70.dp else 80.dp
     val pageScroll = com.aritxonly.teakui.chrome.LocalTeakPageScrollState.current
-    // 只在“是否滚出顶部”翻转时重组；不能每滚一像素都读一次进度，否则整排 Tab
-    // 会跟着滚动逐帧重组，玻璃出现的那 300ms 更容易掉帧。
-    val materialTarget by androidx.compose.runtime.remember(pageScroll) {
-        androidx.compose.runtime.derivedStateOf { pageScroll.materialProgress > 0f }
-    }
     val tabsModifier = Modifier
         .align(if (splitPanes) Alignment.TopEnd else Alignment.TopStart)
         .then(if (splitPanes) Modifier.width(paneLayout.detailsWidthDp.dp) else Modifier.fillMaxWidth())
@@ -78,18 +65,8 @@ fun androidx.compose.foundation.layout.BoxScope.VideoPageTabs(
             VideoDanmakuActions(splitPanes, danmakuOn, onOpenInput, onToggleDanmaku)
         }
     }
-    val scrolled = if (materialTarget) 1f else 0f
-    val toolProgress = rememberUpdatedState(rememberManualProgress(topBarToolMaterialProgress(scrolled), 300f))
-    CompositionLocalProvider(LocalTopBarScrollProgress provides scrolled) {
-        Box(tabsModifier) {
-            // Hyper 的半屏顶缘由评论区遮罩负责，其他主题在此绘制自己的滚动边缘。
-            TeakOverlayTopBarMaterial {
-                CompositionLocalProvider(
-                    LocalProgressiveTopBarMaterialHosted provides true,
-                    LocalTopBarButtonMaterialProgress provides toolProgress,
-                ) { tabsRow() }
-            }
-        }
+    Box(tabsModifier) {
+        TeakOverlayTopBarMaterial(scrollProgress = pageScroll.materialProgress) { tabsRow() }
     }
 }
 

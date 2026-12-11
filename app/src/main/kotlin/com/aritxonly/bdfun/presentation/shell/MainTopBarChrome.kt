@@ -14,7 +14,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalDensity
-import com.aritxonly.teakui.chrome.LocalTopBarScrollProgress
 import com.aritxonly.teakui.chrome.ProgressiveTopBarMaterial
 import com.aritxonly.teakui.chrome.TeakPageMaterialFrom
 import com.aritxonly.teakui.chrome.TeakPageScrollState
@@ -62,11 +61,6 @@ internal fun BoxScope.MainTopBarChrome(
         CompositionLocalProvider(
             // 搜索页打开后顶栏改采样搜索页自己的 backdrop，否则边缘会露出底下的首页。
             LocalTeakBackdrop provides if (ui.showSearch) shell.backdrops.search else LocalTeakBackdrop.current,
-            LocalTopBarScrollProgress provides if (ui.showSearch) {
-                shell.chrome.search.materialProgress
-            } else {
-                surface.materialProgress
-            },
         ) {
             // 半透明层要撑到材质实际高度：材质比顶栏高三分之一，用它收尾底部模糊；
             // 只按顶栏高度裁剪会把那段尾巴切断，快速滚动和淡出时就是一条硬边。
@@ -92,6 +86,7 @@ internal fun BoxScope.MainTopBarChrome(
                     },
             ) {
                 ProgressiveTopBarMaterial(
+                    scrollProgress = if (ui.showSearch) shell.chrome.search.materialProgress else surface.materialProgress,
                     onMaterialHeightPx = { px -> if (px != materialHeightPx) materialHeightPx = px },
                     materialContentHeightLimit = materialContentHeightLimit,
                     modifier = Modifier.fillMaxWidth(),
