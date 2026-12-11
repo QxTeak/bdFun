@@ -12,6 +12,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.staggeredgrid.LazyStaggeredGridState
 import androidx.compose.foundation.lazy.staggeredgrid.StaggeredGridCells
+import top.yukonga.miuix.kmp.utils.PagerGestureNestedScrollConnection
+import top.yukonga.miuix.kmp.utils.pagerGestureOverride
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.PagerDefaults
 import androidx.compose.foundation.pager.PagerState
@@ -335,10 +337,13 @@ private fun UpPager(
     modifier: Modifier,
 ) {
     val previewMedia = remember(media) { media.copy(autoPlay = false) }
+    val pagerFling = PagerDefaults.flingBehavior(state = pager, snapAnimationSpec = com.aritxonly.teak.common.navigation.TeakPageSwitchSpec())
     HorizontalPager(
         state = pager,
-        flingBehavior = PagerDefaults.flingBehavior(state = pager, snapAnimationSpec = com.aritxonly.teak.common.navigation.TeakPageSwitchSpec()),
-        modifier = modifier.fillMaxSize(),
+        flingBehavior = pagerFling,
+        modifier = modifier.fillMaxSize().pagerGestureOverride(pager, pagerFling),
+        pageNestedScrollConnection = PagerGestureNestedScrollConnection,
+        userScrollEnabled = false,
         // 相邻页也保持组合，滑过去时内容已经就位。
         beyondViewportPageCount = 1,
         overscrollEffect = null,

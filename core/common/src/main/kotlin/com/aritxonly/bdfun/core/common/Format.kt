@@ -30,17 +30,17 @@ private fun twoDigits(value: Int): String = if (value in 0..9) "0$value" else va
 
 // SimpleDateFormat 不是线程安全的，按线程缓存一份，避免每条记录都新建。
 private val dateFormatter = ThreadLocal.withInitial {
-    SimpleDateFormat("yyyy-MM-dd", Locale.CHINA)
+    SimpleDateFormat("yyyy年M月d日", Locale.CHINA)
 }
 private val dateTimeFormatter = ThreadLocal.withInitial {
-    SimpleDateFormat("yyyy-MM-dd HH:mm", Locale.CHINA)
+    SimpleDateFormat("yyyy年M月d日 HH:mm", Locale.CHINA)
 }
 
-/** 秒级时间戳 → yyyy-MM-dd。 */
+/** 秒级时间戳 → 年月日。 */
 fun formatDate(epochSeconds: Long): String =
     dateFormatter.get()!!.format(Date(epochSeconds * 1000))
 
-/** 秒级时间戳 → yyyy-MM-dd HH:mm（详情页显示具体发布时间）。 */
+/** 秒级时间戳 → 年月日和时分。 */
 fun formatDateTime(epochSeconds: Long): String =
     dateTimeFormatter.get()!!.format(Date(epochSeconds * 1000))
 
@@ -79,8 +79,6 @@ fun formatVideoPublishTime(epochSeconds: Long, nowSeconds: Long = System.current
             }
         }
         now.toLocalDate().minusDays(1) -> "昨天 ${date.format(viewedTimeFormatter)}"
-        else -> date.format(java.time.format.DateTimeFormatter.ofPattern(
-            if (date.year == now.year) "MM-dd HH:mm" else "yyyy-MM-dd HH:mm", java.util.Locale.ROOT
-        ))
+        else -> formatDateTime(epochSeconds)
     }
 }

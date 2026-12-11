@@ -1,5 +1,6 @@
 import java.text.SimpleDateFormat
 import java.util.Date
+import java.util.Locale
 import java.util.Properties
 
 plugins {
@@ -10,7 +11,7 @@ plugins {
 /** 构建时刻，写进 BuildConfig 用于核对设备上装的是哪一次构建。 */
 val buildInstant = Date()
 val buildStamp: String = SimpleDateFormat("MM-dd HH:mm").format(buildInstant)
-val buildTime: String = SimpleDateFormat("yyyy-MM-dd HH:mm:ss XXX").format(buildInstant)
+val buildTime: String = SimpleDateFormat("yyyy年M月d日 HH:mm:ss XXX", Locale.ROOT).format(buildInstant)
 val sourceRevision: String = runCatching {
     providers.exec {
         workingDir(rootProject.projectDir)
