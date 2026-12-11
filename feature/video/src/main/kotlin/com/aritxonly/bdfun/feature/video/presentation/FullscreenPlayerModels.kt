@@ -117,6 +117,7 @@ data class FullscreenPlaybackState(
     val transport: FullscreenTransport,
     val options: FullscreenPlaybackOptions,
     val chapterProgress: FullscreenChapterProgress = FullscreenChapterProgress(),
+    val qualityMenu: List<com.aritxonly.bdfun.core.domain.PlaybackQualityOption> = emptyList(),
 ) {
     val playing get() = transport.playing
     val positionMs get() = transport.positionMs
@@ -124,7 +125,6 @@ data class FullscreenPlaybackState(
     val bufferedMs get() = transport.bufferedMs
     val speed get() = transport.speed
     val qualities get() = options.qualities
-    val qualityMenu get() = options.qualityMenu
     val qualityId get() = options.qualityId
     val autoQuality get() = options.autoQuality
     val danmakuEnabled get() = options.danmakuEnabled
@@ -168,7 +168,6 @@ data class FullscreenPlaybackOptions(
     val audioOnly: Boolean,
     val sleepAtMs: Long,
     val backgroundPlay: Boolean,
-    val qualityMenu: List<com.aritxonly.bdfun.core.domain.PlaybackQualityOption> = emptyList(),
 )
 
 

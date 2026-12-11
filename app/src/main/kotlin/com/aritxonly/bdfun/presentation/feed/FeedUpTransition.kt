@@ -49,8 +49,6 @@ internal class FeedUpVisual(
     val tabKey: String,
     /** 0 → 1 的弹簧进度（搜索一镜到底同一条时间线）。 */
     val progress: () -> Float,
-    /** 底层退让进度：没有目标页时为 0，退场时继续用 progress 反向播。 */
-    val underlayProgress: () -> Float,
     /** UP 页从卡片原位升到顶栏的初始下移距离。 */
     val risePx: Float,
     /** 退让层要画的「切页前那一份列表」及其滚动位置。 */
@@ -153,7 +151,6 @@ internal fun rememberFeedUpTransition(
         entrySequence = control.entrySequence,
         tabKey = tabKey,
         progress = control.progress,
-        underlayProgress = control.progress,
         risePx = risePx,
         underlayItems = control.underlayItems,
         underlayList = control.underlayList,
@@ -270,8 +267,8 @@ internal fun FeedUpLayers(
 ) {
     // alpha 一律是 1 - p：进场从 1 淡到 0，退场从 0 回到 1。
     val scope = rememberCoroutineScope()
-    val showUnderlay by remember(up.underlayProgress) {
-        derivedStateOf { up.underlayProgress() < 0.999f }
+    val showUnderlay by remember(up.progress) {
+        derivedStateOf { up.progress() < 0.999f }
     }
     val showExit by remember(up.progress) { derivedStateOf { up.progress() > 0.001f } }
     if (!up.upFocus || showUnderlay) {
@@ -282,7 +279,7 @@ internal fun FeedUpLayers(
             Modifier.fillMaxSize()
                 // 进场动画期间底下的列表只是残影，不要接点击（它会露出点卡片/点头像）。
                 .blockTouches(up.upFocus)
-                .teakSearchUnderlay(up.underlayProgress, alpha = { 1f - up.underlayProgress() }),
+                .teakSearchUnderlay(up.progress, alpha = { 1f - up.progress() }),
         ) {
             val content: @Composable () -> Unit = {
                 FeedContent(state, statusTop, actions, underlayMedia, up.cardRing, up.enterUp, up.exitUp,

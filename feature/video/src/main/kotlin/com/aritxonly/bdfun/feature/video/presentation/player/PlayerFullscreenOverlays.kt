@@ -158,6 +158,7 @@ private fun fullscreenPlaybackProjection(
     val fsSeekLook by ui.fsSeekLook
     val fsScrubbing by ui.fsScrubbing
     return FullscreenPlaybackState(
+        qualityMenu = qualityMenu,
         chapterProgress = FullscreenChapterProgress(settings.chapterProgressAlwaysVisible, settings.onChapterProgressAlwaysVisibleChanged),
         transport = FullscreenTransport(
             playing = playing,
@@ -174,7 +175,6 @@ private fun fullscreenPlaybackProjection(
         ),
         options = FullscreenPlaybackOptions(
             qualities = info?.qualities.orEmpty(),
-            qualityMenu = qualityMenu,
             qualityId = quality?.id ?: 0,
             autoQuality = autoQuality,
             danmakuEnabled = settings.danmakuOn,
