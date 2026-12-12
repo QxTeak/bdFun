@@ -19,6 +19,8 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.PlatformTextStyle
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.aritxonly.teakui.chrome.topBarMaterialAlphaProvider
@@ -80,7 +82,9 @@ private fun DanmakuInlineToggle(enabled: Boolean, onToggle: () -> Unit) {
             Capsule(),
         ), contentAlignment = Alignment.Center) {
             Text("弹", color = if (enabled) colors.onPrimary else colors.onBackground,
-                fontSize = 12.sp, fontWeight = FontWeight.Medium)
+                fontSize = 12.sp, fontWeight = FontWeight.Medium,
+                style = TextStyle(platformStyle = PlatformTextStyle(includeFontPadding = false)))
+
         }
     }
 }

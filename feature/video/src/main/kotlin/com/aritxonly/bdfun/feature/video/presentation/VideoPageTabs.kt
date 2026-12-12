@@ -14,11 +14,21 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.unit.dp
-import com.aritxonly.teakui.TeakOverlayTopBarMaterial
 import com.aritxonly.teakui.navigation.TeakPagerTabs
 import com.aritxonly.teakui.navigation.TeakTabIndicatorStyle
 
 internal val VideoTabRowHeight = 52.dp
+
+@Composable
+fun VideoDetailTabs(
+    labels: List<String>, selected: Int, onSelect: (Int) -> Unit, itemWidth: androidx.compose.ui.unit.Dp = 80.dp,
+) {
+    TeakPagerTabs(
+        options = labels, selected = selected, onSelect = onSelect, itemWidth = itemWidth,
+        indicatorStyle = TeakTabIndicatorStyle.NeutralPill,
+        flatBackgroundColor = com.aritxonly.teakui.theme.LocalTeakContentColors.current.groupedBackground,
+    )
+}
 
 @Composable
 fun androidx.compose.foundation.layout.BoxScope.VideoPageTabs(
@@ -39,7 +49,6 @@ fun androidx.compose.foundation.layout.BoxScope.VideoPageTabs(
     // 78/68 是按「评论 9999.9万」这类最坏文案量出来的：单格 80dp 留一点余量，
     // 分栏时详情栏最窄 360dp，70dp 两格加弹幕控件仍能排下。
     val tabItemWidth = if (splitPanes) 70.dp else 80.dp
-    val pageScroll = com.aritxonly.teakui.chrome.LocalTeakPageScrollState.current
     val tabsModifier = Modifier
         .align(if (splitPanes) Alignment.TopEnd else Alignment.TopStart)
         .then(if (splitPanes) Modifier.width(paneLayout.detailsWidthDp.dp) else Modifier.fillMaxWidth())
@@ -55,19 +64,11 @@ fun androidx.compose.foundation.layout.BoxScope.VideoPageTabs(
                 .padding(horizontal = if (splitPanes) 8.dp else 16.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            TeakPagerTabs(
-                options = tabs, selected = pager.currentPage,
-                onSelect = onSelect,
-                itemWidth = tabItemWidth,
-                indicatorStyle = TeakTabIndicatorStyle.NeutralPill,
-                flatBackgroundColor = com.aritxonly.teakui.theme.LocalTeakContentColors.current.groupedBackground,
-            )
+            VideoDetailTabs(tabs, pager.currentPage, onSelect, tabItemWidth)
             VideoDanmakuActions(splitPanes, danmakuOn, onOpenInput, onToggleDanmaku)
         }
     }
-    Box(tabsModifier) {
-        TeakOverlayTopBarMaterial(scrollProgress = pageScroll.materialProgress) { tabsRow() }
-    }
+    Box(tabsModifier) { tabsRow() }
 }
 
 @Composable
