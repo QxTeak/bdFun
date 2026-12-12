@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.Spacer
 import com.aritxonly.teakui.icons.AppGlyph
 import androidx.compose.foundation.layout.width
 import androidx.compose.material3.Text
+import androidx.compose.foundation.text.appendInlineContent
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -46,41 +47,54 @@ internal fun VideoMetadataTitle(content: VideoMetadataContent) {
     }
 }
 
-@OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
 @Composable
 internal fun VideoMetadataStatistics(content: VideoMetadataContent, slots: VideoMetadataSlots) {
     val colors = MiuixTheme.colorScheme
     val detail = content.detail
     val video = content.video
-    val onlineCount = content.onlineCount
-    val onlineText = content.onlineText
-    androidx.compose.foundation.layout.FlowRow(
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
-        verticalArrangement = Arrangement.spacedBy(4.dp),
-    ) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            slots.metric(true, colors.onBackgroundVariant, 14.dp)
-            Spacer(Modifier.width(3.dp))
-            Text(formatCount(detail?.play ?: video.play.toLong()),
-                color = colors.onBackgroundVariant, fontSize = 12.sp, maxLines = 1)
-        }
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            slots.metric(false, colors.onBackgroundVariant, 14.dp)
-            Spacer(Modifier.width(3.dp))
-            Text(formatCount(detail?.danmaku ?: video.danmaku.toLong()),
-                color = colors.onBackgroundVariant, fontSize = 12.sp, maxLines = 1)
-        }
-        detail?.pubdate?.takeIf { it > 0 }?.let {
-            Text(formatDateTime(it), color = colors.onBackgroundVariant,
-                fontSize = 12.sp, maxLines = 1)
-        }
-        if (onlineCount > 0 || onlineText.isNotBlank()) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                AppGlyph(teakIcons.drawables.Users, colors.onBackgroundVariant, size = 12.dp)
-                Spacer(Modifier.width(3.dp))
-                Text("${onlineText.ifBlank { formatCount(onlineCount) }} 人",
-                    color = colors.onBackgroundVariant, fontSize = 12.sp, maxLines = 1)
-            }
+    val online = if (content.onlineCount > 0 || content.onlineText.isNotBlank()) {
+        content.onlineText.ifBlank { formatCount(content.onlineCount) }.trimEnd() + "人"
+    } else null
+    VideoStatisticsLine(
+        detail?.play ?: video.play, detail?.danmaku ?: video.danmaku, detail?.pubdate ?: 0L,
+        colors.onBackgroundVariant, online = online,
+    ) { play -> slots.metric(play, colors.onBackgroundVariant, 13.dp) }
+}
+
+@Composable
+internal fun VideoStatisticsLine(
+    views: Long, danmaku: Long, pubdate: Long, tint: Color, modifier: Modifier = Modifier,
+    online: String? = null, maxLines: Int = Int.MAX_VALUE, metric: @Composable (Boolean) -> Unit,
+) {
+    val iconSize = with(androidx.compose.ui.platform.LocalDensity.current) { 13.dp.toSp() }
+    val placeholder = androidx.compose.ui.text.Placeholder(
+        iconSize, iconSize, androidx.compose.ui.text.PlaceholderVerticalAlign.TextCenter,
+    )
+    val inlineContent = mapOf(
+        "play" to androidx.compose.foundation.text.InlineTextContent(placeholder) {
+            metric(true)
+        },
+        "danmaku" to androidx.compose.foundation.text.InlineTextContent(placeholder) {
+            metric(false)
+        },
+        "online" to androidx.compose.foundation.text.InlineTextContent(placeholder) {
+            AppGlyph(teakIcons.drawables.Users, tint, size = 13.dp)
+        },
+    )
+    val text = androidx.compose.ui.text.buildAnnotatedString {
+        appendInlineContent("play", "播放")
+        append("\u00a0" + formatCount(views))
+        append("   ")
+        appendInlineContent("danmaku", "弹幕")
+        append("\u00a0" + formatCount(danmaku))
+        pubdate.takeIf { it > 0 }?.let { append("   " + formatDateTime(it)) }
+        if (online != null) {
+            append("   ")
+            appendInlineContent("online", "在看")
+            append("\u00a0" + online)
         }
     }
+    Text(text = text, inlineContent = inlineContent, color = tint,
+        modifier = modifier, fontSize = 12.sp, lineHeight = 18.sp, maxLines = maxLines,
+        overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
 }

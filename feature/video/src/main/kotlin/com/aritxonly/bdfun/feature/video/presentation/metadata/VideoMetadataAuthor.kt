@@ -21,6 +21,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.PlatformTextStyle
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -87,6 +89,8 @@ internal fun VideoAuthorRow(
                         text = identity.name,
                         color = palette.text,
                         fontSize = 14.sp,
+                        lineHeight = 18.sp,
+                        style = TextStyle(platformStyle = PlatformTextStyle(includeFontPadding = false)),
                         fontWeight = FontWeight.Normal,
                         maxLines = if (compact) 1 else Int.MAX_VALUE,
                         overflow = TextOverflow.Ellipsis,
@@ -96,6 +100,8 @@ internal fun VideoAuthorRow(
                     text = identity.summary,
                     color = palette.secondary,
                     fontSize = 11.sp,
+                    lineHeight = 14.sp,
+                    style = TextStyle(platformStyle = PlatformTextStyle(includeFontPadding = false)),
                     maxLines = 1,
                     modifier = Modifier.offset(x = 1.dp),
                 )
