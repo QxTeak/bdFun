@@ -30,6 +30,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.aritxonly.bdfun.core.model.video.VideoChapter
+import kotlin.math.pow
 import top.yukonga.miuix.kmp.basic.Icon
 import top.yukonga.miuix.kmp.icon.MiuixIcons
 import top.yukonga.miuix.kmp.icon.extended.ChevronForward
@@ -108,11 +109,25 @@ internal fun ChapterProgressLabels(
     }
 }
 
-/** 章节条自带的一层线性遮罩：顶部只高出文字一点，向下均匀加深。 */
-private val ChapterProgressShade = Brush.verticalGradient(
-    0f to Color.Transparent,
-    1f to Color.Black.copy(alpha = 0.82f),
-)
+/**
+ * 章节条自带的遮罩：顶部只高出文字一点，向下均匀压暗。
+ *
+ * 只用「透明 → 黑 0.82」两档时，alpha 在 sRGB 里是线性的，但合成也发生在 sRGB，
+ * 线性光下的剩余亮度是 (1-a)^2.2，看着会前浅后深。这里按 gamma 反推每档 alpha，
+ * 让压暗在观感上也接近直线，而不是只保证参数线性。
+ */
+private val ChapterProgressShade: Brush = run {
+    val endAlpha = 0.82f
+    val gamma = 2.2f
+    val endRemain = (1f - endAlpha).pow(gamma)
+    val steps = 8
+    val stops = (0..steps).map { index ->
+        val t = index / steps.toFloat()
+        val remain = (1f - t * (1f - endRemain)).pow(1f / gamma)
+        t to Color.Black.copy(alpha = 1f - remain)
+    }
+    Brush.verticalGradient(*stops.toTypedArray())
+}
 
 @Composable
 internal fun AlwaysVisibleChapterProgress(
