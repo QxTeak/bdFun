@@ -131,7 +131,7 @@ private fun PlayerChapterProgressOverlay(
     } else EnterTransition.None
     Box(Modifier.fillMaxSize().zIndex(if (panelExiting) 9f else 12f).clipToBounds()) {
         AnimatedVisibility(visible, modifier = Modifier.align(Alignment.BottomCenter), enter = enter, exit = ExitTransition.None) {
-            AlwaysVisibleChapterProgress(info.chapters, positionMs, durationMs, portrait, Modifier, onSelect)
+            AlwaysVisibleChapterProgress(info.chapters, positionMs, durationMs, Modifier, onSelect)
         }
     }
 }

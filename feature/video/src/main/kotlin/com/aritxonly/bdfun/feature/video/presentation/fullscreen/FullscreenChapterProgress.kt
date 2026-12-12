@@ -20,6 +20,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.semantics.contentDescription
@@ -102,21 +103,27 @@ internal fun ChapterProgressLabels(
         intervals.forEach { interval ->
             Text(interval.chapter?.title.orEmpty(), modifier = Modifier.weight(interval.end - interval.start),
                 color = Color.White.copy(alpha = if (interval.chapter == active) 1f else 0.65f), fontSize = 10.sp,
-                textAlign = TextAlign.Center, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                lineHeight = 11.sp, textAlign = TextAlign.Center, maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
     }
 }
 
+/** 章节条自带的一层线性遮罩：顶部只高出文字一点，向下均匀加深。 */
+private val ChapterProgressShade = Brush.verticalGradient(
+    0f to Color.Transparent,
+    1f to Color.Black.copy(alpha = 0.82f),
+)
+
 @Composable
 internal fun AlwaysVisibleChapterProgress(
-    chapters: List<VideoChapter>, positionMs: Long, durationMs: Long, portrait: Boolean, modifier: Modifier,
+    chapters: List<VideoChapter>, positionMs: Long, durationMs: Long, modifier: Modifier,
     onSelect: (Long) -> Unit,
 ) {
     if (durationMs <= 0L) return
     val intervals = remember(chapters, durationMs) { chapterIntervals(chapters, durationMs) }
-    Box(modifier.fillMaxWidth().background(fullscreenBottomGradient(portrait))) {
-        Column(Modifier.padding(start = 14.dp, end = 14.dp, top = 9.dp, bottom = 5.dp),
-            verticalArrangement = Arrangement.spacedBy(2.dp)) {
+    Box(modifier.fillMaxWidth().background(ChapterProgressShade)) {
+        Column(Modifier.padding(start = 14.dp, end = 14.dp, top = 4.dp, bottom = 6.dp),
+            verticalArrangement = Arrangement.spacedBy(1.dp)) {
             ChapterProgressLabels(chapters, durationMs, positionMs, Modifier.fillMaxWidth())
             ChapterProgressTrack(chapters, durationMs, positionMs.toFloat() / durationMs, 0f, Color.White,
                 Modifier.fillMaxWidth().height(2.5.dp))
