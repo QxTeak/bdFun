@@ -48,3 +48,6 @@ __pycache__/
 
 # Release workflow generated notes
 /release-notes.md
+
+# 本地更新排期：只留本机，不进仓库
+/排期/
