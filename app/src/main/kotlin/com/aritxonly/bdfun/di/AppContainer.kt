@@ -18,6 +18,7 @@ import com.aritxonly.bdfun.infra.bili.BiliFeedRepository
 import com.aritxonly.bdfun.infra.bili.BiliVideoRepository
 import com.aritxonly.bdfun.BuildConfig
 import com.aritxonly.bdfun.AppThemePalette
+import com.aritxonly.bdfun.core.application.rollout.RemoteSettingsController
 import com.aritxonly.bdfun.data.*
 import com.aritxonly.teakui.settings.TeakDebugLog
 
@@ -26,6 +27,7 @@ internal class AppContainer(
     val api: BiliApi,
     val settings: SettingsStore,
     context: Context?,
+    private val remoteSettings: RemoteSettingsController,
 ) {
     val themePalette = AppThemePalette { settings.colorStyle }
     private var closed = false
@@ -354,6 +356,7 @@ internal class AppContainer(
             danmakuSegmentFeed)
     }
     fun close() { closed = true; homeSlot.close(); dynamicFeedSlots.close(); videoReadCache.close(); settings.close(); presentationScope.cancel() }
+    fun refreshRemoteSettings() { presentationScope.launch { remoteSettings.refresh() } }
     /** 评论屏蔽设置每次拉取时现读，用户改完下一次刷新/翻页就生效。 */
     private fun commentAiBlockConfig() = com.aritxonly.bdfun.core.domain.CommentAiBlockConfig(
         enabled = settings.repository.message.commentAiBlockEnabled,
@@ -391,10 +394,4 @@ internal class AppContainer(
         }
     }
 
-    companion object {
-        fun create(context: Context): AppContainer {
-            val app = context.applicationContext
-            return AppContainer(BiliApi(app), SettingsStore(app), app)
-        }
-    }
 }
