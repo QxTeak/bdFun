@@ -60,30 +60,8 @@ fun BindPlayerSource(
                 "video=${describeMediaUrl(url)} audio=${describeMediaUrl(audioUrl)}",
         )
         val previousKey = ui.preparedMediaKey.value
-        // 听视频没有画面，只有声音：DASH 的音轨与档位无关，而半屏压 720P、全屏回用户档位会让档位
-        // 每一转都变一次。音轨没变就不该重新起播，否则每切一次横竖屏都要黑一下、缓冲一下。
-        // 退出听视频要看画面了，这时才按当前档位重新起播。
-        // 具备完整 segment_base 时拼本地 MPD：之后同一视频换档只改轨道选择，
-        // 不重建 MediaSource，音频解码器不会被释放（全屏升画质不断音）。
-        val dash by lazy { if (usingOriginal || usingFallback) null else {
-            info?.let { playInfo ->
-                val selected = quality ?: return@let null
-                val mpd = buildPlaybackDashSource(playInfo, selected.id) ?: return@let null
-                if (!autoQuality) mpd else mpd.copy(
-                    adaptiveIds = playInfo.qualities.filter {
-                        it.videoTarget().mode == selected.videoTarget().mode
-                    }.map { it.id }.toSet(),
-                )
-            }
-        } }
-        val modeChanged = ui.preparedAutoQuality.value?.let { it != autoQuality } == true
-        val unchanged = previousKey == mediaKey && if (audioOnly) {
-            ui.preparedAudioUrl.value == audioUrl &&
-                (audioUrl != null || ui.preparedVideoUrl.value == url)
-        } else {
-            ui.preparedVideoUrl.value == url && ui.preparedAudioUrl.value == audioUrl &&
-                (!modeChanged || dash == null)
-        }
+        val dash by lazy { if (usingOriginal || usingFallback) null else media.dashForPlayback() }
+        val unchanged = previousKey == mediaKey && ui.canReuseSource(url, audioUrl, audioOnly, autoQuality) { dash != null }
         if (unchanged) {
             diagnostics.log("PLAYER", "source-keep bvid=$bvid q=${quality?.id} audioOnly=$audioOnly")
             return@LaunchedEffect
@@ -132,3 +110,23 @@ internal fun Quality.videoTarget() = PlaybackVideoTarget(
         else -> PlaybackVideoOutputMode.Standard
     },
 )
+
+private fun VideoMediaInput.dashForPlayback(): com.aritxonly.bdfun.core.application.PlaybackDashSource? {
+    val playInfo = info ?: return null
+    val selected = quality ?: return null
+    val mpd = buildPlaybackDashSource(playInfo, selected.id) ?: return null
+    if (!autoQuality) return mpd
+    val mode = selected.videoTarget().mode
+    return mpd.copy(adaptiveIds = playInfo.qualities.filter { it.videoTarget().mode == mode }.map { it.id }.toSet())
+}
+
+// 听视频时沿用同一音轨。恢复画面后，即使地址相同也要应用新的自动或手动模式。
+private fun VideoPlayerUiStateHolder.canReuseSource(
+    url: String, audioUrl: String?, audioOnly: Boolean, automatic: Boolean, hasDash: () -> Boolean,
+): Boolean {
+    if (preparedAudioUrl.value != audioUrl) return false
+    if (audioOnly && audioUrl != null) return true
+    if (preparedVideoUrl.value != url) return false
+    val previous = preparedAutoQuality.value
+    return audioOnly || previous == null || previous == automatic || !hasDash()
+}
