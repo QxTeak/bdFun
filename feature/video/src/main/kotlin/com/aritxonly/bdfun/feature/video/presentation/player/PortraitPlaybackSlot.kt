@@ -96,7 +96,8 @@ class PortraitPlaybackSlot(create: () -> VideoPlaybackPlatform) {
         val previous = source
         if (previous == null) player.addListener(listener)
         if (previous != null && previous.mediaKey == next.mediaKey && previous.videoUrl == next.videoUrl &&
-            previous.audioUrl == next.audioUrl && player.refresh().error == null) {
+            previous.audioUrl == next.audioUrl && previous.dash?.adaptiveIds == next.dash?.adaptiveIds &&
+            player.refresh().error == null) {
             player.setSpeed(next.speed)
             if (next.autoPlay) player.play()
             return

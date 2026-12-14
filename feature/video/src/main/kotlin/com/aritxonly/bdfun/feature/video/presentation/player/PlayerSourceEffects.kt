@@ -38,7 +38,7 @@ fun BindPlayerSource(
     val speed by ui.speed
     val mediaKey = "$bvid:${presentation.fullscreenInfo.currentCid}"
     // audioOnly 进 key：退出听视频时要按当时的档位重新起播（听视频期间被跳过的档位切换会在这里补上）。
-    LaunchedEffect(mediaKey, info, quality, usingFallback, usingOriginal, audioOnly) {
+    LaunchedEffect(mediaKey, info, quality, autoQuality, usingFallback, usingOriginal, audioOnly) {
         val source = resolvePlaybackSourceUrls(quality, info, usingOriginal, usingFallback) ?: run {
             diagnostics.log(
                 "PLAYER",
@@ -63,20 +63,30 @@ fun BindPlayerSource(
         // 听视频没有画面，只有声音：DASH 的音轨与档位无关，而半屏压 720P、全屏回用户档位会让档位
         // 每一转都变一次。音轨没变就不该重新起播，否则每切一次横竖屏都要黑一下、缓冲一下。
         // 退出听视频要看画面了，这时才按当前档位重新起播。
+        // 具备完整 segment_base 时拼本地 MPD：之后同一视频换档只改轨道选择，
+        // 不重建 MediaSource，音频解码器不会被释放（全屏升画质不断音）。
+        val dash by lazy { if (usingOriginal || usingFallback) null else {
+            info?.let { playInfo ->
+                val selected = quality ?: return@let null
+                val mpd = buildPlaybackDashSource(playInfo, selected.id) ?: return@let null
+                if (!autoQuality) mpd else mpd.copy(
+                    adaptiveIds = playInfo.qualities.filter {
+                        it.videoTarget().mode == selected.videoTarget().mode
+                    }.map { it.id }.toSet(),
+                )
+            }
+        } }
+        val modeChanged = ui.preparedAutoQuality.value?.let { it != autoQuality } == true
         val unchanged = previousKey == mediaKey && if (audioOnly) {
             ui.preparedAudioUrl.value == audioUrl &&
                 (audioUrl != null || ui.preparedVideoUrl.value == url)
         } else {
-            ui.preparedVideoUrl.value == url && ui.preparedAudioUrl.value == audioUrl
+            ui.preparedVideoUrl.value == url && ui.preparedAudioUrl.value == audioUrl &&
+                (!modeChanged || dash == null)
         }
         if (unchanged) {
             diagnostics.log("PLAYER", "source-keep bvid=$bvid q=${quality?.id} audioOnly=$audioOnly")
             return@LaunchedEffect
-        }
-        // 具备完整 segment_base 时拼本地 MPD：之后同一视频换档只改轨道选择，
-        // 不重建 MediaSource，音频解码器不会被释放（全屏升画质不断音）。
-        val dash = if (usingOriginal || usingFallback) null else {
-            info?.let { buildPlaybackDashSource(it, quality?.id ?: 0) }
         }
         if (resumePlayback() && previousKey != null && previousKey != mediaKey) {
             val previous = previousKey.split(":")
@@ -90,6 +100,7 @@ fun BindPlayerSource(
         if (!playback.refresh().playWhenReady && !lifecycle.awaitPlaybackWindow()) return@LaunchedEffect
         val target = quality?.videoTarget()
         ui.preparedMediaKey.value = mediaKey
+        ui.preparedAutoQuality.value = autoQuality
         ui.preparedVideoUrl.value = url
         ui.preparedAudioUrl.value = audioUrl
         val next = PlaybackSource(
