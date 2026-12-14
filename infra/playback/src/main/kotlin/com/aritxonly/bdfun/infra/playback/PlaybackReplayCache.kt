@@ -8,6 +8,10 @@ import androidx.media3.datasource.DataSource
 import androidx.media3.datasource.cache.CacheDataSource
 import androidx.media3.datasource.cache.LeastRecentlyUsedCacheEvictor
 import androidx.media3.datasource.cache.SimpleCache
+import androidx.media3.datasource.DefaultDataSource
+import androidx.media3.datasource.DefaultHttpDataSource
+import androidx.media3.datasource.TransferListener
+import com.aritxonly.bdfun.core.application.PlaybackSource
 import java.io.File
 
 /** 进程内共用有界缓存，重播时可以读取之前已下载的媒体片段。 */
@@ -17,7 +21,13 @@ internal object PlaybackReplayCache {
     @Volatile private var cache: SimpleCache? = null
 
     fun wrap(context: Context, upstream: DataSource.Factory): DataSource.Factory {
-        val instance = runCatching { getCache(context.applicationContext) }.getOrNull() ?: return upstream
+        val instance = available(context) ?: return upstream
+        return wrap(instance, upstream)
+    }
+
+    fun available(context: Context): SimpleCache? = runCatching { getCache(context.applicationContext) }.getOrNull()
+
+    fun wrap(instance: SimpleCache, upstream: DataSource.Factory): DataSource.Factory {
         return CacheDataSource.Factory()
             .setCache(instance)
             .setUpstreamDataSourceFactory(upstream)
@@ -31,4 +41,18 @@ internal object PlaybackReplayCache {
             StandaloneDatabaseProvider(context),
         ).also { cache = it }
     }
+}
+
+@OptIn(UnstableApi::class)
+internal fun playbackUpstream(
+    context: Context,
+    source: PlaybackSource,
+    transferCounter: TransferListener,
+    monitor: NetworkSampleListener,
+): DataSource.Factory {
+    val http = DefaultHttpDataSource.Factory()
+        .setTransferListener(transferCounter)
+        .setConnectTimeoutMs(5_000).setReadTimeoutMs(10_000)
+        .setUserAgent(source.userAgent).setDefaultRequestProperties(source.headers)
+    return AlternateDataSource.Factory(monitor, DefaultDataSource.Factory(context, http))
 }

@@ -5,19 +5,13 @@ import androidx.media3.common.util.UnstableApi
 import com.aritxonly.bdfun.core.application.reducePlaybackSnapshot
 import android.content.Context
 import androidx.media3.common.C
-import androidx.media3.common.MediaItem
 import androidx.media3.common.PlaybackParameters
 import androidx.media3.common.Player
 import androidx.media3.common.PlaybackException
 import androidx.media3.common.TrackSelectionOverride
 import androidx.media3.common.Tracks
-import androidx.media3.datasource.DefaultDataSource
-import androidx.media3.datasource.DefaultHttpDataSource
 import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.exoplayer.dash.DashMediaSource
-import androidx.media3.exoplayer.source.MediaSource
-import androidx.media3.exoplayer.source.MergingMediaSource
-import androidx.media3.exoplayer.source.ProgressiveMediaSource
 import com.aritxonly.bdfun.core.application.*
 import kotlinx.coroutines.*
 import com.aritxonly.bdfun.core.domain.playbackNetworkRetryDelay
@@ -47,6 +41,7 @@ class Media3PlaybackController(
         override fun onTransferEnd(source: androidx.media3.datasource.DataSource, dataSpec: androidx.media3.datasource.DataSpec, isNetwork: Boolean) {}
     }
     private val appContext = context.applicationContext
+    private var forward: ForwardDiskCache? = null
     private val network = PlaybackNetworkMonitor(appContext, diagnosticLog)
     val player: ExoPlayer = buildPlayer(appContext, decoderMode, buffering, loudnessEq, diagnosticLog, network)
     private val diagnostics = diagnosticLog?.let { PlaybackDiagnostics(appContext, it) }
@@ -71,7 +66,7 @@ class Media3PlaybackController(
     private var dashMediaKey: String? = null
     private var dashManifestSignature: String? = null
     private var dashTracks: List<PlaybackDashTrack> = emptyList()
-    private var dashQuality = 0
+    private var adaptiveIds = emptySet<Int>()
     private var pendingDashQuality: Int? = null
     /** DASH 棣栧抚鍓嶅け璐ユ椂鍙洖閫€涓€娆℃笎杩涙祦锛岄伩鍏嶅潖 MPD 鎶婇〉闈㈠崱姝汇€?*/
     private var dashFallbackDone = false
@@ -93,6 +88,10 @@ class Media3PlaybackController(
             refresh()
             listeners.forEach { it.onPhaseChanged(mutableState.value.phase) }
         }
+        override fun onPositionDiscontinuity(oldPosition: Player.PositionInfo, newPosition: Player.PositionInfo, reason: Int) {
+            forward?.invalidate()
+        }
+
         override fun onTracksChanged(tracks: Tracks) {
             // 杞ㄩ亾琛ㄥ垰灏辩华鏃惰ˉ涓€娆℃寕璧风殑鎹㈡。锛涙崲妗ｆ湰韬笉浼氬啀閲嶅缓 MediaSource銆?
             pendingDashQuality?.let { quality -> applyDashVideoQuality(quality) }
@@ -122,6 +121,7 @@ class Media3PlaybackController(
     override fun refresh(): PlaybackSnapshot {
         if (released) return mutableState.value
         network.update(player)
+        forward?.update(player, network.constrained)
         diagnostics?.sample(player)
         val phase = when (player.playbackState) {
             Player.STATE_BUFFERING -> PlaybackPhase.Buffering
@@ -149,6 +149,7 @@ class Media3PlaybackController(
         val dash = source.dash
         // 鍚屼竴瑙嗛/鍒?P 鍙崲鐢昏川锛氱洿鎺ユ敼杞ㄩ亾閫夋嫨锛屾挱鏀句綅缃拰闊抽杞ㄩ兘涓嶅姩銆?
         if (dash != null && canSwitchDashInPlace(source)) {
+            adaptiveIds = dash.adaptiveIds
             if (selectDashQuality(dash.videoQualityId)) {
                 lastSource = source
                 refresh()
@@ -161,13 +162,8 @@ class Media3PlaybackController(
     override fun selectVideoQuality(qualityId: Int): Boolean {
         if (released || dashMediaKey == null || dashMediaKey != mediaKey) return false
         if (dashTracks.none { it.id == qualityId }) return false
-        if (player.currentTracks.groups.isEmpty()) {
-            // 杞ㄩ亾杩樻病灏辩华锛氬厛鎸傝捣锛宱nTracksChanged 閲岃ˉ涓婏紝涓嶉噸寤烘挱鏀炬簮銆?
-            pendingDashQuality = qualityId
-            dashQuality = qualityId
-            return true
-        }
-        return applyDashVideoQuality(qualityId)
+        adaptiveIds = emptySet()
+        return selectDashQuality(qualityId)
     }
 
     private fun canSwitchDashInPlace(source: PlaybackSource): Boolean {
@@ -200,7 +196,7 @@ class Media3PlaybackController(
             dashMediaKey = continued.mediaKey
             dashManifestSignature = dash.manifest.playbackSignature()
             dashTracks = dash.videoTracks
-            dashQuality = dash.videoQualityId
+            adaptiveIds = dash.adaptiveIds
             pendingDashQuality = dash.videoQualityId
             constrainInitialVideo(dash)
             armDashWatchdog()
@@ -216,14 +212,17 @@ class Media3PlaybackController(
     }
 
     private fun dataSource(source: PlaybackSource): androidx.media3.datasource.DataSource.Factory {
-        val http = DefaultHttpDataSource.Factory()
-            .setTransferListener(transferCounter)
-            .setConnectTimeoutMs(5_000).setReadTimeoutMs(10_000)
-            .setUserAgent(source.userAgent).setDefaultRequestProperties(source.headers)
-        return PlaybackReplayCache.wrap(appContext, AlternateDataSource.Factory(
-            network.forSource(source.audioUrl), DefaultDataSource.Factory(appContext, http),
-        ))
+        forward?.close()
+        forward = null
+        val upstream = playbackUpstream(appContext, source, transferCounter, network.forSource(source.audioUrl))
+        val cache = PlaybackReplayCache.available(appContext) ?: return upstream
+        val cached = PlaybackReplayCache.wrap(cache, upstream)
+        if (source.dash == null) return cached
+        val disk = ForwardDiskCache.create(appContext, recoveryScope, cache, source)
+        forward = disk
+        return disk.observe(cached)
     }
+
     fun attachVideoOutput(output: Media3VideoHandoffOutput) {
         if (!released) videoHandoff.attach(output)
     }
@@ -232,18 +231,12 @@ class Media3PlaybackController(
         if (!released) videoHandoff.setEnabled(enabled)
     }
 
-    private fun createProgressiveMediaSource(source: PlaybackSource, data: androidx.media3.datasource.DataSource.Factory): MediaSource {
-        val video: MediaSource = ProgressiveMediaSource.Factory(data).createMediaSource(MediaItem.fromUri(source.videoUrl))
-        val audioUrl = source.audioUrl
-        return if (audioUrl.isNullOrBlank()) video else MergingMediaSource(video,
-            ProgressiveMediaSource.Factory(data).createMediaSource(MediaItem.fromUri(audioUrl)))
-    }
-
     /** 棣栧抚鍓嶆妸鍙€夊垎杈ㄧ巼鍘嬪埌鐩爣妗ｄ綅锛氬惁鍒?ExoPlayer 鍙兘鍏堟寜鏈€楂樼爜鐜囪捣鎾啀琚?override 鍒囦笅鏉ャ€?*/
     private fun constrainInitialVideo(dash: PlaybackDashSource) {
         val track = dash.videoTracks.firstOrNull { it.id == dash.videoQualityId } ?: return
         if (track.width <= 0 || track.height <= 0) return
         player.trackSelectionParameters = player.trackSelectionParameters.buildUpon()
+            .clearOverridesOfType(C.TRACK_TYPE_VIDEO)
             .setMaxVideoSize(track.width, track.height)
             .apply {
                 if (track.bandwidth > 0) {
@@ -280,16 +273,16 @@ class Media3PlaybackController(
         val group = player.currentTracks.groups.firstOrNull { it.type == C.TRACK_TYPE_VIDEO } ?: return false
         val index = (0 until group.length).indexOfFirst { i ->
             val format = group.getTrackFormat(i)
-            format.id == qualityId.toString() ||
+            format.id == qualityId.toString() || (format.id == null &&
                 (format.width == track.width && format.height == track.height &&
-                    (track.bandwidth <= 0 || format.bitrate.toLong() == track.bandwidth))
+                    (track.bandwidth <= 0 || format.bitrate.toLong() == track.bandwidth)))
         }
         if (index < 0) return false
+        forward?.invalidate()
         pendingDashQuality = null
-        dashQuality = qualityId
         player.trackSelectionParameters = player.trackSelectionParameters.buildUpon()
             .setTrackTypeDisabled(C.TRACK_TYPE_VIDEO, !videoHandoff.primaryVideoEnabled)
-            .setOverrideForType(TrackSelectionOverride(group.mediaTrackGroup, index))
+            .setOverrideForType(TrackSelectionOverride(group.mediaTrackGroup, group.playbackIndices(index, adaptiveIds)))
             .build()
         return true
     }
@@ -297,7 +290,6 @@ class Media3PlaybackController(
         if (dashTracks.none { it.id == qualityId }) return false
         if (player.currentTracks.groups.isEmpty()) {
             pendingDashQuality = qualityId
-            dashQuality = qualityId
             return true
         }
         return applyDashVideoQuality(qualityId)
@@ -308,7 +300,7 @@ class Media3PlaybackController(
         dashMediaKey = null
         dashManifestSignature = null
         dashTracks = emptyList()
-        dashQuality = 0
+        adaptiveIds = emptySet()
         pendingDashQuality = null
     }
 
@@ -388,6 +380,7 @@ class Media3PlaybackController(
         buffering.finish()
         released = true
         sourceRevision++
+        forward?.close()
         recoveryScope.cancel()
         player.removeListener(observer)
         listeners.clear()
