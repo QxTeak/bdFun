@@ -40,15 +40,25 @@ internal class AlternateDataSource(
         val key = dataSpec.uri.toString()
         origin = key
         sampleUri = dataSpec.uri.takeIf { it.scheme == "http" || it.scheme == "https" }
-        val backup = PlaybackAlternates.lookup(key) ?: return upstream.open(dataSpec)
-        val previous = switched[key]
+        val backup = PlaybackAlternates.lookup(key) ?: return try {
+            upstream.open(dataSpec)
+        } catch (error: HttpDataSource.HttpDataSourceException) {
+            if (monitor != null && !Thread.currentThread().isInterrupted)
+                SharedCdnHistory.instance.failure(dataSpec.uri)
+            throw error
+        }
+        val previous = (switched[key] ?: Uri.parse(backup).takeIf {
+            monitor != null && SharedCdnHistory.instance.preferBackup(dataSpec.uri, it)
+        }).takeUnless { it == dataSpec.uri }
         return try {
             upstream.open(if (previous == null) dataSpec else dataSpec.withUri(previous)).also {
                 currentSpec = if (previous == null) dataSpec else dataSpec.withUri(previous)
                 retry = if (previous == null) dataSpec.withUri(Uri.parse(backup)) else dataSpec
+                if (previous != null) switched[key] = previous
             }
         } catch (error: HttpDataSource.HttpDataSourceException) {
             if (Thread.currentThread().isInterrupted || error.type != HttpDataSource.HttpDataSourceException.TYPE_OPEN) throw error
+            if (monitor != null) SharedCdnHistory.instance.failure(previous ?: dataSpec.uri)
             try {
                 upstream.close()
             } catch (close: IOException) {
@@ -59,9 +69,14 @@ internal class AlternateDataSource(
                 return upstream.open(dataSpec)
             }
             val uri = Uri.parse(backup)
-            upstream.open(dataSpec.withUri(uri)).also {
-                switched[key] = uri
-                currentSpec = dataSpec.withUri(uri)
+            try {
+                upstream.open(dataSpec.withUri(uri)).also {
+                    switched[key] = uri
+                    currentSpec = dataSpec.withUri(uri)
+                }
+            } catch (failure: HttpDataSource.HttpDataSourceException) {
+                if (monitor != null && !Thread.currentThread().isInterrupted) SharedCdnHistory.instance.failure(uri)
+                throw failure
             }
         }
     }
@@ -87,8 +102,10 @@ internal class AlternateDataSource(
             // 部分 CDN 会提前正常断开。仅在已知 Range 尚未读满时换线，未知长度的 EOF 保持原义。
             if (count != androidx.media3.common.C.RESULT_END_OF_INPUT || alternate == null ||
                 alternate.length <= readBytes || Thread.currentThread().isInterrupted) return count
+            markReadFailure()
             java.io.EOFException("播放分片未读完")
         } catch (error: HttpDataSource.HttpDataSourceException) {
+            markReadFailure()
             if (alternate == null || error.type != HttpDataSource.HttpDataSourceException.TYPE_READ ||
                 Thread.currentThread().isInterrupted ||
                 (alternate.length >= 0 && readBytes >= alternate.length)) throw error
@@ -121,6 +138,7 @@ internal class AlternateDataSource(
             rememberRoute(alternate.uri)
         } catch (failure: IOException) {
             if (Thread.currentThread().isInterrupted) throw failure
+            if (monitor != null) SharedCdnHistory.instance.failure(alternate.uri)
             try {
                 upstream.close()
                 upstream.open(current.subrange(readBytes))
@@ -135,12 +153,21 @@ internal class AlternateDataSource(
         sampleBytes = 0
     }
 
+    private fun markReadFailure() {
+        sampleElapsed = 0
+        sampleBytes = 0
+        if (monitor != null && !Thread.currentThread().isInterrupted) {
+            currentSpec?.uri?.let { SharedCdnHistory.instance.failure(it) }
+        }
+    }
+
     private fun rememberRoute(uri: Uri) {
-        if (uri.toString() == origin) switched.remove(origin) else switched[origin] = uri
+        switched[origin] = uri
     }
 
     private fun reportSample(): Boolean {
         val uri = sampleUri ?: return false
+        if (monitor != null) currentSpec?.uri?.let { SharedCdnHistory.instance.sample(it, sampleBytes, sampleElapsed) }
         val change = monitor?.shouldSwitch(uri, sampleBytes, sampleElapsed) == true
         sampleBytes = 0
         sampleElapsed = 0

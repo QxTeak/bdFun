@@ -18,6 +18,8 @@ data class PlaybackDashSource(
     val manifest: String,
     val videoQualityId: Int,
     val videoTracks: List<PlaybackDashTrack>,
+    /** 自动模式允许的同输出类型档位。空集合保留手动锁档。 */
+    val adaptiveIds: Set<Int> = emptySet(),
 )
 
 /**
