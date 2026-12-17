@@ -76,7 +76,7 @@ internal fun PlayerFullscreenOverlay(
             mode.bufferReady = bufferedMs - positionMs >= 2200L || (durationMs > 0 && bufferedMs >= durationMs - 250L)
         }
     }
-    val chromeVisible = story || controlsVisible || fsAudioOnly
+    val chromeVisible = rememberFullscreenChromeVisible(fullscreen, controlsVisible, story, fsAudioOnly)
     val controlsAlpha = if (chromeVisible && !pictureInPicture) 1f else 0f
     if (fullscreen && !pictureInPicture) {
         val chrome = ports.fullscreenVisuals()
@@ -86,8 +86,7 @@ internal fun PlayerFullscreenOverlay(
         val portrait = androidx.compose.ui.platform.LocalConfiguration.current.orientation ==
             android.content.res.Configuration.ORIENTATION_PORTRAIT
         if (chrome.chapterProgressAlwaysVisible && fullscreenInfo.chapters.isNotEmpty()) {
-            PlayerChapterProgressOverlay(ui, fullscreenInfo, positionMs, durationMs, portrait, chromeVisible, fsActions.onSeek,
-                chrome.appearance.accentColor)
+            PlayerChapterProgressOverlay(ui, fullscreenInfo, positionMs, durationMs, portrait, chromeVisible, fsActions.onSeek)
         }
         FullscreenPlayerChrome(
             info = fullscreenInfo,
@@ -128,10 +127,24 @@ internal fun PlayerFullscreenOverlay(
 }
 
 @Composable
+private fun rememberFullscreenChromeVisible(
+    fullscreen: Boolean, controlsVisible: Boolean, story: Boolean, fsAudioOnly: Boolean,
+): Boolean {
+    // 进入全屏首帧 inline 的 controlsVisible 可能还是 true；等它被重置后再允许
+    // 全屏控件跟随手动点击显示，避免过渡第一帧把全屏控件闪出来。
+    var ready by androidx.compose.runtime.remember(fullscreen) {
+        androidx.compose.runtime.mutableStateOf(!fullscreen)
+    }
+    androidx.compose.runtime.LaunchedEffect(fullscreen, controlsVisible) {
+        if (fullscreen && (story || !controlsVisible)) ready = true
+    }
+    return story || (controlsVisible && ready) || fsAudioOnly
+}
+
+@Composable
 private fun PlayerChapterProgressOverlay(
     ui: VideoPlayerUiStateHolder, info: FullscreenPlayerInfo, positionMs: Long, durationMs: Long,
     portrait: Boolean, chromeVisible: Boolean, onSelect: (Long) -> Unit,
-    accentColor: Color,
 ) {
     val panelClosed = ui.fsPanel.value == FullscreenPanel.None
     val panelExiting = panelClosed && ui.fsPanelTransitionVisible.value && !ui.fsAudioOnly.value
@@ -142,7 +155,7 @@ private fun PlayerChapterProgressOverlay(
     } else EnterTransition.None
     Box(Modifier.fillMaxSize().zIndex(if (panelExiting) 9f else 12f).clipToBounds()) {
         AnimatedVisibility(visible, modifier = Modifier.align(Alignment.BottomCenter), enter = enter, exit = ExitTransition.None) {
-            AlwaysVisibleChapterProgress(info.chapters, positionMs, durationMs, Modifier, onSelect, accentColor)
+            AlwaysVisibleChapterProgress(info.chapters, positionMs, durationMs, Modifier, onSelect)
         }
     }
 }

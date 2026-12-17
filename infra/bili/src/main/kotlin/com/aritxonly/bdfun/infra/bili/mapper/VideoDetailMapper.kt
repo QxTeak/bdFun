@@ -27,7 +27,42 @@ internal fun readVideoDetail(data: JSONObject): VideoDetailDto {
             (req?.optInt("coin", 0) ?: 0) > 0,
             (req?.optInt("favorite", 0) ?: 0) > 0,
         ),
+        dimension = readVideoDimension(data.optJSONObject("dimension")),
     )
+}
+
+/**
+ * B 站 `dimension` 字段：`rotate` 为 90/270 时画面实际宽高要互换。
+ * 宽高缺失或非法时返回 0，调用方回退到 16:9。
+ */
+internal fun readVideoDimension(node: JSONObject?): VideoDimensionDto {
+    if (node == null) return VideoDimensionDto()
+    val width = node.optInt("width", 0)
+    val height = node.optInt("height", 0)
+    if (width <= 0 || height <= 0) return VideoDimensionDto()
+    return if (node.optInt("rotate", 0) % 180 == 0) {
+        VideoDimensionDto(width, height)
+    } else {
+        VideoDimensionDto(height, width)
+    }
+}
+
+private val feedUriQueryPattern = Regex("""[?&]([^=&]+)=([^&]*)""")
+
+/**
+ * App 端推荐卡的 `uri` 自带播放尺寸，形如
+ * `bilibili://video/123?player_width=1080&player_height=1920&player_rotate=0`。
+ * 与 BiliPai 的 `resolveVerticalVideoFromFeedUri` 对齐：列表阶段即可判断横竖屏。
+ */
+internal fun readFeedUriDimension(uri: String): VideoDimensionDto {
+    if (uri.isBlank()) return VideoDimensionDto()
+    val params = feedUriQueryPattern.findAll(uri).associate { it.groupValues[1] to it.groupValues[2] }
+    val width = params["player_width"]?.toIntOrNull() ?: return VideoDimensionDto()
+    val height = params["player_height"]?.toIntOrNull() ?: return VideoDimensionDto()
+    if (width <= 0 || height <= 0) return VideoDimensionDto()
+    val rotate = params["player_rotate"]?.toIntOrNull() ?: 0
+    val rotated = rotate == 1 || rotate == 90 || rotate == 270 || rotate == -90 || rotate == -270
+    return if (rotated) VideoDimensionDto(height, width) else VideoDimensionDto(width, height)
 }
 
 private fun readVideoDescription(data: JSONObject): Pair<String, List<VideoDescriptionMention>> {
@@ -91,6 +126,8 @@ internal fun mapVideoDetail(dto: VideoDetailDto, cleanHtml: (String) -> String):
         ugcSeasonId = dto.collection.id,
         copyright = dto.rights.copyright,
         isCharge = dto.rights.isCharge,
+        videoWidth = dto.dimension.width,
+        videoHeight = dto.dimension.height,
     ),
     interaction = VideoDetailInteraction(
         liked = dto.interaction.liked,

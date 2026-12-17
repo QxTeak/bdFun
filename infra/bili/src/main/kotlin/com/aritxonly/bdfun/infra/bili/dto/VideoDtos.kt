@@ -8,7 +8,9 @@ internal data class VideoDetailDto(
     val description: VideoDescriptionDto, val owner: VideoOwnerDto, val stats: VideoStatsDto,
     val timing: VideoTimingDto, val category: String, val collection: VideoCollectionDto,
     val interaction: VideoInteractionDto, val rights: VideoRightsDto = VideoRightsDto(),
+    val dimension: VideoDimensionDto = VideoDimensionDto(),
 )
+internal data class VideoDimensionDto(val width: Int = 0, val height: Int = 0)
 internal data class VideoRightsDto(val copyright: Int = 0, val isCharge: Boolean = false)
 internal data class VideoDescriptionDto(val text: String, val mentions: List<VideoDescriptionMention>)
 internal data class VideoOwnerDto(val name: String, val face: String, val mid: Long)
@@ -35,4 +37,5 @@ internal data class VideoFeedDto(
     val owner: VideoOwnerDto, val stats: VideoStatsDto, val timing: VideoTimingDto,
     val category: String, val trackId: String, val reason: String, val followed: Boolean,
     val isCharge: Boolean = false,
+    val dimension: VideoDimensionDto = VideoDimensionDto(),
 )

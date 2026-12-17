@@ -44,6 +44,7 @@ internal fun mapFavoriteVideos(data: JSONObject): Pair<List<VideoItem>, Boolean>
         if (bvid.isBlank()) return@mapNotNull null
         val upper = media.optJSONObject("upper")
         val cnt = media.optJSONObject("cnt_info")
+        val dimension = readVideoDimension(media.optJSONObject("ugc")?.optJSONObject("dimension"))
         VideoItem(
             bvid = bvid,
             aid = media.l("id"),
@@ -56,6 +57,10 @@ internal fun mapFavoriteVideos(data: JSONObject): Pair<List<VideoItem>, Boolean>
             danmaku = cnt?.l("danmaku") ?: 0,
             duration = media.optInt("duration", 0),
             pubdate = media.l("pubtime"),
+            extras = VideoItemExtras(
+                videoWidth = dimension.width,
+                videoHeight = dimension.height,
+            ),
         )
     }
     return videos to data.optBoolean("has_more", medias.size >= 20)

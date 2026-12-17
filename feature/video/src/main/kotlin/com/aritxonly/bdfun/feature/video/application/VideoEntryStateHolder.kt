@@ -66,6 +66,8 @@ class VideoEntryStateHolder(private val repository: VideoEntryRepository, snapsh
         pubdate = detail.pubdate,
         extras = VideoItemExtras(
             cid = detail.cid,
+            videoWidth = detail.videoWidth,
+            videoHeight = detail.videoHeight,
         ),
     )
 }

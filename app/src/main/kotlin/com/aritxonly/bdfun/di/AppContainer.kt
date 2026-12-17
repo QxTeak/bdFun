@@ -162,7 +162,8 @@ internal class AppContainer(
             recommendationActions, scope,
             optimizer = recommendationOptimizer,
             cache = context?.let { createHomeRecommendationCache(it, sessionController.state.value.user?.mid ?: 0L,
-                settings.recommendWeb, recommendationOptimizer) },
+                settings.recommendWeb, recommendationOptimizer,
+                prefetchDimensions = api::prefetchVideoDimensions) },
             blockUser = { mid -> commentContentRepository.block(mid) })
         HomeSlot(job, view)
     }, { it.view.close(); it.job.cancel() })

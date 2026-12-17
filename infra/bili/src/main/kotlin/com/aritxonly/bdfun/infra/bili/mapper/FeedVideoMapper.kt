@@ -20,6 +20,7 @@ internal fun readFeedVideo(item: JSONObject): VideoFeedDto? {
         VideoTimingDto(item.l("pubdate"), item.optInt("duration", 0), item.l("cid")),
         item.s("tname"), item.s("track_id"), reason.takeUnless { it.isFollowLabel() }.orEmpty(),
         item.hasFollowFlag() || reason.isFollowLabel(), item.hasChargeBadge(),
+        readVideoDimension(item.optJSONObject("dimension")),
     )
 }
 
@@ -42,6 +43,8 @@ internal fun mapFeedVideo(dto: VideoFeedDto, cleanHtml: (String) -> String): Vid
         reason = dto.reason,
         isFollowed = dto.followed,
         isCharge = dto.isCharge,
+        videoWidth = dto.dimension.width,
+        videoHeight = dto.dimension.height,
     ),
 )
 
