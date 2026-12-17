@@ -105,8 +105,7 @@ class RouteJsonCodec {
             recommendationTrackId = v.optString("recommendationTrackId"),
             appRecommendation = v.optBoolean("appRecommendation"),
             recommendationEpisodeId = v.optLong("recommendationEpisodeId"),
-            videoWidth = v.optInt("videoWidth"),
-            videoHeight = v.optInt("videoHeight"),
+            videoDimension = VideoDimension(v.optInt("videoWidth"), v.optInt("videoHeight")),
             dislikeReasons = v.optJSONArray("dislikeReasons").objects().map { RecommendationReason(it.getLong("id"), it.getString("name")) },
         ),
     )

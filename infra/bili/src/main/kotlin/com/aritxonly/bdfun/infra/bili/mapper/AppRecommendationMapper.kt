@@ -65,8 +65,7 @@ internal fun mapAppRecommendations(data: JSONObject, cleanHtml: (String) -> Stri
                 isFollowed = args.hasFollowFlag() || raw.hasFollowFlag() || reason.isFollowLabel(),
                 recommendationEpisodeId = episodeId,
                 isCharge = raw.hasChargeBadge(),
-                videoWidth = uriDimension.width,
-                videoHeight = uriDimension.height,
+                videoDimension = VideoDimension(uriDimension.width, uriDimension.height),
             ),
         )
     }

@@ -1,6 +1,7 @@
 package com.aritxonly.bdfun
 
 import com.aritxonly.bdfun.navigation.createRouteIntent
+import com.aritxonly.bdfun.core.model.video.VideoDimension
 import com.aritxonly.bdfun.core.model.video.VideoItemExtras
 import android.content.Context
 import android.content.Intent
@@ -94,7 +95,7 @@ fun navigateToFeed(
 internal fun VideoItem.withKnownVideoDimension(): VideoItem {
     if (videoWidth > 0 && videoHeight > 0) return this
     val dimension = runCatching { AppGraph.api.cachedVideoDimension(bvid) }.getOrNull() ?: return this
-    return copy(extras = extras.copy(videoWidth = dimension.width, videoHeight = dimension.height))
+    return copy(extras = extras.copy(videoDimension = VideoDimension(dimension.width, dimension.height)))
 }
 
 fun navigateToVideo(context: Context, video: VideoItem, fromVideoPage: Boolean = false) {
@@ -154,8 +155,8 @@ fun navigateToVideoAtComment(
         pubdate = 0L,
         extras = VideoItemExtras(
             startPositionMs = seekMs,
-            videoWidth = runCatching { AppGraph.api.cachedVideoDimension(resolvedBvid) }.getOrNull()?.width ?: 0,
-            videoHeight = runCatching { AppGraph.api.cachedVideoDimension(resolvedBvid) }.getOrNull()?.height ?: 0,
+            videoDimension = runCatching { AppGraph.api.cachedVideoDimension(resolvedBvid) }.getOrNull()
+                ?.let { VideoDimension(it.width, it.height) } ?: VideoDimension(),
         ),
     ) else null
     context.teakTapHaptic()

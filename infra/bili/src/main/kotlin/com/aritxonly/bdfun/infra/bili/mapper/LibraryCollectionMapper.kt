@@ -58,8 +58,7 @@ internal fun mapFavoriteVideos(data: JSONObject): Pair<List<VideoItem>, Boolean>
             duration = media.optInt("duration", 0),
             pubdate = media.l("pubtime"),
             extras = VideoItemExtras(
-                videoWidth = dimension.width,
-                videoHeight = dimension.height,
+                videoDimension = VideoDimension(dimension.width, dimension.height),
             ),
         )
     }

@@ -8,7 +8,6 @@ internal data class VideoDetailDto(
     val description: VideoDescriptionDto, val owner: VideoOwnerDto, val stats: VideoStatsDto,
     val timing: VideoTimingDto, val category: String, val collection: VideoCollectionDto,
     val interaction: VideoInteractionDto, val rights: VideoRightsDto = VideoRightsDto(),
-    val dimension: VideoDimensionDto = VideoDimensionDto(),
 )
 internal data class VideoDimensionDto(val width: Int = 0, val height: Int = 0)
 internal data class VideoRightsDto(val copyright: Int = 0, val isCharge: Boolean = false)
@@ -18,7 +17,10 @@ internal data class VideoStatsDto(
     val play: Long, val danmaku: Long, val like: Long, val coin: Long,
     val favorite: Long, val share: Long, val reply: Long,
 )
-internal data class VideoTimingDto(val publishedAt: Long, val duration: Int, val cid: Long)
+internal data class VideoTimingDto(
+    val publishedAt: Long, val duration: Int, val cid: Long,
+    val dimension: VideoDimensionDto = VideoDimensionDto(),
+)
 internal data class VideoPageDto(
     val cid: Long, val page: Int, val part: String, val duration: Int,
     /** 接口原始首帧地址；PiliPlus 的 episode_panel 也用 `first_frame ?? pic`。 */
@@ -37,5 +39,4 @@ internal data class VideoFeedDto(
     val owner: VideoOwnerDto, val stats: VideoStatsDto, val timing: VideoTimingDto,
     val category: String, val trackId: String, val reason: String, val followed: Boolean,
     val isCharge: Boolean = false,
-    val dimension: VideoDimensionDto = VideoDimensionDto(),
 )

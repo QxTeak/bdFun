@@ -6,6 +6,7 @@ import com.aritxonly.bdfun.core.model.video.VideoDetailCounts
 import com.aritxonly.bdfun.core.model.video.VideoDetailInfo
 import com.aritxonly.bdfun.core.model.video.VideoDetailInteraction
 import com.aritxonly.bdfun.core.model.video.VideoDetailOwner
+import com.aritxonly.bdfun.core.model.video.VideoDimension
 import com.aritxonly.bdfun.core.model.video.VideoItem
 import com.aritxonly.bdfun.core.model.video.VideoItemExtras
 import org.junit.Assert.assertEquals
@@ -18,15 +19,16 @@ class VideoAspectRatioTest {
     private fun item(width: Int, height: Int) = VideoItem(
         bvid = "BV1", aid = 1, title = "", cover = "", ownerName = "", ownerFace = "",
         ownerMid = 0, play = 0, danmaku = 0, duration = 0, pubdate = 0,
-        extras = VideoItemExtras(videoWidth = width, videoHeight = height),
+        extras = VideoItemExtras(videoDimension = VideoDimension(width, height)),
     )
 
     private fun detail(width: Int, height: Int) = VideoDetail(
         bvid = "BV1", aid = 1, title = "", cover = "", desc = "",
         owner = VideoDetailOwner("", "", 0, ""),
         counts = VideoDetailCounts(0, 0, 0, 0, 0, 0, 0),
-        info = VideoDetailInfo(0, 0, 0, "", emptyList(), videoWidth = width, videoHeight = height),
+        info = VideoDetailInfo(0, 0, 0, "", emptyList()),
         interaction = VideoDetailInteraction(),
+        videoDimension = VideoDimension(width, height),
     )
 
     @Test fun entrySnapshotGivesPortraitRatioBeforeLoad() {

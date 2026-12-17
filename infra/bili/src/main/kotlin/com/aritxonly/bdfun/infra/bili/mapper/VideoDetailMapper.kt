@@ -19,7 +19,8 @@ internal fun readVideoDetail(data: JSONObject): VideoDetailDto {
         cover = data.s("pic"), description = VideoDescriptionDto(description, mentions),
         owner = VideoOwnerDto(owner?.s("name").orEmpty(), owner?.s("face").orEmpty(), owner?.l("mid") ?: 0),
         stats = readVideoStats(data.optJSONObject("stat")),
-        timing = VideoTimingDto(data.l("pubdate"), data.optInt("duration", 0), data.l("cid")),
+        timing = VideoTimingDto(data.l("pubdate"), data.optInt("duration", 0), data.l("cid"),
+            readVideoDimension(data.optJSONObject("dimension"))),
         category = data.s("tname"), collection = readCollection(data),
         rights = VideoRightsDto(data.optInt("copyright", 0), data.hasChargeBadge()),
         interaction = VideoInteractionDto(
@@ -27,7 +28,6 @@ internal fun readVideoDetail(data: JSONObject): VideoDetailDto {
             (req?.optInt("coin", 0) ?: 0) > 0,
             (req?.optInt("favorite", 0) ?: 0) > 0,
         ),
-        dimension = readVideoDimension(data.optJSONObject("dimension")),
     )
 }
 
@@ -126,14 +126,13 @@ internal fun mapVideoDetail(dto: VideoDetailDto, cleanHtml: (String) -> String):
         ugcSeasonId = dto.collection.id,
         copyright = dto.rights.copyright,
         isCharge = dto.rights.isCharge,
-        videoWidth = dto.dimension.width,
-        videoHeight = dto.dimension.height,
     ),
     interaction = VideoDetailInteraction(
         liked = dto.interaction.liked,
         coined = dto.interaction.coined,
         favorited = dto.interaction.favorited,
     ),
+    videoDimension = VideoDimension(dto.timing.dimension.width, dto.timing.dimension.height),
 )
 
 internal fun readVideoStats(stat: JSONObject?): VideoStatsDto = VideoStatsDto(
