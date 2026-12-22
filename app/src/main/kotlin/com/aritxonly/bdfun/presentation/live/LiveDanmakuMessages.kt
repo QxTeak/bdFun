@@ -3,6 +3,8 @@ package com.aritxonly.bdfun.ui
 import com.aritxonly.bdfun.feature.settings.presentation.LocalSettingsBindings
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import com.aritxonly.bdfun.AppGraph
+import com.aritxonly.bdfun.core.domain.DanmakuRuleKind
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -21,12 +23,30 @@ import kotlinx.coroutines.sync.Semaphore
 import kotlinx.coroutines.sync.withPermit
 import kotlinx.coroutines.withContext
 
+private object LiveKeywordRules {
+    private var account: Long? = null
+    private var rules: com.aritxonly.bdfun.feature.video.application.DanmakuModerationStateHolder? = null
+
+    fun current(): com.aritxonly.bdfun.feature.video.application.DanmakuModerationStateHolder {
+        val mid = AppGraph.api.mid
+        if (account != mid) {
+            account = mid
+            rules = null
+        }
+        return rules ?: AppGraph.liveDanmakuRules().also { rules = it }
+    }
+}
+
+internal fun liveKeywordController() = LiveKeywordRules.current()
+
 private const val LIVE_DM_BATCH_MS = 100L
 @Composable
 internal fun LiveDanmakuMessages(engine: com.android.purebilibili.danmaku.engine.DanmakuEngine, messages: List<LiveChatMessage>, playing: Boolean,
     textSizePx: Float, strokeWidthPx: Float, roomEmotes: Map<String, String>, ui: LiveDanmakuUiStateHolder) {
     val context = LocalContext.current
     val settings = LocalSettingsBindings.current
+    val cloud = liveKeywordController()
+    LaunchedEffect(cloud) { syncDanmakuWords(cloud) }
     var lastSeenId by ui::lastSeenId
     val latestMessages by rememberUpdatedState(messages)
     val latestPlaying by rememberUpdatedState(playing)
@@ -47,7 +67,8 @@ internal fun LiveDanmakuMessages(engine: com.android.purebilibili.danmaku.engine
                     if (item.text.isBlank()) return@filter false
                     if (settings.danmakuBlockScroll) return@filter false
                     if (settings.danmakuKeywordFilter &&
-                        settings.danmakuKeywords.any { it.isNotBlank() && item.text.contains(it) }
+                        (settings.danmakuKeywords.any { it.isNotBlank() && item.text.contains(it) } ||
+                            cloud.state.value.rules.any { it.kind == DanmakuRuleKind.Keyword && item.text.contains(it.value) })
                     ) {
                         return@filter false
                     }

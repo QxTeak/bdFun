@@ -2,6 +2,7 @@ package com.aritxonly.bdfun.ui
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -43,14 +44,15 @@ internal fun VideoActionPressDecay(state: VideoActionPressStateHolder, kind: Act
 @Composable
 internal fun VideoActionLongPress(state: VideoActionPressStateHolder, onLongPress: (() -> Unit)?) {
     val haptics = VideoActionHaptics(LocalContext.current, com.aritxonly.teakui.theme.LocalHapticsEnabled.current)
-    LaunchedEffect(state.isPressing, onLongPress) {
+    val currentLongPress by rememberUpdatedState(onLongPress)
+    LaunchedEffect(state.isPressing, onLongPress != null) {
         if (!state.isPressing) {
             state.rippleHolding = false
             return@LaunchedEffect
         }
         state.longPressFired = false
         if (onLongPress == null) return@LaunchedEffect
-        delay(280)
+        delay(TripleStartDelayMs)
         if (!state.isPressing) {
             state.rippleHolding = false
             return@LaunchedEffect
@@ -63,12 +65,11 @@ internal fun VideoActionLongPress(state: VideoActionPressStateHolder, onLongPres
             val elapsed = (now - start) / 1_000_000f
             // 大震点必须落在小震的同一节拍上：小震在 0/320/640/960ms，
             // 1280ms 先判完成、不再补小震，于是最后一下小震到大震正好也是 320ms。
-            if (elapsed >= 1280f) {
+            if (elapsed >= TripleHoldMs) {
                 state.longPressFired = true
-                state.rippleHolding = false
                 state.rippleBurst += 1
                 haptics.strongVibrate()
-                onLongPress()
+                currentLongPress?.invoke()
             } else if (now >= nextPulseNs) {
                 nextPulseNs = now + 320_000_000L
                 haptics.pulseVibrate()
