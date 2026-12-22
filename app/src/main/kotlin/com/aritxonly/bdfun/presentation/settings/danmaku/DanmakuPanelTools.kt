@@ -75,9 +75,9 @@ private val keywordSync = Mutex()
 
 // 本地集合保留未上传的词。上传确认后由账号规则接管，避免官网删词后又被自动加回。
 internal suspend fun syncDanmakuWords(controller: DanmakuModerationStateHolder): Boolean = keywordSync.withLock {
-    val token = AppGraph.api.csrf
+    val identity = AppGraph.session.identity
     val settings = AppGraph.settings
-    controller.syncKeywords(settings.danmakuKeywords, { token.isNotBlank() && token == AppGraph.api.csrf }) { confirmed ->
+    controller.syncKeywords(settings.danmakuKeywords, { AppGraph.session.identity == identity && AppGraph.api.csrf.isNotBlank() }) { confirmed ->
         if (confirmed.isNotEmpty()) settings.danmakuKeywords = settings.danmakuKeywords - confirmed
     }
 }
@@ -87,7 +87,9 @@ private fun DanmakuKeywordManager(runtime: DanmakuPanelRuntime) {
     val settings = runtime.settings
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
-    val controller = if (runtime.liveMode) liveKeywordController() else LocalVideoPageState.current.danmakuModeration
+    val controller = if (runtime.liveMode) {
+        remember(AppGraph.session.identity) { AppGraph.liveDanmakuRules() }
+    } else LocalVideoPageState.current.danmakuModeration
     val rules = controller?.state?.collectAsState()?.value?.rules.orEmpty()
     val cloud = remember(rules) { rules.filter { it.kind == DanmakuRuleKind.Keyword }.associateBy { it.value } }
     val local = settings.danmakuKeywords

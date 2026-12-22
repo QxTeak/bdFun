@@ -38,6 +38,8 @@ internal fun Modifier.videoActionPressInput(
         val startX = down.position.x
         val startY = down.position.y
         // 所有按钮按住期间都保持压满状态
+        state.gestureId++
+        state.awaitingTriple = false
         state.longPressFired = false
         state.isPressing = true
         state.press = 1f

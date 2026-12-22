@@ -320,7 +320,7 @@ class VideoInteractionStateHolder(private val repository: VideoActionsRepository
         if (remaining.isEmpty()) "已取消收藏" else "部分收藏夹取消失败"
     }
 
-    suspend fun tripleAction(): String? = perform { before, version ->
+    suspend fun tripleAction(onSuccess: () -> Unit = {}): String? = perform { before, version ->
         when (val result = repository.triple(before.detail!!.aid)) {
             is Outcome.Failure -> "一键三连失败：${result.error.messageOr("未知错误")}"
             is Outcome.Success -> {
@@ -336,7 +336,10 @@ class VideoInteractionStateHolder(private val repository: VideoActionsRepository
                         favorited = it.favorited || value.favorite,
                         favoriteCount = it.favoriteCount + if (value.favorite && !it.favorited) 1 else 0)
                 }
-                if ((before.liked || value.like) && (before.coined || value.coin) && (before.favorited || value.favorite)) "已一键三连" else "一键三连部分失败"
+                val complete = (before.liked || value.like) && (before.coined || value.coin) &&
+                    (before.favorited || value.favorite)
+                if (complete && version == revision) onSuccess()
+                if (complete) "已一键三连" else "一键三连部分失败"
             }
         }
     }

@@ -15,13 +15,3 @@ internal fun parseVideoActionRelation(data: JSONObject): VideoActionRelation {
         data.optBoolean("favorite"), data.optBoolean("dislike"),
         if (data.has("season_fav") && !data.isNull("season_fav")) data.optBoolean("season_fav") else null)
 }
-
-internal fun parseDanmakuKeywords(data: JSONObject): Set<String> {
-    val rules = data.optJSONArray("rule") ?: error("服务端未返回屏蔽词列表")
-    return buildSet {
-        for (i in 0 until rules.length()) {
-            val rule = rules.optJSONObject(i) ?: continue
-            if (rule.optInt("type", -1) == 0) rule.optString("filter").takeIf { it.isNotBlank() }?.let { add(it) }
-        }
-    }
-}

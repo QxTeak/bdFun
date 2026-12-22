@@ -26,7 +26,7 @@ internal fun ActionStat(
     state: VideoActionPressStateHolder = remember { VideoActionPressStateHolder() },
     active: Boolean = false,
     onClick: () -> Unit,
-    onLongPress: (() -> Unit)? = null,
+    onLongPress: TriplePressAction? = null,
 ) {
     val tapFeedback = com.aritxonly.teakui.theme.rememberTeakTapFeedback()
     val colors = MiuixTheme.colorScheme

@@ -36,7 +36,7 @@ internal fun VideoMetadataInteractions(interaction: com.aritxonly.bdfun.feature.
             waveAnchor = likeAnchor,
             active = liked,
             onClick = { actions.toggleLike() },
-            onLongPress = { actions.tripleAction() },
+            onLongPress = actions.tripleAction,
         )
         ActionStat(
             modifier = Modifier.weight(1f),

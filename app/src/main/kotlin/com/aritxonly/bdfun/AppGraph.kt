@@ -71,9 +71,7 @@ object AppGraph {
     internal val richTextDependencies get() = checkNotNull(container) { "AppGraph 尚未初始化" }.richTextDependencies
     internal val mediaControls get() = checkNotNull(container) { "AppGraph 尚未初始化" }.mediaControls
     internal val videoRepository get() = checkNotNull(container) { "AppGraph 尚未初始化" }.videoRepository
-    internal fun liveDanmakuRules() = com.aritxonly.bdfun.feature.video.application.DanmakuModerationStateHolder(
-        checkNotNull(container).videoMetadataRepository,
-    )
+    internal fun liveDanmakuRules() = checkNotNull(container) { "AppGraph 尚未初始化" }.liveDanmakuRules()
     internal val videoActions get() = checkNotNull(container) { "AppGraph 尚未初始化" }.videoActionsRepository
     internal val recommendationActions
         get() = checkNotNull(container) { "AppGraph 尚未初始化" }.recommendationActions

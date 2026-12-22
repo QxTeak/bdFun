@@ -36,7 +36,7 @@ internal fun LikeRipple(state: VideoActionPressStateHolder, activity: Activity?,
     val decor = activity?.window?.decorView as? ViewGroup ?: return
     val view = remember(decor, anchor) { LikeRippleView(decor, anchor, state.rippleBurst) }
     DisposableEffect(view) { onDispose { decor.overlay.remove(view) } }
-    val held = state.rippleHolding
+    val held = state.rippleHolding || state.awaitingTriple
     val burst = state.rippleBurst
     SideEffect { view.update(held, burst, activity) }
 }

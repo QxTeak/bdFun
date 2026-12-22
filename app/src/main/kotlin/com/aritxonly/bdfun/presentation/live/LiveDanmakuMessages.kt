@@ -23,29 +23,14 @@ import kotlinx.coroutines.sync.Semaphore
 import kotlinx.coroutines.sync.withPermit
 import kotlinx.coroutines.withContext
 
-private object LiveKeywordRules {
-    private var account: Long? = null
-    private var rules: com.aritxonly.bdfun.feature.video.application.DanmakuModerationStateHolder? = null
-
-    fun current(): com.aritxonly.bdfun.feature.video.application.DanmakuModerationStateHolder {
-        val mid = AppGraph.api.mid
-        if (account != mid) {
-            account = mid
-            rules = null
-        }
-        return rules ?: AppGraph.liveDanmakuRules().also { rules = it }
-    }
-}
-
-internal fun liveKeywordController() = LiveKeywordRules.current()
-
 private const val LIVE_DM_BATCH_MS = 100L
 @Composable
 internal fun LiveDanmakuMessages(engine: com.android.purebilibili.danmaku.engine.DanmakuEngine, messages: List<LiveChatMessage>, playing: Boolean,
     textSizePx: Float, strokeWidthPx: Float, roomEmotes: Map<String, String>, ui: LiveDanmakuUiStateHolder) {
     val context = LocalContext.current
     val settings = LocalSettingsBindings.current
-    val cloud = liveKeywordController()
+    val cloud = remember(AppGraph.session.identity) { AppGraph.liveDanmakuRules() }
+    val latestCloud by rememberUpdatedState(cloud)
     LaunchedEffect(cloud) { syncDanmakuWords(cloud) }
     var lastSeenId by ui::lastSeenId
     val latestMessages by rememberUpdatedState(messages)
@@ -68,7 +53,7 @@ internal fun LiveDanmakuMessages(engine: com.android.purebilibili.danmaku.engine
                     if (settings.danmakuBlockScroll) return@filter false
                     if (settings.danmakuKeywordFilter &&
                         (settings.danmakuKeywords.any { it.isNotBlank() && item.text.contains(it) } ||
-                            cloud.state.value.rules.any { it.kind == DanmakuRuleKind.Keyword && item.text.contains(it.value) })
+                            latestCloud.state.value.rules.any { it.kind == DanmakuRuleKind.Keyword && item.text.contains(it.value) })
                     ) {
                         return@filter false
                     }

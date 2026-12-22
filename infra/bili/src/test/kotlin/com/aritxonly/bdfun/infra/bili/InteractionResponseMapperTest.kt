@@ -25,10 +25,4 @@ class InteractionResponseMapperTest {
         assertThrows(IllegalArgumentException::class.java) { parseVideoActionRelation(JSONObject("""{"like":true}""")) }
     }
 
-    @Test fun onlyOrdinaryKeywordsAreImportedAndEmptyListIsValid() {
-        val data = JSONObject("""{"rule":[{"type":0,"filter":"hello"},{"type":1,"filter":"regex"},{"type":2,"filter":"123"},{"type":0,"filter":"hello"}]}""")
-        assertEquals(setOf("hello"), parseDanmakuKeywords(data))
-        assertTrue(parseDanmakuKeywords(JSONObject("""{"rule":[]}""")).isEmpty())
-        assertThrows(IllegalStateException::class.java) { parseDanmakuKeywords(JSONObject()) }
-    }
 }

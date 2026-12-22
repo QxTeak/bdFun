@@ -8,10 +8,17 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.platform.LocalContext
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.isActive
+import androidx.compose.runtime.rememberCoroutineScope
+import android.os.SystemClock
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
 
+internal typealias TriplePressAction = (onResult: (Boolean) -> Unit) -> Unit
+
 internal class VideoActionPressStateHolder {
+    var gestureId = 0L
+    var awaitingTriple by mutableStateOf(false)
     var isPressing by mutableStateOf(false)
     var press by mutableFloatStateOf(0f)
     var releaseTick by mutableIntStateOf(0)
@@ -42,39 +49,47 @@ internal fun VideoActionPressDecay(state: VideoActionPressStateHolder, kind: Act
 }
 
 @Composable
-internal fun VideoActionLongPress(state: VideoActionPressStateHolder, onLongPress: (() -> Unit)?) {
-    val haptics = VideoActionHaptics(LocalContext.current, com.aritxonly.teakui.theme.LocalHapticsEnabled.current)
+internal fun VideoActionLongPress(state: VideoActionPressStateHolder, onLongPress: TriplePressAction?) {
+    if (onLongPress == null) return
+    val scope = rememberCoroutineScope()
+    val haptics by rememberUpdatedState(
+        VideoActionHaptics(LocalContext.current, com.aritxonly.teakui.theme.LocalHapticsEnabled.current)
+    )
     val currentLongPress by rememberUpdatedState(onLongPress)
-    LaunchedEffect(state.isPressing, onLongPress != null) {
+    LaunchedEffect(state, state.isPressing, state.releaseTick) {
+        val gesture = state.gestureId
         if (!state.isPressing) {
             state.rippleHolding = false
-            return@LaunchedEffect
-        }
-        state.longPressFired = false
-        if (onLongPress == null) return@LaunchedEffect
-        delay(TripleStartDelayMs)
-        if (!state.isPressing) {
-            state.rippleHolding = false
-            return@LaunchedEffect
-        }
-        state.rippleHolding = true
-        val start = System.nanoTime()
-        var nextPulseNs = 0L
-        while (state.isPressing && !state.longPressFired) {
-            val now = System.nanoTime()
-            val elapsed = (now - start) / 1_000_000f
-            // 大震点必须落在小震的同一节拍上：小震在 0/320/640/960ms，
-            // 1280ms 先判完成、不再补小震，于是最后一下小震到大震正好也是 320ms。
-            if (elapsed >= TripleHoldMs) {
-                state.longPressFired = true
-                state.rippleBurst += 1
-                haptics.strongVibrate()
-                currentLongPress?.invoke()
-            } else if (now >= nextPulseNs) {
-                nextPulseNs = now + 320_000_000L
-                haptics.pulseVibrate()
+            // 松手后短暂保留正在传播的波纹，等接口确认；弱网时不让动画一直挂着。
+            if (state.awaitingTriple) {
+                delay(900)
+                if (gesture == state.gestureId) state.awaitingTriple = false
             }
-            delay(16)
+            return@LaunchedEffect
+        }
+        delay(TripleStartDelayMs)
+        if (!state.isPressing || gesture != state.gestureId) return@LaunchedEffect
+        state.rippleHolding = true
+        val start = SystemClock.uptimeMillis()
+        // 以水波周期为基准逐渐加快节拍，按绝对时间调度，掉帧时不补震。
+        for (beat in likeWaveBeats) {
+            val target = start + beat.atMs
+            delay(target - SystemClock.uptimeMillis())
+            if (!state.isPressing || gesture != state.gestureId) return@LaunchedEffect
+            if (SystemClock.uptimeMillis() - target < 80L) haptics.pulseVibrate(beat.amplitude)
+        }
+        delay(start + TripleHoldMs - SystemClock.uptimeMillis())
+        if (!state.isPressing || gesture != state.gestureId || state.longPressFired) return@LaunchedEffect
+        state.longPressFired = true
+        state.awaitingTriple = true
+        currentLongPress { success ->
+            if (scope.isActive && gesture == state.gestureId) {
+                state.awaitingTriple = false
+                if (success) {
+                    state.rippleBurst++
+                    haptics.strongVibrate()
+                }
+            }
         }
     }
 }

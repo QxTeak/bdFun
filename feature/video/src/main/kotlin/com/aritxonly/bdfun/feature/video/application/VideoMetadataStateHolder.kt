@@ -66,16 +66,20 @@ class VideoMetadataStateHolder(private val repository: VideoMetadataRepository) 
         subtitleRevision++
         subtitleCache.clear()
         mutableState.update { it.copy(chapterCid = cid, chapters = emptyList(), subtitles = emptyList(), selectedSubtitle = null, subtitleCues = emptyList(), subtitleLoading = true, subtitleError = null) }
-        val chapters = async { repository.chapters(aid, cid).valueOr(emptyList()) }
-        val result = repository.subtitles(page)
-        if (version == pageRevision) {
-            subtitleRevision++
-            mutableState.update { it.copy(subtitles = result.valueOr(emptyList()), selectedSubtitle = null,
-                subtitleCues = emptyList(), subtitleLoading = false,
-                subtitleError = if (result is Outcome.Failure) "字幕列表加载失败" else null) }
+        try {
+            val chapters = async { repository.chapters(aid, cid).valueOr(emptyList()) }
+            val result = repository.subtitles(page)
+            if (version == pageRevision) {
+                subtitleRevision++
+                mutableState.update { it.copy(subtitles = result.valueOr(emptyList()), selectedSubtitle = null,
+                    subtitleCues = emptyList(), subtitleLoading = false,
+                    subtitleError = if (result is Outcome.Failure) "字幕列表加载失败" else null) }
+            }
+            val loadedChapters = chapters.await()
+            if (version == pageRevision) mutableState.update { it.copy(chapterCid = cid, chapters = loadedChapters) }
+        } finally {
+            if (version == pageRevision) mutableState.update { it.copy(subtitleLoading = false) }
         }
-        val loadedChapters = chapters.await()
-        if (version == pageRevision) mutableState.update { it.copy(chapterCid = cid, chapters = loadedChapters) }
     }
 
     suspend fun retrySubtitles() {
