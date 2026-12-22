@@ -18,6 +18,7 @@ import com.aritxonly.teakui.chrome.*
 import com.aritxonly.teakui.interaction.blockTouches
 import com.aritxonly.teakui.material.LocalTeakBackdrop
 import com.aritxonly.teakui.search.teakSearchForeground
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import top.yukonga.miuix.kmp.blur.layerBackdrop
 import top.yukonga.miuix.kmp.blur.rememberLayerBackdrop
@@ -27,7 +28,14 @@ import top.yukonga.miuix.kmp.theme.MiuixTheme
 internal fun RelationSearchPage(createController: (Boolean) -> RelationFeedStateHolder, baseController: RelationFeedStateHolder, currentMid: Long?,
     settings: SettingsBindings, onOpenSpace: (Long) -> Unit, onBack: () -> Unit, transition: LibrarySearchTransition) {
     var draft by rememberSaveable { mutableStateOf("") }
-    var submitted by rememberSaveable { mutableStateOf<String?>(null) }
+    val query = draft.trim()
+    var activeQuery by rememberSaveable { mutableStateOf<String?>(null) }
+    LaunchedEffect(query, activeQuery) {
+        if (query.isNotEmpty() && activeQuery != query) {
+            delay(200)
+            activeQuery = query
+        }
+    }
     var history by remember { mutableStateOf(settings.searchHistory("relations")) }
     fun submit(value: String) {
         val word = value.trim()
@@ -35,7 +43,7 @@ internal fun RelationSearchPage(createController: (Boolean) -> RelationFeedState
         draft = word
         settings.addSearchHistory("relations", word)
         history = settings.searchHistory("relations")
-        submitted = word
+        activeQuery = word
     }
     val colors = MiuixTheme.colorScheme
     val scroll = rememberTeakPageScrollState()
@@ -47,19 +55,27 @@ internal fun RelationSearchPage(createController: (Boolean) -> RelationFeedState
             .teakSearchForeground({ transition.progress }, { transition.contentAlpha })) {
             CompositionLocalProvider(LocalTeakBackdrop provides backdrop, LocalTeakPageScrollState provides scroll) {
                 TeakPageSourceBox(Modifier.fillMaxSize().teakPageCapture().layerBackdrop(backdrop)) {
-                    val word = submitted
-                    if (word == null) SearchLanding(history, emptyList(), emptyList(), draft, emptyList(),
+                    if (query.isEmpty()) SearchLanding(history, emptyList(), emptyList(), draft, emptyList(),
                         onPickKeyword = { submit(it) }, onClearHistory = {
                             settings.clearSearchHistory("relations"); history = emptyList()
                         }, style = SearchLandingStyle(topContentPadding = HomeTopBarHeight, flatHistory = true, roomyHistory = true))
-                    else RelationSearchResults(word, createController, baseController, currentMid, onOpenSpace)
+                    else if (activeQuery != query) {
+                        Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                            MiuixLoadingRow(verticalPadding = 0.dp, label = null)
+                        }
+                    } else key(query) {
+                        RelationSearchResults(query, createController, baseController, currentMid, onOpenSpace)
+                    }
                 }
                 ProgressiveTopBarMaterial(scrollProgress = scroll.materialProgress, modifier = Modifier.align(Alignment.TopCenter)) {
                     HomeTopBar(content = HomeTopBarContent(profile = null),
                         search = HomeTopBarSearch(active = true, query = draft, placeholder = "搜索关注"),
                         actions = HomeTopBarActions(onSearch = {}, onOpenMessages = {}, onOpenProfile = {},
-                            onQueryChange = { draft = it; submitted = null }, onSubmitSearch = { submit(draft) },
-                            onCancelSearch = onBack, onClearQuery = { draft = ""; submitted = null }))
+                            onQueryChange = {
+                                draft = it
+                                if (it.trim() != activeQuery) activeQuery = null
+                            }, onSubmitSearch = { submit(draft) },
+                            onCancelSearch = onBack, onClearQuery = { draft = ""; activeQuery = null }))
                 }
             }
         }
@@ -97,6 +113,6 @@ private fun RelationSearchResults(keyword: String, createController: (Boolean) -
                 if (index < state.items.lastIndex) TeakListDivider(Modifier.fillMaxWidth())
             }
         }
-        item("footer") { RelationFooter(controller, state, false, scope) }
+        item("footer") { RelationFooter(controller, state, false, scope, searching = true) }
     }
 }
