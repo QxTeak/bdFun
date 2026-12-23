@@ -1,6 +1,7 @@
 package com.aritxonly.bdfun.design
 
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.toArgb
 import com.materialkolor.hct.Hct
@@ -27,7 +28,7 @@ class SystemMaterialPaletteTest {
         assertEquals(light.primaryFixed, dark.primaryFixed)
     }
 
-    @Test fun changingTheSeedRegeneratesAccentAndNeutralRoles() {
+    @Test fun changingTheSeedKeepsNeutralTextAndRegeneratesAccentRoles() {
         val other = SystemMaterialPalette(Color(0xFF245A9C))
         for (dark in listOf(false, true)) {
             val colors = palette.material(dark)
@@ -35,18 +36,31 @@ class SystemMaterialPaletteTest {
             assertNotEquals(colors.primary, differentHue.primary)
             assertNotEquals(colors.secondary, differentHue.secondary)
             assertNotEquals(colors.tertiary, differentHue.tertiary)
-            assertNotEquals(colors.surface, differentHue.surface)
-            assertNotEquals(colors.surfaceContainer, differentHue.surfaceContainer)
-            assertNotEquals(colors.onSurfaceVariant, differentHue.onSurfaceVariant)
-            assertNotEquals(colors.outline, differentHue.outline)
+            assertNotEquals(colors.background, differentHue.background)
+            assertEquals(colors.onBackground, differentHue.onBackground)
+            assertEquals(colors.onSurface, differentHue.onSurface)
+            assertEquals(colors.onSurfaceVariant, differentHue.onSurfaceVariant)
+            assertEquals(colors.outline, differentHue.outline)
+        }
+    }
 
-            val levels = listOf(
-                colors.surfaceContainerLowest, colors.surfaceContainerLow, colors.surfaceContainer,
-                colors.surfaceContainerHigh, colors.surfaceContainerHighest,
-            )
-            assertTrue(levels.zipWithNext().all { (a, b) ->
-                if (dark) a.luminance() < b.luminance() else a.luminance() > b.luminance()
-            })
+    @Test fun hyperMixTintsWindowAndCardLevelsOnceWithTheirOwnAmounts() {
+        for (dark in listOf(false, true)) {
+            val colors = palette.material(dark)
+            val baseWindow = if (dark) Color.Black else Color(0xFFF1F3F5)
+            val baseCard = if (dark) Color(0xFF20262C) else Color.White
+            val baseLow = if (dark) Color(0xFF252C32) else Color(0xFFF5F7F8)
+            val baseHigh = if (dark) Color(0xFF343E47) else Color(0xFFE9EEF1)
+            val baseHighest = if (dark) Color(0xFF44515C) else Color(0xFFD7DFE4)
+            val tint = colors.primary.copy(alpha = .005f)
+            assertEquals(colors.primary.copy(alpha = .01f).compositeOver(baseWindow), colors.background)
+            assertEquals(tint.compositeOver(baseCard), colors.surface)
+            assertEquals(tint.compositeOver(baseCard), colors.surfaceContainerLowest)
+            assertEquals(tint.compositeOver(baseCard), colors.surfaceContainer)
+            assertEquals(tint.compositeOver(baseLow), colors.surfaceContainerLow)
+            assertEquals(tint.compositeOver(baseHigh), colors.surfaceContainerHigh)
+            assertEquals(tint.compositeOver(baseHighest), colors.surfaceContainerHighest)
+            assertEquals(colors.onSurface, colors.onBackground)
         }
     }
 

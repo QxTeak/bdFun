@@ -55,7 +55,7 @@ window.SETTINGS_CATALOG = [
             "pref_name": "dynamic_color",
             "type": "switch",
             "title": "系统动态配色",
-            "subtitle": "从系统主色生成整套 Material 色板，关闭后恢复所选色彩风格",
+            "subtitle": "从系统主色生成强调色，为背景和卡片轻微着色",
             "default": false
           },
           {
