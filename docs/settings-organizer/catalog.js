@@ -48,15 +48,12 @@ window.SETTINGS_CATALOG = [
               {
                 "title": "OP 绿",
                 "value": 3
+              },
+              {
+                "title": "系统动态配色",
+                "value": 4
               }
             ]
-          },
-          {
-            "pref_name": "dynamic_color",
-            "type": "switch",
-            "title": "系统动态配色",
-            "subtitle": "从系统主色生成强调色，为背景和卡片轻微着色",
-            "default": false
           },
           {
             "pref_name": "design_style",

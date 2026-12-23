@@ -9,8 +9,6 @@ internal class AppearanceSettingsStateHolder(
     floats: FloatSettingsWriter,
     codec: SearchHistoryCodec,
 ) : SettingsGroupStateHolder(prefs, values, floats, codec), AppearanceSettings {
-    private val dynamicColorState = stateCell("dynamicColorState", prefs.getBoolean("dynamic_color", false))
-
     private val tabClickRefreshState = stateCell("tabClickRefreshState",
         prefs.getBoolean("tab_click_refresh", TabClickPolicy.DEFAULT_REFRESH))
     override var tabClickRefresh: Boolean
@@ -23,9 +21,7 @@ internal class AppearanceSettingsStateHolder(
     private val bottomBarRaiseState = stateCell("bottomBarRaiseState", prefs.getBoolean("bottom_bar_raise", false))
 
     private val darkModeState = stateCell("darkModeState", prefs.getInt("dark_mode", 0))
-    /** 色彩风格：0 = AC 粉（B 站粉），1 = Hyper 蓝（Miuix 默认蓝）。 */
-
-    private val colorStyleState = stateCell("colorStyleState", prefs.getInt("color_style", 0))
+    private val colorStyleState = stateCell("colorStyleState", readColorStyle())
 
     private val designStyleState = stateCell("designStyleState", prefs.getInt("design_style", 0).takeIf { it in 0..3 } ?: 0)
 
@@ -202,13 +198,6 @@ internal class AppearanceSettingsStateHolder(
 
     /** 玻璃折射（边缘弯折 + 色散），关闭后只保留模糊。 */
 
-    override var dynamicColor: Boolean
-        get() = dynamicColorState.value
-        set(value) {
-            dynamicColorState.value = value
-            prefs.edit().putBoolean("dynamic_color", value).apply()
-        }
-
     override var refractionEnabled: Boolean
         get() = refractionState.value
         set(value) {
@@ -247,9 +236,22 @@ internal class AppearanceSettingsStateHolder(
     override var colorStyle: Int
         get() = colorStyleState.value
         set(value) {
-            colorStyleState.value = value.coerceIn(0, 3)
-            prefs.edit().putInt("color_style", colorStyleState.value).apply()
+            val systemStyle = AppearanceSettings.SYSTEM_DYNAMIC_COLOR
+            // 只有明确选中系统色板才启用它，旧的越界值仍回退到预设风格。
+            val style = if (value == systemStyle) value else value.coerceIn(0, systemStyle - 1)
+            colorStyleState.value = style
+            prefs.edit().putInt("color_style", style).apply()
         }
+
+    private fun readColorStyle(): Int {
+        val systemStyle = AppearanceSettings.SYSTEM_DYNAMIC_COLOR
+        val stored = prefs.getInt("color_style", 0).takeIf { it in 0..systemStyle } ?: 0
+        if (!prefs.contains("dynamic_color")) return stored
+        val migrated = if (prefs.getBoolean("dynamic_color", false)) systemStyle else stored
+        // 同一次写入清理旧开关，之后选择其他色板时升级逻辑不会再覆盖它。
+        prefs.edit().putInt("color_style", migrated).remove("dynamic_color").apply()
+        return migrated
+    }
 
     /** 设计风格独立于页面布局，旧版本没有保存此项时按设备选择材质。 */
     override var designStyle: Int

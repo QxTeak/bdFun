@@ -10,6 +10,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
+import com.aritxonly.bdfun.core.domain.AppearanceSettings
 import com.aritxonly.bdfun.design.BdFunPalette
 import com.aritxonly.bdfun.design.SystemMaterialPalette
 import com.aritxonly.bdfun.design.appMaterialColors
@@ -32,7 +33,7 @@ internal data class AppThemeColors(
 @Composable
 internal fun rememberAppThemeColors(settings: SettingsBindings, dark: Boolean): AppThemeColors {
     val style = settings.colorStyle
-    val primary = if (settings.dynamicColor) rememberSystemPrimary() else null
+    val primary = if (style == AppearanceSettings.SYSTEM_DYNAMIC_COLOR) rememberSystemPrimary() else null
     val generated = remember(primary) { primary?.let(::GeneratedAppPalettes) }
     return remember(style, dark, generated) {
         if (generated != null) {

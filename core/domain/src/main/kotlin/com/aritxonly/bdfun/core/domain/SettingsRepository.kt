@@ -1,7 +1,6 @@
 package com.aritxonly.bdfun.core.domain
 
 interface AppearanceSettings {
-    var dynamicColor: Boolean
     var refractionEnabled: Boolean
     var tabClickRefresh: Boolean
     var bottomBarRaise: Boolean
@@ -46,6 +45,10 @@ interface AppearanceSettings {
     fun setScrollTopPageEnabled(page: String, enabled: Boolean)
     fun prepareBlurSession()
     fun markBlurSessionHealthy()
+
+    companion object {
+        const val SYSTEM_DYNAMIC_COLOR = 4
+    }
 }
 
 interface PlaybackSettings {

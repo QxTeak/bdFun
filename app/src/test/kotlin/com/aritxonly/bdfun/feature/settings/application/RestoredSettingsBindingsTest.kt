@@ -1,5 +1,6 @@
 package com.aritxonly.bdfun.feature.settings.application
 
+import com.aritxonly.bdfun.core.domain.AppearanceSettings
 import com.aritxonly.bdfun.core.model.settings.SettingValue
 import kotlinx.coroutines.*
 import org.junit.Assert.*
@@ -23,23 +24,29 @@ class RestoredSettingsBindingsTest {
         } finally { scope.cancel() }
     }
 
-    @Test fun systemColorsDefaultOffAndPreserveTheSelectedColorStyle() {
+    @Test fun legacyDynamicColorsMigrateToTheDropdownWithoutOverridingLaterChoices() {
         val scope = CoroutineScope(SupervisorJob() + Dispatchers.Unconfined)
         try {
-            val prefs = MemorySettingsPreferences(mutableMapOf("color_style" to 3))
-            val settings = SettingsStateHolder.create(prefs, TestHistoryCodec, scope)
-            val binding = indexedSettingBindings(settings).getValue("dynamic_color")
-            assertEquals(SettingValue.Flag(false), binding.read())
+            val systemStyle = AppearanceSettings.SYSTEM_DYNAMIC_COLOR
+            for (legacyEnabled in listOf(false, true)) {
+                val prefs = MemorySettingsPreferences(mutableMapOf(
+                    "color_style" to 3,
+                    "dynamic_color" to legacyEnabled,
+                ))
+                val settings = SettingsStateHolder.create(prefs, TestHistoryCodec, scope)
+                val bindings = indexedSettingBindings(settings)
+                val expectedStyle = if (legacyEnabled) systemStyle else 3
+                assertEquals(SettingValue.Number(expectedStyle), bindings.getValue("color_style").read())
+                assertEquals(expectedStyle, prefs.values["color_style"])
+                assertFalse(prefs.contains("dynamic_color"))
+                assertFalse(bindings.containsKey("dynamic_color"))
 
-            binding.write(SettingValue.Flag(true))
-            val restored = SettingsStateHolder.create(prefs, TestHistoryCodec, scope)
-            val restoredBinding = indexedSettingBindings(restored).getValue("dynamic_color")
-            assertEquals(SettingValue.Flag(true), restoredBinding.read())
-            assertEquals(3, restored.colorStyle)
-
-            restoredBinding.write(SettingValue.Flag(false))
-            assertEquals(false, prefs.values["dynamic_color"])
-            assertEquals(3, restored.colorStyle)
+                val selection = SettingValue.Number(if (legacyEnabled) 1 else systemStyle)
+                bindings.getValue("color_style").write(selection)
+                val restored = SettingsStateHolder.create(prefs, TestHistoryCodec, scope)
+                assertEquals(selection, indexedSettingBindings(restored).getValue("color_style").read())
+                assertFalse(prefs.contains("dynamic_color"))
+            }
         } finally { scope.cancel() }
     }
 
