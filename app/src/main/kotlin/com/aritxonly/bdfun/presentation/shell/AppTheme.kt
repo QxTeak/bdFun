@@ -13,8 +13,3 @@ internal class AppThemePalette(private val currentStyle: () -> Int) {
 
 internal val BrandPink: Color get() = AppGraph.themePalette?.brand ?: BdFunPalette.AcPink
 internal val BrandPinkDeep: Color get() = AppGraph.themePalette?.brandDeep ?: BdFunPalette.AcPinkDeep
-
-internal fun hyperLightColors() = com.aritxonly.bdfun.design.hyperLightColors(BrandPink)
-internal fun hyperDarkColors() = com.aritxonly.bdfun.design.hyperDarkColors(BrandPink, BrandPinkDeep)
-internal fun appMaterialColors(dark: Boolean) =
-    com.aritxonly.bdfun.design.appMaterialColors(dark, BrandPink, BrandPinkDeep)

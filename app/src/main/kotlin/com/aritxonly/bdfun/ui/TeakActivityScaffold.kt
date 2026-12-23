@@ -9,7 +9,6 @@ import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -17,10 +16,8 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
-import com.aritxonly.bdfun.appMaterialColors
 import com.aritxonly.bdfun.feature.settings.presentation.SettingsBindings
-import com.aritxonly.bdfun.hyperDarkColors
-import com.aritxonly.bdfun.hyperLightColors
+import com.aritxonly.bdfun.rememberAppThemeColors
 import com.aritxonly.teakui.chrome.TeakPageChrome
 import com.aritxonly.teakui.chrome.TeakRootPage
 import com.aritxonly.teakui.chrome.TeakRootBar
@@ -169,9 +166,7 @@ fun TeakBareTheme(
         2 -> true
         else -> systemDark
     }
-    val lightColors = remember(settings.colorStyle) { hyperLightColors() }
-    val darkColors = remember(settings.colorStyle) { hyperDarkColors() }
-    val materialColors = appMaterialColors(dark)
+    val colors = rememberAppThemeColors(settings, dark)
     androidx.compose.runtime.SideEffect {
         com.aritxonly.teakui.theme.TeakUiStyle.style = settings.interfaceStyle
     }
@@ -179,9 +174,9 @@ fun TeakBareTheme(
         mode = settings.designThemeMode,
         cornerRadius = BdFunContainerRadius,
         dark = dark,
-        lightColors = lightColors,
-        darkColors = darkColors,
-        materialColors = materialColors,
+        lightColors = colors.light,
+        darkColors = colors.dark,
+        materialColors = colors.material,
         blurEnabled = settings.blurEnabled,
         refractionEnabled = settings.refractionEnabled,
         fontScale = settings.fontScale,

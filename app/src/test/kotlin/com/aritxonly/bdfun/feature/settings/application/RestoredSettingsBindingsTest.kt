@@ -23,6 +23,26 @@ class RestoredSettingsBindingsTest {
         } finally { scope.cancel() }
     }
 
+    @Test fun systemColorsDefaultOffAndPreserveTheSelectedColorStyle() {
+        val scope = CoroutineScope(SupervisorJob() + Dispatchers.Unconfined)
+        try {
+            val prefs = MemorySettingsPreferences(mutableMapOf("color_style" to 3))
+            val settings = SettingsStateHolder.create(prefs, TestHistoryCodec, scope)
+            val binding = indexedSettingBindings(settings).getValue("dynamic_color")
+            assertEquals(SettingValue.Flag(false), binding.read())
+
+            binding.write(SettingValue.Flag(true))
+            val restored = SettingsStateHolder.create(prefs, TestHistoryCodec, scope)
+            val restoredBinding = indexedSettingBindings(restored).getValue("dynamic_color")
+            assertEquals(SettingValue.Flag(true), restoredBinding.read())
+            assertEquals(3, restored.colorStyle)
+
+            restoredBinding.write(SettingValue.Flag(false))
+            assertEquals(false, prefs.values["dynamic_color"])
+            assertEquals(3, restored.colorStyle)
+        } finally { scope.cancel() }
+    }
+
     @Test fun restoredRowsReadExistingPreferencesAndKeepExitFlagsConsistent() {
         val scope = CoroutineScope(SupervisorJob() + Dispatchers.Unconfined)
         try {

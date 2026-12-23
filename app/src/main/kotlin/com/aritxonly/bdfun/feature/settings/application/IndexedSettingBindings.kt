@@ -24,6 +24,8 @@ private fun appearanceBindings(repository: SettingsRepository) = mapOf(
         { repository.appearance.darkMode = (it as SettingValue.Number).value }),
     "color_style" to IndexedSettingBinding({ SettingValue.Number(repository.appearance.colorStyle) },
         { repository.appearance.colorStyle = (it as SettingValue.Number).value }),
+    "dynamic_color" to IndexedSettingBinding({ SettingValue.Flag(repository.appearance.dynamicColor) },
+        { repository.appearance.dynamicColor = (it as SettingValue.Flag).value }),
     "design_style" to IndexedSettingBinding({ SettingValue.Number(repository.appearance.designStyle) },
         { repository.appearance.designStyle = (it as SettingValue.Number).value }),
     "interface_style" to IndexedSettingBinding({ SettingValue.Number(repository.appearance.interfaceStyle) },

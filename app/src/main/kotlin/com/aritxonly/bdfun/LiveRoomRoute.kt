@@ -20,8 +20,9 @@ internal fun LiveRoomTheme(settings: SettingsBindings, content: @Composable () -
         LocalSettingsBindings provides settings,
         com.aritxonly.bdfun.ui.LocalRichTextDependencies provides AppGraph.richTextDependencies,
     ) {
-        TeakUITheme(mode = settings.designThemeMode, cornerRadius = BdFunContainerRadius, dark = true, lightColors = hyperLightColors(), darkColors = hyperDarkColors(),
-            materialColors = appMaterialColors(dark = true),
+        val colors = rememberAppThemeColors(settings, dark = true)
+        TeakUITheme(mode = settings.designThemeMode, cornerRadius = BdFunContainerRadius, dark = true,
+            lightColors = colors.light, darkColors = colors.dark, materialColors = colors.material,
             blurEnabled = settings.blurEnabled, refractionEnabled = settings.refractionEnabled, fontScale = settings.fontScale,
             hapticsEnabled = settings.vibrationEnabled,
             predictiveBackEnabled = settings.predictiveBackEnabled,
