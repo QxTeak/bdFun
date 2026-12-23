@@ -1,6 +1,5 @@
 package com.aritxonly.bdfun
 
-import com.aritxonly.bdfun.feature.settings.presentation.designThemeMode
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.BackHandler
 import androidx.compose.runtime.*
@@ -11,7 +10,6 @@ import com.aritxonly.bdfun.ui.LiveRoomScreen
 import com.aritxonly.bdfun.ui.LiveRoomContent
 import com.aritxonly.bdfun.ui.LiveRoomActions
 import com.aritxonly.bdfun.ui.showToast
-import com.aritxonly.teakui.TeakUITheme
 import kotlinx.coroutines.launch
 
 @Composable
@@ -20,13 +18,7 @@ internal fun LiveRoomTheme(settings: SettingsBindings, content: @Composable () -
         LocalSettingsBindings provides settings,
         com.aritxonly.bdfun.ui.LocalRichTextDependencies provides AppGraph.richTextDependencies,
     ) {
-        val colors = rememberAppThemeColors(settings, dark = true)
-        TeakUITheme(mode = settings.designThemeMode, cornerRadius = BdFunContainerRadius, dark = true,
-            lightColors = colors.light, darkColors = colors.dark, materialColors = colors.material,
-            blurEnabled = settings.blurEnabled, refractionEnabled = settings.refractionEnabled, fontScale = settings.fontScale,
-            hapticsEnabled = settings.vibrationEnabled,
-            predictiveBackEnabled = settings.predictiveBackEnabled,
-        ) { content() }
+        BdFunTheme(settings, dark = true, content = content)
     }
 }
 

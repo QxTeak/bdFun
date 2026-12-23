@@ -8,10 +8,7 @@ import com.aritxonly.bdfun.feature.settings.presentation.SettingsBindings
 import com.aritxonly.bdfun.ui.findHostActivity
 import com.aritxonly.bdfun.ui.syncSystemBarIcons
 
-internal data class MainShellTheme(
-    val dark: Boolean, val light: top.yukonga.miuix.kmp.theme.Colors,
-    val darkColors: top.yukonga.miuix.kmp.theme.Colors, val materialColors: androidx.compose.material3.ColorScheme,
-)
+internal data class MainShellTheme(val dark: Boolean, val colors: AppThemeColors)
 
 @Composable
 internal fun rememberMainShellTheme(settings: SettingsBindings): MainShellTheme {
@@ -31,5 +28,5 @@ internal fun rememberMainShellTheme(settings: SettingsBindings): MainShellTheme 
         activity.syncSystemBarIcons(dark)
     }
 
-    return MainShellTheme(dark, colors.light, colors.dark, colors.material)
+    return MainShellTheme(dark, colors)
 }

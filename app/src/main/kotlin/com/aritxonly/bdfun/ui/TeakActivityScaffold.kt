@@ -1,7 +1,6 @@
 package com.aritxonly.bdfun.ui
 
-import com.aritxonly.bdfun.BdFunContainerRadius
-import com.aritxonly.bdfun.feature.settings.presentation.designThemeMode
+import com.aritxonly.bdfun.BdFunTheme
 import com.aritxonly.bdfun.navigateToVideo
 import com.aritxonly.bdfun.PageBottomShade
 import androidx.compose.foundation.background
@@ -17,7 +16,6 @@ import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import com.aritxonly.bdfun.feature.settings.presentation.SettingsBindings
-import com.aritxonly.bdfun.rememberAppThemeColors
 import com.aritxonly.teakui.chrome.TeakPageChrome
 import com.aritxonly.teakui.chrome.TeakRootPage
 import com.aritxonly.teakui.chrome.TeakRootBar
@@ -26,7 +24,6 @@ import com.aritxonly.teakui.chrome.TeakRootTransition
 import com.aritxonly.teakui.chrome.TeakRootOverlays
 import com.aritxonly.teakui.chrome.TeakPageScrollState
 import com.aritxonly.teakui.navigation.TeakFloatingTabBarDefaults
-import com.aritxonly.teakui.TeakUITheme
 
 /**
  * 独立 Activity 的统一外壳：主题 + 玻璃页面 chrome（顶栏 / 返回键 / backdrop）。
@@ -166,23 +163,10 @@ fun TeakBareTheme(
         2 -> true
         else -> systemDark
     }
-    val colors = rememberAppThemeColors(settings, dark)
     androidx.compose.runtime.SideEffect {
         com.aritxonly.teakui.theme.TeakUiStyle.style = settings.interfaceStyle
     }
-    TeakUITheme(
-        mode = settings.designThemeMode,
-        cornerRadius = BdFunContainerRadius,
-        dark = dark,
-        lightColors = colors.light,
-        darkColors = colors.dark,
-        materialColors = colors.material,
-        blurEnabled = settings.blurEnabled,
-        refractionEnabled = settings.refractionEnabled,
-        fontScale = settings.fontScale,
-        hapticsEnabled = settings.vibrationEnabled,
-            predictiveBackEnabled = settings.predictiveBackEnabled,
-    ) {
+    BdFunTheme(settings, dark) {
         androidx.compose.runtime.CompositionLocalProvider(
             com.aritxonly.bdfun.feature.settings.presentation.LocalSettingsBindings provides settings,
             LocalRichTextDependencies provides com.aritxonly.bdfun.AppGraph.richTextDependencies,

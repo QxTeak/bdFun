@@ -30,7 +30,14 @@ abstract class VendorTransitionActivity : BdFunActivity() {
         else -> resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK == Configuration.UI_MODE_NIGHT_YES
     }
 
-    internal fun oneTakeWindowBackgroundColor(): Int = appPageBackground(usesDarkPageTheme()).toArgb()
+    internal fun oneTakeWindowBackgroundColor(): Int {
+        val dark = usesDarkPageTheme()
+        val primary = if (AppGraph.settings.dynamicColor) systemPrimary(this) else null
+        val background = primary?.let {
+            com.aritxonly.bdfun.design.SystemMaterialPalette(it).material(dark).background
+        } ?: appPageBackground(dark)
+        return background.toArgb()
+    }
 
     internal fun syncOneTakeWindowBackground() {
         // 厂商合成器可能在 Compose 页面之外露出窗口底色。

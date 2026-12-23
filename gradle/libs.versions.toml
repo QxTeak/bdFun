@@ -18,7 +18,8 @@ zxing = "3.5.3"
 coroutines = "1.10.2"
 kyantShapes = "1.2.0"
 material3 = "1.5.0-alpha22"
-materialColorUtilities = "4.1.1"
+# 与固定 Miuix 快照的运行时版本保持一致。
+materialColorUtilities = "6.0.0"
 
 [libraries]
 material-color-utilities = { module = "com.materialkolor:material-color-utilities-android", version.ref = "materialColorUtilities" }
