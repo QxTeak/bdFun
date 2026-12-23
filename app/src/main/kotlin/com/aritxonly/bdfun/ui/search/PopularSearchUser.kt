@@ -6,7 +6,7 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.LazyGridScope
 import androidx.compose.foundation.shape.CircleShape
-import com.aritxonly.bdfun.BrandPink
+import com.aritxonly.bdfun.AppAccent
 import androidx.compose.material3.Text
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -133,7 +133,7 @@ internal fun SearchFollowButton(user: SearchUser) {
     }
     var busy by remember(user.mid) { mutableStateOf(false) }
     com.aritxonly.bdfun.design.FollowChip(
-        followed = followed, surface = colors.surfaceContainerHigh, accent = BrandPink,
+        followed = followed, surface = colors.surfaceContainerHigh, accent = AppAccent,
         secondary = colors.onBackgroundVariant, enabled = !busy, onClick = {
             busy = true
         scope.launch {

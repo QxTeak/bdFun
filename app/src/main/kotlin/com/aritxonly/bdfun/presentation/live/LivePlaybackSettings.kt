@@ -32,7 +32,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.aritxonly.bdfun.BrandPink
+import com.aritxonly.bdfun.AppAccent
 import com.aritxonly.teakui.icons.AppGlyph
 
 @Composable
@@ -169,7 +169,7 @@ internal fun LiveSettingsContent(
                 modifier = Modifier
                     .fillMaxWidth()
                     .clip(RoundedCornerShape(12.dp))
-                    .background(if (active) BrandPink.copy(alpha = 0.18f) else Color.Transparent)
+                    .background(if (active) AppAccent.copy(alpha = 0.18f) else Color.Transparent)
                     .clickable(interactionSource = null, indication = null) {
                         onSelectQuality(qn)
                     }
@@ -179,12 +179,12 @@ internal fun LiveSettingsContent(
             ) {
                 Text(
                     text = name,
-                    color = if (active) BrandPink else Color.White,
+                    color = if (active) AppAccent else Color.White,
                     fontSize = 15.sp,
                     fontWeight = if (active) FontWeight.Medium else FontWeight.Normal,
                     modifier = Modifier.weight(1f),
                 )
-                if (active) LiveCheckGlyph(BrandPink)
+                if (active) LiveCheckGlyph(AppAccent)
             }
         }
     }

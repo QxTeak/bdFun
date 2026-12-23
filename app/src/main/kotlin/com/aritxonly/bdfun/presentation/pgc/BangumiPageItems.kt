@@ -30,7 +30,8 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import coil.compose.AsyncImage
-import com.aritxonly.bdfun.BrandPink
+import com.aritxonly.bdfun.design.themedAccentContent
+import com.aritxonly.bdfun.AppAccent
 import com.aritxonly.bdfun.core.model.pgc.BangumiCard
 import com.aritxonly.bdfun.presentation.pgc.BangumiPageStateHolder
 import com.aritxonly.bdfun.presentation.common.FullBleedRow
@@ -166,7 +167,7 @@ internal fun BangumiCardItem(item: BangumiCard, onClick: () -> Unit) {
     }
 }
 
-/** 与个人主页完全同款：品牌粉胶囊 + 白字。 */
+/** 与个人主页共用当前主题的强调色。 */
 @Composable
 private fun androidx.compose.foundation.layout.BoxScope.BangumiVipBadge() {
     Box(
@@ -174,35 +175,38 @@ private fun androidx.compose.foundation.layout.BoxScope.BangumiVipBadge() {
             .align(Alignment.TopEnd)
             .padding(6.dp)
             .clip(CircleShape)
-            .background(BrandPink)
+            .background(AppAccent)
             .padding(horizontal = 5.dp, vertical = 1.dp),
     ) {
-        Text("大会员", color = Color.White, fontSize = 8.5.sp, lineHeight = 11.sp, maxLines = 1)
+        Text("大会员", color = themedAccentContent(), fontSize = 8.5.sp, lineHeight = 11.sp, maxLines = 1)
     }
 }
 
 /** 接口 badge（如「独家」）：与大会员角标同一套胶囊，只按文案换底色，避免两套样式。 */
 @Composable
 private fun androidx.compose.foundation.layout.BoxScope.BangumiTextBadge(text: String) {
+    val memberAccent = AppAccent
+    val badgeColor = bangumiBadgeColor(text, memberAccent)
     Box(
         modifier = Modifier
             .align(Alignment.TopEnd)
             .padding(6.dp)
             .clip(CircleShape)
-            .background(bangumiBadgeColor(text))
+            .background(badgeColor)
             .padding(horizontal = 5.dp, vertical = 1.dp),
     ) {
-        Text(text, color = Color.White, fontSize = 8.5.sp, lineHeight = 11.sp, maxLines = 1)
+        val ink = if (badgeColor == memberAccent) themedAccentContent() else Color.White
+        Text(text, color = ink, fontSize = 8.5.sp, lineHeight = 11.sp, maxLines = 1)
     }
 }
 
 /** 标签色按文案匹配：独家橙、限时免费红、新作蓝、超前紫，其余用青绿，避免灰色。 */
-private fun bangumiBadgeColor(text: String): Color = when {
+private fun bangumiBadgeColor(text: String, memberAccent: Color): Color = when {
     text.contains("独家") -> Color(0xFFE65100)
     text.contains("限免") || text.contains("免费") -> Color(0xFFC62828)
     text.contains("新作") -> Color(0xFF1565C0)
     text.contains("超前") -> Color(0xFF6A1B9A)
-    text.contains("会员") -> BrandPink
+    text.contains("会员") -> memberAccent
     else -> Color(0xFF00897B)
 }
 
