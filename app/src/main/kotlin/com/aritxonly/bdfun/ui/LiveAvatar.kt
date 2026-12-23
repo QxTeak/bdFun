@@ -149,7 +149,7 @@ internal fun androidx.compose.foundation.layout.BoxScope.LiveBadge() {
         Box(Modifier.padding(horizontal = 5.dp)) {
             Text(
                 text = "直播中",
-                color = Color.White,
+                color = colors.onPrimary,
                 fontSize = 8.5.sp,
                 lineHeight = 10.sp,
                 maxLines = 1,
