@@ -248,6 +248,12 @@ open class VideoActivity : VendorTransitionActivity() {
     }
 
     override fun onStop() {
+        // 后台播放可保留播放器组合，窗口不可见时仍需归还亮度。
+        if (window.attributes.screenBrightness >= 0f) {
+            window.attributes = window.attributes.apply {
+                screenBrightness = android.view.WindowManager.LayoutParams.BRIGHTNESS_OVERRIDE_NONE
+            }
+        }
         // 不可见不等于退出视频页；Home、锁屏与隐藏画中画由后台播放设置控制。
         if (com.aritxonly.bdfun.core.domain.shouldPauseForVideoPageExit(
                 !AppGraph.settings.continueAfterVideoExit,

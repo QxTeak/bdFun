@@ -107,8 +107,8 @@ class MainActivity : BdFunActivity() {
                             onDismiss = { startupUpdate.value = null },
                             onOpenUpdate = { startActivity(Intent(this@MainActivity, UpdateActivity::class.java)) },
                         )
+                        com.aritxonly.bdfun.ui.SplashWallpaper(settings.splashWallpaper, dark = splashDark)
                     }
-                    com.aritxonly.bdfun.ui.SplashWallpaper(settings.splashWallpaper, dark = splashDark)
                 }
             }
             }

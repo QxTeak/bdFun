@@ -43,12 +43,12 @@
 +++ b/components/src/main/kotlin/com/aritxonly/teakui/theme/TeakContentTheme.kt
 @@ -25,6 +25,9 @@
  import top.yukonga.miuix.kmp.theme.ThemeController
-
+ 
  val LocalTeakPredictiveBackEnabled = staticCompositionLocalOf { false }
 +
 +/** 由宿主显式传入整套色板时，各主题应共享这些颜色角色。 */
 +val LocalTeakUseProvidedPalette = staticCompositionLocalOf { false }
-
+ 
  /**
   * 全局界面风格。
 @@ -111,6 +114,9 @@
@@ -73,9 +73,9 @@
 --- a/teakui/src/main/kotlin/com/aritxonly/teakui/RegisteredThemes.kt
 +++ b/teakui/src/main/kotlin/com/aritxonly/teakui/RegisteredThemes.kt
 @@ -2,6 +2,7 @@
-
+ 
  package com.aritxonly.teakui
-
+ 
 +import androidx.compose.material3.ColorScheme
  import androidx.compose.runtime.Composable
  import androidx.compose.runtime.CompositionLocalProvider
@@ -97,7 +97,7 @@
 +        dark: Boolean, accent: Color, blurEnabled: Boolean, roles: ColorScheme?, content: @Composable () -> Unit,
 +    ) -> Unit,
  )
-
+ 
  private val themes = mapOf(
 -    ThemeMode.Origin to RegisteredTheme(com.aritxonly.teakui.origin.OriginAdapter) { _, _, _, content -> content() },
 -    ThemeMode.Hyper to RegisteredTheme(HyperAdapter) { _, _, _, content -> content() },
@@ -117,7 +117,7 @@
 @@ -36,6 +41,36 @@
      },
  )
-
+ 
 +private fun Colors.withMaterialPalette(roles: ColorScheme): Colors = copy(
 +    primary = roles.primary, onPrimary = roles.onPrimary,
 +    primaryText = roles.primary, primaryTextOnPopup = roles.primary,
@@ -149,5 +149,5 @@
 +)
 +
  internal val registeredModes: Set<ThemeMode> = Collections.unmodifiableSet(themes.keys)
-
+ 
  internal fun registeredTheme(mode: ThemeMode): RegisteredTheme = themes[mode] ?: error("Unsupported theme: $mode")

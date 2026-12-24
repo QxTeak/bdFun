@@ -4,6 +4,7 @@ interface AppearanceSettings {
     var refractionEnabled: Boolean
     var tabClickRefresh: Boolean
     var bottomBarRaise: Boolean
+    var legacyLauncherIcon: Boolean
     var animationsEnabled: Boolean
     /** 预测性返回：手指返回手势过程中是否预览上一页；关闭时松手才提交。 */
     var predictiveBackEnabled: Boolean
