@@ -1,7 +1,7 @@
 # bdFun
 
 <p align="center">
-  <img src="docs/brand/bdFun-16x9.png?v=2" width="480" alt="bdFun">
+  <img src="docs/brand/bdFun-16x9.png?v=2" width="360" alt="bdFun">
 </p>
 
 <p align="center">
