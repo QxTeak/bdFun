@@ -28,6 +28,7 @@ open class SettingsBindings internal constructor(
     override var smartRefresh: Boolean by projection.property("smartRefreshState", { controller.smartRefresh }, { controller.smartRefresh = it })
     override var tabClickRefresh: Boolean by projection.property("tabClickRefreshState", { controller.tabClickRefresh }, { controller.tabClickRefresh = it })
     override var bottomBarRaise: Boolean by projection.property("bottomBarRaiseState", { controller.bottomBarRaise }, { controller.bottomBarRaise = it })
+    override var legacyLauncherIcon: Boolean by projection.property("legacyLauncherIconState", { controller.legacyLauncherIcon }, { controller.legacyLauncherIcon = it })
     override var animationsEnabled: Boolean by projection.property("animationsEnabledState", { controller.animationsEnabled }, { controller.animationsEnabled = it })
     override var predictiveBackEnabled: Boolean by projection.property("predictiveBackEnabledState", { controller.predictiveBackEnabled }, { controller.predictiveBackEnabled = it })
     override var danmakuEnabled: Boolean by projection.property("danmakuState", { controller.danmakuEnabled }, { controller.danmakuEnabled = it })

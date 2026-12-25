@@ -40,6 +40,8 @@ private fun appearanceBindings(repository: SettingsRepository) = mapOf(
         { repository.appearance.predictiveBackEnabled = (it as SettingValue.Flag).value }),
     "bottom_bar_raise" to IndexedSettingBinding({ SettingValue.Flag(repository.appearance.bottomBarRaise) },
         { repository.appearance.bottomBarRaise = (it as SettingValue.Flag).value }),
+    "legacy_launcher_icon" to IndexedSettingBinding({ SettingValue.Flag(repository.appearance.legacyLauncherIcon) },
+        { repository.appearance.legacyLauncherIcon = (it as SettingValue.Flag).value }),
     "scroll_top_enabled" to IndexedSettingBinding({ SettingValue.Flag(repository.appearance.scrollTopEnabled) },
         { repository.appearance.scrollTopEnabled = (it as SettingValue.Flag).value }),
     "scroll_top_side" to IndexedSettingBinding({ SettingValue.Number(repository.appearance.scrollTopSide) },

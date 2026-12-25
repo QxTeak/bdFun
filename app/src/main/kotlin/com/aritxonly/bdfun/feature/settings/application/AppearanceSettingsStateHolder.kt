@@ -19,9 +19,10 @@ internal class AppearanceSettingsStateHolder(
         }
 
     private val bottomBarRaiseState = stateCell("bottomBarRaiseState", prefs.getBoolean("bottom_bar_raise", false))
+    private val legacyLauncherIconState = stateCell("legacyLauncherIconState", prefs.getBoolean("legacy_launcher_icon", false))
 
     private val darkModeState = stateCell("darkModeState", prefs.getInt("dark_mode", 0))
-    private val colorStyleState = stateCell("colorStyleState", readColorStyle())
+    private val colorStyleState = stateCell("colorStyleState", prefs.readColorStyle())
 
     private val designStyleState = stateCell("designStyleState", prefs.getInt("design_style", 0).takeIf { it in 0..3 } ?: 0)
 
@@ -211,6 +212,12 @@ internal class AppearanceSettingsStateHolder(
             bottomBarRaiseState.value = value
             prefs.edit().putBoolean("bottom_bar_raise", value).apply()
         }
+    override var legacyLauncherIcon: Boolean
+        get() = legacyLauncherIconState.value
+        set(value) {
+            legacyLauncherIconState.value = value
+            prefs.edit().putBoolean("legacy_launcher_icon", value).apply()
+        }
 
     override var animationsEnabled: Boolean
         get() = animationsEnabledState.value
@@ -242,16 +249,6 @@ internal class AppearanceSettingsStateHolder(
             colorStyleState.value = style
             prefs.edit().putInt("color_style", style).apply()
         }
-
-    private fun readColorStyle(): Int {
-        val systemStyle = AppearanceSettings.SYSTEM_DYNAMIC_COLOR
-        val stored = prefs.getInt("color_style", 0).takeIf { it in 0..systemStyle } ?: 0
-        if (!prefs.contains("dynamic_color")) return stored
-        val migrated = if (prefs.getBoolean("dynamic_color", false)) systemStyle else stored
-        // 同一次写入清理旧开关，之后选择其他色板时升级逻辑不会再覆盖它。
-        prefs.edit().putInt("color_style", migrated).remove("dynamic_color").apply()
-        return migrated
-    }
 
     /** 设计风格独立于页面布局，旧版本没有保存此项时按设备选择材质。 */
     override var designStyle: Int

@@ -59,6 +59,15 @@ internal fun LiveChromeRender.liveChromeGestures(modifier: Modifier): Modifier {
         }
         current as? Activity
     }
+    val window = activity?.window
+    androidx.compose.runtime.DisposableEffect(window) {
+        val original = window?.attributes?.screenBrightness
+        onDispose {
+            if (window != null && original != null && window.attributes.screenBrightness != original) {
+                window.attributes = window.attributes.apply { screenBrightness = original }
+            }
+        }
+    }
     val audio = remember(context) {
         context.getSystemService(Context.AUDIO_SERVICE) as? AudioManager
     }

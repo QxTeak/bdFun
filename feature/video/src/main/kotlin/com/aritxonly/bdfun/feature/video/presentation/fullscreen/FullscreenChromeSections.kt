@@ -269,7 +269,7 @@ internal fun BoxScope.FullscreenAuthor(
         }
         UpFollowChip(
             authorFace = info.authorFace,
-            followed = info.followed,
+            followed = info.followed, mutual = info.interaction.relation.mutual,
             avatar = slots.avatar,
             consistentColors = true,
         ) { actions.onOpenSpace() }
@@ -287,6 +287,7 @@ fun UpFollowChip(
     followed: Boolean,
     avatar: @Composable (String, Modifier) -> Unit,
     consistentColors: Boolean = false,
+    mutual: Boolean = false,
     onClick: () -> Unit = {},
 ) {
     val colors = MiuixTheme.colorScheme
@@ -314,7 +315,7 @@ fun UpFollowChip(
             Spacer(Modifier.width(2.dp))
         }
         Text(
-            text = if (followed) "已关注" else "关注",
+            text = when { !followed -> "关注"; mutual -> "已互关"; else -> "已关注" },
             color = if (followed && !consistentColors) colors.onBackgroundVariant else Color.White,
             fontSize = 11.5.sp,
             fontWeight = FontWeight.Normal,

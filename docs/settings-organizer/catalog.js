@@ -1084,6 +1084,12 @@ window.SETTINGS_CATALOG = [
         "title": "关于",
         "settings": [
           {
+            "pref_name": "legacy_launcher_icon",
+            "type": "switch",
+            "title": "使用原版桌面图标",
+            "default": false
+          },
+          {
             "pref_name": "discussion",
             "type": "action",
             "title": "加入 Telegram 群组",
