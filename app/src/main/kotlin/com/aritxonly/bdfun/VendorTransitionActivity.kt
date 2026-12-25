@@ -4,6 +4,7 @@ import android.content.res.Configuration
 import android.graphics.drawable.ColorDrawable
 import android.os.Bundle
 import androidx.compose.ui.graphics.toArgb
+import com.aritxonly.bdfun.core.domain.AppearanceSettings
 
 /** 为厂商 Activity 转场维护窗口背景和退出状态。 */
 abstract class VendorTransitionActivity : BdFunActivity() {
@@ -30,7 +31,16 @@ abstract class VendorTransitionActivity : BdFunActivity() {
         else -> resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK == Configuration.UI_MODE_NIGHT_YES
     }
 
-    internal fun oneTakeWindowBackgroundColor(): Int = appPageBackground(usesDarkPageTheme()).toArgb()
+    internal fun oneTakeWindowBackgroundColor(): Int {
+        val dark = usesDarkPageTheme()
+        val primary = if (AppGraph.settings.colorStyle == AppearanceSettings.SYSTEM_DYNAMIC_COLOR) {
+            systemPrimary(this)
+        } else null
+        val background = primary?.let {
+            com.aritxonly.bdfun.design.SystemMaterialPalette(it).material(dark).background
+        } ?: appPageBackground(dark)
+        return background.toArgb()
+    }
 
     internal fun syncOneTakeWindowBackground() {
         // 厂商合成器可能在 Compose 页面之外露出窗口底色。

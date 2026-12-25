@@ -24,7 +24,7 @@ import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
-import com.aritxonly.bdfun.BrandPink
+import com.aritxonly.bdfun.AppAccent
 import com.aritxonly.bdfun.feature.settings.presentation.LocalSettingsBindings
 import com.aritxonly.teakui.material.teakMediaControlMaterial
 import com.aritxonly.teakui.chrome.TeakChromeDefaults
@@ -88,7 +88,7 @@ internal fun BoxScope.LiveInputBar(
                 Box(Modifier.fillMaxWidth().heightIn(min = 116.dp, max = 160.dp)
                     .background(composerSurfaceColor(), ContinuousCornerShape(18.dp))) {
                     BasicTextField(value = text, onValueChange = { text = it }, singleLine = true,
-                        textStyle = ComposerTextStyle.copy(color = Color.White), cursorBrush = SolidColor(BrandPink),
+                        textStyle = ComposerTextStyle.copy(color = Color.White), cursorBrush = SolidColor(AppAccent),
                         keyboardOptions = KeyboardOptions(imeAction = ImeAction.Send),
                         keyboardActions = KeyboardActions(onSend = { send() }),
                         modifier = Modifier.fillMaxWidth().focusRequester(requester).padding(16.dp),

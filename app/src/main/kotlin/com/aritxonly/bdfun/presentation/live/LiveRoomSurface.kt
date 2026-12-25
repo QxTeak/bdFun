@@ -27,7 +27,8 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import coil.compose.AsyncImage
-import com.aritxonly.bdfun.BrandPink
+import com.aritxonly.bdfun.design.themedAccentContent
+import com.aritxonly.bdfun.AppAccent
 import com.aritxonly.bdfun.core.model.live.LiveRoomInfo
 import com.kyant.shapes.Capsule
 
@@ -108,7 +109,7 @@ internal fun FollowButton(
     onClick: () -> Unit,
     compact: Boolean = false,
 ) {
-    val bg = if (following) Color.White.copy(alpha = 0.14f) else BrandPink
+    val bg = if (following) Color.White.copy(alpha = 0.14f) else AppAccent
     Box(
         modifier = Modifier
             .clip(Capsule())
@@ -125,7 +126,7 @@ internal fun FollowButton(
     ) {
         Text(
             text = if (following) "已关注" else "关注",
-            color = if (following) Color.White.copy(alpha = 0.8f) else Color.White,
+            color = if (following) Color.White.copy(alpha = 0.8f) else themedAccentContent(),
             fontSize = if (compact) 12.sp else 14.4.sp,
             fontWeight = FontWeight.Medium,
         )

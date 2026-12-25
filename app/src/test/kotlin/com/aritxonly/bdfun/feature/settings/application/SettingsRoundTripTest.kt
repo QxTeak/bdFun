@@ -1,6 +1,7 @@
 package com.aritxonly.bdfun.feature.settings.application
 
 import com.aritxonly.bdfun.core.model.settings.allScrollTopPages
+import com.aritxonly.bdfun.core.domain.AppearanceSettings
 import com.aritxonly.bdfun.core.domain.SettingsRepository
 import kotlinx.coroutines.*
 import org.junit.Assert.*
@@ -15,7 +16,6 @@ class SettingsRoundTripTest(private val case: SettingCase<*>) {
         @JvmStatic @Parameterized.Parameters(name = "{0}")
         fun cases(): List<Array<Any>> {
             val cases = listOf(
-            SettingCase("dynamicColor", false, true, { it.dynamicColor }, { s, v -> s.dynamicColor = v }),
             SettingCase("previewNoticeAcked", false, true, { it.previewNoticeAcked }, { s, v -> s.previewNoticeAcked = v }),
             SettingCase("refractionEnabled", true, false, { it.refractionEnabled }, { s, v -> s.refractionEnabled = v }),
             SettingCase("smartRefresh", true, false, { it.smartRefresh }, { s, v -> s.smartRefresh = v }),
@@ -30,7 +30,8 @@ class SettingsRoundTripTest(private val case: SettingCase<*>) {
             SettingCase("cellularQualityPreference", 0, 64, { it.cellularQualityPreference }, { s, v -> s.cellularQualityPreference = v }),
             SettingCase("lowPower", false, true, { it.lowPower }, { s, v -> s.lowPower = v }),
             SettingCase("darkMode", 0, 1, { it.darkMode }, { s, v -> s.darkMode = v }),
-            SettingCase("colorStyle", 0, 1, { it.colorStyle }, { s, v -> s.colorStyle = v }),
+            SettingCase("colorStyle", 0, AppearanceSettings.SYSTEM_DYNAMIC_COLOR,
+                { it.colorStyle }, { s, v -> s.colorStyle = v }),
             SettingCase("designStyle", 0, 2, { it.designStyle }, { s, v -> s.designStyle = v }),
             SettingCase("interfaceStyle", 2, 0, { it.interfaceStyle }, { s, v -> s.interfaceStyle = v }),
             SettingCase("homeChannels", com.aritxonly.bdfun.core.domain.HomeChannelPolicy.defaults, setOf("recommend", "cinema"), { it.homeChannels }, { s, v -> s.homeChannels = v }),

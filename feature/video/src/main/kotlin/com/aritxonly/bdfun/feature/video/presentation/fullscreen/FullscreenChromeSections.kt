@@ -1,5 +1,6 @@
 package com.aritxonly.bdfun.ui
 
+import com.aritxonly.bdfun.design.themedAccent
 import com.aritxonly.teakui.icons.AdaptiveTeakUIIcons.Companion.current as teakIcons
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -330,7 +331,7 @@ internal fun BoxScope.FullscreenTimeline(
     portrait: Boolean = false,
     chapters: List<com.aritxonly.bdfun.core.model.video.VideoChapter> = emptyList(),
     onOpenChapters: () -> Unit = {},
-    accentColor: Color = Color(0xFFFB7299),
+    accentColor: Color = themedAccent(darkSurface = true),
 ) {
     val edge = if (portrait) 14.dp else 42.dp
     // 进度：时长在上，进度条紧贴在下；竖屏全屏时底部控件整体抬高，进度条再留一点空隙。

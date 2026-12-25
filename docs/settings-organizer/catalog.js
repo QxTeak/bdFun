@@ -48,6 +48,10 @@ window.SETTINGS_CATALOG = [
               {
                 "title": "OP 绿",
                 "value": 3
+              },
+              {
+                "title": "系统动态配色",
+                "value": 4
               }
             ]
           },

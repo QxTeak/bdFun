@@ -22,6 +22,7 @@ import androidx.lifecycle.compose.LocalLifecycleOwner
 import com.aritxonly.bdfun.TeakOneTake
 import com.aritxonly.bdfun.VideoActivity
 import com.aritxonly.bdfun.appPageBackground
+import com.aritxonly.bdfun.rememberAppThemeColors
 import com.aritxonly.bdfun.discardTransitionParents
 import com.aritxonly.bdfun.core.model.video.VideoItem
 import com.aritxonly.bdfun.core.navigation.Route
@@ -208,7 +209,8 @@ private fun rememberVideoBrowsingContentBackdrop(settings: SettingsBindings): to
         2 -> true
         else -> isSystemInDarkTheme()
     }
-    val contentBackground = appPageBackground(dark)
+    val colors = rememberAppThemeColors(settings, dark)
+    val contentBackground = if (colors.useGeneratedPalette) colors.material.background else appPageBackground(dark)
     return top.yukonga.miuix.kmp.blur.rememberLayerBackdrop {
         drawRect(contentBackground)
         drawContent()

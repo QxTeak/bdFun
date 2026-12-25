@@ -67,6 +67,8 @@ AdaptiveTeakUI 的提交固定在 `gradle/adaptive-teakui/revision`。准备脚�
 bdFun 专属的播放器图标和材质接线见 [AdaptiveTeakUI 接入约定](docs/ADAPTIVE_TEAK_UI_INTEGRATION.md)。
 
 必须先运行准备脚本；若设置 `MIUIX_SOURCE`，两个构建都会使用由同一版本脚本准备的指定快照。工具链为 AGP 9.5.3、Kotlin 2.4.21、Compose 1.13.0-rc01。
+
+使用 `ADAPTIVE_TEAKUI_SOURCE` 指向自定义检出时，请同步 `gradle/adaptive-teakui/provided-palette.patch` 提供的主题色板接口。
 Release：
 
 ```bash

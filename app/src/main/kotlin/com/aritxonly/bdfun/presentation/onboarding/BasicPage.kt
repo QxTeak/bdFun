@@ -60,14 +60,18 @@ private fun OnboardingAppearanceCard(settings: OnboardingBasicSettings, actions:
             selected = settings.darkMode.coerceIn(0, 2),
             onSelected = { actions.setDarkMode(it) },
         )
-        TeakSettingsDropdownRow(
-            title = "色彩风格",
-            options = listOf("AC 粉", "Hyper 蓝"),
-            selected = settings.colorStyle.coerceIn(0, 1),
-            onSelected = {
-                actions.setColorStyle(it)
-            },
-        )
+        val colorStyle = actions.indexed.index.settings["color_style"]
+        if (colorStyle != null) {
+            TeakSettingsDropdownRow(
+                title = colorStyle.title,
+                options = colorStyle.options.map { it.title },
+                selected = indexedOptionIndex(colorStyle, SettingValue.Number(settings.colorStyle), fallback = 0),
+                onSelected = { index ->
+                    val value = colorStyle.options[index].value as SettingValue.Number
+                    actions.setColorStyle(value.value)
+                },
+            )
+        }
         OnboardingIndexedRow(actions, "design_style")
         TeakSettingsDropdownRow(
             title = "界面风格",
