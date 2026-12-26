@@ -75,7 +75,8 @@ private fun LiveRoomRender.AnchorPill(modifier: Modifier) {
         .padding(start = 3.dp, end = 5.dp, top = 3.dp, bottom = 3.dp), verticalAlignment = Alignment.CenterVertically) {
         LiveAvatar(room, 33)
         Column(Modifier.weight(1f, fill = false).padding(horizontal = 5.dp)) {
-            Text(room.uname.ifBlank { room.title }, color = Color.White, fontSize = 13.sp, lineHeight = 16.sp)
+            Text(room.uname.ifBlank { room.title }, color = Color.White, fontSize = 13.sp, lineHeight = 16.sp,
+                maxLines = 1, overflow = TextOverflow.Ellipsis)
             val subtitle = room.likes?.let { "$it 点赞" } ?: room.areaText
             if (subtitle.isNotBlank()) Text(subtitle, color = Color.White, fontSize = 11.sp, lineHeight = 14.sp,
                 maxLines = 1, overflow = TextOverflow.Ellipsis)
