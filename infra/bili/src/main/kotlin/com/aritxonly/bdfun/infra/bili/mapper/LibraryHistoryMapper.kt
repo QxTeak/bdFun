@@ -21,10 +21,9 @@ internal fun mapHistoryPage(data: JSONObject): HistoryPage {
         val stat = item.optJSONObject("stat") ?: item.optJSONObject("videos")
         HistoryItem(
             bvid = bvid,
-            title = listOf(item.s("title"), item.s("show_title").takeIf { epId > 0 }.orEmpty())
-                .filter { it.isNotBlank() }.distinct().joinToString(" · "),
+            title = if (epId > 0) item.s("show_title").ifBlank { item.s("title") } else item.s("title"),
             cover = image(item.s("cover"), 420),
-            author = item.s("author_name"),
+            author = if (epId > 0) item.s("title") else item.s("author_name"),
             viewedAt = item.l("view_at"),
             progress = item.optInt("progress", 0),
             duration = item.optInt("duration", 0),

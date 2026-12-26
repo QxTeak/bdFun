@@ -1,5 +1,6 @@
 package com.aritxonly.bdfun.ui
 
+import com.aritxonly.bdfun.ui.openSpace
 import com.aritxonly.bdfun.navigateToSpace
 import com.aritxonly.teakui.icons.AdaptiveTeakUIIcons.Companion.current as teakIcons
 import com.aritxonly.teakui.icons.AppGlyph
@@ -45,7 +46,8 @@ internal fun FeedCardAuthor(
 ) {
     val colors = MiuixTheme.colorScheme
     val context = LocalContext.current
-    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+    val spaceAnchor = com.aritxonly.bdfun.ui.rememberOneTakeAnchor()
+    Row(spaceAnchor.modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
         Box(Modifier.size(34.dp)) {
             AsyncImage(
                 model = rememberImageRequest(item.face),
@@ -57,7 +59,7 @@ internal fun FeedCardAuthor(
                     .background(colors.surfaceContainerHigh)
                     .clickable(interactionSource = null, indication = null) {
                         if (item.mid > 0L) {
-                            navigateToSpace(context, item.mid)
+                            spaceAnchor.openSpace(context, item.mid) { navigateToSpace(context, item.mid) }
                         }
                     },
             )
@@ -97,7 +99,7 @@ internal fun FeedCardAuthor(
                     .offset(y = 2.dp)
                     .clickable(interactionSource = null, indication = null) {
                         if (item.mid > 0L) {
-                            navigateToSpace(context, item.mid)
+                            spaceAnchor.openSpace(context, item.mid) { navigateToSpace(context, item.mid) }
                         }
                     },
             )

@@ -46,12 +46,15 @@ import top.yukonga.miuix.kmp.theme.MiuixTheme
 
 @Composable
 internal fun SearchUserRow(user: SearchUser, onClick: () -> Unit) {
+    val anchor = com.aritxonly.bdfun.ui.rememberOneTakeAnchor()
+    val context = androidx.compose.ui.platform.LocalContext.current
     val colors = MiuixTheme.colorScheme
     Row(
         modifier = Modifier
             .fillMaxWidth()
+            .then(anchor.modifier)
             .reuseMediaCardLayer()
-            .clickable(interactionSource = null, indication = null, onClick = onClick)
+            .clickable(interactionSource = null, indication = null, onClick = { anchor.openSpace(context, user.mid, onClick) })
             // 网格自身左右各 12dp，这里只补 4dp，头像距屏幕边缘 16dp（与消息页会话列表一致）。
             .padding(horizontal = 4.dp, vertical = 12.dp),
         verticalAlignment = Alignment.CenterVertically,
@@ -225,7 +228,7 @@ private fun SearchResultInfo(
                 modifier = Modifier.fillMaxWidth().padding(end = if (hasMore) 24.dp else 0.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                UpBadge()
+                if (viewedAt > 0L && video.recommendationEpisodeId > 0L) RoleBadge("剧名") else UpBadge()
                 Spacer(Modifier.width(5.dp))
                 Text(video.ownerName, color = colors.onBackgroundVariant, fontSize = 11.sp,
                     maxLines = 1, overflow = TextOverflow.Ellipsis)

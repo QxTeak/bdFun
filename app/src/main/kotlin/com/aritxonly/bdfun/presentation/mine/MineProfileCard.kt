@@ -1,5 +1,6 @@
 package com.aritxonly.bdfun.ui
 
+import com.aritxonly.bdfun.ui.openSpace
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -46,6 +47,7 @@ internal fun MineProfileCard(shown: UserProfile, cardShape: androidx.compose.ui.
     val colors = MiuixTheme.colorScheme
     val classic = com.aritxonly.teakui.theme.TeakUiStyle.isClassic
     val context = androidx.compose.ui.platform.LocalContext.current
+    val spaceAnchor = com.aritxonly.bdfun.ui.rememberOneTakeAnchor()
     val imageCache = remember(context) { com.aritxonly.bdfun.ui.ProfileImageCache(context) }
     val cachedAvatar = remember(shown.mid) { imageCache.avatarFile(shown.mid) }
     val faceRequest = rememberImageRequest(shown.face, crossfade = false)
@@ -64,7 +66,7 @@ internal fun MineProfileCard(shown: UserProfile, cardShape: androidx.compose.ui.
             .background(colors.surfaceContainer, cardShape)
             .padding(start = 20.dp, end = 20.dp, bottom = 20.dp),
     ) {
-        Row(Modifier.fillMaxWidth().trimBottom(24.dp), verticalAlignment = Alignment.Bottom) {
+        Row(spaceAnchor.modifier.fillMaxWidth().trimBottom(24.dp), verticalAlignment = Alignment.Bottom) {
             // 描边画在外侧，同时把头像缩到 66dp：整体外径仍是原来的 76dp，不会比内描边时更大。
             Box(
                 modifier = Modifier
@@ -87,7 +89,7 @@ internal fun MineProfileCard(shown: UserProfile, cardShape: androidx.compose.ui.
                 AvatarAccent(outerSize = 76.dp)
             }
             Spacer(Modifier.weight(1f))
-            TeakSlotButton(onClick = { navigation.onOpenSpace(shown.mid) }, modifier = Modifier.height(32.dp), cornerRadius = 16.dp, minWidth = 0.dp,
+            TeakSlotButton(onClick = { spaceAnchor.openSpace(context, shown.mid) { navigation.onOpenSpace(shown.mid) } }, modifier = Modifier.height(32.dp), cornerRadius = 16.dp, minWidth = 0.dp,
                 colors = ButtonDefaults.buttonColors(color = colors.surfaceContainerHigh, contentColor = colors.onBackground),
                 minHeight = 32.dp, insideMargin = PaddingValues(horizontal = 16.dp)) {
                 Text("个人空间 ↗", fontSize = 11.7.sp, maxLines = 1, color = colors.onBackground)

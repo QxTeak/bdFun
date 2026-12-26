@@ -134,6 +134,7 @@ interface DanmakuSettings {
     var danmakuKeywordFilter: Boolean
     var danmakuKeywords: Set<String>
     var hotDanmakuEnabled: Boolean
+    var danmakuQuickSelect: Boolean
     /** 视频互动（弹幕投票/评分/关注等指令卡片）：关闭后播放器不再显示这些浮层。 */
     var videoInteraction: Boolean
 }

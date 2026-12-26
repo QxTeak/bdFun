@@ -737,6 +737,12 @@
             ]
           },
           {
+            "pref_name": "dm_quick_select",
+            "type": "switch",
+            "title": "弹幕快捷选项",
+            "default": true
+          },
+          {
             "pref_name": "hot_danmaku",
             "type": "switch",
             "title": "弹幕计数",

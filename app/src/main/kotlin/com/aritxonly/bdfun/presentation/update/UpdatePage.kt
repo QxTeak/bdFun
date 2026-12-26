@@ -2,7 +2,9 @@
  * See docs/SETTINGS_DEADLINER_PROVENANCE.md. */
 package com.aritxonly.bdfun.presentation.update
 
-import com.aritxonly.teakui.teakContainerShape
+import com.aritxonly.teakui.chrome.TeakContinuousCornerShape
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.EnterTransition
 import androidx.compose.animation.ExitTransition
@@ -30,7 +32,6 @@ import androidx.compose.ui.unit.sp
 import com.aritxonly.bdfun.core.domain.update.*
 import com.aritxonly.bdfun.feature.update.application.UpdateUiState
 import com.aritxonly.teakui.chrome.TrackTeakPageScroll
-import com.aritxonly.teakui.material.TeakGlassButton
 import com.aritxonly.teakui.chrome.TeakPageMaterialFrom
 import com.aritxonly.teakui.material.LocalTeakBackdrop
 import androidx.compose.runtime.CompositionLocalProvider
@@ -38,7 +39,6 @@ import top.yukonga.miuix.kmp.blur.layerBackdrop
 import top.yukonga.miuix.kmp.blur.rememberLayerBackdrop
 import top.yukonga.miuix.kmp.basic.Text
 import com.aritxonly.teakui.material.TeakTextAction
-import top.yukonga.miuix.kmp.basic.ButtonDefaults
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 
 @Composable
@@ -92,7 +92,7 @@ private fun UpdateCheckContent(current: String, state: UpdateUiState, download: 
 private fun UpdateNotesCard(release: UpdateRelease, current: String, onBrowser: (String) -> Unit) {
     val lines = remember(release.notes) { releaseNoteLines(release.notes) }
     Column(Modifier.fillMaxWidth().background(MiuixTheme.colorScheme.surfaceContainer,
-        teakContainerShape(20.dp)).padding(20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        TeakContinuousCornerShape(20.dp)).padding(20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text(release.version.name + if (release.version.name == current) " · 当前版本" else "",
                 modifier = Modifier.weight(1f), fontWeight = FontWeight.SemiBold)
@@ -111,8 +111,8 @@ private fun UpdateBottomActions(state: UpdateUiState, download: String, onCheck:
     onDownload: () -> Unit, onHistory: () -> Unit, modifier: Modifier) {
     val colors = MiuixTheme.colorScheme
     // 检查时按钮会禁用；库默认禁用色为蓝色，必须跟随本页主色。
-    val primaryButtons = ButtonDefaults.buttonColorsPrimary(
-        color = colors.primary, disabledColor = colors.primary.copy(alpha = .38f),
+    val primaryButtons = ButtonDefaults.buttonColors(
+        containerColor = colors.primary, disabledContainerColor = colors.primary.copy(alpha = .38f),
         contentColor = colors.onPrimary, disabledContentColor = colors.onPrimary.copy(alpha = .7f))
     Column(modifier.fillMaxWidth().background(Brush.verticalGradient(listOf(
         colors.surface.copy(alpha = 0f), colors.surface.copy(alpha = .65f), colors.surface.copy(alpha = .96f))))
@@ -120,16 +120,17 @@ private fun UpdateBottomActions(state: UpdateUiState, download: String, onCheck:
         verticalArrangement = Arrangement.spacedBy(12.dp)) {
         if (download.isNotBlank()) Text(download, fontSize = 13.sp)
         if (state.release != null && !state.history) {
-            TeakGlassButton(onClick = onDownload, prominent = true, capsule = true, colors = primaryButtons,
-                enabled = state.release.apk != null, modifier = Modifier.fillMaxWidth(), minHeight = 48.dp) {
+            Button(onClick = onDownload, shape = TeakContinuousCornerShape(20.dp), colors = primaryButtons,
+                enabled = state.release.apk != null, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) {
                 Text(if (state.release.apk != null) "下载更新" else "此版本暂无 APK", color = colors.onPrimary)
             }
         } else Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            TeakGlassButton(onClick = onCheck, enabled = !state.checking, prominent = true, colors = primaryButtons,
-                capsule = true, minHeight = 48.dp, modifier = Modifier.weight(1f)) {
+            Button(onClick = onCheck, enabled = !state.checking, colors = primaryButtons,
+                shape = TeakContinuousCornerShape(20.dp), modifier = Modifier.weight(1f).heightIn(min = 48.dp)) {
                 Text(if (state.checking) "正在检查…" else "检查更新", color = colors.onPrimary)
             }
-            TeakGlassButton(onClick = onHistory, capsule = true, minHeight = 48.dp, modifier = Modifier.weight(1f)) {
+            Button(onClick = onHistory, colors = ButtonDefaults.buttonColors(containerColor = colors.surfaceContainer),
+                shape = TeakContinuousCornerShape(20.dp), modifier = Modifier.weight(1f).heightIn(min = 48.dp)) {
                 Text(if (state.history) "返回检查" else "更新日志", color = colors.onSurface)
             }
         }

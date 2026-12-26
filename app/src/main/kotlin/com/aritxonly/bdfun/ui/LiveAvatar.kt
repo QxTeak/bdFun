@@ -173,7 +173,7 @@ private val LocalLivePulse = compositionLocalOf<LivePulseClock?> { null }
 @Composable
 internal fun LivePulseHost(active: Boolean, content: @Composable () -> Unit) {
     val clock = remember { LivePulseClock() }
-    val visible = active && LocalWindowInfo.current.isWindowFocused
+    val visible = active && LocalWindowInfo.current.isWindowFocused && LocalPhotoCovered.current?.value != true
     CompositionLocalProvider(LocalLivePulse provides if (visible) clock else null, content = content)
     if (visible && clock.subscribers > 0) {
         LaunchedEffect(clock) {

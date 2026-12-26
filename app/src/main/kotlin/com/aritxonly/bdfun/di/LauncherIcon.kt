@@ -13,8 +13,8 @@ import androidx.lifecycle.ProcessLifecycleOwner
 import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.launch
 
-// 与清单中的默认值一致。系统动态配色交由桌面渲染 monochrome。
-private val launcherColors = listOf("Pink", "Blue", "Orange", "Green", "Legacy")
+// 前五项对应色彩风格，原版图标单独覆盖配色。
+private val launcherColors = listOf("Pink", "Blue", "Orange", "Green", "System", "Legacy")
 
 // 部分桌面会移除以旧别名启动的任务。整个应用不可见后才切换，避免打断前台设置页。
 internal fun CoroutineScope.observeLauncherIcon(context: Context, settings: SettingsStore) = launch(Dispatchers.Main.immediate) {
@@ -36,11 +36,12 @@ internal fun CoroutineScope.observeLauncherIcon(context: Context, settings: Sett
 }
 
 private fun syncLauncherIcon(context: Context, style: Int, legacy: Boolean) {
-    val selected = if (legacy) launcherColors.lastIndex else style.takeIf { it in 0..3 } ?: 0
+    val selected = if (legacy) launcherColors.lastIndex else style.takeIf { it in 0 until launcherColors.lastIndex } ?: 0
     val pm = context.packageManager
     try {
         val changes = launcherColors.mapIndexedNotNull { index, color ->
-            val component = ComponentName(context, "${context.packageName}.Launcher$color")
+            // 清单相对类名按 namespace 展开，安装包名可能带 .debug 后缀或由 -Ppkg 改写。
+            val component = ComponentName(context, "com.aritxonly.bdfun.Launcher$color")
             val desired = when {
                 selected == 0 || (index != 0 && index != selected) -> PackageManager.COMPONENT_ENABLED_STATE_DEFAULT
                 index == selected -> PackageManager.COMPONENT_ENABLED_STATE_ENABLED

@@ -19,7 +19,12 @@ internal fun PrefetchDynamicOnHome(active: Boolean, home: HomeFeedState, session
     LaunchedEffect(active, home, session, tab, revision, lifecycle, sessionReady) {
         if (!active || session == null || !sessionReady) return@LaunchedEffect
         lifecycle.repeatOnLifecycle(Lifecycle.State.RESUMED) {
-            snapshotFlow { !home.loading && !home.refreshing && home.videos.isNotEmpty() }.first { it }
+            // 优先让首页完成首屏；非推荐起始页、空结果或慢网也不能无限阻塞动态。
+            kotlinx.coroutines.withTimeoutOrNull(1500L) {
+                snapshotFlow {
+                    !home.loading && !home.refreshing && (home.videos.isNotEmpty() || home.error != null)
+                }.first { it }
+            }
             AppGraph.dynamicFeedStateFor(tab).ensureLoaded(true)
         }
     }

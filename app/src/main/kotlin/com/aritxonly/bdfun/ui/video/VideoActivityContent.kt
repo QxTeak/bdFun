@@ -238,7 +238,7 @@ private fun rememberRelatedVideoTransition(
     onOpen: (VideoBrowsingState) -> Unit,
 ): (VideoItem, Rect?, Float, Boolean) -> Unit {
     var opening by remember { mutableStateOf(false) }
-    // 厂商相关推荐转场会保留父 Activity，返回父页时组合不会重建，
+    // 相关推荐转场会保留父 Activity，返回父页时组合不会重建，
     // 这里必须在重新可见时解锁，否则父页的相关推荐再也点不动。
     val lifecycleOwner = LocalLifecycleOwner.current
     DisposableEffect(lifecycleOwner) {
