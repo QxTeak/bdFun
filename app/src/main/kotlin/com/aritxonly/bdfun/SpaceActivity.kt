@@ -23,7 +23,7 @@ private fun spaceUnderlayChromeVisible(progress: () -> Float): Boolean {
     return visible
 }
 
-class SpaceActivity : OneTakeActivity() {
+class SpaceActivity : BdFunActivity() {
     private var lightStatusIcons = false
 
     internal fun syncSpaceStatusIcons(light: Boolean = lightStatusIcons) {
@@ -57,7 +57,6 @@ class SpaceActivity : OneTakeActivity() {
             initializer { SpacePageViewModel(AppGraph.spacePageResources(mid)) }
         })[SpacePageViewModel::class.java]
         setContent {
-            com.aritxonly.bdfun.ui.OneTakeBackHandler { this@SpaceActivity.finish() }
             SpacePageContent(mid, route, page, this@SpaceActivity)
         }
     }

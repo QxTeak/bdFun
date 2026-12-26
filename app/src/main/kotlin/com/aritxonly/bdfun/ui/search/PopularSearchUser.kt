@@ -49,9 +49,8 @@ private fun PopularSearchUser(user: SearchUser, onOpenUser: (SearchUser) -> Unit
     val colors = MiuixTheme.colorScheme
     val context = androidx.compose.ui.platform.LocalContext.current
     Column(Modifier.fillMaxWidth()) {
-        val userAnchor = rememberOneTakeAnchor()
-        Row(userAnchor.modifier.fillMaxWidth().clickable(interactionSource = null, indication = null) {
-            userAnchor.openSpace(context, user.mid) { onOpenUser(user) }
+        Row(Modifier.fillMaxWidth().clickable(interactionSource = null, indication = null) {
+            onOpenUser(user)
         }, verticalAlignment = Alignment.CenterVertically) {
             Box(Modifier.size(48.dp)) {
                 AsyncImage(rememberImageRequest(user.face), user.name, Modifier.fillMaxSize().clip(CircleShape))

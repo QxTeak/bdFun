@@ -108,14 +108,6 @@ internal fun OneTakeAnchor.openRoom(context: Context, id: Long, fallback: () -> 
     }
 }
 
-internal fun OneTakeAnchor.openSpace(context: Context, mid: Long, fallback: () -> Unit) {
-    if (mid <= 0) return fallback()
-    TeakOneTake.openWith(context, screenRect(), 12f * context.resources.displayMetrics.density,
-        backgroundColor, fallback) { activity ->
-        com.aritxonly.bdfun.navigation.createRouteIntent(activity, com.aritxonly.bdfun.core.navigation.Route.Space(mid))
-    }
-}
-
 internal fun OneTakeAnchor.openSeason(context: Context, id: Long, fallback: () -> Unit) {
     if (id <= 0) return fallback()
     TeakOneTake.openWith(context, screenRect(), 12f * context.resources.displayMetrics.density,

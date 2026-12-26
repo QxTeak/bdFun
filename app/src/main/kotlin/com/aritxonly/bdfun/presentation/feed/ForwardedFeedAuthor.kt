@@ -1,6 +1,5 @@
 package com.aritxonly.bdfun.ui
 
-import com.aritxonly.bdfun.ui.openSpace
 import com.aritxonly.bdfun.navigateToSpace
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -28,8 +27,7 @@ import top.yukonga.miuix.kmp.theme.MiuixTheme
 internal fun ForwardedFeedAuthor(item: FeedItem) {
     val colors = MiuixTheme.colorScheme
     val context = LocalContext.current
-    val spaceAnchor = com.aritxonly.bdfun.ui.rememberOneTakeAnchor()
-    Row(spaceAnchor.modifier, verticalAlignment = Alignment.CenterVertically) {
+    Row(verticalAlignment = Alignment.CenterVertically) {
         AsyncImage(
             model = rememberImageRequest(item.face),
             contentDescription = null,
@@ -40,7 +38,7 @@ internal fun ForwardedFeedAuthor(item: FeedItem) {
                 .background(colors.surfaceContainerHighest)
                 .clickable(interactionSource = null, indication = null) {
                     if (item.mid > 0L) {
-                        spaceAnchor.openSpace(context, item.mid) { navigateToSpace(context, item.mid) }
+                        navigateToSpace(context, item.mid)
                     }
                 },
         )
@@ -57,7 +55,7 @@ internal fun ForwardedFeedAuthor(item: FeedItem) {
                 indication = null,
             ) {
                 if (item.mid > 0L) {
-                    spaceAnchor.openSpace(context, item.mid) { navigateToSpace(context, item.mid) }
+                    navigateToSpace(context, item.mid)
                 }
             },
         )
