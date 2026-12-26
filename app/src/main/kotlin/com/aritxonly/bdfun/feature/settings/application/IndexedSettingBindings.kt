@@ -140,6 +140,8 @@ private fun otherBindings(repository: SettingsRepository) = mapOf(
         { repository.general.showViewerCount = (it as SettingValue.Flag).value }),
     "show_ip_location" to IndexedSettingBinding({ SettingValue.Flag(repository.message.showIpLocation) },
         { repository.message.showIpLocation = (it as SettingValue.Flag).value }),
+    "dm_quick_select" to IndexedSettingBinding({ SettingValue.Flag(repository.danmaku.danmakuQuickSelect) },
+        { repository.danmaku.danmakuQuickSelect = (it as SettingValue.Flag).value }),
     "hot_danmaku" to IndexedSettingBinding({ SettingValue.Flag(repository.danmaku.hotDanmakuEnabled) },
         { repository.danmaku.hotDanmakuEnabled = (it as SettingValue.Flag).value }),
     "video_interaction" to IndexedSettingBinding({ SettingValue.Flag(repository.danmaku.videoInteraction) },

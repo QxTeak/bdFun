@@ -153,7 +153,6 @@ kotlin {
 }
 
 dependencies {
-    compileOnly("com.oplus.animation:viewseamless:1.0.0")
     implementation(project(":feature:home"))
     implementation(project(":feature:video"))
     implementation(project(":infra:storage"))
@@ -199,5 +198,4 @@ dependencies {
     implementation(libs.media3.exoplayer)
     implementation(libs.media3.ui)
     implementation(libs.zxing.core)
-    implementation(variantOf(libs.sharedview.kit) { artifactType("aar") })
 }

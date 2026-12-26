@@ -1,5 +1,7 @@
 package com.aritxonly.bdfun.presentation.pgc
 
+import com.aritxonly.bdfun.ui.openSeason
+
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -98,13 +100,16 @@ internal fun LazyGridScope.bangumiPageStateItems(
 /** 番剧卡片：3:4 长封面，「xx万追番」在封面左下，UP 主位置换成「全xx话」。 */
 @Composable
 internal fun BangumiCardItem(item: BangumiCard, onClick: () -> Unit) {
+    val anchor = com.aritxonly.bdfun.ui.rememberOneTakeAnchor()
+    val context = androidx.compose.ui.platform.LocalContext.current
     val colors = MiuixTheme.colorScheme
     Column(
         modifier = Modifier
+            .then(anchor.modifier)
             .reuseMediaCardLayer()
             .clip(FeedCardShape)
             .background(colors.surfaceContainer)
-            .clickable(interactionSource = null, indication = null, onClick = onClick),
+            .clickable(interactionSource = null, indication = null, onClick = { anchor.openSeason(context, item.seasonId, onClick) }),
     ) {
         Box(
             modifier = Modifier
@@ -219,6 +224,22 @@ private fun bangumiBadgeColor(text: String, memberAccent: Color): Color = when {
  */
 internal fun openBangumi(context: android.content.Context, seasonId: Long, epId: Long = 0L) {
     if (seasonId <= 0L) return
+    runCatching {
+        context.startActivity(bangumiIntent(context, seasonId, epId))
+    }.onFailure {
+        android.widget.Toast.makeText(context, "无法打开番剧", android.widget.Toast.LENGTH_SHORT).show()
+    }
+}
+
+
+/** 番剧打开动作：不再需要请求首集，直接带 seasonId 进详情页。 */
+@androidx.compose.runtime.Composable
+internal fun rememberBangumiOpener(context: android.content.Context): (Long) -> Unit =
+    androidx.compose.runtime.remember(context) {
+        { seasonId: Long -> openBangumi(context, seasonId) }
+    }
+
+internal fun bangumiIntent(context: android.content.Context, seasonId: Long, epId: Long = 0L): android.content.Intent {
     // 快照只用来占位入口标识；标题/封面/剧集在详情返回后替换。
     val snapshot = com.aritxonly.bdfun.core.model.video.VideoItem(
         bvid = "",
@@ -233,9 +254,7 @@ internal fun openBangumi(context: android.content.Context, seasonId: Long, epId:
         duration = 0,
         pubdate = 0L,
     )
-    runCatching {
-        context.startActivity(
-            com.aritxonly.bdfun.navigation.createRouteIntent(
+    return com.aritxonly.bdfun.navigation.createRouteIntent(
                 context,
                 com.aritxonly.bdfun.core.navigation.Route.Video(
                     bvid = "",
@@ -244,17 +263,5 @@ internal fun openBangumi(context: android.content.Context, seasonId: Long, epId:
                     seasonId = seasonId,
                     epId = epId,
                 ),
-            ),
-        )
-    }.onFailure {
-        android.widget.Toast.makeText(context, "无法打开番剧", android.widget.Toast.LENGTH_SHORT).show()
-    }
+            )
 }
-
-
-/** 番剧打开动作：不再需要请求首集，直接带 seasonId 进详情页。 */
-@androidx.compose.runtime.Composable
-internal fun rememberBangumiOpener(context: android.content.Context): (Long) -> Unit =
-    androidx.compose.runtime.remember(context) {
-        { seasonId: Long -> openBangumi(context, seasonId) }
-    }
