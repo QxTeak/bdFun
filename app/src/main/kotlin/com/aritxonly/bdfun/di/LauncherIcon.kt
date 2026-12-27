@@ -13,8 +13,9 @@ import androidx.lifecycle.ProcessLifecycleOwner
 import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.launch
 
-// 前五项对应色彩风格，原版图标单独覆盖配色。
-private val launcherColors = listOf("Pink", "Blue", "Orange", "Green", "System", "Legacy")
+// 桌面入口都是真实 Activity（见 LauncherActivities），不用 activity-alias：
+// HyperOS 桌面不会给 alias 应用主题单色图标。原版图标单独覆盖配色。
+private val launcherColors = listOf("Pink", "Blue", "Orange", "Green", "Legacy")
 
 // 部分桌面会移除以旧别名启动的任务。整个应用不可见后才切换，避免打断前台设置页。
 internal fun CoroutineScope.observeLauncherIcon(context: Context, settings: SettingsStore) = launch(Dispatchers.Main.immediate) {
@@ -36,8 +37,7 @@ internal fun CoroutineScope.observeLauncherIcon(context: Context, settings: Sett
 }
 
 private fun syncLauncherIcon(context: Context, style: Int, legacy: Boolean) {
-    // 动态配色保留默认桌面组件名，供按组件匹配的主题包和系统 monochrome 图标使用。
-    // System 仍保留在列表里，以便升级后清理旧 alias 的显式启用状态。
+    // 动态配色沿用默认桌面入口；桌面开启主题图标时由系统给单色层着色。
     val selected = if (legacy) launcherColors.lastIndex else style.takeIf { it in 0..3 } ?: 0
     val pm = context.packageManager
     try {
