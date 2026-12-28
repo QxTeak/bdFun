@@ -117,7 +117,6 @@ internal class PlaybackSettingsStateHolder(
     private val btLatencyMsState = stateCell("btLatencyMsState", prefs.getInt("bt_latency_ms", 100))
 
     /** 「我的」页底部「我的评论与弹幕」入口是否显示（默认显示）。 */
-
     override var qualityPreference: Int by qualitySettings.legacy
     override var wifiQualityPreference: Int by qualitySettings.wifi
     override var cellularQualityPreference: Int by qualitySettings.cellular
@@ -137,7 +136,6 @@ internal class PlaybackSettingsStateHolder(
         }
 
     /** 视频页沉浸状态栏：视频画面延伸到状态栏下方，默认关闭。 */
-
     override var videoImmersiveStatusBar: Boolean
         get() = immersiveStatusState.value
         set(value) {
@@ -398,10 +396,4 @@ internal class PlaybackSettingsStateHolder(
             cdnServiceState.value = value
             prefs.edit().putString("cdn_service", value).apply()
         }
-
-    /**
-     * 搜索历史用 JSON 数组保存，保证顺序。
-     * 旧版本用 StringSet 存，首次读取时兼容迁移一次。
-     */
-
 }

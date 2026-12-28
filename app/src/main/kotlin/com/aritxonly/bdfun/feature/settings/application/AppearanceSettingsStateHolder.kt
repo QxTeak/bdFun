@@ -29,7 +29,6 @@ internal class AppearanceSettingsStateHolder(
     /** 界面风格：0 官方，1 经典，2 HyperOS 4（底部搜索）。 */
     private val interfaceStyleState = stateCell("interfaceStyleState", prefs.getInt("interface_style", 2))
     /** 首页卡片样式：0 = 双排小卡，1 = 大卡（动态页视频卡同款）。 */
-
     private val homeChannelsState = stateCell("homeChannelsState",
         HomeChannelPolicy.normalize(prefs.getStringSet("home_channels", null) ?: HomeChannelPolicy.defaults))
     override var homeChannels: Set<String>
@@ -135,17 +134,14 @@ internal class AppearanceSettingsStateHolder(
         }
 
     /** 大卡自动播放：默认关闭，只有显式打开后才请求预览地址。 */
-
     private val homeLargeAutoPlayState =
         stateCell("homeLargeAutoPlayState", prefs.getBoolean("home_large_auto_play", false))
 
     /** 大卡自动播放是否静音（默认静音，和动态页一致）。 */
-
     private val homeLargeAutoPlayMutedState =
         stateCell("homeLargeAutoPlayMutedState", prefs.getBoolean("home_large_auto_play_muted", true))
 
     /** 大卡自动播放清晰度：只提供 480P/720P/1080P，最高 1080P。 */
-
     private val homeLargeAutoPlayQualityState =
         stateCell("homeLargeAutoPlayQualityState", prefs.getInt("home_large_auto_play_quality", DefaultHomeLargeAutoPlayQuality))
 
@@ -153,7 +149,6 @@ internal class AppearanceSettingsStateHolder(
 
     private val scrollTopEnabledState = stateCell("scrollTopEnabledState", prefs.getBoolean("scroll_top_enabled", true))
     /** 回到顶部按钮位置：0 = 左侧，1 = 右侧。 */
-
     private val scrollTopSideState = stateCell("scrollTopSideState", prefs.getInt("scroll_top_side", 1))
     /** 在哪些页面显示回到顶部按钮；没存过时默认全部页面。 */
 
