@@ -1,7 +1,7 @@
 package com.aritxonly.bdfun.core.domain
 
-import kotlin.test.Test
-import kotlin.test.assertEquals
+import org.junit.Test
+import org.junit.Assert.assertEquals
 
 class DynamicTabInitialPolicyTest {
     private val ordered = listOf("video", "pgc", "all")
