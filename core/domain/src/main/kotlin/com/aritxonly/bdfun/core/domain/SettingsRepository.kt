@@ -76,6 +76,7 @@ interface PlaybackSettings {
     var exitVideoControl: Int
     var discBreathEnabled: Boolean
     var discBreathCoverColor: Boolean
+    var defaultCommentTab: Boolean
     var autoPlay: Boolean
     /** 视频开始播放时自动进入全屏（默认关）。 */
     var autoFullscreen: Boolean

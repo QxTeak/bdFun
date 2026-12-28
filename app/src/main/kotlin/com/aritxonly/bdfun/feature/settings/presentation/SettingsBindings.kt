@@ -113,6 +113,9 @@ open class SettingsBindings internal constructor(
     override var discBreathEnabled: Boolean by projection.property("discBreathEnabledState", { controller.discBreathEnabled }, { controller.discBreathEnabled = it })
     override var discBreathCoverColor: Boolean by projection.property("discBreathCoverColorState", { controller.discBreathCoverColor }, { controller.discBreathCoverColor = it })
     override var autoPlay: Boolean by projection.property("autoPlayState", { controller.autoPlay }, { controller.autoPlay = it })
+    override var defaultCommentTab: Boolean by projection.property(
+        "defaultCommentTabState", { controller.defaultCommentTab }, { controller.defaultCommentTab = it },
+    )
     override var autoFullscreen: Boolean by projection.property(
         "autoFullscreenState", { controller.autoFullscreen }, { controller.autoFullscreen = it },
     )

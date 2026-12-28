@@ -53,6 +53,14 @@ internal class PlaybackSettingsStateHolder(
     private val discBreathEnabledState = stateCell("discBreathEnabledState", prefs.getBoolean("disc_breath_enabled", false))
     private val discBreathCoverColorState = stateCell("discBreathCoverColorState", prefs.getBoolean("disc_breath_cover_color", false))
 
+    private val defaultCommentTabState = stateCell("defaultCommentTabState", prefs.getBoolean("default_comment_tab", false))
+    override var defaultCommentTab: Boolean
+        get() = defaultCommentTabState.value
+        set(value) {
+            defaultCommentTabState.value = value
+            prefs.edit().putBoolean("default_comment_tab", value).apply()
+        }
+
     /** 进入视频是否自动播放（默认开）。 */
     private val autoPlayState = stateCell("autoPlayState", prefs.getBoolean("auto_play", true))
 

@@ -53,6 +53,8 @@ private fun appearanceBindings(repository: SettingsRepository) = mapOf(
 )
 
 private fun playbackBindings(repository: SettingsRepository) = mapOf(
+    "default_comment_tab" to IndexedSettingBinding({ SettingValue.Flag(repository.playback.defaultCommentTab) },
+        { repository.playback.defaultCommentTab = (it as SettingValue.Flag).value }),
     "show_disc_after_video" to IndexedSettingBinding({ SettingValue.Flag(repository.playback.showDiscAfterVideo) },
         { repository.playback.showDiscAfterVideo = (it as SettingValue.Flag).value }),
     "background_pip" to IndexedSettingBinding({ SettingValue.Flag(repository.playback.backgroundPip) },

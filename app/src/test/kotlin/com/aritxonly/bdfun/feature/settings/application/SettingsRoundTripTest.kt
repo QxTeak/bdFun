@@ -93,6 +93,7 @@ class SettingsRoundTripTest(private val case: SettingCase<*>) {
             SettingCase("discBreathEnabled", false, true, { it.discBreathEnabled }, { s, v -> s.discBreathEnabled = v }),
             SettingCase("discBreathCoverColor", false, true, { it.discBreathCoverColor }, { s, v -> s.discBreathCoverColor = v }),
             SettingCase("autoPlay", true, false, { it.autoPlay }, { s, v -> s.autoPlay = v }),
+            SettingCase("defaultCommentTab", false, true, { it.defaultCommentTab }, { s, v -> s.defaultCommentTab = v }),
             SettingCase("autoFullscreen", false, true, { it.autoFullscreen }, { s, v -> s.autoFullscreen = v }),
             SettingCase("autoExitFullscreen", false, true, { it.autoExitFullscreen }, { s, v -> s.autoExitFullscreen = v }),
             SettingCase("autoPlayNext", true, false, { it.autoPlayNext }, { s, v -> s.autoPlayNext = v }),

@@ -134,14 +134,14 @@ private fun VideoBrowsingScene(
     // 只有退出全屏才播放 200ms 淡入。
     val alpha = if (portrait || fullscreen) 0f else transitionAlpha
     val pager = androidx.compose.foundation.pager.rememberPagerState(
-        initialPage = if (scene.commentRequest.first > 0L) 1 else 0, pageCount = { 2 },
+        initialPage = if (scene.commentRequest.first > 0L || settings.defaultCommentTab) 1 else 0, pageCount = { 2 },
     )
     val scope = rememberCoroutineScope()
     val configuration = androidx.compose.ui.platform.LocalConfiguration.current
     val canOpenStack = !pipMode && (!fullscreen ||
         configuration.orientation == android.content.res.Configuration.ORIENTATION_LANDSCAPE)
     LaunchedEffect(fullscreen, canOpenStack) { stackVisible = false }
-    BindBrowsingPageChange(scene.video, session.visits.size > 1, ui, pager)
+    BindBrowsingPageChange(scene.video, session.visits.size > 1, ui, pager, settings.defaultCommentTab)
     val smallestWidthDp = configuration.smallestScreenWidthDp
     val statusBarDp = rememberStatusBarTop()
     val immersive = portrait || settings.videoImmersiveStatusBar
@@ -222,14 +222,14 @@ private fun rememberVideoBrowsingContentBackdrop(settings: SettingsBindings): to
 @Composable
 private fun BindBrowsingPageChange(
     video: VideoItem, switched: Boolean, ui: VideoActivityPageStateHolder,
-    pager: androidx.compose.foundation.pager.PagerState,
+    pager: androidx.compose.foundation.pager.PagerState, defaultCommentTab: Boolean,
 ) {
     LaunchedEffect(video) {
         if (!switched) return@LaunchedEffect
         ui.comments.value = null
         ui.commentCount.value = 0L
         ui.danmakuInputOpen.value = false
-        pager.scrollToPage(0)
+        pager.scrollToPage(if (defaultCommentTab) 1 else 0)
     }
 }
 
