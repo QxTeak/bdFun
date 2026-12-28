@@ -331,6 +331,7 @@ internal class AppContainer(
         val identity = sessionController.identity
         com.aritxonly.bdfun.feature.space.application.SpaceStateHolder(
             mid, com.aritxonly.bdfun.infra.bili.BiliSpaceRepository(api),
+            com.aritxonly.bdfun.infra.bili.BiliLibraryRepository(api),
             { !closed && sessionController.identity == identity })
     }, { it.close() })
     fun onboardingStateHolder(scope: CoroutineScope, step: Int) =

@@ -12,6 +12,7 @@ import kotlinx.coroutines.flow.update
 /** 资料与分页只依赖仓储；头图解码、布局、手势留在表现层。 */
 internal class SpaceStateHolder(
     private val mid: Long, private val repository: SpaceRepository,
+    private val library: com.aritxonly.bdfun.core.domain.LibraryRepository? = null,
     private val currentOwner: () -> Boolean = { true },
 ) {
     val tools = SpaceToolsStateHolder(mid, repository, currentOwner)
@@ -23,6 +24,16 @@ internal class SpaceStateHolder(
     private var closed = false
     private var followBaseline: Boolean? = null
     private val active get() = !closed && currentOwner()
+
+    suspend fun refreshRecentHistory() {
+        val source = library ?: return
+        // 按页面读取一页近期记录，避免滚动投稿列表时逐条请求。
+        val result = requestCurrent { source.history(0, 0, "") }
+        if (result is Outcome.Success) {
+            val recent = SpaceRecentHistory(result.value.items)
+            mutable.update { it.copy(recent = recent) }
+        }
+    }
 
     fun close() {
         if (closed) return

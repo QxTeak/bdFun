@@ -1,5 +1,6 @@
 package com.aritxonly.bdfun
 
+import com.aritxonly.bdfun.feature.library.application.historyProgress
 import com.aritxonly.bdfun.navigateToVideo
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -57,6 +58,7 @@ internal fun androidx.compose.foundation.lazy.LazyListScope.spaceHomeItems(
                             val anchor = com.aritxonly.bdfun.ui.rememberOneTakeAnchor()
                             VideoGridCard(
                                 video = video,
+                                progress = content.snapshot.recent[video.bvid, video.cid]?.historyProgress()?.fraction ?: 0f,
                                 onClick = {
                                     anchor.open(context, video, 12f * context.resources.displayMetrics.density) { navigateToVideo(context, video) }
                                 },
