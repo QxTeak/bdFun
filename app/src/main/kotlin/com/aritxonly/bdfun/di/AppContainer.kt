@@ -255,7 +255,6 @@ internal class AppContainer(
             result is com.aritxonly.bdfun.core.common.Outcome.Success && result.value
         }
     }
-
     fun privateChatStateHolder(session: MessageSession): com.aritxonly.bdfun.feature.message.application.PrivateChatStateHolder {
         val identity = sessionController.identity
         val key = Triple(identity.mid, session.talkerId, session.sessionType)
