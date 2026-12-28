@@ -39,6 +39,7 @@ class SettingsRoundTripTest(private val case: SettingCase<*>) {
             SettingCase("homeChannelOrder", com.aritxonly.bdfun.core.domain.HomeChannelPolicy.defaultOrder,
                 com.aritxonly.bdfun.core.domain.HomeChannelPolicy.defaultOrder.reversed(),
                 { it.homeChannelOrder }, { s, v -> s.homeChannelOrder = v }),
+            SettingCase("dynamicDefaultTab", 0, 2, { it.dynamicDefaultTab }, { s, v -> s.dynamicDefaultTab = v }),
             SettingCase("dynamicFeedTabs", com.aritxonly.bdfun.core.domain.DynamicTabPolicy.defaults,
                 setOf("all", "video"),
                 { it.dynamicFeedTabs }, { s, v -> s.dynamicFeedTabs = v }),

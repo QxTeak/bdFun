@@ -16,6 +16,7 @@ interface AppearanceSettings {
     /** 首页频道 Tab 的显示顺序；只影响顺序，是否显示仍由 [homeChannels] 决定。 */
     var homeChannelOrder: List<String>
     /** 动态页顶部 Tab 的显示开关；「全部」始终开启。 */
+    var dynamicDefaultTab: Int
     var dynamicFeedTabs: Set<String>
     /** 动态页顶部 Tab 的顺序。 */
     var dynamicFeedTabOrder: List<String>

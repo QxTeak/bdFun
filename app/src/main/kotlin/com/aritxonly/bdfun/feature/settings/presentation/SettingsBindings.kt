@@ -46,6 +46,9 @@ open class SettingsBindings internal constructor(
         { controller.homeChannelOrder },
         { controller.homeChannelOrder = it },
     )
+    override var dynamicDefaultTab: Int by projection.property(
+        "dynamicDefaultTabState", { controller.dynamicDefaultTab }, { controller.dynamicDefaultTab = it },
+    )
     override var dynamicFeedTabs: Set<String> by projection.property(
         "dynamicFeedTabsState",
         { controller.dynamicFeedTabs },

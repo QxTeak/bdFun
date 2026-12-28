@@ -885,6 +885,18 @@
         "title": "动态页",
         "settings": [
           {
+            "pref_name": "dynamic_default_tab",
+            "type": "dropdown",
+            "title": "动态默认展示",
+            "default": 0,
+            "options": [
+              { "title": "按分类顺序", "value": 0 },
+              { "title": "全部", "value": 1 },
+              { "title": "视频", "value": 2 },
+              { "title": "番剧", "value": 3 }
+            ]
+          },
+          {
             "pref_name": "dynamic_update_reminder",
             "type": "switch",
             "title": "动态更新提醒",

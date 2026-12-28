@@ -10,6 +10,8 @@ internal fun indexedSettingBindings(repository: SettingsRepository): Map<String,
     appearanceBindings(repository) + playbackBindings(repository) + otherBindings(repository)
 
 private fun appearanceBindings(repository: SettingsRepository) = mapOf(
+    "dynamic_default_tab" to IndexedSettingBinding({ SettingValue.Number(repository.appearance.dynamicDefaultTab) },
+        { repository.appearance.dynamicDefaultTab = (it as SettingValue.Number).value }),
     "dynamic_update_reminder" to IndexedSettingBinding({ SettingValue.Flag(repository.appearance.dynamicUpdateReminder) },
         { repository.appearance.dynamicUpdateReminder = (it as SettingValue.Flag).value }),
     "live_up_display" to IndexedSettingBinding({ SettingValue.Flag(repository.appearance.liveUpDisplay) },
