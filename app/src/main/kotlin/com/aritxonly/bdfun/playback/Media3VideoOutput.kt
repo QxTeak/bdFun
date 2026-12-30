@@ -64,6 +64,13 @@ internal class Media3VideoOutput(
         remove(visible)
         visibleMode = mode
         visible = newView(player, mode).also { view.addView(it, size()) }
+        owner?.closingOutput = java.lang.ref.WeakReference(this)
+    }
+
+    fun clearClosingSurface() {
+        val output = visible ?: return
+        val surface = output.videoSurfaceView as? SurfaceView ?: return
+        if (surface.isAttachedToWindow) output.player?.clearVideoSurfaceView(surface)
     }
 
     override fun captureThirdSize(): Bitmap? {
@@ -96,6 +103,7 @@ internal class Media3VideoOutput(
     }
 
     override fun release() {
+        if (owner?.closingOutput?.get() === this) owner.closingOutput = null
         controller.detachVideoOutput(this)
         remove(visible)
         visible = null

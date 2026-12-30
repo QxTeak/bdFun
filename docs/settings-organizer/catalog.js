@@ -137,7 +137,7 @@ window.SETTINGS_CATALOG = [
             "pref_name": "predictive_back",
             "type": "switch",
             "title": "预测性返回",
-            "default": false
+            "default": true
           },
           {
             "pref_name": "smart_refresh",
@@ -1127,6 +1127,13 @@ window.SETTINGS_CATALOG = [
             "pref_name": "contributor_maochenyu",
             "type": "developer",
             "title": "maochenyu-me",
+            "storage": "none",
+            "default": ""
+          },
+          {
+            "pref_name": "contributor_huocai250",
+            "type": "developer",
+            "title": "huocai250",
             "storage": "none",
             "default": ""
           }

@@ -6,7 +6,6 @@ import com.aritxonly.bdfun.infra.bili.BiliFeedPageRepository
 import com.aritxonly.bdfun.infra.bili.BiliRecommendationActionsRepository
 import com.aritxonly.bdfun.feature.home.presentation.HomeFeedState
 import kotlinx.coroutines.*
-import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
 import com.aritxonly.bdfun.core.domain.*
 import com.aritxonly.bdfun.core.application.SessionResourceSlot
@@ -97,15 +96,7 @@ internal class AppContainer(
         api::danmaku,
         { detail -> api.cloudResumePositionMs(detail.aid, detail.cid, detail.duration) },
     )
-    private val bufferHistory by lazy { com.aritxonly.bdfun.infra.storage.AndroidBufferHistoryStore(requireNotNull(context)) }
-    fun createPlaybackController(context: Context, decoderMode: Int): com.aritxonly.bdfun.feature.video.presentation.VideoPlaybackPlatform = com.aritxonly.bdfun.playback.AndroidVideoPlaybackPlatform(
-            com.aritxonly.bdfun.infra.playback.Media3PlaybackController(context.applicationContext, decoderMode,
-                com.aritxonly.bdfun.core.domain.buffering.BufferSession(bufferHistory),
-                { (sessionController.identity.mid?.takeIf { it > 0 }?.toString().orEmpty()) to settings.adaptiveBuffering },
-                settings.loudnessEq,
-                if (BuildConfig.DEBUG) { message -> LogCollector.record("PLAYBACK_TRACE", message) } else null,
-                settings.state.map { settings.repository.playback.allowConcurrentPlayback }.distinctUntilChanged(),
-            ), mediaControls, decoderMode)
+    val videoPlayers = VideoPlaybackFactory(this, context, presentationScope)
     val recommendationOptimizer = createRecommendationOptimizer(context, presentationScope) {
         val identity = sessionController.identity
         (identity.mid?.takeIf { it > 0 }?.toString().orEmpty()) to identity.revision
@@ -235,11 +226,6 @@ internal class AppContainer(
         com.aritxonly.bdfun.feature.feed.application.InlineVideoStateHolder(inlineVideoRepository, bvid) {
             InlineVideoPreferences(quality, settings.codecPreference, settings.cdnService)
         }
-    fun createInlinePlayback(context: Context, bvid: String, muted: Boolean): com.aritxonly.bdfun.ui.InlinePlaybackRuntime {
-        val controller = com.aritxonly.bdfun.infra.playback.Media3InlinePlaybackController(context, muted, BiliApi.UA,
-            mapOf("Referer" to "https://www.bilibili.com/video/$bvid/"))
-        return com.aritxonly.bdfun.ui.InlinePlaybackRuntime(controller, controller::bindSurface)
-    }
     private val dynamicDetailRepository by lazy {
         com.aritxonly.bdfun.infra.bili.BiliFeedDetailRepository(api)
     }
@@ -351,14 +337,22 @@ internal class AppContainer(
             com.aritxonly.bdfun.ui.PortraitDependencies(portraitPreloader), playbackProgress,
             { checkNotNull(videoCache) { "视频下载存储尚未初始化" } },
             { checkNotNull(sentHistory) { "发送记录存储尚未初始化" } },
-            backgroundPlayback, playbackQueue, localVideoCollection, ::createPlaybackController, LogCollector::record,
+            backgroundPlayback, playbackQueue, localVideoCollection, videoPlayers::createPlaybackController, LogCollector::record,
             com.aritxonly.bdfun.ui.CommentDependencies(commentImageRepository::pictureUrls,
                 com.aritxonly.bdfun.feature.comment.application.CommentStateFactory(
                     commentContentRepository, commentImageRepository, commentLikesStore, ::commentAiBlockConfig),
                 session, commentLikes, commentLikesStore.generationState, { keyword -> searchRepository.mentionUsers(keyword) }, { keyword -> searchRepository.users(keyword) }),
             danmakuSegmentFeed)
     }
-    fun close() { closed = true; homeSlot.close(); dynamicFeedSlots.close(); videoReadCache.close(); settings.close(); presentationScope.cancel() }
+    fun close() {
+        closed = true
+        homeSlot.close()
+        dynamicFeedSlots.close()
+        videoReadCache.close()
+        settings.close()
+        presentationScope.cancel()
+        videoPlayers.close()
+    }
     fun refreshRemoteSettings() { presentationScope.launch { remoteSettings.refresh() } }
     /** 评论屏蔽设置每次拉取时现读，用户改完下一次刷新/翻页就生效。 */
     private fun commentAiBlockConfig() = com.aritxonly.bdfun.core.domain.CommentAiBlockConfig(

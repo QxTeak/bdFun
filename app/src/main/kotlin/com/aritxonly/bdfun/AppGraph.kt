@@ -13,6 +13,7 @@ import com.aritxonly.bdfun.data.VideoItem
 object AppGraph {
     private var container: com.aritxonly.bdfun.di.AppContainer? = null
 
+    internal fun prepareOpeningPlayer(owner: Context) = checkNotNull(container).videoPlayers.prepareOpeningPlayer(owner)
     internal val collectionDependencies get() = checkNotNull(container).collectionDependencies
     internal val membership get() = container?.api?.membership
     internal val themePalette get() = container?.themePalette
@@ -40,7 +41,7 @@ object AppGraph {
     internal fun inlineVideoStateHolder(bvid: String, quality: Int) =
         checkNotNull(container) { "AppGraph 尚未初始化" }.inlineVideoStateHolder(bvid, quality)
     internal fun inlinePlayback(context: Context, bvid: String, muted: Boolean) =
-        checkNotNull(container) { "AppGraph 尚未初始化" }.createInlinePlayback(context, bvid, muted)
+        checkNotNull(container) { "AppGraph 尚未初始化" }.videoPlayers.createInlinePlayback(context, bvid, muted)
     internal fun dynamicDetailStateHolder(initial: com.aritxonly.bdfun.data.FeedItem) =
         checkNotNull(container) { "AppGraph 尚未初始化" }.dynamicDetailStateHolder(initial)
     internal fun friendShareSender() = checkNotNull(container).friendShareSender()

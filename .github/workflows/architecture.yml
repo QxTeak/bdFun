@@ -39,6 +39,8 @@ jobs:
         run: bash ./gradlew :infra:playback:prepareRobolectricTestSdk :danmaku-engine:prepareRobolectricTestSdk --no-parallel --max-workers=2
       - name: Check architecture, lint and build test APKs
         run: bash ./gradlew checkLayering :app:lintDebug :app:assembleDebug :app:assembleRelease --no-parallel --max-workers=2
+      - name: Run activity transition page selection regression tests
+        run: bash ./gradlew :app:testDebugUnitTest --tests '*ActivitySlidePageSelectionTest' --no-parallel --max-workers=2
       - name: Verify forbidden production dependency is rejected
         run: bash tools/check-module-graph-negative.sh --no-parallel --max-workers=2
       - name: Run core policies and Segment compiler tests

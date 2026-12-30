@@ -135,8 +135,8 @@ open class MainActivity : BdFunActivity() {
      */
     private fun installScrollToTopDispatcher() {
         val content = findViewById<android.view.ViewGroup>(android.R.id.content) ?: return
-        if (content.findViewWithTag<android.view.View>("scroll-top-dispatcher") != null) return
-        val dispatcher = ScrollToTopDispatcherGroup(this).apply { tag = "scroll-top-dispatcher" }
+        if (content.findViewWithTag<android.view.View>(SCROLL_TO_TOP_DISPATCHER_TAG) != null) return
+        val dispatcher = ScrollToTopDispatcherGroup(this).apply { tag = SCROLL_TO_TOP_DISPATCHER_TAG }
         content.addView(
             dispatcher,
             0,

@@ -12,11 +12,11 @@ import com.aritxonly.bdfun.core.domain.AppearanceSettings
 abstract class OneTakeActivity : BdFunActivity(), com.aritxonly.bdfun.ui.OneTakeBackTarget {
     override fun previewBack(progress: Float) {
         if (AppGraph.settings.animationsEnabled && AppGraph.settings.predictiveBackEnabled) {
-            transition203?.preview(progress)
+            transition203?.preview(progress) ?: activitySlide?.preview(progress)
         }
     }
 
-    override fun stopPreview() { transition203?.restorePreview() }
+    override fun stopPreview() { transition203?.restorePreview() ?: activitySlide?.cancelPreview() }
 
 
     private var transition203: XiaomiTransition? = null

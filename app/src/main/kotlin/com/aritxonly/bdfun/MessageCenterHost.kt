@@ -128,18 +128,20 @@ private fun MessageCenterPages(
     }
     // 双栏里被压到后面的页面会向左平移，裁剪右栏边界以保护左栏绘制和点击。
     val paneModifier = if (split) Modifier.fillMaxSize().clipToBounds() else Modifier.fillMaxSize()
-    NavDisplay(
-        stack, paneModifier, onBack = onBack, transition = transition,
-        predictiveBackPreview = AppGraph.settings.predictiveBackEnabled,
-        effects = effects,
-    ) {
-        entry<MessagePaneRoute>(contentKey = { it.page?.id ?: "message-inbox" }) { route ->
-            val page = route.page
-            if (page == null) {
-                if (split) MessageCenterPlaceholder() else master()
-            } else {
-                CompositionLocalProvider(LocalMessageNavigation provides binding) {
-                    MessageCenterPage(page.destination, onBack)
+    com.aritxonly.bdfun.FingerBackPane(paneModifier) { tracked ->
+        NavDisplay(
+            stack, tracked, onBack = onBack, transition = transition,
+            predictiveBackPreview = AppGraph.settings.predictiveBackEnabled,
+            effects = effects,
+        ) {
+            entry<MessagePaneRoute>(contentKey = { it.page?.id ?: "message-inbox" }) { route ->
+                val page = route.page
+                if (page == null) {
+                    if (split) MessageCenterPlaceholder() else master()
+                } else {
+                    CompositionLocalProvider(LocalMessageNavigation provides binding) {
+                        MessageCenterPage(page.destination, onBack)
+                    }
                 }
             }
         }

@@ -10,7 +10,7 @@ import com.aritxonly.bdfun.data.VideoItem
 import com.aritxonly.bdfun.ui.showToast
 import com.aritxonly.bdfun.ui.teakTapHaptic
 
-/** 页面跳转集中在这里：全部走独立 Activity（系统过渡 + 系统返回栈）。 */
+/** 页面跳转集中在这里：全部走独立 Activity（公共转场 + 系统返回栈）。 */
 fun navigateToSettings(context: Context) {
     context.startActivity(Intent(context, SettingsActivity::class.java))
 }

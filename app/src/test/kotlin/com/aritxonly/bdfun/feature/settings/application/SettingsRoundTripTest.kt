@@ -24,7 +24,7 @@ class SettingsRoundTripTest(private val case: SettingCase<*>) {
             SettingCase("bottomBarRaise", false, true, { it.bottomBarRaise }, { s, v -> s.bottomBarRaise = v }),
             SettingCase("launcherIconMode", "pink", "blue", { it.launcherIconMode }, { s, v -> s.launcherIconMode = v }),
             SettingCase("animationsEnabled", true, false, { it.animationsEnabled }, { s, v -> s.animationsEnabled = v }),
-            SettingCase("predictiveBackEnabled", false, true, { it.predictiveBackEnabled }, { s, v -> s.predictiveBackEnabled = v }),
+            SettingCase("predictiveBackEnabled", true, false, { it.predictiveBackEnabled }, { s, v -> s.predictiveBackEnabled = v }),
             SettingCase("danmakuEnabled", true, false, { it.danmakuEnabled }, { s, v -> s.danmakuEnabled = v }),
             SettingCase("adaptiveBuffering", true, false, { it.adaptiveBuffering }, { s, v -> s.adaptiveBuffering = v }),
             SettingCase("qualityPreference", 0, 80, { it.qualityPreference }, { s, v -> s.qualityPreference = v }),

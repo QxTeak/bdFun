@@ -201,7 +201,7 @@ internal class AppearanceSettingsStateHolder(
     private val animationsEnabledState = stateCell("animationsEnabledState", prefs.getBoolean("animations_enabled", true))
 
     /** 预测性返回默认关闭：不跟手预览，返回仍保持原有离散提交。 */
-    private val predictiveBackEnabledState = stateCell("predictiveBackEnabledState", prefs.getBoolean("predictive_back", false))
+    private val predictiveBackEnabledState = stateCell("predictiveBackEnabledState", prefs.getBoolean("predictive_back", true))
 
     override var bottomBarRaise: Boolean
         get() = bottomBarRaiseState.value

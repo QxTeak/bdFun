@@ -16,16 +16,6 @@ internal fun CommentThreadEffects(
     val end = input.end
     val loading = input.loading
     val focusRpid = viewport.focusRpid
-    // 返回键：输入框打开时先交给页面 composer 处理（它注册得更早、优先级更低），
-    // 只有没在回复时才由这里关闭展开页。
-    val page = LocalVideoPageState.current
-    androidx.activity.compose.BackHandler(
-        enabled = !page.replyEditing && page.replyTarget.name == null,
-    ) {
-        runtime.transient.consumedFocusRpid = 0L
-        navigation.onDismiss()
-    }
-
     LaunchedEffect(runtime.controller, listState, commentOid, commentType, comment.rpid, allReplies.size, end, loading) {
         snapshotFlow {
             val info = listState.layoutInfo

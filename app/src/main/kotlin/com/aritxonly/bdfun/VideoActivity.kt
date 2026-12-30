@@ -20,6 +20,9 @@ open class VideoActivity : OneTakeActivity() {
     override val managesOrientationOnConfigurationChange = true
     internal val browsing by viewModels<com.aritxonly.bdfun.ui.VideoBrowsingViewModel>()
     internal val videoBlur = com.aritxonly.bdfun.ui.VideoBlurSampler()
+    private var openingPlayer: AutoCloseable? = null
+    internal var returnDisposal: ReturnDisposal? = null
+    internal var closingOutput: java.lang.ref.WeakReference<com.aritxonly.bdfun.playback.Media3VideoOutput>? = null
     private val pageState by lazy { AppGraph.videoPageState(lifecycleScope) }
     private val VideoPageBus get() = pageState
     private val PlayerUiState get() = pageState.playerUi
@@ -282,6 +285,7 @@ open class VideoActivity : OneTakeActivity() {
         super.onStop()
     }
     override fun onDestroy() {
+        openingPlayer?.close()
         motionClock?.resume()
         if (isFinishing) discardTransitionParents()
         AppGraph.pictureInPicturePages.exit(this)
@@ -332,19 +336,7 @@ open class VideoActivity : OneTakeActivity() {
         // 同理：旧视频页若还在画中画小窗里，新视频页打开时把它关掉。
         AppGraph.pictureInPicturePages.closeOthers(this)
         applyVideoEdgeToEdge()
-        if (android.os.Build.VERSION.SDK_INT >= 33 && !AppGraph.settings.notifAsked) {
-            val granted = checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS) ==
-                android.content.pm.PackageManager.PERMISSION_GRANTED
-            if (!granted) {
-                AppGraph.settings.notifAsked = true
-                runCatching {
-                    requestPermissions(
-                        arrayOf(android.Manifest.permission.POST_NOTIFICATIONS),
-                        1001,
-                    )
-                }
-            }
-        }
+        requestPlaybackNotificationPermission()
         val isLoggedIn = AppGraph.loginStatus::isLoggedIn
         val settings = AppGraph.settings
         val route = readRouteIntent(intent) as? com.aritxonly.bdfun.core.navigation.Route.Video
@@ -359,8 +351,12 @@ open class VideoActivity : OneTakeActivity() {
             !oneTakeRunning || route?.snapshot == null || this is PortraitFeedActivity ||
                 route.commentRoot > 0L || route.commentTarget > 0L || settings.defaultVideoComments
         )
+        if (!transitionReady.value && settings.autoPlay) openingPlayer = AppGraph.prepareOpeningPlayer(this)
         motionClock = installOneTakeTransitionClock(transitionReady)
         setContent {
+            androidx.compose.runtime.CompositionLocalProvider(
+                androidx.lifecycle.compose.LocalLifecycleOwner provides this@VideoActivity,
+            ) {
             com.aritxonly.bdfun.ui.PhotoViewerRoot(animationsEnabled = settings.animationsEnabled) {
             val morphMenu = androidx.compose.runtime.remember {
                 com.aritxonly.teakui.navigation.TeakMorphMenuController()
@@ -394,6 +390,8 @@ open class VideoActivity : OneTakeActivity() {
             }
             }
             }
+            }
         }
+        if (motionClock != null && this !is PortraitFeedActivity) installReturnDisposal()
     }
 }
