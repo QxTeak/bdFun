@@ -5,6 +5,12 @@ import org.junit.Assert.*
 import org.junit.Test
 
 class AccountCollectionsTest {
+    @Test fun onlyCustomFavoriteFoldersCanBeRemoved() {
+        val data = JSONObject("{list:[{id:1,attr:0},{id:2,attr:1},{id:3,attr:2},{id:4,attr:3},{id:5}]}")
+        val folders = com.aritxonly.bdfun.infra.bili.mapper.mapFavoriteFolders(data)
+        assertEquals(listOf(3L, 4L), folders.filter { it.canDelete }.map { it.id })
+    }
+
     @Test fun groupingPreservesSpecialAndOmitsDefault() {
         val settings = followSettings(JSONObject("""{"tag":[-10,0,7,7],"special":1}"""))
         assertTrue(settings.special)

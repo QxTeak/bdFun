@@ -59,6 +59,19 @@ class BiliAccountCollections(private val backend: BiliBackend) : AccountCollecti
         Unit
     }
 
+    override suspend fun deleteGroup(id: Long) = relationResult("删除分组失败") {
+        require(id > 0L) { "系统分组不可删除" }
+        submit("/x/relation/tag/del$device", "tagid" to id.toString())
+        Unit
+    }
+
+    override suspend fun deleteFolder(folder: com.aritxonly.bdfun.core.model.library.FavoriteFolder) =
+        relationResult("删除收藏夹失败") {
+            require(folder.canDelete && folder.id > 0L) { "默认收藏夹不可删除" }
+            submit("/x/v3/fav/folder/del", "media_ids" to folder.id.toString(), "platform" to "web")
+            Unit
+        }
+
     override suspend fun createGroup(name: String) = relationResult("新建分组失败") {
         submit("/x/relation/tag/create$device", "tag" to name.trim()).getLong("tagid")
     }

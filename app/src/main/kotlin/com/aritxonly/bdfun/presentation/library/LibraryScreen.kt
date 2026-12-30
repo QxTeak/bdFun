@@ -106,6 +106,7 @@ internal fun LibraryPagerPage(
                 runtime.dependencies.localCollection.clear()
                 runtime.dependencies.playbackQueue.set(items, bvid, title, libraryAutoContinue(context, mode))
             },
+            onFoldersDeleted = runtime.data::foldersDeleted,
             onHistoryCategory = runtime.interaction::setHistoryCategory,
             onPrepareCollection = { items, bvid, title ->
                 runtime.dependencies.playbackQueue.set(items, bvid, title, libraryAutoContinue(context, mode))

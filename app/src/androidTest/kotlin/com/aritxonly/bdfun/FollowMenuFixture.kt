@@ -41,6 +41,8 @@ internal class FollowMenuFixture(private val initial: Boolean = true) : AccountC
         saved = ids
         return Outcome.Success(Unit)
     }
+    override suspend fun deleteGroup(id: Long) = error("unexpected delete")
+    override suspend fun deleteFolder(folder: com.aritxonly.bdfun.core.model.library.FavoriteFolder) = error("unexpected delete")
     override suspend fun createGroup(name: String) = Outcome.Success(2L)
     override suspend fun createFolder(name: String, privateFolder: Boolean) = error("意外创建收藏夹")
 
