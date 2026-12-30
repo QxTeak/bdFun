@@ -87,12 +87,13 @@ internal fun LibraryChipRow(
     inset: androidx.compose.ui.unit.Dp = LibraryGridInset,
     onLongClick: ((TeakChip) -> Unit)? = null,
     particles: com.aritxonly.teakui.motion.TeakParticleBurstState? = null,
+    badge: (@Composable androidx.compose.foundation.layout.BoxScope.(TeakChip) -> Unit)? = null,
 ) {
     BoxWithConstraints(Modifier.fillMaxWidth()) {
         val fullWidth = maxWidth + inset * 2
         TeakSlidingChipRow(
             elasticTravel = true,
-            onLongClick = onLongClick, particles = particles,
+            onLongClick = onLongClick, particles = particles, badge = badge,
             chips = chips,
             selectedKey = selectedKey,
             onSelect = onSelect,

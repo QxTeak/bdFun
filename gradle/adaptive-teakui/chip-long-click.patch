@@ -9,28 +9,30 @@
 +import com.aritxonly.teakui.motion.teakParticleAnchor
  import androidx.compose.foundation.horizontalScroll
  import androidx.compose.foundation.layout.Box
-@@ -98,4 +100,6 @@
+@@ -98,4 +100,7 @@
      contentStartPadding: Dp = 0.dp,
      chipBackgroundColor: Color? = null,
 +    onLongClick: ((TeakChip) -> Unit)? = null,
 +    particles: TeakParticleBurstState? = null,
++    badge: (@Composable androidx.compose.foundation.layout.BoxScope.(TeakChip) -> Unit)? = null,
  ) {
      if (chips.isEmpty()) return
-@@ -177,4 +181,6 @@
+@@ -177,4 +182,6 @@
                          deformation = elastic?.let { motion -> { motion.deformation(chip.key) } },
                          onClick = { onSelect(chip) },
-+                        particles = particles,
++                        particles = particles, badge = badge,
 +                        onLongClick = onLongClick?.let { action -> { action(chip) } },
                      )
                      // 间距自己加而不是用 spacedBy：Row 里还有开头的 Spacer，spacedBy 会把它也算一段，
-@@ -267,4 +273,6 @@
+@@ -267,4 +274,7 @@
      deformation: (() -> TeakChipDeformation)?,
      onClick: () -> Unit,
 +    onLongClick: (() -> Unit)?,
 +    particles: TeakParticleBurstState?,
++    badge: (@Composable androidx.compose.foundation.layout.BoxScope.(TeakChip) -> Unit)?,
  ) {
      val colors = MiuixTheme.colorScheme
-@@ -319,5 +327,6 @@
+@@ -319,5 +329,6 @@
              // 一排放下来就会整体错位，粉色块和胶囊对不上。
              .chipSize(widthPx, heightPx)
 -            .clickable(interactionSource = null, indication = null, onClick = onClick)
@@ -38,3 +40,9 @@
 +            .combinedClickable(interactionSource = null, indication = null, onLongClick = onLongClick, onClick = onClick)
              .graphicsLayer {
                  val shape = deformation?.invoke()
+@@ -365,4 +376,5 @@
+             maxLines = 1,
+         )
++        badge?.invoke(this, chip)
+     }
+ }

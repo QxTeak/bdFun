@@ -75,9 +75,13 @@ fun LibraryMorphMenuContent(mode: Int, onCreate: () -> Unit, dismiss: (after: ()
 }
 
 @Composable
-internal fun LibraryEditButton(cancel: Boolean) {
+internal fun LibraryEditButton(cancel: Boolean, editor: CollectionEditor? = null) {
     val chrome = LocalPageChromeState.current
-    TeakTopGlassButton(onClick = { chrome.sendBatchAction(if (cancel) "cancel" else "all") }) {
+    TeakTopGlassButton(onClick = {
+        if (editor?.active == true) {
+            if (cancel) editor.close() else editor.toggleAll()
+        } else chrome.sendBatchAction(if (cancel) "cancel" else "all")
+    }) {
         val icon = when {
             cancel -> teakIcons.Close
             LocalTeakThemeMode.current == ThemeMode.Origin -> MiuixIcons.Demibold.SelectAll
@@ -106,32 +110,49 @@ internal fun LibraryBatchOverlay(runtime: LibraryRuntime?, raised: Boolean) {
     val panel = rememberSharePanel()
     if (runtime == null) return
     val enabled = chrome.batchCount > 0
+    val transfer = runtime.currentMode == 0
+    BatchActionDock(chrome.batchVisible, raised, if (transfer) 3 else 2) {
+        EditAction(if (transfer) "发送" else "分享", MiuixIcons.Share, enabled) {
+            runtime.data.state.value.selectedLinks(runtime.currentMode, runtime.interaction.state.value.selected)
+                .takeIf { it.isNotBlank() }?.let { panel.open(it) }
+        }
+        if (transfer) {
+            EditAction("移动", MiuixIcons.MoveFile, enabled) { chrome.sendBatchAction("move") }
+        }
+        EditAction("删除", MiuixIcons.Delete, enabled) { chrome.sendBatchAction("delete") }
+    }
+}
+
+@Composable
+internal fun CollectionDeleteDock(editor: CollectionEditor, raised: Boolean) {
+    BatchActionDock(editor.active, raised, 1) {
+        EditAction("删除", MiuixIcons.Delete, editor.checked.isNotEmpty() && !editor.busy) {
+            editor.confirm = true
+        }
+    }
+    CollectionDeleteConfirmation(editor)
+}
+
+@Composable
+private fun BatchActionDock(visible: Boolean, raised: Boolean, count: Int, actions: @Composable RowScope.() -> Unit) {
     val baseSpacing = if (isWideFoldTopBar() || LocalTeakThemeMode.current == ThemeMode.Origin) 0.dp else 4.dp
     val bottomSpacing = if (raised) baseSpacing + TeakChromeDefaults.RaisedBottomBarExtra else baseSpacing
-    val transfer = runtime.currentMode == 0
     Box(Modifier.fillMaxSize(), contentAlignment = Alignment.BottomCenter) {
         androidx.compose.animation.AnimatedVisibility(
-            visible = chrome.batchVisible,
+            visible = visible,
             enter = androidx.compose.animation.slideInVertically { it } + androidx.compose.animation.fadeIn(),
             exit = androidx.compose.animation.slideOutVertically { it } + androidx.compose.animation.fadeOut(),
         ) {
             TeakGlassSurface(
                 modifier = Modifier.navigationBarsPadding().padding(bottom = bottomSpacing)
-                    .widthIn(max = TeakFloatingTabBarDefaults.maximumDockWidth(if (transfer) 3 else 2))
+                    .widthIn(max = TeakFloatingTabBarDefaults.maximumDockWidth(count))
                     .fillMaxWidth().height(TeakFloatingTabBarDefaults.CurrentHeight),
                 shape = TeakFloatingTabBarDefaults.ContainerShape,
                 recipe = TeakGlassRecipes.floatingNavigation(LocalTeakMaterialSpec.current.fineTuning),
                 backdrop = LocalTeakBackdrop.current,
             ) {
                 Row(Modifier.fillMaxSize().padding(horizontal = TeakFloatingTabBarDefaults.HorizontalContentPadding)) {
-                    EditAction(if (transfer) "发送" else "分享", MiuixIcons.Share, enabled) {
-                        runtime.data.state.value.selectedLinks(runtime.currentMode, runtime.interaction.state.value.selected)
-                            .takeIf { it.isNotBlank() }?.let { panel.open(it) }
-                    }
-                    if (transfer) {
-                        EditAction("移动", MiuixIcons.MoveFile, enabled) { chrome.sendBatchAction("move") }
-                    }
-                    EditAction("删除", MiuixIcons.Delete, enabled) { chrome.sendBatchAction("delete") }
+                    actions()
                 }
             }
         }

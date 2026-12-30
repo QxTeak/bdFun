@@ -48,13 +48,15 @@ internal fun LibraryPageShell(
     val menuState = remember { TeakMorphMenuState() }
     val searchHost = remember { LibrarySearchOverlayHost() }
     val chrome = searchHost.runtime?.chrome
-    val editing = chrome?.batchVisible == true
+    val editor = rememberCollectionEditor(group = false)
+    val editing = editor.active || chrome?.batchVisible == true
+    val count = if (editor.active) editor.checked.size else chrome?.batchCount ?: 0
     val (search, overlayVisible) = rememberLibrarySearchTransition(searchHost.searching)
     TeakActivityScaffold(
         settings = settings,
         onBack = onBack,
         options = ActivityPageOptions(
-            title = if (editing) "已选择${chrome.batchCount}项" else title,
+            title = if (editing) "已选择${count}项" else title,
             showBackButton = !editing,
             showScrollTop = !editing,
             // 宽屏交给网格按首页的 280..560dp 卡片自动加列，不再压成单栏 680dp。
@@ -69,12 +71,13 @@ internal fun LibraryPageShell(
         // 搜索层是整页覆盖，唱片不该浮在搜索页上；等退场动画彻底结束再放回来。
         disc = ActivityDiscOptions(showBackgroundDisc = !overlayVisible && !editing),
         slots = ActivityPageSlots(
-            topBarLeading = { if (editing) LibraryEditButton(cancel = true) },
+            topBarLeading = { if (editing) LibraryEditButton(cancel = true, editor = editor) },
             topBarActions = {
-                if (editing) LibraryEditButton(cancel = false) else LibraryTopActions(menuState)
+                if (editing) LibraryEditButton(cancel = false, editor = editor) else LibraryTopActions(menuState)
             },
             overlay = {
                 LibraryBatchOverlay(searchHost.runtime, settings.bottomBarRaise)
+                CollectionDeleteDock(editor, settings.bottomBarRaise)
             },
             // 和首页底部搜索一致：搜索层画在最顶层、盖住页面自己的顶栏，
             // 这样旧顶栏淡出时不会和搜索页头部叠在一起被看成「撕裂」。
@@ -101,7 +104,9 @@ internal fun LibraryPageShell(
             },
         ),
     ) {
-        LibraryScreenRoute(context, fixedMode, title, searchOverlayHost = searchHost)
+        androidx.compose.runtime.CompositionLocalProvider(LocalCollectionEditor provides editor) {
+            LibraryScreenRoute(context, fixedMode, title, searchOverlayHost = searchHost)
+        }
         CreateCollectionSheet(creating.value, group = false, onDismiss = { creating.value = false }) { id, name ->
             searchHost.runtime?.data?.folderCreated(id, name)
         }
