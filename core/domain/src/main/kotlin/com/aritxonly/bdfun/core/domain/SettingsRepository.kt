@@ -1,6 +1,8 @@
 package com.aritxonly.bdfun.core.domain
 
 interface AppearanceSettings {
+    /** 0 流畅、1 均衡、2 精美。 */
+    var materialQuality: Int
     var refractionEnabled: Boolean
     var tabClickRefresh: Boolean
     var bottomBarRaise: Boolean

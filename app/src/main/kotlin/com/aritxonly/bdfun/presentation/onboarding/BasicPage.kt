@@ -105,7 +105,9 @@ private fun OnboardingIndexedRow(actions: OnboardingActions, key: String) {
         is SettingValue.Flag -> TeakSettingsSwitchRow(
             entry.title, entry.subtitle.orEmpty(), value.value xor entry.inverted,
         ) { controller.update(key, SettingValue.Flag(it xor entry.inverted)) }
-        is SettingValue.Number -> if (key in appearanceDropdownKeys) {
+        is SettingValue.Number -> if (key == "material_quality") {
+            MaterialQualitySelector(entry, original, value) { controller.update(key, it) }
+        } else if (key in appearanceDropdownKeys) {
             AppearanceDropdown(
                 title = entry.title,
                 options = entry.options.map { it.title },
@@ -137,11 +139,6 @@ private fun OnboardingLayoutCard(settings: OnboardingBasicSettings, actions: Onb
             checked = settings.scrollTopEnabled,
             onCheckedChange = { actions.setScrollTopEnabled(it) },
         )
-        TeakSettingsSwitchRow(
-            title = "高级材质",
-            description = "关闭后玻璃控件改为纯色，低端机更流畅",
-            checked = settings.blurEnabled,
-            onCheckedChange = { actions.setBlurEnabled(it) },
-        )
+        OnboardingIndexedRow(actions, "material_quality")
     }
 }

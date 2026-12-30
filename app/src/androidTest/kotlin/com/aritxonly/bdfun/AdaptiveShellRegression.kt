@@ -1,5 +1,9 @@
 package com.aritxonly.bdfun
 
+import androidx.activity.compose.setContent
+import com.aritxonly.bdfun.ui.SettingsDependencies
+import com.aritxonly.bdfun.ui.SettingsNavigation
+import com.aritxonly.bdfun.ui.SettingsScreen
 import android.app.Activity
 import android.app.Instrumentation
 import android.content.Intent
@@ -435,7 +439,7 @@ internal class AdaptiveShellRegression(private val test: Instrumentation, privat
         val design = settings.designStyle
         val appearance = settings.colorStyle
         val dark = settings.darkMode
-        val blur = settings.blurEnabled
+        val quality = settings.materialQuality
         val refraction = settings.refractionEnabled
         val layout = settings.interfaceStyle
         val failure = runCatching {
@@ -444,7 +448,7 @@ internal class AdaptiveShellRegression(private val test: Instrumentation, privat
                 settings.designStyle = 3
                 settings.interfaceStyle = 2
                 settings.darkMode = 1
-                settings.blurEnabled = true
+                settings.materialQuality = 1
                 settings.refractionEnabled = true
                 settings.colorStyle = 0
             }
@@ -541,7 +545,7 @@ internal class AdaptiveShellRegression(private val test: Instrumentation, privat
             settings.colorStyle = appearance
             settings.interfaceStyle = layout
             settings.darkMode = dark
-            settings.blurEnabled = blur
+            settings.materialQuality = quality
             settings.refractionEnabled = refraction
         }
         test.finish(if (failure == null) Activity.RESULT_OK else Activity.RESULT_CANCELED,
@@ -597,12 +601,12 @@ internal class AdaptiveShellRegression(private val test: Instrumentation, privat
         test.runOnMainSync { AppGraph.ensure(test.targetContext.applicationContext) }
         val settings = AppGraph.settings
         val oldDesign = settings.designStyle
-        val oldBlur = settings.blurEnabled
+        val oldPredictiveBack = settings.predictiveBackEnabled
         val result = runCatching {
             try {
                 test.runOnMainSync {
                     settings.designStyle = 3
-                    settings.blurEnabled = false
+                    settings.predictiveBackEnabled = false
                 }
                 withActivity(SettingsActivity::class.java) {
                     click("外观与显示")
@@ -620,7 +624,7 @@ internal class AdaptiveShellRegression(private val test: Instrumentation, privat
             } finally {
                 test.runOnMainSync {
                     settings.designStyle = oldDesign
-                    settings.blurEnabled = oldBlur
+                    settings.predictiveBackEnabled = oldPredictiveBack
                 }
             }
         }
@@ -630,22 +634,22 @@ internal class AdaptiveShellRegression(private val test: Instrumentation, privat
     }
 
     private fun verifySettingsSwitchDrag() {
-        val label = "高级材质"
+        val label = "预测性返回"
         val row = clickableBounds(label)
         val x = row.right - 40f * test.targetContext.resources.displayMetrics.density
         val y = row.exactCenterY()
         snapshot("origin-switch-idle-off")
         swipeOriginSwitch(test, x, y, 32f, cancelled = true)
-        snapshot("origin-switch-cancelled") { check(!AppGraph.settings.blurEnabled) }
+        snapshot("origin-switch-cancelled") { check(!AppGraph.settings.predictiveBackEnabled) }
         swipeOriginSwitch(test, x, y, 32f, whileHeld = {
-            snapshot("origin-switch-following") { check(!AppGraph.settings.blurEnabled) }
+            snapshot("origin-switch-following") { check(!AppGraph.settings.predictiveBackEnabled) }
         })
-        awaitValue(true)
+        awaitPredictiveBack(true)
         snapshot("origin-switch-committed-on")
         swipeOriginSwitch(test, x, y, -32f)
-        awaitValue(false)
+        awaitPredictiveBack(false)
         click(label)
-        awaitValue(true)
+        awaitPredictiveBack(true)
     }
 
     private fun verifyOriginSettings() {
@@ -670,14 +674,7 @@ internal class AdaptiveShellRegression(private val test: Instrumentation, privat
             while (!lightOption.isClickable) lightOption = checkNotNull(lightOption.parent)
             check(lightOption.performAction(AccessibilityNodeInfo.ACTION_CLICK))
             awaitMatching("浅色主题已选中") { AppGraph.settings.darkMode == 1 && it.text?.toString() == "主题" }
-            awaitNode("高级材质")
-            snapshot("origin-switch-on")
-            click("高级材质")
-            awaitValue(false)
-            snapshot("origin-switch-off")
-            click("高级材质")
-            awaitValue(true)
-            snapshot("origin-switch-restored")
+            verifyMaterialQuality("origin")
             val display = test.targetContext.resources.displayMetrics
             val x = display.widthPixels / 2
             val start = display.heightPixels * 3 / 4
@@ -742,17 +739,7 @@ internal class AdaptiveShellRegression(private val test: Instrumentation, privat
         }
         withActivity(SettingsActivity::class.java) {
             click("外观与显示")
-            awaitNode("高级材质")
-            val original = AppGraph.settings.blurEnabled
-            try {
-                if (original) click("高级材质")
-                awaitValue(false)
-                snapshot("material-disabled")
-                if (original) click("高级材质")
-                awaitValue(original)
-            } finally {
-                test.runOnMainSync { AppGraph.settings.blurEnabled = original }
-            }
+            verifyMaterialQuality("interaction")
             val display = test.targetContext.resources.displayMetrics
             val x = display.widthPixels / 2
             val start = display.heightPixels * 3 / 4
@@ -831,12 +818,75 @@ internal class AdaptiveShellRegression(private val test: Instrumentation, privat
         error("找不到可点击的设置控件：$label")
     }
 
-    private fun awaitValue(value: Boolean) {
+    fun verifyQualitySettings() {
+        val result = runCatching {
+            check(test.targetContext.packageName == "com.aritxonly.materialbench")
+            test.runOnMainSync { AppGraph.ensure(test.targetContext.applicationContext) }
+            val settings = test.probeSettings()
+            val previous = settings.designStyle
+            try {
+                test.runOnMainSync { settings.designStyle = 1 }
+                withActivity(SettingsActivity::class.java) { activity ->
+                    test.runOnMainSync { (activity as SettingsActivity).showBasicMaterialProbe(settings) }
+                    awaitNode("基础设置")
+                    verifyMaterialQuality("onboarding", settings)
+                }
+                for (theme in 1..3) {
+                    test.runOnMainSync { settings.designStyle = theme }
+                    withActivity(SettingsActivity::class.java) { activity ->
+                        test.runOnMainSync {
+                            val deps = SettingsDependencies(AppGraph::settingsCdnStateHolder,
+                                AppGraph.mineLayout, AppGraph.recommendationOptimizer)
+                            (activity as SettingsActivity).setContent {
+                                BdFunTheme(settings, false) {
+                                    SettingsScreen(settings, SettingsNavigation({}, {}, {}, {}, {}),
+                                        deps, false, settings.indexed)
+                                }
+                            }
+                        }
+                        SystemClock.sleep(700)
+                        click("外观与显示")
+                        verifyMaterialQuality("theme-$theme", settings)
+                    }
+                }
+            } finally {
+                test.runOnMainSync { settings.designStyle = previous; settings.close() }
+            }
+        }
+        test.finish(if (result.isSuccess) Activity.RESULT_OK else Activity.RESULT_CANCELED,
+            Bundle().apply { putString("stream", result.exceptionOrNull()?.stackTraceToString() ?: "OK: material quality") })
+    }
+
+    private fun verifyMaterialQuality(prefix: String, settings: com.aritxonly.bdfun.data.SettingsStore = AppGraph.settings) {
+        awaitNode("高级材质")
+        val original = settings.materialQuality
+        try {
+            for ((label, value) in listOf("流畅" to 0, "均衡" to 1, "精美" to 2)) {
+                click(label)
+                val deadline = SystemClock.uptimeMillis() + 3000
+                while (settings.materialQuality != value && SystemClock.uptimeMillis() < deadline) {
+                    SystemClock.sleep(50)
+                }
+                check(settings.materialQuality == value) { "高级材质未切换为 $label" }
+                val description = when (value) {
+                    0 -> "关闭玻璃材质，优先保持流畅"
+                    1 -> "平衡玻璃效果与性能"
+                    else -> "保留完整玻璃效果"
+                }
+                awaitNode(description)
+                snapshot("$prefix-material-$value")
+            }
+        } finally {
+            test.runOnMainSync { settings.materialQuality = original }
+        }
+    }
+
+    private fun awaitPredictiveBack(value: Boolean) {
         repeat(60) {
-            if (AppGraph.settings.blurEnabled == value) return
+            if (AppGraph.settings.predictiveBackEnabled == value) return
             SystemClock.sleep(50)
         }
-        error("高级材质没有切换为 $value")
+        error("预测性返回没有切换为 $value")
     }
 
     private fun withActivity(type: Class<out Activity>, route: com.aritxonly.bdfun.core.navigation.Route? = null, block: (Activity) -> Unit) {

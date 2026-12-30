@@ -1107,3 +1107,6 @@ bdFun 通用图标使用 `TeakIcons.*`，已有的 `AdaptiveTeakUIIcons.current`
 - 个人空间投稿“播放全部”先用已加载第一页起播，后台用队列 generation 补全分页并更新本地合集，不再导航前 await 全部投稿；mode 2 合集保持原行为。
 - `InAppWebActivity` 删除；`openInAppWebPage` 仅走默认浏览器 CustomTab/ACTION_VIEW，只有登录 `WebLoginScreen` 保留 WebView。
 - 验证：`:app:assembleDebug`、`:app:testDebugUnitTest`、`:feature:video:testDebugUnitTest`、`:infra:bili:testDebugUnitTest`、`:core:domain:test`、`checkLayering`（PSI 0 violations）通过。UI 效果与起播手感需真机复核。
+
+### 2026-12-30 材质分档
+按 docs/MATERIAL_PERFORMANCE.md 实施。宿主负责偏好与迁移，AdaptiveTeakUI 根据主题和角色解析档位。精美保持原光学效果，禁止用关闭特效冒充优化。实验使用独立包名。模拟器结果不能代替真机验收。

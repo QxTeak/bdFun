@@ -86,6 +86,11 @@ internal fun BdFunTheme(
     content: @Composable () -> Unit,
 ) {
     CompositionLocalProvider(
+        com.aritxonly.teakui.material.LocalTeakMaterialQuality provides when (settings.materialQuality) {
+            0 -> com.aritxonly.teakui.material.TeakMaterialQuality.Smooth
+            2 -> com.aritxonly.teakui.material.TeakMaterialQuality.Premium
+            else -> com.aritxonly.teakui.material.TeakMaterialQuality.Balanced
+        },
         LocalTeakUseProvidedPalette provides colors.useGeneratedPalette,
         com.aritxonly.bdfun.ui.LocalMembership provides AppGraph.membership,
     ) {
@@ -96,8 +101,8 @@ internal fun BdFunTheme(
             lightColors = colors.light,
             darkColors = colors.dark,
             materialColors = colors.material,
-            blurEnabled = settings.blurEnabled,
-            refractionEnabled = settings.refractionEnabled,
+            blurEnabled = settings.materialQuality != 0,
+            refractionEnabled = settings.materialQuality == 2,
             fontScale = settings.fontScale,
             hapticsEnabled = settings.vibrationEnabled,
             predictiveBackEnabled = settings.predictiveBackEnabled,
