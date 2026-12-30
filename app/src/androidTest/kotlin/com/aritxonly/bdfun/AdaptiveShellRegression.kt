@@ -873,7 +873,12 @@ internal class AdaptiveShellRegression(private val test: Instrumentation, privat
                     1 -> "平衡玻璃效果与性能"
                     else -> "保留完整玻璃效果"
                 }
-                awaitNode(description)
+                check(settings.indexed.state.value.values["material_quality"] == com.aritxonly.bdfun.core.model.settings.SettingValue.Number(value)) { "索引档位不同步 $prefix $label" }
+                // 切换材质后文本节点会复用同一语义 ID，重新读取当前帧的无障碍树。
+                awaitMatching(description) { node ->
+                    if (node.text != null) node.refresh()
+                    node.text?.toString() == description || node.contentDescription?.toString() == description
+                }
                 snapshot("$prefix-material-$value")
             }
         } finally {

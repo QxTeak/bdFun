@@ -40,8 +40,11 @@ internal class MaterialFrameProbe(private val test: Instrumentation) {
             check(test.targetContext.packageName == "com.aritxonly.materialbench")
             test.runOnMainSync { AppGraph.ensure(test.targetContext.applicationContext) }
             val settings = test.probeSettings()
-            val (theme, quality) = spec.split("-").map(String::toInt)
-            require(theme in 1..3 && quality in 0..2)
+            val params = spec.split("-").map(String::toInt)
+            val (theme, quality) = params
+            val rounds = params.getOrElse(2) { 1 }
+            require(theme in 1..3 && quality in 0..2 && rounds in 1..10)
+            val still = params.getOrNull(3) == 1
             val intent = Intent(test.targetContext, SettingsActivity::class.java)
                 .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
             val activity = test.startActivitySync(intent) as SettingsActivity
@@ -53,18 +56,32 @@ internal class MaterialFrameProbe(private val test: Instrumentation) {
                         BdFunTheme(settings, false) {
                             val expected = listOf(ThemeMode.Hyper, ThemeMode.Color, ThemeMode.Origin)[theme - 1]
                             check(LocalTeakThemeMode.current == expected)
-                            ProbeScene()
+                            ProbeScene(still)
                         }
                     }
                 }
                 SystemClock.sleep(1800)
-                sample(activity.window)
+                if (still) captureDock(theme, quality)
+                else (1..rounds).joinToString("\n") { sample(activity.window) }
             } finally {
                 test.runOnMainSync { activity.finish(); settings.close() }
             }
         }
         test.finish(if (result.isSuccess) Activity.RESULT_OK else Activity.RESULT_CANCELED,
             Bundle().apply { putString("stream", result.getOrElse { it.stackTraceToString() }) })
+    }
+
+    private fun captureDock(theme: Int, quality: Int): String {
+        val bitmap = checkNotNull(test.uiAutomation.takeScreenshot())
+        val name = "adaptive-device-dock-$theme-$quality.png"
+        try {
+            java.io.File(test.targetContext.cacheDir, name).outputStream().use {
+                check(bitmap.compress(android.graphics.Bitmap.CompressFormat.PNG, 100, it))
+            }
+        } finally {
+            bitmap.recycle()
+        }
+        return name
     }
 
     private fun sample(window: Window): String {
@@ -80,17 +97,23 @@ internal class MaterialFrameProbe(private val test: Instrumentation) {
         }
         test.runOnMainSync { window.addOnFrameMetricsAvailableListener(listener, Handler(Looper.getMainLooper())) }
         SystemClock.sleep(4000)
-        test.runOnMainSync { window.removeOnFrameMetricsAvailableListener(listener) }
-        check(frames.size >= 10) { "样本不足" }
-        return "frames_ns total,deadline,draw,gpu dropped=$dropped\n" + frames.joinToString("\n")
+        lateinit var snapshot: List<String>
+        var missing = 0
+        test.runOnMainSync {
+            window.removeOnFrameMetricsAvailableListener(listener)
+            snapshot = frames.toList()
+            missing = dropped
+        }
+        check(snapshot.size >= 10) { "样本不足" }
+        return "frames_ns total,deadline,draw,gpu dropped=$missing\n" + snapshot.joinToString("\n")
     }
 }
 
 @Composable
-private fun ProbeScene() {
+private fun ProbeScene(still: Boolean) {
     val backdrop = rememberLayerBackdrop { drawContent() }
-    val phase = remember { mutableFloatStateOf(0f) }
-    LaunchedEffect(Unit) {
+    val phase = remember { mutableFloatStateOf(if (still) .46f else 0f) }
+    if (!still) LaunchedEffect(Unit) {
         val start = withFrameNanos { it }
         while (true) withFrameNanos { phase.floatValue = (it - start) % 2_000_000_000L / 2_000_000_000f }
     }

@@ -15,3 +15,11 @@
 3. 在测试设备执行 `adb shell cmd package compile -m speed-profile -f <测试包名>`，记录返回值及 dexopt 状态；然后按 `MATERIAL_PERFORMANCE.md` 的协议与同设备、同编译状态的对照构建交错测试。此命令会改变该包的编译状态，不能据此推断首次启动已经受益。不同系统的日志与编译策略可能不同。
 
 依赖选择：ProfileInstaller 是 AndroidX 官方直接安装 APK 的 profile 安装机制；仅依赖应用商店分发不能覆盖侧载，手动触发 API 则需要侵入应用启动代码。当前版本与平台支持见 [ProfileInstaller 发布说明](https://developer.android.com/jetpack/androidx/releases/profileinstaller)。实际设备安装、AOT 状态与性能收益仍需单独验证。
+
+## 本次构建检查
+
+启动文件使用从 release 编译产物确认过的方法描述符。当前 R8 拒绝在 Startup Profile 中直接使用方法通配符。Baseline Profile 可使用 AGP 展开的通配符。特别注意带 Color、Dp 等内联类型的 Kotlin 方法名可能有编译后缀。检查 `app/build/intermediates/r8_art_profile/release/expandReleaseArtProfileWildcards/baseline-prof.txt` 中的实际匹配项，不能只检查合并前的文本。升级 Compose 或修改签名后需重新核对。
+
+## 本次侧载检查
+
+Pixel 9 API 36 只读模拟器，独立包 `com.aritxonly.materialbench`，Release 变体，Android Debug 证书，APK SHA-256 为 `484d44ebc1305bfa8b92f25675e25d416b41e7f5cd58ec746420a5feae7b69f1`。签名 v2 校验通过。压缩包内 baseline.prof 为 17,490 字节，baseline.profm 为 2,361 字节。通过 adb 覆盖同一实验包后冷启动成功。等待约 8.5 秒，`pm art dump` 输出 `status=verify reason=install`。手动执行 speed-profile 返回 Success，状态变为 `status=speed-profile reason=cmdline`。这只能确认受控编译路径可用，未验证系统空闲编译时机、方法命中率或启动收益。

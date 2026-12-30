@@ -11,5 +11,5 @@ HLcom/aritxonly/bdfun/ui/VideoDetailSheetsKt;->**(**)**
 HLcom/aritxonly/teakui/material/GlassMaterialModifierKt;->**(**)**
 HLcom/aritxonly/teakui/material/GlassSamplingRegistry;->update(**)**
 HLcom/aritxonly/teakui/material/GlassReader;->drawBackdrop(**)**
-HLcom/aritxonly/teakui/origin/liquid/LiquidBottomTabsKt;->LiquidBottomTabs(**)**
+HLcom/aritxonly/teakui/origin/liquid/LiquidBottomTabsKt;->LiquidBottomTabs-*(**)**
 HLcom/aritxonly/teakui/color/CouiBlurKt;->**(**)**
