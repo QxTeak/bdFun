@@ -155,7 +155,8 @@ internal fun SettingsActivity.showBasicMaterialProbe(settings: SettingsStore) {
                 )
             }
             DisposableEffect(controller) { onDispose { controller.close() } }
-            com.aritxonly.bdfun.ui.BasicPage(controller.state.value.settings,
+            val uiState by controller.state.collectAsState()
+            com.aritxonly.bdfun.ui.BasicPage(uiState.settings,
                 com.aritxonly.bdfun.ui.OnboardingActions(controller, {}, settings.indexed), {}, {})
         }
     }
