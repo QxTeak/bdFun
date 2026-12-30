@@ -136,6 +136,9 @@ private fun playbackBindings(repository: SettingsRepository) = mapOf(
 )
 
 private fun otherBindings(repository: SettingsRepository) = mapOf(
+    "show_video_music" to IndexedSettingBinding({ SettingValue.Flag(repository.playback.showVideoMusic) },
+        { repository.playback.showVideoMusic = (it as SettingValue.Flag).value }),
+
     "recommend_web" to IndexedSettingBinding({ SettingValue.Flag(repository.general.recommendWeb) },
         { repository.general.recommendWeb = (it as SettingValue.Flag).value }),
     "smart_refresh" to IndexedSettingBinding({ SettingValue.Flag(repository.general.smartRefresh) },

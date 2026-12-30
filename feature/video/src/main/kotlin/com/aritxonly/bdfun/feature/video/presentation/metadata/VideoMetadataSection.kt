@@ -83,7 +83,7 @@ fun VideoMetadataSection(
         modifier = Modifier
             // 元信息文字密集，滚动到标签栏玻璃下面时复用整块合成结果。
             .reuseMediaCardLayer(maxPixels = 1_500_000f)
-            .padding(vertical = 10.dp),
+            .padding(top = 10.dp),
     ) {
         Column(Modifier.padding(horizontal = 16.dp)) {
             VideoMetadataAuthor(content, interaction, actions, appearance, slots)
@@ -97,9 +97,13 @@ fun VideoMetadataSection(
         Spacer(Modifier.height(2.dp))
         VideoMetadataIdentifier(content, description, descProgress, slots)
         VideoMetadataDescription(descText, description, slots, content.tags, content.detail?.descriptionMentions.orEmpty())
-        Spacer(Modifier.height(8.dp))
+        Spacer(Modifier.height(actionTopGap))
         Column(Modifier.descriptionWave(1).padding(horizontal = 16.dp)) {
             VideoMetadataInteractions(interaction, actions, appearance, slots)
         }
     }
 }
+
+private val actionTopGap = 8.dp
+// 36dp 点击区域内的图标高约 28dp，数字下方补齐图标顶部的留白。
+internal val videoSectionGap = actionTopGap + 4.dp

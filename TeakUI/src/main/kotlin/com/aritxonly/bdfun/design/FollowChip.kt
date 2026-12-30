@@ -1,7 +1,7 @@
 package com.aritxonly.bdfun.design
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
@@ -17,14 +17,21 @@ import com.aritxonly.teakui.icons.AppGlyph
 import com.aritxonly.teakui.icons.AdaptiveTeakUIIcons.Companion.current as teakIcons
 import com.kyant.shapes.Capsule
 
+val LocalFollowMenu = androidx.compose.runtime.staticCompositionLocalOf<
+    (@Composable (Long, Boolean, () -> Unit) -> (() -> Unit)?)?
+> { null }
+
 @Composable
 fun FollowChip(followed: Boolean, surface: Color, accent: Color, secondary: Color,
     onClick: () -> Unit, modifier: Modifier = Modifier, enabled: Boolean = true,
     label: String = if (followed) "已关注" else "关注", showIcon: Boolean = !followed,
+    mid: Long = 0L,
 ) {
+    val onLongClick = if (mid > 0) LocalFollowMenu.current?.invoke(mid, followed, onClick) else null
     val accentContent = themedAccentContent()
     Row(modifier.clip(Capsule()).background(if (followed) surface else accent)
-        .clickable(interactionSource = null, indication = null, enabled = enabled, onClick = onClick)
+        .combinedClickable(interactionSource = null, indication = null, enabled = enabled,
+            onClick = onClick, onLongClick = onLongClick, onLongClickLabel = "关注选项")
         .padding(horizontal = 14.dp, vertical = 5.dp),
         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.Center) {
         if (showIcon) {

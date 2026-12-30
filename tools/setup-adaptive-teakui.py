@@ -31,8 +31,9 @@ def apply_component_patches():
     # 分档补丁继续修改了共享补丁中的普通模糊分支，已安装时只跳过这个重叠文件。
     installed = subprocess.run(command + ['--reverse', '--check', quality], stderr=subprocess.DEVNULL).returncode == 0
     for name in (
+        'chip-long-click.patch',
         'selected-chip-drag.patch', 'settings-glyph-shape.patch', 'shared-glass.patch', 'provided-palette.patch',
-        'stable-status-bar-insets.patch',
+        'stable-status-bar-insets.patch', 'sheet-finger-back.patch',
     ):
         patch = ROOT / 'gradle/adaptive-teakui' / name
         apply = command

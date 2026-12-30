@@ -165,6 +165,15 @@ class VideoInteractionStateHolderTest {
         assertTrue(holder.state.value.followed)
     }
 
+    @Test fun creatingFolderKeepsSavedSelectionUntilConfirmation() = runBlocking {
+        val holder = holder(Fake())
+        holder.loadFavorites()
+        val newFolder = FavoriteFolder(57L, "稍后整理", 0, "")
+        repeat(2) { holder.folderCreated(newFolder) }
+        assertEquals(1, holder.state.value.folders.count { it.id == 57L })
+        assertEquals(setOf(1L), holder.state.value.folderIds)
+    }
+
     @Test fun rejectedFolderWriteKeepsSelectionAndReleasesPending() = runBlocking {
         val fake = Fake().apply { favoriteAction = { Outcome.Success(false) } }
         val holder = holder(fake)

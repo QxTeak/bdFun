@@ -123,6 +123,7 @@ class SettingsRoundTripTest(private val case: SettingCase<*>) {
             SettingCase("splashWallpaper", "", "saved-value", { it.splashWallpaper }, { s, v -> s.splashWallpaper = v }),
             SettingCase("loudnessEq", false, true, { it.loudnessEq }, { s, v -> s.loudnessEq = v }),
             SettingCase("resumePlayback", true, false, { it.resumePlayback }, { s, v -> s.resumePlayback = v }),
+            SettingCase("showVideoMusic", true, false, { it.showVideoMusic }, { s, v -> s.showVideoMusic = v }),
             SettingCase("gestureBrightnessVolume", true, false, { it.gestureBrightnessVolume }, { s, v -> s.gestureBrightnessVolume = v }),
             SettingCase("gestureCenterFullscreen", false, true, { it.gestureCenterFullscreen }, { s, v -> s.gestureCenterFullscreen = v }),
             SettingCase("gestureBoostSwipe", false, true, { it.gestureBoostSwipe }, { s, v -> s.gestureBoostSwipe = v }),

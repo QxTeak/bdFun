@@ -94,6 +94,7 @@ interface PlaybackSettings {
     var dynamicAutoPlayQuality: Int
     var bluetoothLatencyEnabled: Boolean
     var loudnessEq: Boolean
+    var showVideoMusic: Boolean
     var resumePlayback: Boolean
     var gestureBrightnessVolume: Boolean
     var gestureCenterFullscreen: Boolean

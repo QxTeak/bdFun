@@ -22,6 +22,8 @@ import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.repeatOnLifecycle
 import com.aritxonly.bdfun.core.model.settings.MineLayout
 import com.aritxonly.bdfun.core.model.settings.MineSection
+import com.aritxonly.bdfun.core.application.prepareEntry
+import com.aritxonly.bdfun.core.domain.PlaybackCollectionSource
 import com.aritxonly.bdfun.feature.mine.application.*
 import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.launch
@@ -129,10 +131,21 @@ private fun MineSectionContent(
         MineSection.WatchLater -> MinePreviewKind.WatchLater
     }
     val context = androidx.compose.ui.platform.LocalContext.current
-    MinePreviewCard(kind, previews[kind], navigation, dependencies.playbackQueue::set, {
+    MinePreviewCard(kind, previews[kind], navigation, { items, bvid ->
+        dependencies.playbackQueue.prepareEntry(
+            kind.playbackSource(), items, bvid, "", dependencies.localCollection,
+        )
+    }, {
         val initial = previews[kind].takeIf { it.loaded }?.likes
         com.aritxonly.bdfun.MineListActivity.open(context, section, mid, likes = initial)
     }) { retry(kind) }
+}
+
+private fun MinePreviewKind.playbackSource(): PlaybackCollectionSource = when (this) {
+    MinePreviewKind.Likes -> PlaybackCollectionSource.Likes
+    MinePreviewKind.History -> PlaybackCollectionSource.History
+    MinePreviewKind.Favorites -> PlaybackCollectionSource.Favorites
+    MinePreviewKind.WatchLater -> PlaybackCollectionSource.WatchLater
 }
 
 @Composable

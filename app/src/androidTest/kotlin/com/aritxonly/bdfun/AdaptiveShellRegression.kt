@@ -351,6 +351,88 @@ internal class AdaptiveShellRegression(private val test: Instrumentation, privat
         }
     }
 
+    private fun activateOption(label: String) {
+        var node = awaitNode(label)
+        while (!node.isClickable) node = checkNotNull(node.parent) { label }
+        node.refresh()
+        check(node.isEnabled && node.performAction(AccessibilityNodeInfo.ACTION_CLICK)) {
+            "$label enabled=${node.isEnabled} bounds=${Rect().also(node::getBoundsInScreen)}"
+        }
+    }
+
+    fun verifyCollections() {
+        test.runOnMainSync { AppGraph.ensure(test.targetContext.applicationContext) }
+        val result = runCatching {
+            withActivity(LibraryActivity::class.java) {
+                val top = awaitMatching("收藏页顶部更多") { node ->
+                    val bounds = Rect().also(node::getBoundsInScreen)
+                    val root = Rect().also { test.uiAutomation.rootInActiveWindow?.getBoundsInScreen(it) }
+                    node.isVisibleToUser && !bounds.isEmpty && bounds.centerY() < root.top + root.height() / 6 &&
+                        (node.contentDescription?.toString() == "更多" || node.text?.toString() == "更多")
+                }
+                click("更多", top)
+                awaitNode("新建收藏夹")
+                snapshot("folder-menu")
+                click("新建收藏夹")
+                awaitNode("公开收藏夹")
+                snapshot("folder-create")
+                click("取消")
+            }
+            withActivity(SettingsActivity::class.java) { activity ->
+                val fixture = FollowMenuFixture()
+                test.runOnMainSync { fixture.show(activity as SettingsActivity) }
+                val chip = awaitMatching("已关注") { it.isLongClickable }
+                check(chip.performAction(AccessibilityNodeInfo.ACTION_LONG_CLICK))
+                awaitNode("取消关注")
+                snapshot("follow-options")
+                val group = awaitNode("设置分组")
+                check(group.isEnabled && group.performAction(AccessibilityNodeInfo.ACTION_CLICK))
+                awaitNode("新建分组")
+                snapshot("group-picker")
+                activateOption("新建分组")
+                val field = awaitMatching("分组名称") { it.isEditable }
+                snapshot("create-group")
+                check(field.performAction(AccessibilityNodeInfo.ACTION_SET_TEXT, Bundle().apply {
+                    putCharSequence(AccessibilityNodeInfo.ACTION_ARGUMENT_SET_TEXT_CHARSEQUENCE, "游戏")
+                }))
+                awaitMatching("输入分组名") { it.isEditable && it.text?.toString() == "游戏" }
+                SystemClock.sleep(950)
+                click("创建")
+                awaitNode("完成")
+                SystemClock.sleep(900)
+                snapshot("group-created")
+                activateOption("完成")
+                SystemClock.sleep(900)
+                check(fixture.saved == setOf(1L, 2L)) { "实际提交 ${fixture.saved}" }
+            }
+            for (special in listOf(true, false)) withActivity(SettingsActivity::class.java) { activity ->
+                val fixture = FollowMenuFixture(false)
+                test.runOnMainSync { fixture.show(activity as SettingsActivity) }
+                val chip = awaitMatching("关注") { it.isLongClickable }
+                check(chip.performAction(AccessibilityNodeInfo.ACTION_LONG_CLICK))
+                awaitNode("加入特别关注")
+                SystemClock.sleep(600)
+                check(!fixture.requested)
+                if (special) activateOption("加入特别关注") else {
+                    activateOption("设置分组")
+                    awaitNode("音乐")
+                    SystemClock.sleep(500)
+                    activateOption("音乐")
+                    SystemClock.sleep(200)
+                    check(!fixture.requested)
+                    activateOption("完成")
+                }
+                SystemClock.sleep(1100)
+                check(fixture.confirmed && if (special) fixture.special else fixture.saved == setOf(1L)) {
+                    "special=$special requested=${fixture.requested} confirmed=${fixture.confirmed} saved=${fixture.saved}"
+                }
+            }
+        }
+        test.finish(if (result.isSuccess) Activity.RESULT_OK else Activity.RESULT_CANCELED, Bundle().apply {
+            putString("stream", result.exceptionOrNull()?.stackTraceToString() ?: "OK: collections")
+        })
+    }
+
     fun verifyActionMenus() {
         test.runOnMainSync { AppGraph.ensure(test.targetContext.applicationContext) }
         val settings = AppGraph.settings
@@ -932,8 +1014,7 @@ internal class AdaptiveShellRegression(private val test: Instrumentation, privat
         return null
     }
 
-    private fun click(label: String) {
-        val node = awaitNode(label)
+    internal fun click(label: String, node: AccessibilityNodeInfo = awaitNode(label)) {
         val bounds = Rect().also(node::getBoundsInScreen)
         check(!bounds.isEmpty) { "控件没有点击区域：$label" }
         val down = SystemClock.uptimeMillis()

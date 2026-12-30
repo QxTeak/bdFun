@@ -125,6 +125,14 @@ class VideoInteractionStateHolder(private val repository: VideoActionsRepository
         if (token == relationRevision) mutableState.update { it.copy(relation = AuthorRelation(value, mutual)) }
     }
 
+    fun folderCreated(folder: FavoriteFolder) {
+        mutableState.update { state ->
+            val folders = state.folders
+            if (folders.any { it.id == folder.id }) state
+            else state.copy(favorites = state.favorites.copy(folders = folders + folder))
+        }
+    }
+
     suspend fun loadFavorites() {
         val initial = mutableState.value
         val detail = initial.detail ?: return

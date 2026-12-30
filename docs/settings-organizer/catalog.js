@@ -488,6 +488,12 @@ window.SETTINGS_CATALOG = [
             ]
           },
           {
+            "pref_name": "show_video_music",
+            "type": "switch",
+            "title": "视频详情显示发现音乐",
+            "default": true
+          },
+          {
             "pref_name": "resume_playback",
             "type": "switch",
             "title": "播放进度记忆",

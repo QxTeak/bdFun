@@ -13,6 +13,7 @@ import com.aritxonly.bdfun.data.VideoItem
 object AppGraph {
     private var container: com.aritxonly.bdfun.di.AppContainer? = null
 
+    internal val collectionDependencies get() = checkNotNull(container).collectionDependencies
     internal val membership get() = container?.api?.membership
     internal val themePalette get() = container?.themePalette
 
