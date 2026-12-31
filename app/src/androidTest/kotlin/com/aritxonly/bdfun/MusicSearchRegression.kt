@@ -14,8 +14,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import com.aritxonly.bdfun.core.model.video.VideoMusic
+import com.aritxonly.bdfun.core.model.video.VideoTag
 import com.aritxonly.bdfun.ui.rememberVideoDetailTailSlots
 import com.aritxonly.bdfun.ui.videoDetailTail
+import com.aritxonly.bdfun.ui.VideoTailContent
 
 /** 使用无 ID 歌曲验证原生音乐入口。 */
 internal fun Instrumentation.verifyMusicSearch() {
@@ -30,14 +32,14 @@ internal fun Instrumentation.verifyMusicSearch() {
                         val slots = rememberVideoDetailTailSlots()
                         LazyColumn(modifier = Modifier.statusBarsPadding()) {
                             videoDetailTail(detail = null, metaReady = true, currentCid = 0, error = null,
-                                relatedAndMusic = emptyList<com.aritxonly.bdfun.core.model.video.VideoItem>() to listOf(song),
+                                tailContent = VideoTailContent(emptyList(), listOf(song)),
                                 textColor = Color.Black, onPage = {}, onRelated = {}, slots = slots,
                                 maxSheetHeight = 400.dp)
                         }
                     }
                 }
             }
-            awaitMusicSearchNode("Once Upon a Time")
+            awaitMusicSearchNode("发现《Once Upon a Time》")
             waitForIdleSync()
             SystemClock.sleep(500)
             val screenshot = checkNotNull(uiAutomation.takeScreenshot())
@@ -47,7 +49,7 @@ internal fun Instrumentation.verifyMusicSearch() {
             } finally { screenshot.recycle() }
             val nativeMonitor = addMonitor(VideoMusicActivity::class.java.name, null, false)
             try {
-                clickMusicSearchNode("Once Upon a Time")
+                clickMusicSearchNode("发现《Once Upon a Time》")
                 val opened = checkNotNull(waitForMonitorWithTimeout(nativeMonitor, 5000)) { "未打开原生音乐详情" }
                 try {
                     check(opened is VideoMusicActivity)
@@ -69,7 +71,27 @@ internal fun Instrumentation.verifyMusicSearch() {
                     } finally { detailShot.recycle() }
                 } finally { runOnMainSync { opened.finish() } }
             } finally { removeMonitor(nativeMonitor) }
-            "单曲打开原生详情"
+            var selectedTopic = ""
+            runOnMainSync {
+                activity.setContent {
+                    BdFunTheme(AppGraph.settings, false) {
+                        val slots = rememberVideoDetailTailSlots()
+                        LazyColumn(modifier = Modifier.statusBarsPadding()) {
+                            videoDetailTail(detail = null, metaReady = true, currentCid = 0, error = null,
+                                tailContent = VideoTailContent(emptyList(), emptyList(),
+                                    listOf(VideoTag(name = "话题甲", type = "topic"), VideoTag(name = "话题乙", type = "topic"),
+                                        VideoTag(name = "普通标签", type = "tag")), { selectedTopic = it }),
+                                textColor = Color.Black, onPage = {}, onRelated = {}, slots = slots,
+                                maxSheetHeight = 400.dp)
+                        }
+                    }
+                }
+            }
+            awaitMusicSearchNode("话题甲")
+            clickMusicSearchNode("话题乙")
+            check(selectedTopic == "话题乙") { "话题未沿用搜索回调: $selectedTopic" }
+            check(findMusicSearchNode(uiAutomation.rootInActiveWindow, "普通标签") == null)
+            "单曲打开原生详情，纯话题按类型显示并回调搜索"
         } finally { runOnMainSync { activity.finish() } }
     }
     finish(if (result.isSuccess) Activity.RESULT_OK else Activity.RESULT_CANCELED,

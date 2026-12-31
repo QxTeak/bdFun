@@ -2,15 +2,9 @@ package com.aritxonly.bdfun.ui
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.ui.draw.clip
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.mutableFloatStateOf
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.setValue
-import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.unit.dp
 import coil.compose.AsyncImage
@@ -25,30 +19,6 @@ internal fun rememberVideoDetailTailSlots(): VideoDetailTailSlots = remember {
             val context = androidx.compose.ui.platform.LocalContext.current
             val action: () -> Unit = { com.aritxonly.bdfun.openVideoMusic(context, song) }
             action
-        },
-        musicDisc = { song, modifier ->
-            var rotation by remember { mutableFloatStateOf(0f) }
-            DiscRotationEffect(LocalCollectionPlaying.current?.value == true) { rotation = (rotation + it) % 360f }
-            val coverUrl = remember(song.cover) {
-                val host = android.net.Uri.parse(if (song.cover.startsWith("//")) "https:${song.cover}" else song.cover)
-                    .host.orEmpty().lowercase()
-                if (host == "hdslb.com" || host.endsWith(".hdslb.com"))
-                    com.aritxonly.bdfun.core.common.biliImageThumbUrl(song.cover, 96)
-                else song.cover
-            }
-            androidx.compose.foundation.layout.Box(
-                modifier.clip(androidx.compose.foundation.shape.CircleShape)
-                    .background(MiuixTheme.colorScheme.onBackground.copy(alpha = .08f)),
-            ) {
-                DiscFace(androidx.compose.ui.Modifier.fillMaxSize().graphicsLayer { rotationZ = rotation },
-                    showEmptyMarker = song.cover.isBlank()) {
-                    if (song.cover.isNotBlank()) {
-                        AsyncImage(model = rememberImageRequest(coverUrl, size = 96), contentDescription = null,
-                            contentScale = ContentScale.Crop, modifier = androidx.compose.ui.Modifier.fillMaxSize())
-                    }
-                }
-                DiscCenterHole()
-            }
         },
         sheetHeight = { rememberVideoSheetMaxHeight(LocalVideoPageState.current.playerBottomPx, false) },
         cover = { cover, modifier ->

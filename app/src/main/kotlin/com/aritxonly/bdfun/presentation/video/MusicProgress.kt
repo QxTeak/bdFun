@@ -6,7 +6,6 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.Lifecycle
@@ -130,13 +129,13 @@ internal fun MusicProgress(preview: MusicPreview?) {
     Row(Modifier.fillMaxWidth().padding(top = 10.dp), verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(10.dp)) {
         Text(action, Modifier.clickable(onClick = preview::toggle).padding(vertical = 12.dp),
-            color = Color.White, fontSize = 13.sp)
+            color = top.yukonga.miuix.kmp.theme.MiuixTheme.colorScheme.onBackground, fontSize = 13.sp)
         TeakSlider(value = scrub ?: (position.toFloat() / duration.coerceAtLeast(1)).coerceIn(0f, 1f),
             onValueChange = { scrub = it }, enabled = duration > 0, modifier = Modifier.weight(1f))
         if (duration > 0) {
             val current = (scrub?.let { (it * duration).toLong() } ?: position) / 1000
             Text(formatDuration(current.toInt()) + " / " + formatDuration((duration / 1000).toInt()),
-                color = Color.White.copy(alpha = .8f), fontSize = 11.sp)
+                color = top.yukonga.miuix.kmp.theme.MiuixTheme.colorScheme.onBackground.copy(alpha = .8f), fontSize = 11.sp)
         }
     }
 }

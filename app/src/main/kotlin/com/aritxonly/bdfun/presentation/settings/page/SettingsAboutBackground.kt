@@ -27,14 +27,17 @@ import kotlin.math.cos
 import kotlin.math.floor
 import kotlin.math.sin
 
+internal val AboutFadeDistance = androidx.compose.ui.unit.Dp(389f)
+
 @Composable
 internal fun SettingsAboutFloatingBackground(
     modifier: Modifier = Modifier,
     alpha: () -> Float,
     animationsEnabled: Boolean,
+    coverTint: Color? = null,
 ) {
     val animationTime = rememberAboutAnimationTime(animationsEnabled)
-    val surface = MiuixTheme.colorScheme.background
+    val surface = if (coverTint != null) Color(0xFF101116) else MiuixTheme.colorScheme.background
     val dark = surface.luminance() < 0.5f
     // DstIn 渐隐只能作用在这一层，不能把页面其它内容一起擦掉。
     Canvas(modifier = modifier.graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen }) {
@@ -43,7 +46,11 @@ internal fun SettingsAboutFloatingBackground(
         if (shown <= 0f) return@Canvas
         // 时间只在绘制阶段读：动画每帧只重画这一层，不重组整个页面。
         val time = animationTime.floatValue
-        val colors = animatedAboutColors(time, dark)
+        val palette = animatedAboutColors(time, dark)
+        val colors = if (coverTint == null) palette else palette.mapIndexed { index, color ->
+            val tinted = androidx.compose.ui.graphics.lerp(color, coverTint, if (index % 2 == 0) .68f else .36f)
+            androidx.compose.ui.graphics.lerp(surface, tinted, .65f)
+        }
         drawAboutGradientField(
             animationTime = time,
             colors = colors,
@@ -62,6 +69,8 @@ internal fun SettingsAboutFloatingBackground(
             blendMode = BlendMode.DstIn,
         )
         drawRect(color = surface.copy(alpha = (1f - 0.72f) * shown))
+        // 深色音乐首屏让光斑收进深色底，整个背景随滚动一起淡出。
+        if (coverTint != null) drawRect(color = surface, blendMode = BlendMode.DstOver)
     }
 }
 
