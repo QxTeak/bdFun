@@ -9,7 +9,7 @@ index e8257a5..1420c08 100644
 +    val overlayAlpha: () -> Float,
      val alphaProvider: (() -> Float)? = null,
  )
-
+ 
 +// 宿主在按钮的转场图层之外，绘制时还要乘上对应图层的可见度。
 +val LocalTopBarOverlayAlpha = staticCompositionLocalOf<() -> Float> { { 1f } }
 +
@@ -45,7 +45,7 @@ index d6a22d0..07958f6 100644
 --- a/theme-hyper/src/main/kotlin/com/aritxonly/teakui/hyper/HyperTopBars.kt
 +++ b/theme-hyper/src/main/kotlin/com/aritxonly/teakui/hyper/HyperTopBars.kt
 @@ -2,6 +2,10 @@ package com.aritxonly.teakui.hyper
-
+ 
  import androidx.compose.foundation.layout.*
  import androidx.compose.runtime.Composable
 +import androidx.compose.runtime.CompositionLocalProvider
@@ -79,7 +79,7 @@ index d6a22d0..07958f6 100644
 +        }
      }
  }
-
+ 
 +private fun TeakRootTransition.overlayProgress() = maxOf(progress, contentSearchProgress()).coerceIn(0f, 1f)
 +
 +private fun TeakRootTransition.overlayAlpha(incoming: Boolean, p: Float = overlayProgress()): Float =
