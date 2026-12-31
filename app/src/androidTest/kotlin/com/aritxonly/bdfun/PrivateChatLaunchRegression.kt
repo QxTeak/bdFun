@@ -35,6 +35,7 @@ class PrivateChatLaunchRegression : Instrumentation() {
         if (suite == "return-tail") {
             val cardMode = when (material) {
                 "home-radius-timing" -> ReturnCard.HomeTwoColumn
+                "home-adaptive-radius-timing" -> ReturnCard.HomeAdaptive
                 "auto-radius-timing" -> ReturnCard.Automatic
                 "explicit-radius-timing" -> ReturnCard.Explicit
                 else -> ReturnCard.Square

@@ -137,6 +137,21 @@ private fun RadiusFixtureContent(fixture: RadiusFixture) {
     }
 }
 
+private fun checkDefaultRadii(expect: (String, Float) -> Unit) {
+    expect("root", 22f)
+    expect("TwoColumn", 18f)
+    expect("Large", 22f)
+    expect("Adaptive", 18f)
+    expect("child", 17.5f)
+    expect("nested", 14f)
+    expect("media", 14f)
+    expect("grid", 22f)
+    expect("independent-media", 17.5f)
+    expect("lazy-0", 17.5f)
+    expect("lazy-1", 22f)
+    expect("override", 16f)
+}
+
 /** suite=auto-card-radius，在独立游客测试包执行。 */
 internal fun Instrumentation.verifyAutoCardRadius() {
     var activity: SettingsActivity? = null
@@ -156,22 +171,13 @@ internal fun Instrumentation.verifyAutoCardRadius() {
             check(abs(actual - expected) < 0.01f) { "$name expected $expected dp, actual $actual dp" }
         }
         settle()
-        expect("root", 22f)
-        expect("TwoColumn", 18f)
-        expect("Large", 22f)
-        expect("Adaptive", 22f)
-        expect("child", 17.5f)
-        expect("nested", 14f)
-        expect("media", 14f)
-        expect("grid", 22f)
-        expect("independent-media", 17.5f)
-        expect("lazy-0", 17.5f)
-        expect("lazy-1", 22f)
-        expect("override", 16f)
+        checkDefaultRadii(::expect)
         lateinit var childState: Any
         runOnMainSync {
             childState = checkNotNull(fixture.childState)
             val shapes = fixture.samples.values
+            check(shapes.getValue("TwoColumn").shape === shapes.getValue("Adaptive").shape)
+            check(shapes.getValue("Large").shape === shapes.getValue("grid").shape)
             check(shapes.getValue("child").shape === shapes.getValue("independent-media").shape)
             check(shapes.getValue("nested").shape === shapes.getValue("media").shape)
         }
@@ -196,6 +202,8 @@ internal fun Instrumentation.verifyAutoCardRadius() {
         settle()
         expect("root", 16f)
         expect("TwoColumn", 16f)
+        expect("Adaptive", 16f)
+        expect("Large", 16f)
         expect("child", 13f)
         expect("override", 16f)
         runOnMainSync { check(fixture.childState === childState) }
@@ -213,7 +221,7 @@ internal fun Instrumentation.verifyAutoCardRadius() {
         settle()
         expect("lazy-49", 16f)
         expect("lazy-48", 13f)
-        "home 18/22, automatic levels, flat, parent resizing, theme and lazy reuse OK"
+        "home two-column and adaptive 18, large 22, automatic levels, flat, parent resizing, theme and lazy reuse OK"
     }
     activity?.let { target -> runOnMainSync { target.finish() } }
     finish(if (result.isSuccess) Activity.RESULT_OK else Activity.RESULT_CANCELED,

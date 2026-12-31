@@ -47,7 +47,10 @@ private fun VideoActivity.previewForTest(progress: Float) {
     }
 }
 
-internal enum class ReturnCard(val radiusDp: Float) { Square(0f), Explicit(17.5f), Automatic(17.5f), HomeTwoColumn(18f) }
+internal enum class ReturnCard(val radiusDp: Float, val homeLayout: HomeCardLayout? = null) {
+    Square(0f), Explicit(17.5f), Automatic(17.5f),
+    HomeTwoColumn(18f, HomeCardLayout.TwoColumn), HomeAdaptive(18f, HomeCardLayout.Adaptive),
+}
 
 /** 红色为截图，蓝色为真实卡片，右边的绿色条与列表同步移动。 */
 internal fun Instrumentation.verifyReturnTail(
@@ -77,10 +80,9 @@ internal fun Instrumentation.verifyReturnTail(
                                 val card = anchor.modifier.weight(3f).fillMaxHeight()
                                 when (cardMode) {
                                     ReturnCard.Square -> Box(card.background(tint.value))
-                                    ReturnCard.Explicit, ReturnCard.HomeTwoColumn -> {
-                                        val shape = if (cardMode == ReturnCard.HomeTwoColumn) {
-                                            homeFeedCardShape(HomeCardLayout.TwoColumn)
-                                        } else rememberCardShape(CardLevel.Inner)
+                                    ReturnCard.Explicit, ReturnCard.HomeTwoColumn, ReturnCard.HomeAdaptive -> {
+                                        val shape = cardMode.homeLayout?.let { homeFeedCardShape(it) }
+                                            ?: rememberCardShape(CardLevel.Inner)
                                         radiusPx = rememberCardRadiusPx(anchor, shape)
                                         Box(card.clip(shape).background(tint.value))
                                     }
