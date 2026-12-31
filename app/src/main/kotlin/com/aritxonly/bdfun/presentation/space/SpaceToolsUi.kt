@@ -10,7 +10,11 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
-import androidx.compose.material3.Text
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.ui.Modifier
+import androidx.compose.material3.MaterialTheme
+import com.aritxonly.teakui.material.TeakSlotButton
+import top.yukonga.miuix.kmp.basic.ButtonDefaults
 import com.aritxonly.teakui.modal.AlertDialog
 import com.aritxonly.teakui.modal.TextButton
 import com.aritxonly.teakui.navigation.TeakMorphMenuHost
@@ -79,10 +83,15 @@ internal fun SpaceToolsDialogs(
         miuixTitle = if (content.loggedIn) "拉黑此用户？" else "请先登录",
         miuixSummary = state.message ?: "拉黑后可在消息设置的黑名单中管理。",
         confirmButton = {
-            TextButton(
+            val colors = MaterialTheme.colorScheme
+            TeakSlotButton(
+                modifier = Modifier.fillMaxWidth(),
                 enabled = !state.blockBusy,
-                miuixText = if (state.blockBusy) "处理中…" else "拉黑",
-                destructive = true,
+                colors = ButtonDefaults.buttonColors(
+                    color = colors.error, contentColor = colors.onError,
+                    disabledColor = colors.error.copy(alpha = .38f),
+                    disabledContentColor = colors.onError.copy(alpha = .7f),
+                ),
                 onClick = {
                     if (!content.loggedIn) {
                         ui.confirmBlock = false
@@ -96,7 +105,7 @@ internal fun SpaceToolsDialogs(
                         }
                     }
                 },
-            ) { Text(if (state.blockBusy) "处理中…" else "拉黑") }
+            ) { MiuixText(if (state.blockBusy) "处理中…" else "拉黑") }
         },
         dismissButton = {
             TextButton(enabled = !state.blockBusy, miuixText = "取消", onClick = { ui.confirmBlock = false }) {
