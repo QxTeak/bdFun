@@ -1,0 +1,86 @@
+package com.aritxonly.bdfun
+
+import android.app.Activity
+import android.app.Instrumentation
+import android.content.Intent
+import android.graphics.Bitmap
+import android.os.Bundle
+import android.os.SystemClock
+import android.view.accessibility.AccessibilityNodeInfo
+import androidx.activity.compose.setContent
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.unit.dp
+import com.aritxonly.bdfun.core.model.video.VideoMusic
+import com.aritxonly.bdfun.ui.rememberVideoDetailTailSlots
+import com.aritxonly.bdfun.ui.videoDetailTail
+
+/** 使用无 ID 歌曲验证原生音乐入口。 */
+internal fun Instrumentation.verifyMusicSearch() {
+    val result = runCatching {
+        val activity = startActivitySync(Intent(targetContext, SettingsActivity::class.java)
+            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) as SettingsActivity
+        try {
+            val song = VideoMusic(id = "", title = "Once Upon a Time", actor = "Max Oazo, Moonessa", jumpUrl = "https://example.invalid/music")
+            runOnMainSync {
+                activity.setContent {
+                    BdFunTheme(AppGraph.settings, false) {
+                        val slots = rememberVideoDetailTailSlots()
+                        LazyColumn(modifier = Modifier.statusBarsPadding()) {
+                            videoDetailTail(detail = null, metaReady = true, currentCid = 0, error = null,
+                                relatedAndMusic = emptyList<com.aritxonly.bdfun.core.model.video.VideoItem>() to listOf(song),
+                                textColor = Color.Black, onPage = {}, onRelated = {}, slots = slots,
+                                maxSheetHeight = 400.dp)
+                        }
+                    }
+                }
+            }
+            awaitMusicSearchNode("Once Upon a Time")
+            waitForIdleSync()
+            SystemClock.sleep(500)
+            val screenshot = checkNotNull(uiAutomation.takeScreenshot())
+            try {
+                checkNotNull(targetContext.getExternalFilesDir(null)).resolve("music-capsule.png")
+                    .outputStream().use { screenshot.compress(Bitmap.CompressFormat.PNG, 100, it) }
+            } finally { screenshot.recycle() }
+            val nativeMonitor = addMonitor(VideoMusicActivity::class.java.name, null, false)
+            try {
+                clickMusicSearchNode("Once Upon a Time")
+                val opened = checkNotNull(waitForMonitorWithTimeout(nativeMonitor, 5000)) { "未打开原生音乐详情" }
+                try {
+                    check(opened is VideoMusicActivity)
+                    check(opened.intent.getStringExtra("music_id").isNullOrEmpty())
+                    check(opened.intent.getStringExtra("title") == song.title)
+                    awaitMusicSearchNode("复制歌名")
+                } finally { runOnMainSync { opened.finish() } }
+            } finally { removeMonitor(nativeMonitor) }
+            "单曲打开原生详情"
+        } finally { runOnMainSync { activity.finish() } }
+    }
+    finish(if (result.isSuccess) Activity.RESULT_OK else Activity.RESULT_CANCELED,
+        Bundle().apply { putString("stream", result.fold({ "OK $it" }, { it.stackTraceToString() })) })
+}
+
+private fun findMusicSearchNode(node: AccessibilityNodeInfo?, text: String): AccessibilityNodeInfo? {
+    if (node == null) return null
+    if (node.text?.toString() == text || node.contentDescription?.toString() == text) return node
+    for (i in 0 until node.childCount) findMusicSearchNode(node.getChild(i), text)?.let { return it }
+    return null
+}
+
+private fun Instrumentation.awaitMusicSearchNode(text: String): AccessibilityNodeInfo {
+    val deadline = SystemClock.uptimeMillis() + 5000
+    while (SystemClock.uptimeMillis() < deadline) {
+        findMusicSearchNode(uiAutomation.rootInActiveWindow, text)?.let { return it }
+        SystemClock.sleep(50)
+    }
+    error("未找到界面元素：$text")
+}
+
+private fun Instrumentation.clickMusicSearchNode(text: String) {
+    var node: AccessibilityNodeInfo? = awaitMusicSearchNode(text)
+    while (node != null && !node.isClickable) node = node.parent
+    check(node?.performAction(AccessibilityNodeInfo.ACTION_CLICK) == true) { "无法点击：$text" }
+}

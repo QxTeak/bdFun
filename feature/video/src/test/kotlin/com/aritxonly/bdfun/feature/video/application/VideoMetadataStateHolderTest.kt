@@ -18,6 +18,17 @@ class VideoMetadataStateHolderTest {
             musicGate?.await()
             return Outcome.Success(listOf(VideoMusic("1", "歌", "", "")))
         }
+        var videoCalls = 0
+        var detailCalls = 0
+        override suspend fun musicDetail(musicId: String, aid: Long, cid: Long): Outcome<VideoMusicDetail> {
+            detailCalls++
+            musicGate?.await()
+            return Outcome.Success(VideoMusicDetail(title = musicId))
+        }
+        override suspend fun musicVideos(musicId: String): Outcome<List<VideoItem>> {
+            videoCalls++
+            return Outcome.Success(emptyList())
+        }
         val likeOperations = mutableListOf<Boolean>()
         var cuesGate: CompletableDeferred<Unit>? = null
         var cueResult: Outcome<List<SubtitleCue>> = Outcome.Success(listOf(cue))
@@ -270,5 +281,27 @@ class VideoMetadataStateHolderTest {
             holder.sendDanmaku(DanmakuPost(1, "one", "text", 0, 1, 25, 0))
             fail("取消必须传播")
         } catch (_: CancellationException) { }
+    }
+
+    @Test fun detailDoesNotPrefetchVideosOrReplaceANewerRequest() = runBlocking {
+        val fake = Fake()
+        val holder = VideoMusicStateHolder(fake)
+        val song = VideoMusic("A", "曲目", "", "")
+        holder.load(song.copy(id = ""), false)
+        assertEquals(0, fake.detailCalls)
+        assertFalse(holder.state.value.loading)
+        val gate = CompletableDeferred<Unit>()
+        fake.musicGate = gate
+        val first = launch(start = CoroutineStart.UNDISPATCHED) { holder.load(song, false) }
+        fake.musicGate = null
+        holder.load(song.copy(id = "B"), false)
+        gate.complete(Unit)
+        first.join()
+        assertEquals("B", holder.state.value.detail?.title)
+        assertEquals(0, fake.videoCalls)
+        holder.load(song, true)
+        assertEquals(1, fake.videoCalls)
+        assertEquals(2, fake.detailCalls)
+        assertNull(holder.state.value.detail)
     }
 }

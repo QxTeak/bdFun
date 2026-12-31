@@ -35,6 +35,7 @@ class PrivateChatLaunchRegression : Instrumentation() {
         if (suite == "library-slide") { verifyLibrarySlide(); return }
         if (suite == "origin-switch") { AdaptiveShellRegression(this, "device").verifyOriginSwitch(); return }
         if (suite == "origin-chrome-press") { AdaptiveShellRegression(this, "device").verifyOriginChromePress(); return }
+        if (suite == "music-search") { verifyMusicSearch(); return }
         if (suite == "mirror") { verifyMirrorOutput(); return }
         if (suite == "scroll-material") { AdaptiveShellRegression(this, "device").verifyScrollMaterial(); return }
         if (suite == "origin-pages") { AdaptiveShellRegression(this, "device").verifyOriginPages(); return }
