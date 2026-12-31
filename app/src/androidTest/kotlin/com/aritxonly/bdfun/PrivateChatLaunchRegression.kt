@@ -42,6 +42,8 @@ class PrivateChatLaunchRegression : Instrumentation() {
             verifyReturnTail(!material.startsWith("ordinary"), playbackBvid, material.endsWith("-timing"), cardMode)
             return
         }
+        if (suite == "material-quality") { AdaptiveShellRegression(this, "device").verifyQualitySettings(); return }
+        if (suite == "material-frames") { MaterialFrameProbe(this).run(material); return }
         if (suite == "home-segment") { AdaptiveShellRegression(this, "device").verifyPhoneHomeSegment(); return }
         if (suite == "library-slide") { verifyLibrarySlide(); return }
         if (suite == "origin-switch") { AdaptiveShellRegression(this, "device").verifyOriginSwitch(); return }

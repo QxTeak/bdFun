@@ -1117,3 +1117,6 @@ bdFun 宿主的普通卡片使用 `rememberCardShape()`，独立缩略图使用 
 卡片底板用 `rememberCardSurfaceShape()` 或 `cardSurfaceShape(shape)` 遵守经典直角规则，独立保留圆角的内容卡用 `rememberRoundedContentCardShape()`。首页两列小卡的根级半径上限为 18dp，大卡和宽屏自适应网格沿用主题。裁剪和转场共用同一形状，工具放在 `presentation/common/card`。
 
 动态详情按可用宽度统一决定正文、评论、回复栏和楼中楼的位置。双栏只注册当前操作栏的顶栏滚动和回顶动作，程序化评论定位先切回评论栏。排序行和评论定位从实际页头条目推导，禁止按单双栏硬编码下标。
+
+### 2026-12-30 材质分档
+按 docs/MATERIAL_PERFORMANCE.md 实施。宿主负责偏好与迁移，AdaptiveTeakUI 根据主题和角色解析档位。精美保持原光学效果，禁止用关闭特效冒充优化。实验使用独立包名。模拟器结果不能代替真机验收。
