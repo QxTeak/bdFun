@@ -21,8 +21,6 @@ import androidx.compose.ui.unit.sp
 import com.aritxonly.bdfun.core.model.video.VideoMusic
 import com.aritxonly.bdfun.core.model.video.VideoTag
 import com.aritxonly.teakui.icons.AppGlyph
-import com.aritxonly.teakui.icons.TeakIcons
-import com.aritxonly.teakui.icons.lucide.Hash
 import com.aritxonly.teakui.icons.AdaptiveTeakUIIcons.Companion.current as teakIcons
 import com.aritxonly.teakui.modal.MiuixBottomSheet
 import top.yukonga.miuix.kmp.icon.MiuixIcons
@@ -52,7 +50,7 @@ internal fun VideoMusicCapsules(
             }
             topics.forEach { topic ->
                 val keyword = topic.name.trim()
-                MusicTopicCapsule(keyword, TeakIcons.Hash, topicWidth) { onTopic(keyword) }
+                MusicTopicCapsule(keyword, null, topicWidth) { onTopic(keyword) }
             }
         }
     }
@@ -76,7 +74,7 @@ internal fun VideoMusicCapsules(
 
 @Composable
 private fun MusicTopicCapsule(
-    label: String, icon: ImageVector, width: androidx.compose.ui.unit.Dp, music: Boolean = false, onClick: () -> Unit,
+    label: String, icon: ImageVector?, width: androidx.compose.ui.unit.Dp, music: Boolean = false, onClick: () -> Unit,
 ) {
     val colors = MiuixTheme.colorScheme
     Row(Modifier.width(width).heightIn(min = 32.dp).clip(RoundedCornerShape(50))
@@ -85,7 +83,9 @@ private fun MusicTopicCapsule(
         verticalAlignment = Alignment.CenterVertically) {
         Box(Modifier.size(22.dp).background(colors.onBackground.copy(alpha = .06f),
             androidx.compose.foundation.shape.CircleShape), contentAlignment = Alignment.Center) {
-            AppGlyph(icon, colors.onBackgroundVariant, size = 15.dp)
+            if (icon != null) AppGlyph(icon, colors.onBackgroundVariant, size = 15.dp)
+            else AppGlyph(com.aritxonly.bdfun.feature.video.R.drawable.miuix_annotation,
+                colors.onBackgroundVariant, size = 15.dp)
         }
         Spacer(Modifier.width(6.dp))
         if (music) Text("发现", Modifier.padding(end = 4.dp), color = colors.onSurfaceVariantSummary,
