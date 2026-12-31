@@ -42,12 +42,6 @@ internal fun IndexedSettingComponent(entry: Setting, value: SettingValue?, runti
 @Composable
 private fun IndexedDropdown(entry: Setting, value: SettingValue, runtime: SettingsPageRuntime,
     controller: IndexedSettingsStateHolder) {
-    if (entry.prefName == "material_quality") {
-        MaterialQualitySelector(entry, controller.index.settings.getValue(entry.prefName), value) {
-            updateIndexedSetting(controller, runtime, entry.prefName, it)
-        }
-        return
-    }
     val description = if (entry.prefName == "decoder_mode") when ((value as? SettingValue.Number)?.value) {
         1 -> "优先硬件解码，失败时自动回退"
         2 -> "只使用软件解码，兼容性优先"

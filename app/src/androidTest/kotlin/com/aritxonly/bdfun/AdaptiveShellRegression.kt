@@ -822,6 +822,9 @@ internal class AdaptiveShellRegression(private val test: Instrumentation, privat
         withActivity(SettingsActivity::class.java) {
             click("外观与显示")
             verifyMaterialQuality("interaction")
+            test.sendKeyDownUpSync(KeyEvent.KEYCODE_BACK)
+            awaitNode("外观与显示")
+            SystemClock.sleep(500)
             val display = test.targetContext.resources.displayMetrics
             val x = display.widthPixels / 2
             val start = display.heightPixels * 3 / 4
@@ -929,6 +932,9 @@ internal class AdaptiveShellRegression(private val test: Instrumentation, privat
                         SystemClock.sleep(700)
                         click("外观与显示")
                         verifyMaterialQuality("theme-$theme", settings)
+                        test.sendKeyDownUpSync(KeyEvent.KEYCODE_BACK)
+                        awaitNode("外观与显示")
+                        awaitNode("高级材质")
                     }
                 }
             } finally {
@@ -941,6 +947,12 @@ internal class AdaptiveShellRegression(private val test: Instrumentation, privat
 
     private fun verifyMaterialQuality(prefix: String, settings: com.aritxonly.bdfun.data.SettingsStore = AppGraph.settings) {
         awaitNode("高级材质")
+        if (prefix != "onboarding") {
+            SystemClock.sleep(500)
+            click("高级材质")
+            awaitNode("流畅")
+            SystemClock.sleep(500)
+        }
         val original = settings.materialQuality
         try {
             for ((label, value) in listOf("流畅" to 0, "均衡" to 1, "精美" to 2)) {

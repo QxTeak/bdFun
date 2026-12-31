@@ -128,6 +128,7 @@ private fun OnboardingIndexedRow(actions: OnboardingActions, key: String) {
 @Composable
 private fun OnboardingLayoutCard(settings: OnboardingBasicSettings, actions: OnboardingActions) {
     TeakSettingsCard(title = "布局与效果", modifier = Modifier.fillMaxWidth()) {
+        OnboardingIndexedRow(actions, "material_quality")
         TeakSettingsSwitchRow(
             title = "抬高底栏",
             description = "解决未开启安卓导航条时底栏位置过低",
@@ -139,6 +140,5 @@ private fun OnboardingLayoutCard(settings: OnboardingBasicSettings, actions: Onb
             checked = settings.scrollTopEnabled,
             onCheckedChange = { actions.setScrollTopEnabled(it) },
         )
-        OnboardingIndexedRow(actions, "material_quality")
     }
 }

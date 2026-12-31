@@ -61,13 +61,17 @@ internal fun SettingsBrowserPane(session: SettingsBrowserSession, values: Map<St
         val local = session.copy(navigation = session.navigation.copy(searching = searching))
         val search = rememberSettingsSearchMotion(searching, runtime.settings.animationsEnabled)
         val categories = pane == SettingsPane.Categories || pane == SettingsPane.Single && session.selected == null
-        val detail = session.navigation.detail?.takeIf { pane != SettingsPane.Categories }?.let { SettingsDestination.valueOf(it) }
-        val title = if (detail != null) settingsDetailTitle(detail) else if (categories) "设置" else session.selected?.name ?: "设置"
+        val detail = session.navigation.detail?.takeIf { pane != SettingsPane.Categories }
+        val title = when (detail) {
+            MaterialQualityKey -> controller.index.settings.getValue(detail).title
+            null -> if (categories) "设置" else session.selected?.name ?: "设置"
+            else -> settingsDetailTitle(SettingsDestination.valueOf(detail))
+        }
         val dispatcher = LocalOnBackPressedDispatcherOwner.current?.onBackPressedDispatcher
         val back = {
             if (pane == SettingsPane.Categories) {
                 if (searching) session.browser.closeSearch() else runtime.navigation.onBack()
-            } else if (detail == SettingsDestination.Update && dispatcher != null) {
+            } else if (detail == SettingsDestination.Update.name && dispatcher != null) {
                 dispatcher.onBackPressed()
             } else if (!session.browser.back()) runtime.navigation.onBack()
         }
@@ -96,7 +100,8 @@ internal fun SettingsBrowserPane(session: SettingsBrowserSession, values: Map<St
                 if (detail != null) {
                     // 宽屏右栏可能远宽于 680dp；详情页仍按阅读宽度居中，和独立 Activity 保持一致。
                     Box(Modifier.fillMaxSize().centeredListWidth(maxWidth = 680.dp)) {
-                        SettingsDetailContent(detail, back)
+                        if (detail == MaterialQualityKey) MaterialQualityPage(controller, localRuntime)
+                        else SettingsDetailContent(SettingsDestination.valueOf(detail), back)
                     }
                 } else SettingsPaneBody(local, values, localRuntime, controller, categories, search)
                 if (categories) SettingsLogoutDialog(session.browser, runtime.navigation.onLogout)
