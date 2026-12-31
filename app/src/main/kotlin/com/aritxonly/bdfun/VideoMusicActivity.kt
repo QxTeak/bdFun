@@ -36,11 +36,16 @@ class VideoMusicActivity : BdFunActivity() {
             val scope = rememberCoroutineScope()
             val page = remember { AppGraph.videoPageState(scope) }
             val holder = remember { page.dependencies.controllers.music() }
+            val resolver = remember { page.dependencies.controllers.audioPreview() }
+            val music by holder.state.collectAsState()
+            val preview = rememberMusicPreview(music.detail?.mv, resolver, AppGraph.settings,
+                create = { bvid, status -> AppGraph.audioPreview(applicationContext, bvid, status) },
+                pauseOthers = { page.pauseAll() })
             val host = remember { CommentThreadOverlayHost() }
             CompositionLocalProvider(LocalVideoPageState provides page, LocalCommentThreadOverlayHost provides host) {
                 com.aritxonly.teakui.navigation.TeakMorphMenuProvider {
                     PhotoViewerRoot(animationsEnabled = AppGraph.settings.animationsEnabled) {
-                        VideoMusicScreen(song, videos, holder, AppGraph.settings, ::finish)
+                        VideoMusicScreen(song, videos, holder, AppGraph.settings, ::finish) { MusicProgress(preview) }
                     }
                 }
             }

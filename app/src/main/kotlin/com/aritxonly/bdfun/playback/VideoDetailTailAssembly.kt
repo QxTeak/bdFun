@@ -28,7 +28,7 @@ internal fun rememberVideoDetailTailSlots(): VideoDetailTailSlots = remember {
         },
         musicDisc = { song, modifier ->
             var rotation by remember { mutableFloatStateOf(0f) }
-            DiscRotationEffect(true) { rotation = (rotation + it) % 360f }
+            DiscRotationEffect(LocalCollectionPlaying.current?.value == true) { rotation = (rotation + it) % 360f }
             val coverUrl = remember(song.cover) {
                 val host = android.net.Uri.parse(if (song.cover.startsWith("//")) "https:${song.cover}" else song.cover)
                     .host.orEmpty().lowercase()

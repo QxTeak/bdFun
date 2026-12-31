@@ -53,7 +53,20 @@ internal fun Instrumentation.verifyMusicSearch() {
                     check(opened is VideoMusicActivity)
                     check(opened.intent.getStringExtra("music_id").isNullOrEmpty())
                     check(opened.intent.getStringExtra("title") == song.title)
-                    awaitMusicSearchNode("复制歌名")
+                    val deadline = SystemClock.uptimeMillis() + 5000
+                    while (!opened.hasWindowFocus() && SystemClock.uptimeMillis() < deadline) SystemClock.sleep(20)
+                    check(opened.hasWindowFocus()) { "音乐详情窗口没有获得焦点" }
+                    awaitMusicSearchNode("音乐详情")
+                    val titleNode = awaitMusicSearchNode(song.title)
+                    check(titleNode.isLongClickable || titleNode.parent?.isLongClickable == true) { "歌名缺少长按复制操作" }
+                    check(findMusicSearchNode(uiAutomation.rootInActiveWindow, "复制歌名") == null)
+                    waitForIdleSync()
+                    SystemClock.sleep(500)
+                    val detailShot = checkNotNull(uiAutomation.takeScreenshot())
+                    try {
+                        checkNotNull(targetContext.getExternalFilesDir(null)).resolve("music-detail.png")
+                            .outputStream().use { detailShot.compress(Bitmap.CompressFormat.PNG, 100, it) }
+                    } finally { detailShot.recycle() }
                 } finally { runOnMainSync { opened.finish() } }
             } finally { removeMonitor(nativeMonitor) }
             "单曲打开原生详情"

@@ -12,7 +12,6 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -39,10 +38,9 @@ internal fun VideoMusicCapsules(music: List<VideoMusic>, slots: VideoDetailTailS
         slots.musicDisc(first, Modifier.size(38.dp))
         Spacer(Modifier.width(10.dp))
         Column(Modifier.weight(1f)) {
-            Text(first.title, color = colors.onBackground, fontSize = 16.sp, lineHeight = 18.sp,
-                fontWeight = FontWeight.Bold, maxLines = 1, modifier = Modifier.basicMarquee())
+            Text(first.title, color = colors.onBackground, fontSize = 13.5.sp, lineHeight = 18.sp, maxLines = 1, modifier = Modifier.basicMarquee())
             if (first.actor.isNotBlank()) {
-                Text(first.actor, color = colors.onBackground.copy(alpha = 0.55f), fontSize = 13.sp, lineHeight = 15.sp,
+                Text(first.actor, color = colors.onBackground.copy(alpha = 0.55f), fontSize = 11.sp, lineHeight = 14.sp,
                     maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
         }
