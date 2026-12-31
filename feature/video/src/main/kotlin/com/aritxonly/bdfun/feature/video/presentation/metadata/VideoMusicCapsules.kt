@@ -16,6 +16,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.sp
 import com.aritxonly.bdfun.core.model.video.VideoMusic
 import com.aritxonly.bdfun.core.model.video.VideoTag
@@ -33,21 +34,26 @@ internal fun VideoMusicCapsules(
     music: List<VideoMusic>, topics: List<VideoTag>, slots: VideoDetailTailSlots, onTopic: (String) -> Unit,
 ) {
     var expanded by remember(music) { mutableStateOf(false) }
-    Row(
-        Modifier.fillMaxWidth().padding(top = videoSectionGap)
-            .horizontalScroll(rememberScrollState()).padding(horizontal = 16.dp),
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        music.firstOrNull()?.let { first ->
-            val open = slots.openMusic(first)
-            MusicTopicCapsule("发现《${first.title}》", MiuixIcons.Regular.Music) {
-                if (music.size > 1) expanded = true else open()
+    BoxWithConstraints(Modifier.fillMaxWidth().padding(top = videoSectionGap).padding(horizontal = 16.dp)) {
+        val pair = music.isNotEmpty() && topics.isNotEmpty()
+        val available = (maxWidth - 8.dp).coerceAtMost(420.dp)
+        val songWidth = if (pair) available * .445f else maxWidth.coerceAtMost(240.dp)
+        val topicWidth = if (pair) available - songWidth else maxWidth.coerceAtMost(240.dp)
+        Row(
+            Modifier.horizontalScroll(rememberScrollState()),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            music.firstOrNull()?.let { first ->
+                val open = slots.openMusic(first)
+                MusicTopicCapsule(first.title, MiuixIcons.Regular.Music, songWidth, music = true) {
+                    if (music.size > 1) expanded = true else open()
+                }
             }
-        }
-        topics.forEach { topic ->
-            val keyword = topic.name.trim()
-            MusicTopicCapsule(keyword, TeakIcons.Hash) { onTopic(keyword) }
+            topics.forEach { topic ->
+                val keyword = topic.name.trim()
+                MusicTopicCapsule(keyword, TeakIcons.Hash, topicWidth) { onTopic(keyword) }
+            }
         }
     }
     if (music.size > 1) {
@@ -69,16 +75,24 @@ internal fun VideoMusicCapsules(
 }
 
 @Composable
-private fun MusicTopicCapsule(label: String, icon: ImageVector, onClick: () -> Unit) {
+private fun MusicTopicCapsule(
+    label: String, icon: ImageVector, width: androidx.compose.ui.unit.Dp, music: Boolean = false, onClick: () -> Unit,
+) {
     val colors = MiuixTheme.colorScheme
-    Row(Modifier.widthIn(max = 190.dp).height(32.dp).clip(RoundedCornerShape(50))
-        .background(colors.surfaceContainerHigh).clickable(onClick = onClick)
-        .padding(start = 10.dp, end = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-        AppGlyph(icon, colors.onBackgroundVariant, size = 16.dp)
-        Spacer(Modifier.width(5.dp))
-        Text(label, Modifier.weight(1f, fill = false).basicMarquee(), color = colors.onBackgroundVariant,
-            fontSize = 13.sp, maxLines = 1, softWrap = false)
+    Row(Modifier.width(width).heightIn(min = 32.dp).clip(RoundedCornerShape(50))
+        .background(colors.onBackground.copy(alpha = .055f)).clickable(onClick = onClick)
+        .padding(start = 6.dp, end = 8.dp, top = 5.dp, bottom = 5.dp),
+        verticalAlignment = Alignment.CenterVertically) {
+        Box(Modifier.size(22.dp).background(colors.onBackground.copy(alpha = .06f),
+            androidx.compose.foundation.shape.CircleShape), contentAlignment = Alignment.Center) {
+            AppGlyph(icon, colors.onBackgroundVariant, size = 15.dp)
+        }
+        Spacer(Modifier.width(6.dp))
+        if (music) Text("发现", Modifier.padding(end = 4.dp), color = colors.onSurfaceVariantSummary,
+            fontSize = 12.sp, maxLines = 1)
+        Text(label, Modifier.weight(1f).basicMarquee(), color = colors.onBackground,
+            fontSize = 13.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, softWrap = false)
         Spacer(Modifier.width(3.dp))
-        AppGlyph(teakIcons.ChevronForward, colors.onBackgroundVariant, size = 15.dp)
+        AppGlyph(teakIcons.ChevronForward, colors.onSurfaceVariantSummary, size = 15.dp)
     }
 }

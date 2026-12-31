@@ -39,7 +39,7 @@ internal fun Instrumentation.verifyMusicSearch() {
                     }
                 }
             }
-            awaitMusicSearchNode("发现《Once Upon a Time》")
+            awaitMusicSearchNode("Once Upon a Time")
             waitForIdleSync()
             SystemClock.sleep(500)
             val screenshot = checkNotNull(uiAutomation.takeScreenshot())
@@ -49,7 +49,7 @@ internal fun Instrumentation.verifyMusicSearch() {
             } finally { screenshot.recycle() }
             val nativeMonitor = addMonitor(VideoMusicActivity::class.java.name, null, false)
             try {
-                clickMusicSearchNode("发现《Once Upon a Time》")
+                clickMusicSearchNode("Once Upon a Time")
                 val opened = checkNotNull(waitForMonitorWithTimeout(nativeMonitor, 5000)) { "未打开原生音乐详情" }
                 try {
                     check(opened is VideoMusicActivity)
