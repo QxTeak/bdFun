@@ -104,17 +104,23 @@ fun rememberOneTakeAnchor(): OneTakeAnchor {
     return anchor
 }
 
-internal fun OneTakeAnchor.openRoom(context: Context, id: Long, fallback: () -> Unit) {
-    TeakOneTake.openWith(context, screenRect(), 12f * context.resources.displayMetrics.density,
+internal fun OneTakeAnchor.openRoom(
+    context: Context, id: Long, radiusPx: Float = 12f * context.resources.displayMetrics.density,
+    fallback: () -> Unit,
+) {
+    TeakOneTake.openWith(context, screenRect(), radiusPx,
         android.graphics.Color.BLACK, fallback) { activity ->
         android.content.Intent(activity, com.aritxonly.bdfun.LiveRoomActivity::class.java)
             .putExtra(com.aritxonly.bdfun.LiveRoomActivity.EXTRA_ROOM_ID, id)
     }
 }
 
-internal fun OneTakeAnchor.openSeason(context: Context, id: Long, fallback: () -> Unit) {
+internal fun OneTakeAnchor.openSeason(
+    context: Context, id: Long, radiusPx: Float = 12f * context.resources.displayMetrics.density,
+    fallback: () -> Unit,
+) {
     if (id <= 0) return fallback()
-    TeakOneTake.openWith(context, screenRect(), 12f * context.resources.displayMetrics.density,
+    TeakOneTake.openWith(context, screenRect(), radiusPx,
         backgroundColor, fallback) { activity ->
         com.aritxonly.bdfun.presentation.pgc.bangumiIntent(activity, id)
     }

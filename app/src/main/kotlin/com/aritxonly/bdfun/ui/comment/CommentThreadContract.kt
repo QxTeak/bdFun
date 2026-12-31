@@ -10,6 +10,7 @@ internal data class CommentThreadInput(
 )
 internal data class CommentThreadViewport(
     val focusRpid: Long, val minTopPx: Float, val playerBottomDp: Dp?, val paneWidth: Dp?,
+    val paneEnd: Dp? = null,
 )
 internal class CommentThreadNavigation(
     val onToggleSort: () -> Unit, val onLoadMore: () -> Unit, val onDismiss: () -> Unit,

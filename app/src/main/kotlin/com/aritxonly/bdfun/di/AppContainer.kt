@@ -8,6 +8,7 @@ import com.aritxonly.bdfun.feature.home.presentation.HomeFeedState
 import kotlinx.coroutines.*
 import kotlinx.coroutines.flow.map
 import com.aritxonly.bdfun.core.domain.*
+import com.aritxonly.bdfun.core.application.HomeFirstScreenReadiness
 import com.aritxonly.bdfun.core.application.SessionResourceSlot
 import com.aritxonly.bdfun.core.application.identity
 import com.aritxonly.bdfun.infra.bili.BiliAccountRepository
@@ -141,6 +142,8 @@ internal class AppContainer(
         { offset -> api.dynamicPage("all", offset) },
     )
     private data class HomeSlot(val job: Job, val view: HomeFeedState)
+    private val homeFirstScreenReadiness = HomeFirstScreenReadiness()
+    val homeFirstScreenReady = homeFirstScreenReadiness.state
     /** 首页推荐与视频页「相关推荐」共用同一份反馈实现。 */
     val recommendationActions: com.aritxonly.bdfun.core.domain.RecommendationActionsRepository =
         BiliRecommendationActionsRepository(
@@ -155,8 +158,9 @@ internal class AppContainer(
             optimizer = recommendationOptimizer,
             cache = context?.let { createHomeRecommendationCache(it, sessionController.state.value.user?.mid ?: 0L, settings.recommendWeb, recommendationOptimizer, api::prefetchVideoDimensions) },
             blockUser = { mid -> commentContentRepository.block(mid) })
+        homeFirstScreenReadiness.bind(view.firstScreenReady, scope)
         HomeSlot(job, view)
-    }, { it.view.close(); it.job.cancel() })
+    }, { slot -> homeFirstScreenReadiness.clear(); slot.view.close(); slot.job.cancel() })
     val homeFeedState: HomeFeedState get() = homeSlot.get().view
     // 首页「直播」「番剧」两段：与推荐页同一套壳，状态在各自 feature 下，接口走 infra 仓储。
     val livePageState by lazy {

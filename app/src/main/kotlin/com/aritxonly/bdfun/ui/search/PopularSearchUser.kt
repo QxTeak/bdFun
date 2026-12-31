@@ -1,5 +1,6 @@
 package com.aritxonly.bdfun.ui
 
+import com.aritxonly.bdfun.presentation.common.card.rememberCardRadiusPx
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
@@ -157,7 +158,8 @@ internal fun SearchFollowButton(user: SearchUser) {
 private fun PopularVideoCard(video: VideoItem, onOpenVideo: (VideoItem) -> Unit) {
     val context = androidx.compose.ui.platform.LocalContext.current
     val anchor = rememberOneTakeAnchor()
+    val radiusPx = rememberCardRadiusPx(anchor, FeedCardShape)
     VideoGridCard(video, {
-        anchor.open(context, video, 12f * context.resources.displayMetrics.density) { onOpenVideo(video) }
+        anchor.open(context, video, radiusPx()) { onOpenVideo(video) }
     }, modifier = anchor.modifier, metadata = VideoGridMetadata.Date)
 }

@@ -106,6 +106,8 @@ open class BiliBackend(context: Context, debug: Boolean, log: (String, String) -
     suspend fun deleteComment(aid: Long, rpid: Long) = api.deleteComment(aid, rpid)
     suspend fun deleteCommentByOid(oid: String, type: Int, rpid: Long) = api.deleteCommentByOid(oid, type, rpid)
     suspend fun blockUser(mid: Long) = api.blockUser(mid)
+    suspend fun contractLayer(mid: Long) = api.contractLayer(mid)
+    suspend fun addContract(mid: Long) = api.addContract(mid)
     suspend fun replyEmotes() = api.replyEmotes()
     suspend fun likeVideo(aid: Long, like: Boolean) = api.likeVideo(aid, like)
     suspend fun dislikeVideo(aid: Long, dislike: Boolean = true) = api.dislikeVideo(aid, dislike)

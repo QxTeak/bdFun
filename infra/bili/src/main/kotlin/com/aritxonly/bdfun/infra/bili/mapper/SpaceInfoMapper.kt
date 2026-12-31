@@ -3,6 +3,9 @@ package com.aritxonly.bdfun.infra.bili.mapper
 import com.aritxonly.bdfun.core.model.user.UserProfileStats
 import com.aritxonly.bdfun.core.model.user.UserProfileExperience
 import com.aritxonly.bdfun.core.model.user.UserProfileDecoration
+import com.aritxonly.bdfun.core.model.user.ContractLayer
+import com.aritxonly.bdfun.core.model.user.ContractResource
+import com.aritxonly.bdfun.core.model.user.ContractReward
 import com.aritxonly.bdfun.core.model.user.SpaceInfo
 import com.aritxonly.bdfun.core.model.user.UserProfile
 import com.aritxonly.bdfun.core.model.video.VideoItem
@@ -33,6 +36,7 @@ internal fun mapSpaceInfo(
         liveRoomId = info.optJSONObject("live_room")?.let {
             if (it.optInt("liveStatus") == 1) it.optLong("roomid").coerceAtLeast(0L) else 0L
         } ?: 0L,
+        contract = readContractResource(payloads.appSpace),
     )
 }
 
@@ -68,6 +72,7 @@ private fun mapSpaceProfile(payloads: SpacePayloadsDto, likes: Long): UserProfil
             fansMedalLevel = medal?.optInt("level", 0) ?: 0,
             fansMedalColor = medal?.optInt("medal_color", 0) ?: 0,
             chargingCount = charge,
+            ipLocation = readSpaceProfileIpLocation(appSpace, info),
         ),
         experience = UserProfileExperience(
             levelExp = info.optLong("level_exp", 0L),
@@ -133,4 +138,59 @@ internal fun spaceCollectionBanner(images: JSONObject?): String {
         ?.let { it.s("default_image").ifBlank { it.s("defaultImage") } }
         .orEmpty()
     return defaultImage.ifBlank { first.s("cover") }
+}
+
+/** 官方主页 H5 读顶层 contract_resource.contract_card 决定是否展示原始粉丝卡。 */
+internal fun readContractResource(appSpace: JSONObject?): ContractResource? {
+    val card = appSpace?.optJSONObject("contract_resource")?.optJSONObject("contract_card") ?: return null
+    return ContractResource(
+        title = card.s("title").ifBlank { "你触发了神秘契约" },
+        subtitle = card.s("subtitle").ifBlank { "成为契约者，见证up主的成长" },
+        icon = image(card.s("icon")),
+    )
+}
+
+/** layer_info 的 data：字段名与官方 9.26.0 ContractDrawer 一致。 */
+internal fun mapContractLayer(data: JSONObject): ContractLayer = ContractLayer(
+    title = data.s("title"),
+    desc = data.s("contract_desc"),
+    buttonDesc = data.s("button_desc").ifBlank { "投10硬币签订契约" },
+    buttonSucceed = data.s("button_succeed").ifBlank { "签订契约成功" },
+    isContracted = data.optBoolean("is_contracted", false),
+    rewards = data.optJSONArray("contract_reward").objects().map {
+        ContractReward(it.s("title"), it.s("desc"), it.s("remark"))
+    },
+    rules = data.optJSONArray("rules").objects().flatMap { rule ->
+        listOf(rule.s("title")) + (0 until (rule.optJSONArray("desc")?.length() ?: 0))
+            .map { rule.optJSONArray("desc")!!.optString(it) }
+    }.filter { it.isNotBlank() },
+)
+/**
+ * 主页 IP 属地在带 access_key 的 App 空间响应里，真实位置是
+ * `card.space_tag`（及 `space_tag_bottom`）数组中 type=location 的 title，
+ * 并不存在 card.ip_location 字段，
+ * 只读 ip_location 会恒为空。旧字段保留作兼容兜底，拿不到就为空、页面不占位。
+ */
+internal fun readSpaceProfileIpLocation(appSpace: JSONObject?, info: JSONObject): String {
+    val card = appSpace?.optJSONObject("card")
+    val raw = readSpaceTagLocation(card)
+        .ifBlank { appSpace?.s("ip_location").orEmpty() }
+        .ifBlank { card?.s("ip_location").orEmpty() }
+        .ifBlank { info.s("ip_location") }
+        .ifBlank { info.optJSONObject("card")?.s("ip_location").orEmpty() }
+    return normalizeIpLocation(raw)
+}
+
+private fun readSpaceTagLocation(card: JSONObject?): String {
+    if (card == null) return ""
+    for (key in listOf("space_tag", "space_tag_bottom")) {
+        for (tag in card.optJSONArray(key).objects()) {
+            if (tag.s("type") == "location") {
+                // 官方 BiliHeaderTag 的文案字段名为 text，JSON 侧为 title，双读兼容。
+                tag.s("title").ifBlank { tag.s("text") }
+                    .takeIf { it.isNotBlank() }?.let { return it }
+            }
+        }
+    }
+    return ""
 }

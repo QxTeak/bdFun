@@ -47,6 +47,7 @@ internal fun CommentThreadSheetFor(runtime: CommentPageRuntime, layout: CommentS
             viewport = CommentThreadViewport(
                 focusRpid = ui.replySheetFocusRpid,
                 minTopPx = threadMinTopPx, playerBottomDp = layout.threadPlayerBottom, paneWidth = layout.threadPaneWidth,
+                paneEnd = layout.threadPaneEnd,
             ),
             navigation = CommentThreadNavigation(
                 onToggleSort = { runtime.scope.launch {

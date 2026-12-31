@@ -158,8 +158,23 @@ internal suspend fun BiliApiContext.space(mid: Long): SpaceInfo = withContext(Di
     val likes = resolveSpaceLikes(info, nav) {
         readSpaceLikeCount(dataRequest("/x/space/upstat", mapOf("mid" to mid.toString())))
     }
-    return@withContext mapSpaceInfo(SpacePayloadsDto(info, stat, null, nav, appSpace),
+    val mapped = mapSpaceInfo(SpacePayloadsDto(info, stat, null, nav, appSpace),
         likes, this@space::parseSpaceVideo)
+    // 主页属地来自 App 空间 card.space_tag 的 location 标签（需 access_key）。
+    // 无 access_key 时该标签缺失，再依次用 acc/info 的 ip_location、
+    // 该用户动态的发布地兜底；网页动态 pub_location_text 经常为空，
+    // 不能只看第一条，要扫完整页找第一条带属地的本人动态。
+    if (mapped.profile.ipLocation.isNotBlank()) return@withContext mapped
+    val fallback = normalizeIpLocation(userIpLocation(mid)).ifBlank {
+        cancellableCatching {
+            userFeeds(mid).items.firstOrNull {
+                it.author.mid == mid && it.author.ipLocation.isNotBlank()
+            }?.author?.ipLocation.orEmpty()
+        }.getOrDefault("").let(::normalizeIpLocation)
+    }
+    if (fallback.isBlank()) mapped else mapped.copy(
+        profile = mapped.profile.copy(
+            decoration = mapped.profile.decoration.copy(ipLocation = fallback)))
 }
 
 internal suspend fun resolveSpaceLikes(info: JSONObject, nav: JSONObject?, fetchLikes: suspend () -> Long): Long =

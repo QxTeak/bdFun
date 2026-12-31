@@ -111,6 +111,25 @@ class VideoDetailMapperTest {
         assertEquals(3690985378810373L, mention.mid)
     }
 
+    @Test fun contentDeclarationFlowsFromArgueInfo() {
+        // 真实样本：video-detail-1/3 的 argue_info.argue_msg 为「含AI生成内容」，2 为空。
+        assertEquals("含AI生成内容", detail("video-detail-1.json").argueMsg)
+        assertEquals("含AI生成内容", detail("video-detail-3.json").argueMsg)
+        assertEquals("", detail("video-detail-2.json").argueMsg)
+        assertEquals("", detail("video-detail-1.json").argueLink)
+        val linked = mapVideoDetail(
+            readVideoDetail(
+                JSONObject(
+                    """{"argue_info":{"argue_msg":"危险行为，请勿模仿","argue_type":1,""" +
+                        """"argue_link":"https://www.bilibili.com/blackboard/help.html"}}""",
+                ),
+            ),
+        ) { it }
+        assertEquals("危险行为，请勿模仿", linked.argueMsg)
+        assertEquals("https://www.bilibili.com/blackboard/help.html", linked.argueLink)
+        assertEquals("", mapVideoDetail(readVideoDetail(JSONObject())) { it }.argueMsg)
+    }
+
     @Test fun feedVideoUsesRealRelatedItemAndRejectsMissingBvid() {
         val first = sample("related.json").getJSONArray("data").getJSONObject(0)
         val dto = readFeedVideo(first)!!

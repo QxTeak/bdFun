@@ -271,6 +271,8 @@ class SpaceStateHolderTest {
             return Outcome.Success(videos)
         }
         override suspend fun follow(mid: Long, followed: Boolean): Outcome<Boolean> { visit("follow"); followGate?.await(); return followResult }
+        override suspend fun contractLayer(mid: Long) = Outcome.Success(com.aritxonly.bdfun.core.model.user.ContractLayer())
+        override suspend fun addContract(mid: Long) = Outcome.Success(true)
         var likeResult: Outcome<Boolean> = Outcome.Success(true)
         var likeGate: CompletableDeferred<Unit>? = null
         val likeCalls = mutableListOf<Pair<String, Boolean>>()

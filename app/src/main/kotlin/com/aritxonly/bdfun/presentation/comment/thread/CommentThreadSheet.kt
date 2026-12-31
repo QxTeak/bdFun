@@ -137,7 +137,7 @@ internal fun CommentThreadSheet(
             content = ThreadSheetContent(input.comment, allReplies, state.extra.size, input.loading, input.end,
                 input.sortHot),
             layout = ThreadSheetLayout(progress, viewport.minTopPx, viewport.playerBottomDp, viewport.paneWidth,
-                imeVisible, navBottom, flatList),
+                imeVisible, navBottom, flatList, paneEnd = viewport.paneEnd),
             transient = thread.transient, listState = thread.listState, playerCollapseConnection = connection,
             callbacks = ThreadSheetCallbacks({
                 thread.transient.consumedFocusRpid = 0L

@@ -24,6 +24,8 @@ internal class PlaybackSettingsStateHolder(
     // 默认清晰度按网络类型分两档；旧 quality 键由迁移一次性写入，之后只读它做兼容。
     // 三份存储拆到 PlaybackQualitySettings，避免本文件超过 400 行的尺寸门槛。
     private val qualitySettings = PlaybackQualitySettings(prefs) { key, initial -> stateCell(key, initial) }
+    private val videoFeatures = VideoFeatureSettings(prefs) { key, initial -> stateCell(key, initial) }
+    override var pipPlayPauseAction: Boolean by videoFeatures.pipPlayPause
     private val lowPowerState = stateCell("lowPowerState", prefs.getBoolean("low_power", false))
     private val autoRotateState = stateCell("autoRotateState", prefs.getBoolean("auto_rotate", true))
     private val defaultVideoCommentsState = stateCell("defaultVideoCommentsState", prefs.getBoolean("default_video_comments", false))

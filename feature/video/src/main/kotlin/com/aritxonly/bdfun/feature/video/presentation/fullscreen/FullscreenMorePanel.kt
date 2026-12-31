@@ -70,6 +70,14 @@ private fun FullscreenMoreQuickActions(actions: FullscreenActions, onClose: () -
 @Composable
 private fun FullscreenMoreSettings(playback: FullscreenPlaybackState, actions: FullscreenActions, accentColor: Color) {
     Column(modifier = Modifier.fillMaxWidth()) {
+        LocalPortraitMode.current?.let { mode ->
+            MoreIconSwitchRow(
+                label = "清屏",
+                accentColor = accentColor,
+                checked = mode.clearScreen,
+                glyph = { AutoPlayNextGlyph() },
+            ) { mode.clearScreen = !mode.clearScreen }
+        }
         MoreIconSwitchRow(
             label = "自动连播",
             accentColor = accentColor,

@@ -283,6 +283,46 @@ internal class SpaceStateHolder(
         return result
     }
 
+    /** 打开原始粉丝浮层：拉 layer_info，失败返回提示文案。 */
+    suspend fun openContract(): String? {
+        if (!active || mutable.value.contract.busy) return null
+        mutable.update { it.copy(contract = it.contract.copy(busy = true)) }
+        try {
+            return when (val result = requestCurrent { repository.contractLayer(mid) }) {
+                is Outcome.Success -> {
+                    if (!closed) mutable.update { it.copy(contract = SpaceContractState(
+                        layer = result.value, signed = result.value.isContracted)) }
+                    null
+                }
+                is Outcome.Failure -> result.error.messageOr("原始粉丝信息加载失败")
+            }
+        } finally {
+            if (!closed) mutable.update { it.copy(contract = it.contract.copy(busy = false)) }
+        }
+    }
+
+    fun closeContract() {
+        if (!mutable.value.contract.busy) mutable.update { it.copy(contract = SpaceContractState()) }
+    }
+
+    /** 签订契约（投 10 硬币）；成功后浮层按钮切到已签订文案。 */
+    suspend fun signContract(): String? {
+        val current = mutable.value.contract
+        if (!active || current.busy || current.signed) return null
+        mutable.update { it.copy(contract = it.contract.copy(busy = true)) }
+        try {
+            return when (val result = requestCurrent { repository.addContract(mid) }) {
+                is Outcome.Success -> {
+                    if (!closed) mutable.update { it.copy(contract = it.contract.copy(signed = true)) }
+                    "签订契约成功，已成为原始粉丝"
+                }
+                is Outcome.Failure -> result.error.messageOr("签订失败")
+            }
+        } finally {
+            if (!closed) mutable.update { it.copy(contract = it.contract.copy(busy = false)) }
+        }
+    }
+
     suspend fun toggleFollow(): String? {
         val initial = mutable.value.profile
         if (!active || initial.followBusy) return null

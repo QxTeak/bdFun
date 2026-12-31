@@ -37,8 +37,13 @@ internal fun RelationUserRow(user: RelationUser, busy: Boolean, showAction: Bool
             AsyncImage(model = rememberImageRequest(user.face), contentDescription = "${user.name}的头像",
                 contentScale = ContentScale.Crop, modifier = Modifier.size(48.dp).clip(CircleShape).background(colors.surface))
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                Text(user.name, color = com.aritxonly.bdfun.ui.membershipNameColor(user.mid, colors.onSurfaceContainer, user.vip), fontSize = 14.sp, fontWeight = FontWeight.Medium,
-                    maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                    Text(user.name, color = com.aritxonly.bdfun.ui.membershipNameColor(user.mid, colors.onSurfaceContainer, user.vip), fontSize = 14.sp, fontWeight = FontWeight.Medium,
+                        maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false))
+                    if (user.contractLabel.isNotBlank() &&
+                        com.aritxonly.bdfun.feature.settings.presentation.LocalSettingsBindings.current.showContractBadge
+                    ) RoleBadge(user.contractLabel)
+                }
                 Text(user.sign.ifBlank { "这个人很神秘，什么都没有写" }, color = colors.onBackgroundVariant,
                     fontSize = 12.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
             }

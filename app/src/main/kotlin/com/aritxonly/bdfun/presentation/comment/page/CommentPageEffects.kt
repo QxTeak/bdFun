@@ -1,19 +1,19 @@
 package com.aritxonly.bdfun.ui
 
 import androidx.compose.runtime.*
-import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.unit.dp
 import com.aritxonly.bdfun.core.model.comment.CommentMention
 import com.aritxonly.bdfun.feature.comment.application.commentPostTarget
 import com.aritxonly.bdfun.feature.comment.application.threadReplyMessage
-import com.aritxonly.teakui.chrome.TeakChromeDefaults
 import kotlinx.coroutines.*
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.distinctUntilChanged
 
 @Composable
-internal fun CommentPageEffects(runtime: CommentPageRuntime, layout: CommentScreenLayout, commentSectionIndex: Int) {
+internal fun CommentPageEffects(
+    runtime: CommentPageRuntime, layout: CommentScreenLayout,
+    header: CommentScreenHeader?, detailScroll: FeedDetailScrollState?, scrollToSection: suspend () -> Unit,
+) {
     val request = runtime.request
     LaunchedEffect(runtime.actions, layout.playerFullscreen) {
         if (layout.playerFullscreen) {
@@ -30,11 +30,8 @@ internal fun CommentPageEffects(runtime: CommentPageRuntime, layout: CommentScre
         }
     }
     CommentPaginationEffect(runtime)
-    val sectionScrollOffset = with(LocalDensity.current) {
-        if (layout.immersiveStatusBar) -(TeakChromeDefaults.TopBarHeight - 8.dp).roundToPx() else 0
-    }
-    CommentSenderEffect(runtime, commentSectionIndex, sectionScrollOffset)
-    if (!layout.playerFullscreen) CommentFocusEffect(runtime, commentSectionIndex)
+    CommentSenderEffect(runtime, scrollToSection)
+    if (!layout.playerFullscreen) CommentFocusEffect(runtime, header, detailScroll)
 }
 
 @Composable
@@ -54,11 +51,13 @@ private fun CommentPaginationEffect(runtime: CommentPageRuntime) {
 }
 
 @Composable
-private fun CommentSenderEffect(runtime: CommentPageRuntime, sectionIndex: Int, sectionScrollOffset: Int) {
+private fun CommentSenderEffect(
+    runtime: CommentPageRuntime, scrollToSection: suspend () -> Unit,
+) {
     val request = runtime.request
     val page = runtime.page
     val ui = runtime.ui
-    DisposableEffect(runtime, sectionIndex, sectionScrollOffset) {
+    DisposableEffect(runtime, scrollToSection) {
         if (request.commentType == 1) page.aid = request.aid
         val sender: suspend (String, String?, Boolean, Map<String, Long>) -> Boolean = sender@ { text, pictures, syncToDynamic, selectedMentions ->
             val visibleRoot = ui.replySheetTarget?.rpid?.takeIf { ui.replySheetVisible } ?: 0L
@@ -84,7 +83,7 @@ private fun CommentSenderEffect(runtime: CommentPageRuntime, sectionIndex: Int, 
             if (root <= 0L) {
                 runtime.list.prependLocal(local)
                 runtime.scope.launch {
-                    runtime.listState.animateScrollToItem(sectionIndex, sectionScrollOffset)
+                    scrollToSection()
                     runtime.flashComment(local.rpid)
                 }
             } else {
@@ -104,14 +103,19 @@ private fun CommentSenderEffect(runtime: CommentPageRuntime, sectionIndex: Int, 
 }
 
 @Composable
-private fun CommentFocusEffect(runtime: CommentPageRuntime, sectionIndex: Int) {
+private fun CommentFocusEffect(
+    runtime: CommentPageRuntime, header: CommentScreenHeader?, detailScroll: FeedDetailScrollState?,
+) {
     val root = runtime.request.focusRootRpid
     val target = runtime.request.focusTargetRpid
     if (root <= 0L) return
+    val currentHeader by rememberUpdatedState(header)
+    val currentDetailScroll by rememberUpdatedState(detailScroll)
     LaunchedEffect(runtime.list, runtime.replies, root, target) {
         val key = "$root:$target"
         val ui = runtime.ui
         if (ui.consumedFocusKey == key) return@LaunchedEffect
+        currentDetailScroll?.activateComments()
         val nested = target > 0L && target != root
         // 楼中楼接口自带根评论，热评列表没有这层楼也能打开，且不重复拉取第一页。
         if (nested && runtime.openMessageThread(root, target)) {
@@ -128,7 +132,8 @@ private fun CommentFocusEffect(runtime: CommentPageRuntime, sectionIndex: Int) {
                 ui.consumedFocusKey = key
                 if (!nested) {
                     try {
-                        runtime.listState.animateScrollToItem(sectionIndex + index + 1)
+                        currentDetailScroll?.activateComments()
+                        runtime.listState.animateScrollToItem(commentItemIndex(currentHeader, index))
                     } finally {
                         runtime.flashComment(root)
                     }

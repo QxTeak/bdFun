@@ -28,7 +28,6 @@ open class VideoActivity : OneTakeActivity() {
     private val PlayerUiState get() = pageState.playerUi
     private val VideoOrientationLock get() = pageState.orientation
 
-
     // ---- 自己监听传感器决定横竖屏 ----
     private var splitSystemBars = false
     private val windowState = com.aritxonly.bdfun.ui.VideoActivityWindowStateHolder()
@@ -37,13 +36,14 @@ open class VideoActivity : OneTakeActivity() {
     private var enteringPip = false
 
     // 系统确认请求与配置回调之间也可能打开另一视频，提前登记以覆盖这段窗口。
+    private val pipToggleReceiver = createPipToggleReceiver()
+    private var pipReceiverRegistered = false
     internal fun requestVideoPip(): Boolean {
         if (isFinishing || isDestroyed || closingPip) return false
         if (enteringPip || isInPictureInPictureMode) return true
         enteringPip = true
         val accepted = runCatching {
-            enterPictureInPictureMode(android.app.PictureInPictureParams.Builder()
-                .setAspectRatio(android.util.Rational(16, 9)).build())
+            enterPictureInPictureMode(buildPipParams())
         }.getOrDefault(false)
         if (!accepted) enteringPip = false
         if (accepted && enteringPip && !closingPip) registerPip()
@@ -245,6 +245,7 @@ open class VideoActivity : OneTakeActivity() {
         val pages = AppGraph.pictureInPicturePages
         if (isInPictureInPictureMode) {
             registerPip()
+            updatePipParams()
             return
         }
         pages.exit(this)
@@ -286,6 +287,7 @@ open class VideoActivity : OneTakeActivity() {
     }
     override fun onDestroy() {
         openingPlayer?.close()
+        if (pipReceiverRegistered) runCatching { unregisterReceiver(pipToggleReceiver) }
         motionClock?.resume()
         if (isFinishing) discardTransitionParents()
         AppGraph.pictureInPicturePages.exit(this)
@@ -326,6 +328,7 @@ open class VideoActivity : OneTakeActivity() {
     @OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        pipReceiverRegistered = registerPipToggleReceiver(pipToggleReceiver)
         VideoBrowsingHandoff.consume(intent)?.let {
             browsing.stateHolder.restore(it.snapshot)
             browsing.transitionParent = it.transitionParent

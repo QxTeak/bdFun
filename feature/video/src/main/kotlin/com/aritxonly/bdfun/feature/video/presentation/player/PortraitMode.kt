@@ -18,6 +18,8 @@ class PortraitMode(
     val prepared = androidx.compose.runtime.mutableStateMapOf<String, PortraitPreparedVideo>()
     val residents = mutableMapOf<String, PortraitPlaybackSlot>()
     var manualPause by mutableStateOf(false)
+    /** 清屏：隐藏标题/UP信息/右侧按钮/弹幕栏，滑到下一个保持。 */
+    var clearScreen by mutableStateOf(false)
     var detailTab by mutableStateOf<Int?>(null)
     var active by mutableStateOf(false)
     var bufferReady by mutableStateOf(false)

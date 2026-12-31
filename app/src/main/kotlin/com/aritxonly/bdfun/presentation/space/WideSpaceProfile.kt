@@ -1,6 +1,6 @@
 package com.aritxonly.bdfun
 
-import com.aritxonly.teakui.teakContainerShape
+import com.aritxonly.bdfun.design.rememberRoundedContentCardShape
 import com.aritxonly.bdfun.openInAppWebPage
 
 import com.aritxonly.bdfun.navigation.createRouteIntent
@@ -64,13 +64,20 @@ internal fun WideSpaceProfile(
                             avatar = profile?.face.orEmpty())))
                 }
             }
+            SpaceContractCard(content, actions)
             Text(profile?.sign.orEmpty().ifBlank { "这个人很神秘，什么都没有写" }, color = colors.onBackgroundVariant,
-                modifier = Modifier.fillMaxWidth().clip(teakContainerShape(18.dp)).background(colors.surfaceContainer).padding(16.dp), fontSize = 13.sp)
+                modifier = Modifier.fillMaxWidth().clip(rememberRoundedContentCardShape()).background(colors.surfaceContainer).padding(16.dp), fontSize = 13.sp)
             if (!profile?.officialTitle.isNullOrBlank()) Text(profile?.officialTitle.orEmpty(), color = colors.onBackgroundVariant, fontSize = 12.sp)
             if (!profile?.officialDesc.isNullOrBlank()) Text(profile?.officialDesc.orEmpty(), color = colors.onBackgroundVariant, fontSize = 12.sp)
-            Text("UID：$mid", color = colors.onBackgroundVariant, fontSize = 12.sp, modifier = Modifier.fillMaxWidth())
+            val ipLocation = profile?.ipLocation.orEmpty()
+            Text(
+                if (ipLocation.isNotBlank() &&
+                    com.aritxonly.bdfun.feature.settings.presentation.LocalSettingsBindings.current.showIpLocation
+                ) "UID：$mid · IP属地：$ipLocation" else "UID：$mid",
+                color = colors.onBackgroundVariant, fontSize = 12.sp, modifier = Modifier.fillMaxWidth(),
+            )
             Text("充电 · ${formatCountNoDecimal(profile?.chargingCount ?: 0)}人已为其充电", color = colors.onBackgroundVariant,
-                fontSize = 13.sp, modifier = Modifier.fillMaxWidth().clip(teakContainerShape(18.dp))
+                fontSize = 13.sp, modifier = Modifier.fillMaxWidth().clip(rememberRoundedContentCardShape())
                     .background(colors.surfaceContainer).clickable {
                         runCatching { openInAppWebPage(context, "https://space.bilibili.com/$mid/upower/rank") }
                             .onFailure { context.showToast("无法打开充电页") }
