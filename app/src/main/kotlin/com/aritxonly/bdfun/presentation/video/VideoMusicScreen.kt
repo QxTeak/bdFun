@@ -9,6 +9,7 @@ import com.aritxonly.teakui.chrome.TrackTeakPageScroll
 import com.aritxonly.teakui.chrome.LocalTeakPageScrollState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.luminance
