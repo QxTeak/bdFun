@@ -84,6 +84,7 @@ private fun OnboardingAppearanceCard(settings: OnboardingBasicSettings, actions:
                 INTERFACE_STYLE_OPTIONS.getOrNull(index)?.let { actions.setInterfaceStyle(it.value) }
             },
         )
+        OnboardingIndexedRow(actions, MaterialQualityKey)
     }
 }
 
@@ -105,7 +106,7 @@ private fun OnboardingIndexedRow(actions: OnboardingActions, key: String) {
         is SettingValue.Flag -> TeakSettingsSwitchRow(
             entry.title, entry.subtitle.orEmpty(), value.value xor entry.inverted,
         ) { controller.update(key, SettingValue.Flag(it xor entry.inverted)) }
-        is SettingValue.Number -> if (key == "material_quality") {
+        is SettingValue.Number -> if (key == MaterialQualityKey) {
             MaterialQualitySelector(entry, original, value) { controller.update(key, it) }
         } else if (key in appearanceDropdownKeys) {
             AppearanceDropdown(
@@ -128,7 +129,6 @@ private fun OnboardingIndexedRow(actions: OnboardingActions, key: String) {
 @Composable
 private fun OnboardingLayoutCard(settings: OnboardingBasicSettings, actions: OnboardingActions) {
     TeakSettingsCard(title = "布局与效果", modifier = Modifier.fillMaxWidth()) {
-        OnboardingIndexedRow(actions, "material_quality")
         TeakSettingsSwitchRow(
             title = "抬高底栏",
             description = "解决未开启安卓导航条时底栏位置过低",

@@ -950,28 +950,30 @@ internal class AdaptiveShellRegression(private val test: Instrumentation, privat
         if (prefix != "onboarding") {
             SystemClock.sleep(500)
             click("高级材质")
-            awaitNode("流畅")
+            awaitMatching("流畅") { it.text?.toString()?.startsWith("流畅") == true }
             SystemClock.sleep(500)
+        }
+        val theme = when (settings.designStyle) {
+            2 -> com.aritxonly.teakui.ThemeMode.Color
+            3 -> com.aritxonly.teakui.ThemeMode.Origin
+            else -> com.aritxonly.teakui.ThemeMode.Hyper
         }
         val original = settings.materialQuality
         try {
             for ((label, value) in listOf("流畅" to 0, "均衡" to 1, "精美" to 2)) {
-                click(label)
+                val description = com.aritxonly.bdfun.ui.materialDescription(theme, value)
+                val row = awaitMatching(label) { it.text?.toString()?.startsWith(label) == true }
+                click(label, row)
                 val deadline = SystemClock.uptimeMillis() + 3000
                 while (settings.materialQuality != value && SystemClock.uptimeMillis() < deadline) {
                     SystemClock.sleep(50)
                 }
                 check(settings.materialQuality == value) { "高级材质未切换为 $label" }
-                val description = when (value) {
-                    0 -> "关闭玻璃材质，优先保持流畅"
-                    1 -> "平衡玻璃效果与性能"
-                    else -> "保留完整玻璃效果"
-                }
                 check(settings.indexed.state.value.values["material_quality"] == com.aritxonly.bdfun.core.model.settings.SettingValue.Number(value)) { "索引档位不同步 $prefix $label" }
                 // 切换材质后文本节点会复用同一语义 ID，重新读取当前帧的无障碍树。
                 awaitMatching(description) { node ->
                     if (node.text != null) node.refresh()
-                    node.text?.toString() == description || node.contentDescription?.toString() == description
+                    node.text?.toString()?.contains(description) == true || node.contentDescription?.toString() == description
                 }
                 snapshot("$prefix-material-$value")
             }

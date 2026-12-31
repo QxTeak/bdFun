@@ -13,6 +13,7 @@ class MaterialPreviewTest {
             ThemeMode.Origin to listOf(R.drawable.dock_origin_smooth, R.drawable.dock_origin_balanced, R.drawable.dock_origin_premium),
         )
         for ((mode, images) in expected) {
+            assertEquals(3, (0..2).map { materialDescription(mode, it) }.distinct().size)
             for (tier in listOf(2, 0, 1)) assertEquals(images[tier], materialPreview(mode, tier))
         }
         assertEquals(9, expected.values.flatten().distinct().size)

@@ -73,50 +73,70 @@ internal fun MaterialQualitySelector(
 ) {
     val colors = MiuixTheme.colorScheme
     val current = original.options.firstOrNull { it.value == value }
-    val description = when ((value as? SettingValue.Number)?.value) {
-        0 -> "关闭玻璃材质，优先保持流畅"
-        2 -> "保留完整玻璃效果"
-        else -> "平衡玻璃效果与性能"
-    }
-    Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 16.dp)) {
+    val theme = LocalTeakThemeMode.current
+    Column(Modifier.fillMaxWidth().padding(vertical = 8.dp).selectableGroup()) {
         if (showTitle) {
-            Text(entry.title, fontSize = 16.sp, color = colors.onBackground)
-            Spacer(Modifier.height(12.dp))
+            Text(entry.title, modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp),
+                fontSize = 16.sp, color = colors.onBackground)
         }
-        Row(Modifier.fillMaxWidth().selectableGroup(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            for (option in entry.options) {
-                val tier = (option.value as? SettingValue.Number)?.value ?: continue
-                MaterialPreviewTile(
-                    materialPreview(LocalTeakThemeMode.current, tier), option.title, option.value == value,
-                    Modifier.weight(1f), onClick = { onSelect(option.value) },
-                )
-            }
-            repeat((3 - entry.options.size).coerceAtLeast(0)) { Spacer(Modifier.weight(1f)) }
+        for (option in entry.options) {
+            val tier = (option.value as? SettingValue.Number)?.value ?: continue
+            MaterialPreviewRow(
+                materialPreview(theme, tier), option.title, materialDescription(theme, tier),
+                checked = option.value == value, compact = showTitle,
+                onClick = { onSelect(option.value) },
+            )
         }
-        // 灰度撤回已保存的档位时，保留名称，不把另一张卡片标成已选。
-        val text = if (entry.options.none { it.value == value } && current != null) "当前档位为${current.title}" else description
-        Text(text, modifier = Modifier.padding(top = 10.dp), fontSize = MiuixTheme.textStyles.body2.fontSize,
-            color = colors.onBackgroundVariant)
+        // 灰度撤回已保存的档位时，保留名称，不把另一行标成已选。
+        if (entry.options.none { it.value == value } && current != null) {
+            Text("当前档位为${current.title}", modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
+                fontSize = 14.sp, color = colors.onBackgroundVariant)
+        }
     }
 }
 
 @Composable
-private fun MaterialPreviewTile(image: Int, label: String, checked: Boolean, modifier: Modifier, onClick: () -> Unit) {
+private fun MaterialPreviewRow(
+    image: Int,
+    label: String,
+    description: String,
+    checked: Boolean,
+    compact: Boolean,
+    onClick: () -> Unit,
+) {
     val colors = MiuixTheme.colorScheme
-    val shape = RoundedCornerShape(14.dp)
     val accent = colors.primary
-    Column(modifier.clip(shape).selectable(checked, role = Role.RadioButton, onClick = onClick),
-        horizontalAlignment = Alignment.CenterHorizontally) {
+    val shape = RoundedCornerShape(14.dp)
+    Row(
+        Modifier.fillMaxWidth().selectable(checked, role = Role.RadioButton, onClick = onClick)
+            .padding(horizontal = 16.dp, vertical = if (compact) 6.dp else 12.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
         Image(painterResource(image), contentDescription = null, contentScale = ContentScale.Crop,
-            modifier = Modifier.fillMaxWidth().aspectRatio(1.5f)
+            modifier = Modifier.width(if (compact) 96.dp else 114.dp).aspectRatio(1.5f)
                 .border(if (checked) 2.dp else 1.dp, if (checked) accent else colors.onBackground.copy(alpha = .1f), shape)
                 .padding(4.dp).clip(RoundedCornerShape(10.dp)))
-        Row(Modifier.padding(top = 8.dp, bottom = 4.dp), verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(5.dp)) {
-            Box(Modifier.size(14.dp).border(if (checked) 4.dp else 1.dp,
-                if (checked) accent else colors.onBackgroundVariant, CircleShape))
-            Text(label, color = if (checked) accent else colors.onBackground, fontSize = 14.sp)
+        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            Text(label, color = if (checked) accent else colors.onBackground, fontSize = 16.sp)
+            Text(description, color = colors.onBackgroundVariant, fontSize = 13.sp, lineHeight = 18.sp)
         }
+        Box(Modifier.size(19.dp).border(if (checked) 6.dp else 1.5.dp,
+            if (checked) accent else colors.onBackgroundVariant.copy(alpha = .65f), CircleShape))
+    }
+}
+
+internal fun materialDescription(theme: ThemeMode, tier: Int): String = when (tier) {
+    0 -> "关闭玻璃效果，优先流畅"
+    2 -> when (theme) {
+        ThemeMode.Origin -> "按压放大，实时折射"
+        ThemeMode.Color -> "双层边光与跟手光晕"
+        else -> "玻璃折射与边缘色散"
+    }
+    else -> when (theme) {
+        ThemeMode.Origin -> "按压时模拟透镜效果"
+        ThemeMode.Color -> "背景模糊，简化边光"
+        else -> "柔光玻璃与细描边"
     }
 }
 
