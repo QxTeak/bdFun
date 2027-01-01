@@ -121,13 +121,6 @@ internal fun BindPlayerWindowBrightness(videoKey: String, cid: Long, pip: Boolea
     }
 }
 
-fun android.view.Window.releaseVideoBrightness() {
-    val params = attributes
-    if (params.screenBrightness < 0f) return
-    params.screenBrightness = android.view.WindowManager.LayoutParams.BRIGHTNESS_OVERRIDE_NONE
-    attributes = params
-}
-
 @Composable
 internal fun BindPlayerHdrWindow(outputMode: PlaybackVideoOutputMode) {
     val window = (LocalContext.current as? Activity)?.window ?: return

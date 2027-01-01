@@ -105,7 +105,7 @@ internal fun LiveChromeRender.liveChromeGestures(modifier: Modifier): Modifier {
                 onVerticalDrag = { leftSide, totalDy ->
                     val next = (dragBase - totalDy / 1200f).coerceIn(0f, 1f)
                     if (leftSide) {
-                        applyBrightness(activity, next, totalDy)
+                        applyBrightness(activity, next, totalDy, dragBase)
                         gestureTip = LiveGestureTip(brightness = true, value = next)
                     } else {
                         audio?.let { liveSetVolumeRatio(it, next) }
