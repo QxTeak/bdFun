@@ -46,7 +46,8 @@ internal fun MusicHero(
                         DiscCenterHole()
                     }
                 }
-                Column(Modifier.weight(1f).heightIn(min = side).wrapContentWidth(Alignment.CenterHorizontally),
+                Column(Modifier.weight(1f).heightIn(min = side),
+                    horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.SpaceBetween) {
                     detail?.stats?.let { stats ->
                         if (stats.heat > 0) MusicHeroStat(formatCount(stats.heat), "热度值")
@@ -89,7 +90,7 @@ private fun MusicCredit(label: String, value: String) {
 
 @Composable
 private fun MusicHeroStat(value: String, label: String) {
-    Column {
+    Column(horizontalAlignment = Alignment.CenterHorizontally) {
         Text(value, color = LocalContentColor.current, fontWeight = FontWeight.Bold, fontSize = 21.sp, lineHeight = 25.sp)
         Text(label, color = LocalContentColor.current.copy(alpha = .76f), fontSize = 13.sp, lineHeight = 17.sp)
     }

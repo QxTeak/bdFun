@@ -56,7 +56,7 @@ internal fun MusicTrend(detail: VideoMusicDetail, accent: Color) {
                 val label = if (value >= 10000) String.format(Locale.getDefault(), "%.1f万", value / 10000) else value.roundToLong().toString()
                 measurer.measure(label, labelStyle)
             }
-            val labelGap = 13.dp.toPx()
+            val labelGap = 16.dp.toPx()
             val left = labels.maxOf { it.size.width }.toFloat() + labelGap
             val top = labels.maxOf { it.size.height }.toFloat() / 2
             val bottom = size.height - labels.maxOf { it.size.height } - labelGap
