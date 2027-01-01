@@ -19,6 +19,9 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import coil.compose.AsyncImage
+import com.aritxonly.teakui.icons.AppGlyph
+import top.yukonga.miuix.kmp.icon.MiuixIcons
+import top.yukonga.miuix.kmp.icon.basic.ArrowRight
 import com.aritxonly.bdfun.core.model.video.VideoMusicDetail
 import com.aritxonly.teakui.teakPinnedTitleBarHeight
 import androidx.compose.ui.layout.onSizeChanged
@@ -57,10 +60,12 @@ internal fun MusicHero(
                         Column(Modifier.clickable(interactionSource = null, indication = null, onClick = onVideos)) {
                             val count = detail?.stats?.usedVideoCount
                             if (count != null) {
-                                MusicHeroStat(formatCount(count), "稿件量 ›")
+                                MusicHeroStat(formatCount(count), "稿件量", showArrow = true)
                             } else {
-                                Text("使用稿件 ›", Modifier.padding(vertical = 8.dp),
-                                    color = LocalContentColor.current, fontSize = 15.sp, fontWeight = FontWeight.Medium)
+                                Row(Modifier.padding(vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+                                    Text("使用稿件", color = LocalContentColor.current, fontSize = 15.sp, fontWeight = FontWeight.Medium)
+                                    MusicUsageArrow(LocalContentColor.current)
+                                }
                             }
                         }
                     }
@@ -89,9 +94,19 @@ private fun MusicCredit(label: String, value: String) {
 }
 
 @Composable
-private fun MusicHeroStat(value: String, label: String) {
+private fun MusicHeroStat(value: String, label: String, showArrow: Boolean = false) {
     Column(horizontalAlignment = Alignment.CenterHorizontally) {
         Text(value, color = LocalContentColor.current, fontWeight = FontWeight.Bold, fontSize = 21.sp, lineHeight = 25.sp)
-        Text(label, color = LocalContentColor.current.copy(alpha = .76f), fontSize = 13.sp, lineHeight = 17.sp)
+        val ink = LocalContentColor.current.copy(alpha = .76f)
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text(label, color = ink, fontSize = 13.sp, lineHeight = 17.sp)
+            if (showArrow) MusicUsageArrow(ink)
+        }
     }
+}
+
+@Composable
+private fun MusicUsageArrow(ink: Color) {
+    Spacer(Modifier.width(3.dp))
+    AppGlyph(MiuixIcons.Basic.ArrowRight, ink, size = 12.dp)
 }
