@@ -1,6 +1,8 @@
 package com.aritxonly.bdfun.ui
 
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.background
+import com.aritxonly.bdfun.PageBottomShade
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.rememberLazyListState
@@ -36,7 +38,7 @@ internal fun VideoMusicScreen(
     val scope = rememberCoroutineScope()
     LaunchedEffect(holder) { holder.load(song, videos) }
     val title = if (videos) "使用音乐的视频" else "音乐详情"
-    val page = LocalVideoPageState.current
+    var section by remember(song.id) { mutableIntStateOf(0) }
     val detail = state.detail
     val comments = detail != null && !detail.comments.disabled && detail.comments.oid > 0
     val scroll = com.aritxonly.teakui.chrome.rememberTeakPageScrollState()
@@ -54,30 +56,25 @@ internal fun VideoMusicScreen(
     val darkHeader by remember(videos, fade) { derivedStateOf { !videos && fade.value < .52f } }
     TeakActivityScaffold(
         settings, back, ActivityPageOptions(title = title, customMorphMenuHost = comments,
+            titleAlwaysVisible = !videos, backRevealed = if (videos) null else true,
             topBarGlyphColor = if (darkHeader) Color.White else null,
-            topBarMaterialProgress = if (darkHeader) 0f else null),
+            topBarMaterialProgress = if (!videos) 1f else null),
         pageState = scroll,
+        disc = ActivityDiscOptions(discLift = if (videos) 0.dp else BackgroundDiscDockLift),
         slots = ActivityPageSlots(topOverlay = {
-            if (comments) CommentThreadBackdropLayers(page.commentThreadVisible, thread = { CommentThreadOverlaySlot() }) {
-                CommentEditorScrim(page.replyEditing, page.replyAuxiliary, page.replyBackProgress) { page.dismissReply++ }
-                CommentReplyBar(Modifier.align(Alignment.BottomCenter), expandedVideoStyle = true, showSyncToDynamic = false)
-                com.aritxonly.teakui.navigation.LocalTeakMorphMenu.current?.let {
-                    com.aritxonly.teakui.navigation.TeakMorphMenuOverlay(it)
-                }
-            }
+            if (!videos) MusicActions(song, comments, settings, holder) { section++ }
         }),
     ) {
         val context = LocalContext.current
         val dark = darkHeader || LocalTeakContentColors.current.background.luminance() < .5f
         LaunchedEffect(context, dark) { context.findHostActivity()?.syncSystemBarIcons(dark) }
         if (!videos) {
-            val cover = detail?.mv?.cover.orEmpty().ifBlank { song.cover }
-            MusicPageBackground(cover, settings, fade, dark) {
+            Box(Modifier.fillMaxSize().background(LocalTeakContentColors.current.background)) {
                 if (comments && detail != null) {
                     CommentScreen(
                         request = CommentScreenRequest(detail.comments.oid, 0, detail.title.ifBlank { song.title },
                             commentType = detail.comments.pageType.takeIf { it > 0 } ?: 47),
-                        onBack = back, commentSectionIndex = 1,
+                        onBack = back, commentSectionIndex = 1, scrollToSectionRequest = section,
                         layout = CommentScreenLayout(bare = true, trackBackProgress = true, flatList = true, scrollTop = true,
                             immersiveStatusBar = true, insets = CommentScreenInsets(
                                 top = 0.dp,
@@ -90,23 +87,51 @@ internal fun VideoMusicScreen(
                 } else {
                     val list = rememberLazyListState()
                     TrackTeakPageScroll(list, LocalTeakPageScrollState.current)
-                    LazyColumn(state = list, modifier = Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 96.dp)) {
-                        item("song") { MusicInfo(song, detail, playback) }
-                        when {
-                            state.loading -> item { TeakLoadingRow() }
-                            state.error != null -> item { TeakSettingsCard {
-                                TeakSettingsActionRow(state.error.orEmpty(), "重试") { scope.launch { holder.load(song, videos) } }
-                            } }
-                            else -> item {
-                                Text(if (detail == null) "暂无更多音乐信息" else "这首音乐暂未开放评论",
-                                    Modifier.padding(horizontal = 16.dp, vertical = 24.dp),
-                                    color = MiuixTheme.colorScheme.onBackgroundVariant)
+                    com.aritxonly.bdfun.feature.home.presentation.AppPullToRefresh(
+                        isRefreshing = state.loading, onRefresh = { scope.launch { holder.load(song, false) } },
+                        modifier = Modifier.fillMaxSize(),
+                        contentPadding = PaddingValues(top = rememberStatusBarTop() + TeakChromeDefaults.TopBarHeight),
+                    ) {
+                        LazyColumn(state = list, modifier = Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 96.dp)) {
+                            item("song") { MusicInfo(song, detail, playback) }
+                            when {
+                                state.loading -> item { TeakLoadingRow() }
+                                state.error != null -> item { TeakSettingsCard {
+                                    TeakSettingsActionRow(state.error.orEmpty(), "重试") { scope.launch { holder.load(song, videos) } }
+                                } }
+                                else -> item {
+                                    Text(if (detail == null) "暂无更多音乐信息" else "这首音乐暂未开放评论",
+                                        Modifier.padding(horizontal = 16.dp, vertical = 24.dp),
+                                        color = MiuixTheme.colorScheme.onBackgroundVariant)
+                                }
                             }
                         }
                     }
                 }
             }
         } else MusicVideoList(title, state) { scope.launch { holder.load(song, true) } }
+    }
+}
+
+@Composable
+private fun BoxScope.MusicActions(
+    song: VideoMusic, comments: Boolean, settings: SettingsBindings, holder: VideoMusicStateHolder, onComment: () -> Unit,
+) {
+    val page = LocalVideoPageState.current
+    if (!comments && song.id.isBlank()) return
+    CommentThreadBackdropLayers(page.commentThreadVisible, thread = { CommentThreadOverlaySlot() }) {
+        PageBottomShade(settings, background = LocalTeakContentColors.current.background)
+        if (comments) {
+            CommentEditorScrim(page.replyEditing, page.replyAuxiliary, page.replyBackProgress) { page.dismissReply++ }
+            CommentReplyBar(
+                Modifier.align(Alignment.BottomCenter), expandedVideoStyle = true, showSyncToDynamic = false,
+                collapsedAction = { MusicBottomBar(song, holder, true, onComment = onComment) },
+            )
+            com.aritxonly.teakui.navigation.LocalTeakMorphMenu.current?.let {
+                com.aritxonly.teakui.navigation.TeakMorphMenuOverlay(it)
+            }
+        } else MusicBottomBar(song, holder, false, Modifier.align(Alignment.BottomCenter)
+            .navigationBarsPadding().padding(bottom = 12.dp), onComment)
     }
 }
 
@@ -119,15 +144,23 @@ private fun MusicInfo(
     val title = detail?.title.orEmpty().ifBlank { song.title }
     val artist = detail?.originArtistList.orEmpty().ifBlank { detail?.originArtist.orEmpty() }.ifBlank { song.actor }
     val cover = detail?.mv?.cover.orEmpty().ifBlank { song.cover }
+    val seed = rememberRoomSeed(cover)
+    val dark = LocalTeakContentColors.current.background.luminance() < .5f
     Column {
-        MusicHero(detail, title, artist, cover, playback)
+        MusicHero(detail, title, artist, cover, seed,
+            if (song.id.isBlank()) null else ({ openVideoMusic(context, song, true) }))
+        if (detail != null && detail.heatTrend.isNotEmpty()) {
+            val accent = androidx.compose.ui.graphics.lerp(seed, if (dark) Color.White else Color.Black,
+                if (dark) .22f else .29f)
+            Box(Modifier.padding(horizontal = 20.dp, vertical = 8.dp)) { MusicTrend(detail, accent) }
+        }
+        Box(Modifier.padding(horizontal = 20.dp)) { playback() }
         if (detail != null && detail.mv.cid > 0 && (detail.mv.bvid.isNotBlank() || detail.mv.aid > 0)) {
             TeakSettingsActionRow("看 MV") {
                 navigateToVideo(context, VideoItem(detail.mv.bvid, detail.mv.aid, title, cover, artist, "", 0,
                     0, 0, 0, 0, VideoItemExtras(cid = detail.mv.cid)))
             }
         }
-        if (song.id.isNotBlank()) TeakSettingsActionRow("使用音乐的视频") { openVideoMusic(context, song, true) }
         if (detail != null) MusicCredits(detail, artist)
     }
 }
@@ -136,7 +169,6 @@ private fun MusicInfo(
 private fun MusicCredits(detail: VideoMusicDetail, displayedArtist: String) {
     val context = LocalContext.current
     val stats = buildList {
-        if (detail.musicPublish.isNotBlank()) add("发行日期" to detail.musicPublish)
         if (detail.stats.achievements.isNotEmpty()) add("成就" to detail.stats.achievements.joinToString(" · "))
         if (detail.stats.rank.isNotBlank()) add("热歌榜排名" to detail.stats.rank)
     }

@@ -18,6 +18,14 @@ class VideoMetadataStateHolderTest {
             musicGate?.await()
             return Outcome.Success(listOf(VideoMusic("1", "歌", "", "")))
         }
+        var wishGate: CompletableDeferred<Unit>? = null
+        var wishResult: Outcome<Unit> = Outcome.Success(Unit)
+        val wishCalls = mutableListOf<Pair<String, Boolean>>()
+        override suspend fun updateMusicWish(musicId: String, wish: Boolean): Outcome<Unit> {
+            wishCalls += musicId to wish
+            wishGate?.await()
+            return wishResult
+        }
         var videoCalls = 0
         var detailCalls = 0
         override suspend fun musicDetail(musicId: String, aid: Long, cid: Long): Outcome<VideoMusicDetail> {
@@ -304,4 +312,45 @@ class VideoMetadataStateHolderTest {
         assertEquals(2, fake.detailCalls)
         assertNull(holder.state.value.detail)
     }
+    @Test fun musicWishUpdatesOnlyAfterSuccessAndRejectsDuplicate() = runBlocking {
+        val fake = Fake()
+        val holder = VideoMusicStateHolder(fake)
+        holder.load(VideoMusic("one", "song", "", ""), false)
+        fake.wishGate = CompletableDeferred()
+        val pending = launch(start = CoroutineStart.UNDISPATCHED) { holder.toggleWish() }
+        assertTrue(holder.state.value.updatingWish)
+        holder.toggleWish()
+        assertEquals(listOf("one" to true), fake.wishCalls)
+        assertFalse(holder.state.value.detail!!.wishListen)
+        fake.wishGate!!.complete(Unit)
+        pending.join()
+        assertTrue(holder.state.value.detail!!.wishListen)
+        assertEquals(1, holder.state.value.detail!!.stats.wishCount)
+        fake.wishResult = Outcome.Failure(AppError.Unknown("失败"))
+        holder.toggleWish()
+        assertTrue(holder.state.value.detail!!.wishListen)
+        assertEquals(1, holder.state.value.detail!!.stats.wishCount)
+        assertEquals("失败", holder.state.value.wishError)
+        holder.clearWishError()
+        assertNull(holder.state.value.wishError)
+        fake.wishResult = Outcome.Success(Unit)
+        holder.toggleWish()
+        assertFalse(holder.state.value.detail!!.wishListen)
+        assertEquals(0, holder.state.value.detail!!.stats.wishCount)
+    }
+
+    @Test fun musicWishLateResultDoesNotChangeAnotherSong() = runBlocking {
+        val fake = Fake()
+        val holder = VideoMusicStateHolder(fake)
+        holder.load(VideoMusic("one", "song", "", ""), false)
+        fake.wishGate = CompletableDeferred()
+        val pending = launch(start = CoroutineStart.UNDISPATCHED) { holder.toggleWish() }
+        holder.load(VideoMusic("two", "song", "", ""), false)
+        fake.wishGate!!.complete(Unit)
+        pending.join()
+        assertEquals("two", holder.state.value.detail!!.title)
+        assertFalse(holder.state.value.detail!!.wishListen)
+        assertFalse(holder.state.value.updatingWish)
+    }
+
 }

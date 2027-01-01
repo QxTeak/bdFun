@@ -26,6 +26,7 @@ interface VideoMetadataRepository {
     suspend fun tags(bvid: String): Outcome<List<VideoTag>>
     suspend fun music(aid: Long, cid: Long): Outcome<List<VideoMusic>> = Outcome.Success(emptyList())
     suspend fun musicDetail(musicId: String, aid: Long, cid: Long): Outcome<VideoMusicDetail> = Outcome.Failure(AppError.Unknown("暂不支持音乐详情"))
+    suspend fun updateMusicWish(musicId: String, wish: Boolean): Outcome<Unit> = Outcome.Failure(AppError.Unknown("暂不支持想听"))
     suspend fun musicVideos(musicId: String): Outcome<List<VideoItem>> = Outcome.Failure(AppError.Unknown("暂不支持音乐视频"))
     suspend fun chapters(aid: Long, cid: Long): Outcome<List<VideoChapter>> = Outcome.Success(emptyList())
     suspend fun subtitles(page: SubtitlePage): Outcome<List<SubtitleTrack>>

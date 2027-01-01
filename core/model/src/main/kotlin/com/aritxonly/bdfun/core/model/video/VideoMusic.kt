@@ -14,6 +14,8 @@ data class VideoMusicDetail(
     val mv: VideoMusicMv = VideoMusicMv(),
     val stats: VideoMusicStats = VideoMusicStats(),
     val comments: VideoMusicComments = VideoMusicComments(),
+    val heatTrend: List<VideoMusicHeatPoint> = emptyList(),
+    val wishListen: Boolean = false,
 )
 
 data class VideoMusicMv(val cover: String = "", val aid: Long = 0, val bvid: String = "", val cid: Long = 0)
@@ -24,3 +26,5 @@ data class VideoMusicStats(
 )
 
 data class VideoMusicComments(val oid: Long = 0, val pageType: Int = 0, val disabled: Boolean = false)
+
+data class VideoMusicHeatPoint(val date: Long, val heat: Long)

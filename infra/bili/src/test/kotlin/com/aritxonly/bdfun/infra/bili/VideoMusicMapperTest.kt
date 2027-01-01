@@ -17,6 +17,7 @@ class VideoMusicMapperTest {
         assertEquals("Pat", detail.originArtistList)
         assertEquals(123L, detail.artists.single().mid)
         assertEquals(6, detail.stats.wishCount)
+        assertEquals(true, detail.wishListen)
         assertEquals(9876L, detail.comments.oid)
         assertEquals(47, detail.comments.pageType)
         val videos = mapVideoMusicVideos(JSONObject("""{"list":[{"aid":4,"bvid":"BV123","cid":5,"cover":"image","title":"video","mid":6,"up_nick_name":"up","play":7,"danmu":8,"duration":9},{"bvid":"BV123","cid":5},{"bvid":""}]}"""))
@@ -24,6 +25,19 @@ class VideoMusicMapperTest {
         assertEquals(5L, videos.single().cid)
         assertEquals("up", videos.single().ownerName)
         assertEquals(8L, videos.single().danmaku)
+    }
+
+    @Test fun wishFormUsesDocumentedStates() {
+        assertEquals(mapOf("music_id" to "MA1", "state" to "1", "csrf" to "token"), videoMusicWishFields("MA1", true, "token"))
+        assertEquals("2", videoMusicWishFields("MA1", false, "token")["state"])
+        assertEquals(false, mapVideoMusicDetail(JSONObject()).wishListen)
+    }
+
+    @Test fun mapsRealHeatPointsAndIgnoresMalformedData() {
+        val detail = mapVideoMusicDetail(JSONObject("""{"hot_song_heat":{"song_heat":[{"date":300,"heat":12},{"date":100,"heat":0},{"date":200},{"date":0,"heat":3},{"date":400,"heat":"bad"}]}}"""))
+        assertEquals(listOf(100L, 300L), detail.heatTrend.map { it.date })
+        assertEquals(listOf(0L, 12L), detail.heatTrend.map { it.heat })
+        assertEquals(emptyList<Any>(), mapVideoMusicDetail(JSONObject()).heatTrend)
     }
 
     @Test fun acceptsMusicIdFromLinkWithoutRequestingThePage() {

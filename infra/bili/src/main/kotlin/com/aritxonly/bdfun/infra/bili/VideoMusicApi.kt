@@ -42,7 +42,9 @@ internal fun mapVideoMusicDetail(data: JSONObject): VideoMusicDetail {
     val achievements = data.optJSONArray("achievement")
     val comment = data.optJSONObject("music_comment")
     val flow = data.optJSONObject("flow_attr")
+    val heat = data.optJSONObject("hot_song_heat")?.optJSONArray("song_heat")
     return VideoMusicDetail(
+        wishListen = data.optBoolean("wish_listen"),
         title = data.optString("music_title"), originArtist = data.optString("origin_artist"),
         originArtistList = data.optString("origin_artist_list"), album = data.optString("album"),
         musicSource = data.optString("music_source"), musicPublish = data.optString("music_publish"),
@@ -56,6 +58,13 @@ internal fun mapVideoMusicDetail(data: JSONObject): VideoMusicDetail {
             listenPv = data.optLong("listen_pv"), heat = data.optLong("music_hot"),
             achievements = (0 until (achievements?.length() ?: 0)).mapNotNull { achievements?.optString(it) },
         ),
+        heatTrend = (0 until (heat?.length() ?: 0)).mapNotNull { index ->
+            val point = heat?.optJSONObject(index) ?: return@mapNotNull null
+            val date = point.optLong("date", 0)
+            if (date <= 0 || !point.has("heat") || point.isNull("heat")) return@mapNotNull null
+            val value = point.optString("heat").toLongOrNull() ?: return@mapNotNull null
+            VideoMusicHeatPoint(date, value)
+        }.sortedBy { it.date },
         comments = VideoMusicComments(comment?.optLong("oid") ?: 0, comment?.optInt("page_type") ?: 0,
             flow?.optBoolean("no_comment") ?: false),
     )
@@ -82,4 +91,19 @@ internal suspend fun BiliApiContext.videoMusicDetail(musicId: String, aid: Long,
 
 internal suspend fun BiliApiContext.videoMusicVideos(musicId: String): List<VideoItem> = withContext(Dispatchers.IO) {
     mapVideoMusicVideos(dataRequest("/x/copyright-music-publicity/bgm/recommend_list", mapOf("music_id" to musicId)))
+}
+
+internal fun videoMusicWishFields(musicId: String, wish: Boolean, csrf: String): Map<String, String> =
+    mapOf("music_id" to musicId, "state" to if (wish) "1" else "2", "csrf" to csrf)
+
+internal suspend fun BiliApiContext.updateVideoMusicWish(musicId: String, wish: Boolean) = withContext(Dispatchers.IO) {
+    val token = csrf
+    if (!isLoggedIn || token.isBlank()) throw BiliException(-101, "请先登录")
+    require(musicId.isNotBlank()) { "音乐 ID 为空" }
+    val response = rawRequest("/x/copyright-music-publicity/bgm/wish/update",
+        videoMusicWishFields(musicId, wish, token), method = "POST", tolerateEmptyBody = false)
+    val code = response.optInt("code", Int.MIN_VALUE)
+    if (code != 0) throw BiliException(code, apiMessage(code, response.optString("message")))
+    check(isLoggedIn && csrf == token) { "账号已切换" }
+    Unit
 }

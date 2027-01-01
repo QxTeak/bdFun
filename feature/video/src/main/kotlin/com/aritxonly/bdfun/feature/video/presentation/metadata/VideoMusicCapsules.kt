@@ -14,7 +14,12 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.sp
@@ -44,7 +49,7 @@ internal fun VideoMusicCapsules(
         ) {
             music.firstOrNull()?.let { first ->
                 val open = slots.openMusic(first)
-                MusicTopicCapsule(first.title, MiuixIcons.Regular.Music, songWidth, music = true) {
+                MusicTopicCapsule(first.title, MiuixIcons.Regular.Music, songWidth, artist = first.actor) {
                     if (music.size > 1) expanded = true else open()
                 }
             }
@@ -74,7 +79,7 @@ internal fun VideoMusicCapsules(
 
 @Composable
 private fun MusicTopicCapsule(
-    label: String, icon: ImageVector?, width: androidx.compose.ui.unit.Dp, music: Boolean = false, onClick: () -> Unit,
+    label: String, icon: ImageVector?, width: androidx.compose.ui.unit.Dp, artist: String? = null, onClick: () -> Unit,
 ) {
     val colors = MiuixTheme.colorScheme
     Row(Modifier.width(width).heightIn(min = 32.dp).clip(RoundedCornerShape(50))
@@ -88,10 +93,18 @@ private fun MusicTopicCapsule(
                 colors.onBackgroundVariant, size = 15.dp)
         }
         Spacer(Modifier.width(6.dp))
-        if (music) Text("发现", Modifier.padding(end = 4.dp), color = colors.onSurfaceVariantSummary,
-            fontSize = 12.sp, maxLines = 1)
-        Text(label, Modifier.weight(1f).basicMarquee(), color = colors.onBackground,
-            fontSize = 13.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, softWrap = false)
+        val titleColor = if (artist != null && colors.background.luminance() >= .5f) Color.Black else colors.onBackground
+        val text = buildAnnotatedString {
+            withStyle(SpanStyle(color = titleColor, fontWeight = FontWeight.SemiBold)) { append(label) }
+            if (!artist.isNullOrBlank()) {
+                withStyle(SpanStyle(color = colors.onSurfaceVariantSummary, fontWeight = FontWeight.Normal)) {
+                    append(" · ")
+                    append(artist)
+                }
+            }
+        }
+        Text(text, Modifier.weight(1f).basicMarquee(), fontSize = if (artist != null) 12.sp else 13.sp,
+            maxLines = 1, softWrap = false)
         Spacer(Modifier.width(3.dp))
         AppGlyph(teakIcons.ChevronForward, colors.onSurfaceVariantSummary, size = 15.dp)
     }
