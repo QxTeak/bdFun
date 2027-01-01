@@ -30,6 +30,7 @@ class PrivateChatLaunchRegression : Instrumentation() {
     }
 
     override fun onStart() {
+        if (suite == "live-launch") { verifyLiveLaunch(); return }
         if (suite == "feed-detail-panes") { verifyFeedDetailPanes(); return }
         if (suite == "auto-card-radius") { verifyAutoCardRadius(); return }
         if (suite == "return-tail") {
