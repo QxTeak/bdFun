@@ -68,8 +68,10 @@ internal fun CreateCollectionSheet(
             }
             error?.let { Text(it, color = colors.onSurfaceVariantSummary) }
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                TeakSlotButton(onClick = onDismiss, enabled = !busy, modifier = Modifier.weight(1f)) {
-                    Text("取消")
+                TeakSlotButton(onClick = onDismiss, enabled = !busy, modifier = Modifier.weight(1f),
+                    colors = ButtonDefaults.buttonColors(color = colors.surfaceContainerHigh,
+                        contentColor = colors.onSurface)) {
+                    Text("取消", color = colors.onSurface)
                 }
                 TeakSlotButton(enabled = !busy && name.isNotBlank(), modifier = Modifier.weight(1f),
                     colors = ButtonDefaults.buttonColors(color = colors.primary, disabledColor = colors.primary,
