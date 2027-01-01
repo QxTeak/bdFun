@@ -8,7 +8,6 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.aritxonly.bdfun.core.model.settings.SettingValue
 import com.aritxonly.bdfun.feature.settings.application.IndexedSettingsStateHolder
 import com.aritxonly.teakui.chrome.TrackTeakPageScroll
@@ -36,14 +35,6 @@ internal fun SettingsAboutContent(session: SettingsBrowserSession, values: Map<S
             category.groups.forEach { group ->
                 SettingsIndexedGroup(group, session, values, runtime, controller,
                     containerAlpha = .5f + progress * .5f, topSpacing = com.aritxonly.teakui.theme.TeakUiStyle.design.contentInset(12.dp))
-                if (group.settings.any { it.prefName.startsWith("contributor_") }) {
-                    top.yukonga.miuix.kmp.basic.Text(
-                        "如有遗漏，可联系开发者补充",
-                        modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
-                        color = top.yukonga.miuix.kmp.theme.MiuixTheme.colorScheme.onSurfaceVariantSummary,
-                        fontSize = 14.sp,
-                    )
-                }
             }
         }
     }

@@ -95,7 +95,7 @@ internal fun VideoMusicScreen(
                 }
             }
             Box(Modifier.fillMaxSize().background(paper)) {
-                MusicPageBackground(seed, paper, settings.animationsEnabled, listTop, heroHeight, offset)
+                MusicPageBackground(seed, settings.animationsEnabled, listTop, heroHeight, offset)
                 TeakScrollContainer(scroll.scrollableState, Modifier.fillMaxSize()) {
                     MusicList(song, state, comments, back, section, refreshTop, listTop, info) {
                         scope.launch { holder.load(song, false) }

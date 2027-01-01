@@ -37,7 +37,7 @@ internal fun SettingsAboutFloatingBackground(
     coverTint: Color? = null,
 ) {
     val animationTime = rememberAboutAnimationTime(animationsEnabled)
-    val surface = if (coverTint != null) Color(0xFF101116) else MiuixTheme.colorScheme.background
+    val surface = MiuixTheme.colorScheme.background
     val dark = surface.luminance() < 0.5f
     // DstIn 渐隐只能作用在这一层，不能把页面其它内容一起擦掉。
     Canvas(modifier = modifier.graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen }) {
@@ -69,8 +69,6 @@ internal fun SettingsAboutFloatingBackground(
             blendMode = BlendMode.DstIn,
         )
         drawRect(color = surface.copy(alpha = (1f - 0.72f) * shown))
-        // 深色音乐首屏让光斑收进深色底，整个背景随滚动一起淡出。
-        if (coverTint != null) drawRect(color = surface, blendMode = BlendMode.DstOver)
     }
 }
 
