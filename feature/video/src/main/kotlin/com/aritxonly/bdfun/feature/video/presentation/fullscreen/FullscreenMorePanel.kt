@@ -34,14 +34,14 @@ fun MorePanel(
         modifier = Modifier
             .fillMaxSize()
             .verticalScroll(rememberScrollState())
-            .padding(top = 30.dp),
+            .padding(top = 30.dp, bottom = 18.dp),
     ) {
         PanelHeader("更多", onClose)
         Spacer(Modifier.height(14.dp))
         FullscreenMoreQuickActions(actions, onClose)
         Spacer(Modifier.height(14.dp))
         FullscreenMoreSettings(playback, actions, accentColor)
-        Spacer(Modifier.height(28.dp))
+        Spacer(Modifier.height(10.dp))
     }
 }
 
