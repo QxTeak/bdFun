@@ -117,15 +117,13 @@ private fun MusicList(
         CommentScreen(
             request = CommentScreenRequest(detail.comments.oid, 0, detail.title.ifBlank { song.title },
                 commentType = detail.comments.pageType.takeIf { it > 0 } ?: 47),
-            onBack = back, commentSectionIndex = 1, scrollToSectionRequest = section,
+            onBack = back, scrollToSectionRequest = section,
             layout = CommentScreenLayout(bare = true, trackBackProgress = true, flatList = true, scrollTop = true,
                 immersiveStatusBar = true, insets = CommentScreenInsets(
                     top = 0.dp,
                     refreshIndicatorTop = refreshTop,
                 )),
-            header = {
-                item("song") { info() }
-            },
+            header = CommentScreenHeader(listOf(CommentHeaderItem("song") { info() })),
         )
     } else {
         val list = rememberLazyListState()
