@@ -49,8 +49,15 @@ internal fun MusicHero(
                     if (stats.listenPv > 0) MusicHeroStat(formatCount(stats.listenPv), "总播放量")
                 }
                 if (onVideos != null) {
-                    Text("使用稿件 ›", Modifier.clickable(onClick = onVideos).padding(vertical = 8.dp),
-                        color = Color.White, fontSize = 15.sp, fontWeight = FontWeight.Medium)
+                    Column(Modifier.clickable(onClick = onVideos)) {
+                        val count = detail?.stats?.usedVideoCount
+                        if (count != null) {
+                            MusicHeroStat(formatCount(count), "使用稿件量 ›")
+                        } else {
+                            Text("使用稿件 ›", Modifier.padding(vertical = 8.dp),
+                                color = Color.White, fontSize = 15.sp, fontWeight = FontWeight.Medium)
+                        }
+                    }
                 }
             }
         }

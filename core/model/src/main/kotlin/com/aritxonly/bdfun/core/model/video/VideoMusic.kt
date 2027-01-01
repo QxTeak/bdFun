@@ -23,6 +23,7 @@ data class VideoMusicMv(val cover: String = "", val aid: Long = 0, val bvid: Str
 data class VideoMusicStats(
     val rank: String = "", val wishCount: Int = 0, val listenPv: Long = 0, val heat: Long = 0,
     val achievements: List<String> = emptyList(),
+    val usedVideoCount: Long? = null,
 )
 
 data class VideoMusicComments(val oid: Long = 0, val pageType: Int = 0, val disabled: Boolean = false)

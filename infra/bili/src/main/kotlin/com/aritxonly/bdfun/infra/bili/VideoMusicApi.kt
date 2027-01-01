@@ -56,6 +56,7 @@ internal fun mapVideoMusicDetail(data: JSONObject): VideoMusicDetail {
         stats = VideoMusicStats(
             rank = data.optString("music_rank"), wishCount = data.optInt("wish_count"),
             listenPv = data.optLong("listen_pv"), heat = data.optLong("music_hot"),
+            usedVideoCount = data.optLong("music_relation", -1L).takeIf { it >= 0L },
             achievements = (0 until (achievements?.length() ?: 0)).mapNotNull { achievements?.optString(it) },
         ),
         heatTrend = (0 until (heat?.length() ?: 0)).mapNotNull { index ->
