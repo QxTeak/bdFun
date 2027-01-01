@@ -143,6 +143,7 @@ private fun PortraitTransitionFrame(ui: VideoPlayerUiStateHolder, visible: Boole
 /** 由视频层绘制底色，弹幕和热门弹幕共用上层；二级面板仍由控件层单独遮罩。 */
 @Composable
 private fun PortraitVideoShade(ui: VideoPlayerUiStateHolder) {
+    if (LocalPortraitMode.current?.clearScreen?.active == true) return
     if (LocalPortraitSheetHeight.current > 0f || LocalPortraitMode.current?.detailTab != null ||
         ui.fsAudioOnly.value || ui.fsInputOpen.value || ui.fsScrubbing.value) return
     val alpha = androidx.compose.animation.core.animateFloatAsState(

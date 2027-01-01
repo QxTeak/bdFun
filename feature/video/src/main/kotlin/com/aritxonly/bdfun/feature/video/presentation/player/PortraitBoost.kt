@@ -69,63 +69,65 @@ internal class PlayerBoostController(
 @Composable
 internal fun Modifier.portraitStoryGestures(
     onTap: () -> Unit,
-    onDoubleTap: () -> Unit,
+    onDoubleTap: (() -> Unit)?,
     boost: StoryBoostActions?,
 ): Modifier {
     val latestTap by rememberUpdatedState(onTap)
     val latestBoost by rememberUpdatedState(boost)
     val latestDoubleTap by rememberUpdatedState(onDoubleTap)
-    return pointerInput(Unit) {
+    return pointerInput(onDoubleTap != null) {
         coroutineScope {
-        var pendingTap: Job? = null
-        awaitEachGesture {
-            val down = awaitFirstDown(requireUnconsumed = false)
-            if (down.isConsumed) return@awaitEachGesture
-            var moved = false
-            val completed = withTimeoutOrNull(viewConfiguration.longPressTimeoutMillis) {
-                while (true) {
-                    val change = awaitPointerEvent().changes.firstOrNull { it.id == down.id } ?: break
-                    if ((change.position - down.position).getDistance() > viewConfiguration.touchSlop) {
-                        moved = true
-                        break
-                    }
-                    if (!change.pressed) {
-                        if (!change.isConsumed && !down.isConsumed) {
-                            change.consume()
-                            if (pendingTap?.isActive == true) {
-                                pendingTap?.cancel()
-                                pendingTap = null
-                                latestDoubleTap()
-                            } else {
-                                pendingTap = launch {
-                                    delay(viewConfiguration.doubleTapTimeoutMillis)
+            var pendingTap: Job? = null
+            awaitEachGesture {
+                val down = awaitFirstDown(requireUnconsumed = false)
+                if (down.isConsumed) return@awaitEachGesture
+                var moved = false
+                val completed = withTimeoutOrNull(viewConfiguration.longPressTimeoutMillis) {
+                    while (true) {
+                        val change = awaitPointerEvent().changes.firstOrNull { it.id == down.id } ?: break
+                        if ((change.position - down.position).getDistance() > viewConfiguration.touchSlop) {
+                            moved = true
+                            break
+                        }
+                        if (!change.pressed) {
+                            if (!change.isConsumed && !down.isConsumed) {
+                                change.consume()
+                                if (latestDoubleTap == null) {
                                     latestTap()
+                                } else if (pendingTap?.isActive == true) {
+                                    pendingTap?.cancel()
+                                    pendingTap = null
+                                    latestDoubleTap?.invoke()
+                                } else {
+                                    pendingTap = launch {
+                                        delay(viewConfiguration.doubleTapTimeoutMillis)
+                                        latestTap()
+                                    }
                                 }
                             }
+                            break
                         }
-                        break
                     }
+                    true
                 }
-                true
-            }
-            if (completed != null || moved) return@awaitEachGesture
-            val actions = latestBoost ?: return@awaitEachGesture
-            actions.onStart()
-            try {
-                val width = size.width.toFloat().coerceAtLeast(1f)
-                while (true) {
-                    val change = awaitPointerEvent().changes.firstOrNull { it.id == down.id } ?: break
-                    if (!change.pressed) {
+                if (completed != null || moved) return@awaitEachGesture
+                val actions = latestBoost ?: return@awaitEachGesture
+                actions.onStart()
+                try {
+                    val width = size.width.toFloat().coerceAtLeast(1f)
+                    while (true) {
+                        val change = awaitPointerEvent().changes.firstOrNull { it.id == down.id } ?: break
+                        if (!change.pressed) {
+                            change.consume()
+                            break
+                        }
+                        if (actions.boostSwipeEnabled()) actions.onSwipe((change.position.x - down.position.x) / width)
                         change.consume()
-                        break
                     }
-                    if (actions.boostSwipeEnabled()) actions.onSwipe((change.position.x - down.position.x) / width)
-                    change.consume()
+                } finally {
+                    actions.onEnd()
                 }
-            } finally {
-                actions.onEnd()
             }
         }
     }
-}
 }

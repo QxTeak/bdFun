@@ -41,7 +41,7 @@ internal fun BoxScope.PortraitChrome(
                 actions.onPlayPause()
             }
         },
-        onDoubleTap = {
+        onDoubleTap = if (!mode.clearScreen.active) null else {
             mode.manualPause = playback.playing
             actions.onPlayPause()
         },

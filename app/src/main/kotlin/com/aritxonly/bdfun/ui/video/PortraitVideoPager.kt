@@ -191,8 +191,10 @@ private fun PortraitPage(
     }
     CompositionLocalProvider(LocalPortraitSlot provides slot) {
         Box(Modifier.fillMaxSize().background(Color.Black)) {
+            val pending = if (active && item != null) mode.prepared[item.bvid]
+                ?: mode.selected?.takeIf { it.item.bvid == item.bvid } else null
+            val pendingState = pending?.detail?.state?.collectAsState()?.value
             if (active && item != null && !(ownsPage && slot.directAllowed)) {
-                val pendingState = mode.prepared[item.bvid]?.detail?.state?.collectAsState()?.value
                 val ratio = resolveVideoAspectRatio(pendingState?.playInfo?.qualities?.firstOrNull(), pendingState?.detail, item)
                 Box(Modifier.fillMaxSize().portraitPictureLift(ratio, LocalPortraitSheetHeight.current)) {
                     slot.PinnedOutput()
@@ -201,8 +203,7 @@ private fun PortraitPage(
             if (ownsPage) content()
             if (!active || item == null) return@Box
             if (!ownsPage) {
-                val pending = mode.prepared[item.bvid]
-                val info = pending?.detail?.state?.collectAsState()?.value?.playInfo
+                val info = pendingState?.playInfo
                 if (pending != null && info != null) {
                     LaunchedEffect(slot, info) {
                         val quality = if (pending.preferredQuality == 0) page.automaticQuality.select(info.qualities)
