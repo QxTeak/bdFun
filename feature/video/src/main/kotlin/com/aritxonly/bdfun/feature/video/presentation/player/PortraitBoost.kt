@@ -11,6 +11,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.pointer.pointerInput
 import com.aritxonly.bdfun.core.application.PlaybackController
 import kotlinx.coroutines.withTimeoutOrNull
+import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.Job
 import kotlin.math.roundToInt
 
 /** 竖屏沉浸式播放器的长按加速回调；只在视频背景区域生效。 */
@@ -65,11 +69,15 @@ internal class PlayerBoostController(
 @Composable
 internal fun Modifier.portraitStoryGestures(
     onTap: () -> Unit,
+    onDoubleTap: () -> Unit,
     boost: StoryBoostActions?,
 ): Modifier {
     val latestTap by rememberUpdatedState(onTap)
     val latestBoost by rememberUpdatedState(boost)
+    val latestDoubleTap by rememberUpdatedState(onDoubleTap)
     return pointerInput(Unit) {
+        coroutineScope {
+        var pendingTap: Job? = null
         awaitEachGesture {
             val down = awaitFirstDown(requireUnconsumed = false)
             if (down.isConsumed) return@awaitEachGesture
@@ -84,7 +92,16 @@ internal fun Modifier.portraitStoryGestures(
                     if (!change.pressed) {
                         if (!change.isConsumed && !down.isConsumed) {
                             change.consume()
-                            latestTap()
+                            if (pendingTap?.isActive == true) {
+                                pendingTap?.cancel()
+                                pendingTap = null
+                                latestDoubleTap()
+                            } else {
+                                pendingTap = launch {
+                                    delay(viewConfiguration.doubleTapTimeoutMillis)
+                                    latestTap()
+                                }
+                            }
                         }
                         break
                     }
@@ -110,4 +127,5 @@ internal fun Modifier.portraitStoryGestures(
             }
         }
     }
+}
 }

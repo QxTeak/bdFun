@@ -31,6 +31,7 @@ class PortraitMode(
     /** 落到下一个视频时清掉上一页的暂停标记；清屏属于观看会话，保持原状。 */
     fun onVideoSwitched() {
         manualPause = false
+        clearScreen.onVideoSwitched()
     }
 
     /** 退出竖屏后清屏状态不能留给下一次进入。 */

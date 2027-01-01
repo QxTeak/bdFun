@@ -169,15 +169,16 @@ private fun Modifier.portraitPicturePosition(
     if (!presentation.fullscreen || presentation.pictureInPicture || LocalPortraitMode.current?.active != true ||
         ui.fsResizeMode.intValue != 0) return this
     val ratio = resolveVideoAspectRatio(media.quality, media.detail, null)
-    val sheet = LocalPortraitSheetHeight.current
-    return layout { measurable, constraints ->
+    return portraitPictureLift(ratio, LocalPortraitSheetHeight.current)
+}
+
+fun Modifier.portraitPictureLift(ratio: Float?, sheet: Float): Modifier = layout { measurable, constraints ->
         val child = measurable.measure(constraints)
         val lift = portraitLiftPx(child.width, child.height, ratio, 56.dp.toPx())
         layout(child.width, child.height) {
             child.place(0, -(lift * (1f - sheet / .61f).coerceIn(0f, 1f)).roundToInt())
         }
     }
-}
 
 private fun Modifier.playerPictureTransform(ui: VideoPlayerUiStateHolder): Modifier {
     var videoScale by ui.videoScale

@@ -23,6 +23,7 @@ fun PortraitPreview(
     slots: FullscreenChromeSlots, danmakuEnabled: Boolean,
 ) {
     val mode = LocalPortraitMode.current
+    if (mode?.clearScreen?.active == true) return
     val pending = mode?.prepared?.get(item.bvid)
         ?: mode?.selected?.takeIf { it.item.bvid == item.bvid }
     val detail = pending?.detail?.state?.collectAsState()?.value?.detail ?: fallback

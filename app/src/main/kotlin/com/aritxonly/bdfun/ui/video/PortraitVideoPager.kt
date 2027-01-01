@@ -191,7 +191,13 @@ private fun PortraitPage(
     }
     CompositionLocalProvider(LocalPortraitSlot provides slot) {
         Box(Modifier.fillMaxSize().background(Color.Black)) {
-            if (active && item != null && !(ownsPage && slot.directAllowed)) slot.PinnedOutput()
+            if (active && item != null && !(ownsPage && slot.directAllowed)) {
+                val pendingState = mode.prepared[item.bvid]?.detail?.state?.collectAsState()?.value
+                val ratio = resolveVideoAspectRatio(pendingState?.playInfo?.qualities?.firstOrNull(), pendingState?.detail, item)
+                Box(Modifier.fillMaxSize().portraitPictureLift(ratio, LocalPortraitSheetHeight.current)) {
+                    slot.PinnedOutput()
+                }
+            }
             if (ownsPage) content()
             if (!active || item == null) return@Box
             if (!ownsPage) {

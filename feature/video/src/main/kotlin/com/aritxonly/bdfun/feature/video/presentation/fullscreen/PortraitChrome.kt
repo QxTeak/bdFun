@@ -41,6 +41,10 @@ internal fun BoxScope.PortraitChrome(
                 actions.onPlayPause()
             }
         },
+        onDoubleTap = {
+            mode.manualPause = playback.playing
+            actions.onPlayPause()
+        },
         boost = mode.boostActions,
     ))
     if (mode.clearScreen.chromeVisible) Row(Modifier.fillMaxWidth().statusBarsPadding().padding(horizontal = 8.dp),
@@ -57,7 +61,15 @@ internal fun BoxScope.PortraitChrome(
             AppGlyph(teakIcons.More, Color.White, size = 21.dp)
         }
     }
-    if (mode.manualPause && !playback.playing && playback.durationMs > 0 && !playback.scrubbing) {
+    if (mode.clearScreen.active && mode.clearScreen.controlsVisible) {
+        Row(Modifier.fillMaxWidth().statusBarsPadding().padding(horizontal = 8.dp),
+            horizontalArrangement = Arrangement.End) {
+            PlayerIconButton({ panel(FullscreenPanel.More) }, size = 44.dp) {
+                AppGlyph(teakIcons.More, Color.White, size = 21.dp)
+            }
+        }
+    }
+    if (!mode.clearScreen.active && mode.manualPause && !playback.playing && playback.durationMs > 0 && !playback.scrubbing) {
         Column(Modifier.align(Alignment.Center), horizontalAlignment = Alignment.CenterHorizontally) {
             Box {
                 androidx.compose.foundation.Image(
@@ -91,10 +103,11 @@ internal fun BoxScope.PortraitChrome(
             }
             PortraitRail(info.interaction, actions, panel, appearance, player.interaction.onCommandCoin)
         }
-        FullscreenSeekBar(playback.positionMs, playback.durationMs, playback.bufferedMs, actions.onSeek,
+        if (mode.clearScreen.chromeVisible || mode.clearScreen.controlsVisible) FullscreenSeekBar(playback.positionMs, playback.durationMs, playback.bufferedMs, actions.onSeek,
             Modifier.fillMaxWidth().padding(horizontal = 12.dp).height(28.dp),
             scrub = scrub,
             accentColor = appearance.accentColor)
+        if (mode.clearScreen.active && mode.clearScreen.controlsVisible) Spacer(Modifier.navigationBarsPadding().height(40.dp))
         if (mode.clearScreen.chromeVisible) PortraitToolbar(playback.danmakuEnabled, actions, panel, appearance)
     }
 }
