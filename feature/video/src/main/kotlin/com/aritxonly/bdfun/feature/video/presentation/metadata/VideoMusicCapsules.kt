@@ -3,11 +3,9 @@ package com.aritxonly.bdfun.ui
 import androidx.compose.foundation.background
 import androidx.compose.foundation.basicMarquee
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.*
@@ -48,10 +46,11 @@ internal fun VideoMusicCapsules(
         val available = (maxWidth - 8.dp).coerceAtMost(420.dp)
         val songWidth = if (pair) available * .445f else maxWidth.coerceAtMost(240.dp)
         val topicWidth = if (pair) available - songWidth else maxWidth.coerceAtMost(240.dp)
-        Row(
-            Modifier.horizontalScroll(rememberScrollState()),
+        FlowRow(
+            Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.spacedBy(8.dp),
-            verticalAlignment = Alignment.CenterVertically,
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+            itemVerticalAlignment = Alignment.CenterVertically,
         ) {
             music.firstOrNull()?.let { first ->
                 val open = slots.openMusic(first)
