@@ -26,6 +26,9 @@ abstract class BdFunActivity : ComponentActivity() {
     protected open val managesOrientationOnConfigurationChange: Boolean = false
     private var foldPosture: FoldingFeature.State? = null
 
+    // 同一个来源窗口同一时刻只能有一段退场动画写入它的内容层。
+    internal var slideTail: ActivitySlideTail? = null
+
     internal var activitySlide: ActivitySlide? = null
         private set
 
@@ -50,6 +53,7 @@ abstract class BdFunActivity : ComponentActivity() {
     }
 
     override fun onDestroy() {
+        slideTail?.stop()
         activitySlide?.dispose()
         activitySlide = null
         super.onDestroy()

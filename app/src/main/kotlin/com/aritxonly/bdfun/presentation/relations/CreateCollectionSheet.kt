@@ -68,10 +68,8 @@ internal fun CreateCollectionSheet(
             }
             error?.let { Text(it, color = colors.onSurfaceVariantSummary) }
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                TeakSlotButton(onClick = onDismiss, enabled = !busy, modifier = Modifier.weight(1f),
-                    colors = ButtonDefaults.buttonColors(color = androidx.compose.ui.graphics.Color.White,
-                        contentColor = androidx.compose.ui.graphics.Color.Black)) {
-                    Text("取消", color = androidx.compose.ui.graphics.Color.Black)
+                TeakSlotButton(onClick = onDismiss, enabled = !busy, modifier = Modifier.weight(1f)) {
+                    Text("取消")
                 }
                 TeakSlotButton(enabled = !busy && name.isNotBlank(), modifier = Modifier.weight(1f),
                     colors = ButtonDefaults.buttonColors(color = colors.primary, disabledColor = colors.primary,

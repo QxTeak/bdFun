@@ -66,6 +66,11 @@ class VideoDetailViewActions(
         val mid = detail?.ownerMid ?: video.ownerMid
         if (mid > 0) performInteraction { interactionController.toggleFollow(mid) }
     }
+    fun toggleMemberFollow(mid: Long) {
+        val ownerMid = detail?.ownerMid ?: video.ownerMid
+        if (mid == ownerMid) toggleFollow()
+        else if (mid > 0) performInteraction { interactionController.toggleStaffFollow(mid) }
+    }
     fun toggleSeasonFavorite() = performInteraction { interactionController.toggleSeasonFavorite() }
     fun toggleLike() = performInteraction { interactionController.toggleLike() }
     fun toggleDislike() = performInteraction { interactionController.toggleDislike() }

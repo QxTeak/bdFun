@@ -11,6 +11,7 @@ class BiliVideoMetadataRepository(private val backend: BiliBackend) : VideoMetad
         backend.api.likeDanmaku(cid, id, like)
     }
     override suspend fun relation(mid: Long) = biliOutcome { backend.relation(mid) }
+    override suspend fun relations(mids: List<Long>) = biliOutcome { backend.relations(mids) }
     override suspend fun followers(mid: Long) = biliOutcome { backend.relationStat(mid).second }
     override suspend fun videoCount(mid: Long) = biliOutcome { backend.upVideoCount(mid) }
     override suspend fun online(aid: Long, cid: Long) = biliOutcome { backend.onlineTotal(aid, cid) }

@@ -1,7 +1,6 @@
 package com.aritxonly.bdfun.ui
 
-import com.aritxonly.bdfun.core.model.video.VideoItemExtras
-
+import com.aritxonly.bdfun.core.domain.sentRecordVideoItem
 import com.aritxonly.bdfun.core.model.user.UserProfile
 import com.aritxonly.bdfun.core.model.user.SentRecord
 import com.aritxonly.bdfun.feature.mine.application.*
@@ -31,21 +30,6 @@ internal class MineNavigation(
     val onOpenRelation: (Long, Boolean) -> Unit, val onOpenVideo: (com.aritxonly.bdfun.core.model.video.VideoItem) -> Unit,
 ) {
     fun openRecord(record: SentRecord) {
-        if (record.bvid.isNotBlank()) onOpenVideo(com.aritxonly.bdfun.core.model.video.VideoItem(
-            bvid = record.bvid,
-            aid = 0,
-            title = record.title,
-            cover = "",
-            ownerName = "",
-            ownerFace = "",
-            ownerMid = 0,
-            play = 0,
-            danmaku = 0,
-            duration = 0,
-            pubdate = 0,
-            extras = VideoItemExtras(
-                startPosition = com.aritxonly.bdfun.core.model.video.VideoStartPosition(ms = record.videoTimeMs),
-            ),
-        ))
+        sentRecordVideoItem(record)?.let(onOpenVideo)
     }
 }

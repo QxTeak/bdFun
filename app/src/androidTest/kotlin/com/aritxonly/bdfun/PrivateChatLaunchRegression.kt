@@ -23,15 +23,31 @@ class PrivateChatLaunchRegression : Instrumentation() {
 
     override fun callActivityOnCreate(activity: Activity, icicle: Bundle?) {
         super.callActivityOnCreate(activity, icicle)
-        if (suite == "return-tail" && activity is VideoActivity) {
+        if (suite in setOf("return-tail", "return-handoff") && activity is VideoActivity) {
             if (playbackBvid == null) activity.showReturnTestContent()
             activity.sampleOpeningFrames()
         }
     }
 
     override fun onStart() {
-        if (suite == "return-tail") { verifyReturnTail(!material.startsWith("ordinary"), playbackBvid, material.endsWith("-timing")); return }
+        if (suite == "live-launch") { verifyLiveLaunch(); return }
+        if (suite == "feed-detail-panes") { verifyFeedDetailPanes(); return }
+        if (suite == "auto-card-radius") { verifyAutoCardRadius(); return }
+        if (suite in setOf("return-tail", "return-handoff")) {
+            val cardMode = when (material) {
+                "home-radius-timing" -> ReturnCard.HomeTwoColumn
+                "home-adaptive-radius-timing" -> ReturnCard.HomeAdaptive
+                "auto-radius-timing" -> ReturnCard.Automatic
+                "explicit-radius-timing" -> ReturnCard.Explicit
+                else -> ReturnCard.Square
+            }
+            verifyReturnTail(!material.startsWith("ordinary"), playbackBvid, material.endsWith("-timing"), cardMode, handoff = suite == "return-handoff")
+            return
+        }
+        if (suite == "material-quality") { AdaptiveShellRegression(this, "device").verifyQualitySettings(); return }
+        if (suite == "material-frames") { MaterialFrameProbe(this).run(material); return }
         if (suite == "home-segment") { AdaptiveShellRegression(this, "device").verifyPhoneHomeSegment(); return }
+        if (suite == "search-clear") { verifySearchClear(); return }
         if (suite == "library-slide") { verifyLibrarySlide(); return }
         if (suite == "origin-switch") { AdaptiveShellRegression(this, "device").verifyOriginSwitch(); return }
         if (suite == "origin-chrome-press") { AdaptiveShellRegression(this, "device").verifyOriginChromePress(); return }

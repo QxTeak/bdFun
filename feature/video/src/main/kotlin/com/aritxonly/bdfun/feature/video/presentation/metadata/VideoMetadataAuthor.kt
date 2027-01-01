@@ -27,12 +27,16 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.aritxonly.bdfun.core.model.video.VideoDetail
-import com.aritxonly.teakui.icons.AppGlyph
-import com.kyant.shapes.Capsule
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 
 @Composable
-internal fun VideoMetadataAuthor(content: VideoMetadataContent, interaction: com.aritxonly.bdfun.feature.video.application.VideoInteractionState, actions: VideoMetadataActions, appearance: VideoMetadataAppearance, slots: VideoMetadataSlots) {
+internal fun VideoMetadataAuthor(
+    content: VideoMetadataContent,
+    interaction: com.aritxonly.bdfun.feature.video.application.VideoInteractionState,
+    actions: VideoMetadataActions,
+    appearance: VideoMetadataAppearance,
+    slots: VideoMetadataSlots,
+) {
     val colors = MiuixTheme.colorScheme
     VideoAuthorRow(
         identity = VideoAuthorIdentity(

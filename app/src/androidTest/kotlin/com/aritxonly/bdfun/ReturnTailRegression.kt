@@ -19,8 +19,15 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import com.aritxonly.bdfun.design.CardBoundary
+import com.aritxonly.bdfun.design.CardLevel
+import com.aritxonly.bdfun.design.rememberCardShape
+import com.aritxonly.bdfun.presentation.common.card.rememberCardRadiusPx
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
+import com.aritxonly.bdfun.feature.home.presentation.HomeCardLayout
+import com.aritxonly.bdfun.ui.homeFeedCardShape
 import com.aritxonly.bdfun.ui.OneTakeAnchor
 import com.aritxonly.bdfun.ui.rememberOneTakeAnchor
 
@@ -40,8 +47,15 @@ private fun VideoActivity.previewForTest(progress: Float) {
     }
 }
 
+internal enum class ReturnCard(val radiusDp: Float, val homeLayout: HomeCardLayout? = null) {
+    Square(0f), Explicit(17.5f), Automatic(17.5f),
+    HomeTwoColumn(18f, HomeCardLayout.TwoColumn), HomeAdaptive(18f, HomeCardLayout.Adaptive),
+}
+
 /** 红色为截图，蓝色为真实卡片，右边的绿色条与列表同步移动。 */
-internal fun Instrumentation.verifyReturnTail(predictive: Boolean, playbackBvid: String?, timingOnly: Boolean) {
+internal fun Instrumentation.verifyReturnTail(
+    predictive: Boolean, playbackBvid: String?, timingOnly: Boolean, cardMode: ReturnCard, handoff: Boolean = false,
+) {
     fun main(block: () -> Unit) {
         var outcome = Result.success(Unit)
         runOnMainSync { outcome = runCatching(block) }
@@ -53,6 +67,7 @@ internal fun Instrumentation.verifyReturnTail(predictive: Boolean, playbackBvid:
             .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) as SettingsActivity
         val tint = mutableStateOf(Color.Red)
         lateinit var anchor: OneTakeAnchor
+        var radiusPx: () -> Float = { 0f }
         main {
             // 默认使用测试内容，仅显式指定稿件时才验证实际播放。
             source.setContent {
@@ -62,7 +77,21 @@ internal fun Instrumentation.verifyReturnTail(predictive: Boolean, playbackBvid:
                         item {
                             Row(Modifier.fillMaxWidth().height(120.dp)) {
                                 anchor = rememberOneTakeAnchor()
-                                Box(anchor.modifier.weight(3f).fillMaxHeight().background(tint.value))
+                                val card = anchor.modifier.weight(3f).fillMaxHeight()
+                                when (cardMode) {
+                                    ReturnCard.Square -> Box(card.background(tint.value))
+                                    ReturnCard.Explicit, ReturnCard.HomeTwoColumn, ReturnCard.HomeAdaptive -> {
+                                        val shape = cardMode.homeLayout?.let { homeFeedCardShape(it) }
+                                            ?: rememberCardShape(CardLevel.Inner)
+                                        radiusPx = rememberCardRadiusPx(anchor, shape)
+                                        Box(card.clip(shape).background(tint.value))
+                                    }
+                                    ReturnCard.Automatic -> CardBoundary(rememberCardShape()) {
+                                        val shape = rememberCardShape()
+                                        radiusPx = rememberCardRadiusPx(anchor, shape)
+                                        Box(card.clip(shape).background(tint.value))
+                                    }
+                                }
                                 Box(Modifier.weight(1f).fillMaxHeight().background(Color.Green))
                             }
                         }
@@ -72,7 +101,7 @@ internal fun Instrumentation.verifyReturnTail(predictive: Boolean, playbackBvid:
             }
         }
         SystemClock.sleep(2600)
-        fun runCycle(): String {
+        fun runCycle(checkHandoff: Boolean = false): String {
             val monitor = addMonitor(VideoActivity::class.java.name, null, false)
             var initial = 0
             main {
@@ -83,7 +112,9 @@ internal fun Instrumentation.verifyReturnTail(predictive: Boolean, playbackBvid:
                     cover = "", ownerName = "", ownerFace = "", ownerMid = 0L,
                     play = 0L, danmaku = 0L, duration = 0, pubdate = 0L,
                 )
-                anchor.open(source, snapshot, 0f, android.graphics.Color.WHITE) {
+                val radius = radiusPx()
+                check(kotlin.math.abs(radius / source.resources.displayMetrics.density - cardMode.radiusDp) < .01f)
+                anchor.open(source, snapshot, radius, android.graphics.Color.WHITE) {
                     error("未走一镜到底入口")
                 }
             }
@@ -134,11 +165,23 @@ internal fun Instrumentation.verifyReturnTail(predictive: Boolean, playbackBvid:
             }
             main { video.stopPreview() }
             SystemClock.sleep(if (playbackBvid == null) 600 else 1500)
+            if (checkHandoff) {
+                if (predictive) {
+                    main { video.previewForTest(.6f) }
+                    SystemClock.sleep(280)
+                }
+                return verifyHandoff(source, video, anchor, initial, playbackBvid != null, ::main)
+            }
             val ui = uiAutomation
             val focused = CountDownLatch(1)
+            val inputReady = CountDownLatch(1)
+            val focusTime = java.util.concurrent.atomic.AtomicLong(-1)
             val frames = ArrayList<Long>()
             val focusListener = android.view.ViewTreeObserver.OnWindowFocusChangeListener {
-                if (it) focused.countDown()
+                if (it) { focusTime.set(SystemClock.uptimeMillis()); focused.countDown(); inputReady.countDown() }
+            }
+            val videoFocusListener = android.view.ViewTreeObserver.OnWindowFocusChangeListener {
+                if (!it && !XiaomiTransition.legacyReturn) inputReady.countDown()
             }
             if (predictive) {
                 main { video.previewForTest(.6f) }
@@ -148,6 +191,7 @@ internal fun Instrumentation.verifyReturnTail(predictive: Boolean, playbackBvid:
             fun elapsed() = SystemClock.uptimeMillis() - start
             main {
                 source.window.decorView.viewTreeObserver.addOnWindowFocusChangeListener(focusListener)
+                video.window.decorView.viewTreeObserver.addOnWindowFocusChangeListener(videoFocusListener)
                 val clock = Choreographer.getInstance()
                 clock.postFrameCallback(object : Choreographer.FrameCallback {
                     override fun doFrame(frameTimeNanos: Long) {
@@ -156,10 +200,12 @@ internal fun Instrumentation.verifyReturnTail(predictive: Boolean, playbackBvid:
                     }
                 })
                 check(video.oneTakeRunning == predictive)
-                if (playbackBvid == null) video.finish() else video.onBackPressedDispatcher.onBackPressed()
+                androidx.core.os.trace("OneTake.testReturn") {
+                    if (playbackBvid == null) video.finish() else video.onBackPressedDispatcher.onBackPressed()
+                }
             }
-            check(focused.await(560, TimeUnit.MILLISECONDS)) { "列表未提前恢复焦点" }
-            val focus = elapsed()
+            check(inputReady.await(560, TimeUnit.MILLISECONDS)) { "输入窗口未准备好" }
+            val ready = elapsed()
             val width = source.window.decorView.width
             val height = source.window.decorView.height
             val down = SystemClock.uptimeMillis()
@@ -183,9 +229,21 @@ internal fun Instrumentation.verifyReturnTail(predictive: Boolean, playbackBvid:
             val capture = elapsed()
             touch(MotionEvent.ACTION_UP, height * .65f - 480)
             SystemClock.sleep(650)
-            main { source.window.decorView.viewTreeObserver.removeOnWindowFocusChangeListener(focusListener) }
+            check(focused.await(3, TimeUnit.SECONDS)) { "列表未恢复焦点" }
+            // 系统可以在旧窗口销毁之前发送焦点事件。
+            var destroyed = false
+            while (!destroyed && elapsed() < 2000) {
+                main { destroyed = video.isDestroyed }
+                if (!destroyed) SystemClock.sleep(10)
+            }
+            main {
+                source.window.decorView.viewTreeObserver.removeOnWindowFocusChangeListener(focusListener)
+                video.window.decorView.viewTreeObserver.takeIf { it.isAlive }?.removeOnWindowFocusChangeListener(videoFocusListener)
+                check(source.hasWindowFocus() && video.isDestroyed) { "动画结束后来源未获焦点或视频未销毁" }
+            }
+            val focus = focusTime.get() - start
             val gaps = frames.zipWithNext { a, b -> (b - a) / 1_000_000 }
-            val timing = "focus=$focus drag=$dragged capture=$capture gaps=$gaps"
+            val timing = "inputReady=$ready focus=$focus drag=$dragged capture=$capture gaps=$gaps"
             android.util.Log.i("ReturnTailTest", timing)
             if (image == null) {
                 check(dragged < 560 && initial - moved > 280) { timing }
@@ -214,15 +272,15 @@ internal fun Instrumentation.verifyReturnTail(predictive: Boolean, playbackBvid:
             return report
         }
         try {
-            val first = runCycle()
-            if (timingOnly) {
+            val first = runCycle(handoff)
+            if (timingOnly || handoff) {
                 // 同一进程、同一锚点再次进入，分开记录首次和再次播放。
                 main {
                     list.requestScrollToItem(0)
                     tint.value = Color.Red
                 }
                 SystemClock.sleep(1300)
-                "first=$first\nrepeat=${runCycle()}"
+                "first=$first\nrepeat=${runCycle(handoff)}"
             } else first
         } finally {
             main { source.finish() }
@@ -251,5 +309,100 @@ internal fun VideoActivity.sampleOpeningFrames() {
                 }
             }
         })
+    }
+}
+
+
+/** 观察真实窗口交接，不向生产代码注入测试钩子。 */
+private fun Instrumentation.verifyHandoff(
+    source: Activity, video: VideoActivity, anchor: OneTakeAnchor, initial: Int, realPlayback: Boolean,
+    main: (() -> Unit) -> Unit,
+): String {
+    val start = SystemClock.uptimeMillis()
+    fun elapsed() = SystemClock.uptimeMillis() - start
+    fun log(event: String) = android.util.Log.i("ReturnHandoffTest", "$event=${elapsed()}ms")
+    val committed = CountDownLatch(1)
+    val focused = CountDownLatch(1)
+    val inputReady = CountDownLatch(1)
+    val destroyed = CountDownLatch(1)
+    val lifecycle = object : android.app.Application.ActivityLifecycleCallbacks {
+        override fun onActivityCreated(activity: Activity, state: Bundle?) = Unit
+        override fun onActivityStarted(activity: Activity) = Unit
+        override fun onActivityResumed(activity: Activity) { if (activity === source || activity === video) log("${activity.localClassName}.resume") }
+        override fun onActivityPaused(activity: Activity) { if (activity === source || activity === video) log("${activity.localClassName}.pause") }
+        override fun onActivityStopped(activity: Activity) { if (activity === source || activity === video) log("${activity.localClassName}.stop") }
+        override fun onActivitySaveInstanceState(activity: Activity, state: Bundle) = Unit
+        override fun onActivityDestroyed(activity: Activity) {
+            if (activity === source || activity === video) log("${activity.localClassName}.destroy")
+            if (activity === video) destroyed.countDown()
+        }
+    }
+    val focusListener = android.view.ViewTreeObserver.OnWindowFocusChangeListener {
+        if (it) { log("source.focus"); focused.countDown(); inputReady.countDown() }
+    }
+    val videoFocusListener = android.view.ViewTreeObserver.OnWindowFocusChangeListener {
+        if (!it) { log("video.focusLost"); inputReady.countDown() }
+    }
+    val app = source.application
+    val decor = source.window.decorView
+    try {
+        main {
+            app.registerActivityLifecycleCallbacks(lifecycle)
+            decor.viewTreeObserver.addOnWindowFocusChangeListener(focusListener)
+            video.window.decorView.viewTreeObserver.addOnWindowFocusChangeListener(videoFocusListener)
+            decor.viewTreeObserver.registerFrameCommitCallback {
+                log("source.firstFrameCommit")
+                committed.countDown()
+            }
+            log("return.request")
+            if (realPlayback) video.onBackPressedDispatcher.onBackPressed() else video.finish()
+            decor.invalidate()
+        }
+        check(inputReady.await(5, TimeUnit.SECONDS)) { "输入窗口未准备好" }
+        check(committed.count == 0L) { "来源首帧尚未提交" }
+        log("inputReady")
+        val ui = uiAutomation
+        val width = decor.width
+        val height = decor.height
+        val down = SystemClock.uptimeMillis()
+        fun touch(action: Int, y: Float) {
+            val event = MotionEvent.obtain(down, SystemClock.uptimeMillis(), action, width * .4f, y, 0)
+            event.source = InputDevice.SOURCE_TOUCHSCREEN
+            try { check(ui.injectInputEvent(event, false)) { "触摸注入失败 action=$action" } } finally { event.recycle() }
+        }
+        var moved = initial
+        var observed = false
+        var lastY = height * .65f
+        touch(MotionEvent.ACTION_DOWN, lastY)
+        try {
+            for (i in 1..6) {
+                lastY = height * .65f - i * 80f
+                touch(MotionEvent.ACTION_MOVE, lastY)
+                SystemClock.sleep(12)
+                main {
+                    moved = checkNotNull(anchor.screenRect()).centerY()
+                    if (!observed && moved != initial) {
+                        observed = true
+                        log("source.firstOffsetChange")
+                    }
+                    check(!video.isFinishing && !video.isDestroyed) {
+                        "列表拖动期间视频已关闭或正在关闭: $initial->$moved"
+                    }
+                }
+            }
+        } finally {
+            touch(MotionEvent.ACTION_UP, lastY)
+        }
+        check(observed && initial - moved > 280) { "真实触摸没有充分改变列表偏移: $initial->$moved" }
+        check(focused.await(5, TimeUnit.SECONDS)) { "来源窗口没有获得焦点" }
+        check(destroyed.await(5, TimeUnit.SECONDS)) { "视频没有正常销毁" }
+        return "handoff offset=$initial->$moved duration=${elapsed()}ms"
+    } finally {
+        main {
+            decor.viewTreeObserver.takeIf { it.isAlive }?.removeOnWindowFocusChangeListener(focusListener)
+            video.window.decorView.viewTreeObserver.takeIf { it.isAlive }?.removeOnWindowFocusChangeListener(videoFocusListener)
+            app.unregisterActivityLifecycleCallbacks(lifecycle)
+            if (!video.isFinishing && !video.isDestroyed) video.finishWithoutOneTake()
+        }
     }
 }

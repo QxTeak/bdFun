@@ -100,6 +100,8 @@ fun navigateToVideo(context: Context, video: VideoItem, fromVideoPage: Boolean =
     val snapshot = video.withKnownVideoDimension()
     context.startActivity(createRouteIntent(context,
         Route.Video(snapshot.bvid, snapshot.aid, snapshot, fromVideoPage,
+            commentRoot = snapshot.extras.commentRootRpid,
+            commentTarget = snapshot.extras.commentTargetRpid,
             seekMs = if (snapshot.extras.startPositionIsExplicit) snapshot.startPositionMs.coerceAtLeast(1L) else 0L,
             epId = snapshot.recommendationEpisodeId)))
 }

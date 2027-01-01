@@ -42,6 +42,7 @@ internal data class DynamicTabPagerBindings(
     val tab: String = "all",
     /** 顶部分段点击计数：点当前项也要能退出 UP 模式。 */
     val clickTick: Int = 0,
+    val searchVisible: Boolean = false,
     val onTabChange: (String) -> Unit = {},
     val onPositionChange: (Float) -> Unit = {},
 )
@@ -109,7 +110,7 @@ internal fun MainTabPager(
                 onTabChange = dynamic.onTabChange,
                 onTabPositionChange = dynamic.onPositionChange,
                 onUpProgress = { if (pager.currentPage == 1) onDynamicUpProgress(it) },
-                visibleInShell = pager.settledPage == 1,
+                visibleInShell = pager.settledPage == 1 && !dynamic.searchVisible,
             )
 
             else -> MainMineTab(session, settings, mineList)

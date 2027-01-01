@@ -19,6 +19,15 @@ data class SubtitlePage(
 
 interface VideoMetadataRepository {
     suspend fun relation(mid: Long): Outcome<Int?>
+    /** 批量读取当前账号与多个 mid 的关系；接口未返回的 mid 不伪造状态。 */
+    suspend fun relations(mids: List<Long>): Outcome<Map<Long, Int>> {
+        val result = mutableMapOf<Long, Int>()
+        for (mid in mids.distinct().filter { it > 0 }) when (val response = relation(mid)) {
+            is Outcome.Success -> response.value?.let { result[mid] = it }
+            is Outcome.Failure -> return response
+        }
+        return Outcome.Success(result)
+    }
     suspend fun followers(mid: Long): Outcome<Long>
     suspend fun videoCount(mid: Long): Outcome<Long>
     suspend fun online(aid: Long, cid: Long): Outcome<Pair<Long, String>>

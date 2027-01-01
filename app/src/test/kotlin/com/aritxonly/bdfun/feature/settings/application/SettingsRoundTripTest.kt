@@ -17,7 +17,8 @@ class SettingsRoundTripTest(private val case: SettingCase<*>) {
         fun cases(): List<Array<Any>> {
             val cases = listOf(
             SettingCase("previewNoticeAcked", false, true, { it.previewNoticeAcked }, { s, v -> s.previewNoticeAcked = v }),
-            SettingCase("refractionEnabled", true, false, { it.refractionEnabled }, { s, v -> s.refractionEnabled = v }),
+            SettingCase("materialQuality", 1, 2, { it.materialQuality }, { s, v -> s.materialQuality = v }),
+            SettingCase("refractionEnabled", false, true, { it.refractionEnabled }, { s, v -> s.refractionEnabled = v }),
             SettingCase("smartRefresh", true, false, { it.smartRefresh }, { s, v -> s.smartRefresh = v }),
             SettingCase("tabClickRefresh", true, false, { it.tabClickRefresh }, { s, v -> s.tabClickRefresh = v }),
             SettingCase("bottomBarRaise", false, true, { it.bottomBarRaise }, { s, v -> s.bottomBarRaise = v }),
@@ -108,6 +109,8 @@ class SettingsRoundTripTest(private val case: SettingCase<*>) {
             SettingCase("bluetoothLatencyEnabled", false, true, { it.bluetoothLatencyEnabled }, { s, v -> s.bluetoothLatencyEnabled = v }),
             SettingCase("recommendWeb", false, true, { it.recommendWeb }, { s, v -> s.recommendWeb = v }),
             SettingCase("showIpLocation", true, false, { it.showIpLocation }, { s, v -> s.showIpLocation = v }),
+            SettingCase("showContractBadge", true, false, { it.showContractBadge }, { s, v -> s.showContractBadge = v }),
+            SettingCase("pipPlayPauseAction", true, false, { it.pipPlayPauseAction }, { s, v -> s.pipPlayPauseAction = v }),
             SettingCase("showViewerCount", true, false, { it.showViewerCount }, { s, v -> s.showViewerCount = v }),
             SettingCase("showHotSearch", true, false, { it.showHotSearch }, { s, v -> s.showHotSearch = v }),
             SettingCase("showSearchHistory", true, false, { it.showSearchHistory }, { s, v -> s.showSearchHistory = v }),

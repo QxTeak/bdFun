@@ -1,9 +1,8 @@
 package com.aritxonly.bdfun.presentation.pgc
 
 import com.aritxonly.bdfun.ui.openSeason
-
-import com.aritxonly.teakui.teakContainerShape
-import androidx.compose.ui.graphics.Shape
+import com.aritxonly.bdfun.design.rememberRoundedContentCardShape
+import com.aritxonly.bdfun.presentation.common.card.rememberCardRadiusPx
 import android.os.SystemClock
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.AnimationVector1D
@@ -23,7 +22,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -52,7 +50,6 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.zIndex
@@ -101,8 +98,6 @@ private const val MANUAL_PAUSE_MS = 8_000L
 private const val EXIT_TRAVEL_MS = 420
 private const val PER_SLOT_MS = 180
 
-internal val CardShape: Shape
-    @Composable get() = teakContainerShape(13.dp)
 private val FanEasing = CubicBezierEasing(0.32f, 0.04f, 0.22f, 1f)
 
 /**
@@ -288,8 +283,10 @@ private fun TiledBanners(items: List<BangumiBannerItem>, onOpen: (BangumiBannerI
                 val item = items[index]
                 val anchor = com.aritxonly.bdfun.ui.rememberOneTakeAnchor()
                 val context = androidx.compose.ui.platform.LocalContext.current
-                Box(anchor.modifier.width(width).aspectRatio(16f / 9f).clip(CardShape).clickable {
-                    if (item.link == null) anchor.openSeason(context, item.seasonId) { onOpen(item) } else onOpen(item)
+                val cardShape = rememberRoundedContentCardShape()
+                val radiusPx = rememberCardRadiusPx(anchor, cardShape)
+                Box(anchor.modifier.width(width).aspectRatio(16f / 9f).clip(cardShape).clickable {
+                    if (item.link == null) anchor.openSeason(context, item.seasonId, radiusPx()) { onOpen(item) } else onOpen(item)
                 }) {
                     AsyncImage(rememberImageRequest(item.image), item.title, Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
                     Box(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color.Transparent, Color(0xCC000000)))))
@@ -330,11 +327,9 @@ internal fun BangumiFanCardLabels(item: BangumiBannerItem, modifier: Modifier) {
 @Composable
 private fun BangumiBannerPlaceholder() {
     Box(
-        Modifier
-            .fillMaxWidth()
-            .height(218.dp)
+        Modifier.fillMaxWidth().height(218.dp)
             .padding(top = 4.dp)
-            .clip(RoundedCornerShape(14.dp))
+            .clip(rememberRoundedContentCardShape())
             .background(MiuixTheme.colorScheme.surfaceContainer),
     )
 }

@@ -28,24 +28,22 @@ open class VideoActivity : OneTakeActivity() {
     private val PlayerUiState get() = pageState.playerUi
     private val VideoOrientationLock get() = pageState.orientation
 
-
     // ---- 自己监听传感器决定横竖屏 ----
     private var splitSystemBars = false
     private val windowState = com.aritxonly.bdfun.ui.VideoActivityWindowStateHolder()
     private var pipMode by windowState.pipMode
     private var closingPip = false
     private var enteringPip = false
+    private val pip = VideoPipController(this)
 
-    // 系统确认请求与配置回调之间也可能打开另一视频，提前登记以覆盖这段窗口。
     internal fun requestVideoPip(): Boolean {
         if (isFinishing || isDestroyed || closingPip) return false
         if (enteringPip || isInPictureInPictureMode) return true
         enteringPip = true
         val accepted = runCatching {
-            enterPictureInPictureMode(android.app.PictureInPictureParams.Builder()
-                .setAspectRatio(android.util.Rational(16, 9)).build())
+            enterPictureInPictureMode(buildPipParams(pip.prepareForEnter(), pip.action))
         }.getOrDefault(false)
-        if (!accepted) enteringPip = false
+        if (!accepted) { enteringPip = false; pip.onExit() }
         if (accepted && enteringPip && !closingPip) registerPip()
         return accepted
     }
@@ -240,11 +238,13 @@ open class VideoActivity : OneTakeActivity() {
         window.releaseVideoBrightness()
         super.onPictureInPictureModeChanged(isInPictureInPictureMode, newConfig)
         enteringPip = false
+        if (!isInPictureInPictureMode) pip.onExit()
         if (closingPip || isFinishing || isDestroyed) return
         pipMode = isInPictureInPictureMode
         val pages = AppGraph.pictureInPicturePages
         if (isInPictureInPictureMode) {
             registerPip()
+            pip.onEnter()
             return
         }
         pages.exit(this)
@@ -262,6 +262,7 @@ open class VideoActivity : OneTakeActivity() {
     private fun closePictureInPicturePage(removeTask: Boolean) {
         if (closingPip || isFinishing || isDestroyed) return
         closingPip = true
+        pip.onExit()
         AppGraph.pictureInPicturePages.exit(this)
         val background = com.aritxonly.bdfun.ui.BackgroundPlayback
         if (background.ownsForeground(this)) background.cancelHandOff()
@@ -286,6 +287,7 @@ open class VideoActivity : OneTakeActivity() {
     }
     override fun onDestroy() {
         openingPlayer?.close()
+        pip.onExit()
         motionClock?.resume()
         if (isFinishing) discardTransitionParents()
         AppGraph.pictureInPicturePages.exit(this)

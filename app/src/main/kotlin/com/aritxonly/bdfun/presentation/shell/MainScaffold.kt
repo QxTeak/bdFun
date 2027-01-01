@@ -75,6 +75,7 @@ private fun MainScaffoldContent(settings: SettingsBindings, shell: MainShellStat
                     dynamic = DynamicTabPagerBindings(
                         tab = ui.dynamicTab,
                         clickTick = ui.dynamicTabClickTick,
+                        searchVisible = ui.showSearch || shell.bottom.showBottomSearch,
                         onTabChange = { ui.dynamicTab = it },
                         onPositionChange = { ui.dynamicTabPosition.floatValue = it },
                     ),

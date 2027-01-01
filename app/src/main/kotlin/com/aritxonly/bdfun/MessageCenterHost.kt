@@ -2,6 +2,7 @@ package com.aritxonly.bdfun
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.*
 import kotlinx.coroutines.flow.collect
@@ -116,8 +117,13 @@ private fun MessageCenterPages(
     val stack = remember { navBackStackOf(*desired.toTypedArray()) }
     SideEffect { if (stack.toList() != desired) { stack.clear(); stack.addAll(desired) } }
     val systemCornerRadius = rememberNavSystemCornerRadius()
-    val effects = remember(split, systemCornerRadius) {
-        NavDisplayEffects(enableCornerClip = !split, cornerClipRadius = if (split) 0.dp else systemCornerRadius)
+    val backdrop = if (split) MiuixTheme.colorScheme.background else MaterialTheme.colorScheme.background
+    val effects = remember(split, systemCornerRadius, backdrop) {
+        NavDisplayEffects(
+            backdropColor = backdrop,
+            enableCornerClip = !split,
+            cornerClipRadius = if (split) 0.dp else systemCornerRadius,
+        )
     }
     val motion = if (AppGraph.settings.animationsEnabled) NavTransitions.MiuixDefault else NavTransitions.None
     val transition = remember(motion) {
