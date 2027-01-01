@@ -49,7 +49,8 @@ fun VideoPlayerEntry(
     BindPlayerEngineEffects(playback, observed, media, presentation, actions, ui, tracking, ports.engine, continuation)
     val audioOnly by ui.fsAudioOnly
     val sheetOpen = story && (LocalPortraitMode.current?.detailTab != null || LocalPortraitSheetHeight.current > 0f)
-    val danmakuVisible = !sheetOpen && !audioOnly && ports.danmakuOn() && media.danmaku.isNotEmpty()
+    val danmakuVisible = !sheetOpen && !audioOnly && !(story && LocalPortraitMode.current?.clearScreen?.active == true) &&
+        ports.danmakuOn() && media.danmaku.isNotEmpty()
     val playing by observed.playing
     BindPlayerHotDanmaku(playback, danmakuVisible, ui)
     BindPlayerDanmakuClock(playback, playing, danmakuVisible, ui, media.danmakuCid)

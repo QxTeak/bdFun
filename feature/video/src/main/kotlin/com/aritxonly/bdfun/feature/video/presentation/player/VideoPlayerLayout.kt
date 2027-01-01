@@ -36,6 +36,7 @@ fun VideoPlayerLayout(
     val bufferedMs by observed.bufferedMs
     val storyMode = LocalPortraitMode.current
     val story = fullscreen && storyMode?.active == true && !presentation.pictureInPicture
+    val clear = story && storyMode?.clearScreen?.active == true
     rememberStoryBoostActions(playback, ui, ports, storyMode, story)
     if (!story) BindRelatedWait(ui, actions.navigation)
     Box(
@@ -60,9 +61,6 @@ fun VideoPlayerLayout(
             autoSkip?.let { playback.seekTo(it.endMs) }
         }
 
-        // 新视频/分 P 首帧未出来时保持黑屏加载，不再先闪一下封面；
-        // 换 CDN 和清晰度仍由播放器保留上一帧。
-
         BindPlayerOverlayBackHandling(ui, fullscreen)
 
         val fsActions = ports.fullscreenActions
@@ -75,9 +73,9 @@ fun VideoPlayerLayout(
         if (!story && !continuing && !presentation.pictureInPicture && !ui.fsAudioOnly.value) {
             InitialPlaybackCover(ui, ports, fullscreenInfo.cover, playing) { playback.play() }
         }
-        PlayerStatusOverlays(ui, fullscreen, ports.picture.playIcon, ports.picture.accentColor, ports.feedback.buffering)
+        if (!clear) PlayerStatusOverlays(ui, fullscreen, ports.picture.playIcon, ports.picture.accentColor, ports.feedback.buffering)
 
-        PlayerZoomResetOverlay(ui, fullscreen)
+        if (!clear) PlayerZoomResetOverlay(ui, fullscreen)
 
         // 半屏按钮的可见状态会保留到全屏首帧，推荐入口和未锁定的锁按钮跟随全屏工具栏显示。
         val chromeVisible = rememberFullscreenChromeVisible(
@@ -99,7 +97,7 @@ fun VideoPlayerLayout(
             PlayerSeekFeedback(ui, fullscreen, durationMs, ports.feedback.seekThumbnail)
         }
 
-        PlayerSubtitleLayer(fullscreenInfo, fullscreen, ui, playback, playing, positionMs)
+        if (!clear) PlayerSubtitleLayer(fullscreenInfo, fullscreen, ui, playback, playing, positionMs)
 
         PlayerForegroundOverlays(playback, observed, media, presentation, actions, fsActions, ui, ports,
             danmakuVisible, story, chromeVisible)
