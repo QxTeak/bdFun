@@ -2,7 +2,6 @@ package com.aritxonly.bdfun
 
 import com.aritxonly.teakui.icons.AdaptiveTeakUIIcons.Companion.current as teakIcons
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.height
@@ -29,15 +28,14 @@ internal fun MessageCircleButton(onClick: () -> Unit) {
         modifier = Modifier
             .size(34.dp)
             .clip(CircleShape)
-            .background(Color.White)
-            .border(1.dp, colors.onBackground.copy(alpha = 0.08f), CircleShape)
+            .background(colors.surfaceContainerHigh)
             .clickable(interactionSource = null, indication = null, onClick = onClick),
         contentAlignment = Alignment.Center,
     ) {
         Icon(
             imageVector = teakIcons.Messages,
             contentDescription = "私信",
-            tint = AppAccent,
+            tint = colors.onSurface,
             modifier = Modifier.size(18.dp),
         )
     }
