@@ -33,7 +33,7 @@ def apply_component_patches():
     for name in (
         'chip-long-click.patch',
         'selected-chip-drag.patch', 'settings-glyph-shape.patch', 'shared-glass.patch', 'provided-palette.patch',
-        'stable-status-bar-insets.patch', 'sheet-finger-back.patch',
+        'stable-status-bar-insets.patch', 'sheet-finger-back.patch', 'top-bar-shadow-alpha.patch',
     ):
         patch = ROOT / 'gradle/adaptive-teakui' / name
         apply = command
