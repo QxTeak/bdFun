@@ -34,7 +34,6 @@ internal fun SettingsAboutFloatingBackground(
     modifier: Modifier = Modifier,
     alpha: () -> Float,
     animationsEnabled: Boolean,
-    coverTint: Color? = null,
 ) {
     val animationTime = rememberAboutAnimationTime(animationsEnabled)
     val surface = MiuixTheme.colorScheme.background
@@ -46,11 +45,7 @@ internal fun SettingsAboutFloatingBackground(
         if (shown <= 0f) return@Canvas
         // 时间只在绘制阶段读：动画每帧只重画这一层，不重组整个页面。
         val time = animationTime.floatValue
-        val palette = animatedAboutColors(time, dark)
-        val colors = if (coverTint == null) palette else palette.mapIndexed { index, color ->
-            val tinted = androidx.compose.ui.graphics.lerp(color, coverTint, if (index % 2 == 0) .68f else .36f)
-            androidx.compose.ui.graphics.lerp(surface, tinted, .65f)
-        }
+        val colors = animatedAboutColors(time, dark)
         drawAboutGradientField(
             animationTime = time,
             colors = colors,

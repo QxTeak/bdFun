@@ -205,7 +205,6 @@ private fun MusicInfo(
 private fun MusicCredits(detail: VideoMusicDetail, displayedArtist: String) {
     val context = LocalContext.current
     val stats = buildList {
-        if (detail.stats.achievements.isNotEmpty()) add("成就" to detail.stats.achievements.joinToString(" · "))
         if (detail.stats.rank.isNotBlank()) add("热歌榜排名" to detail.stats.rank)
     }
     val artists = detail.artists.filter { it.name.isNotBlank() && it.name !in displayedArtist && it.identity !in setOf("演唱", "演唱者", "歌手") }

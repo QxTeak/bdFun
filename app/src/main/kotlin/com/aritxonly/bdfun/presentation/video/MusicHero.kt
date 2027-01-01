@@ -46,17 +46,17 @@ internal fun MusicHero(
                         DiscCenterHole()
                     }
                 }
-                Column(Modifier.weight(1f).heightIn(min = side).padding(start = 16.dp),
+                Column(Modifier.weight(1f).heightIn(min = side).wrapContentWidth(Alignment.CenterHorizontally),
                     verticalArrangement = Arrangement.SpaceBetween) {
                     detail?.stats?.let { stats ->
-                        if (stats.heat > 0) MusicHeroStat(formatCount(stats.heat), "热度")
-                        if (stats.listenPv > 0) MusicHeroStat(formatCount(stats.listenPv), "总播放量")
+                        if (stats.heat > 0) MusicHeroStat(formatCount(stats.heat), "热度值")
+                        if (stats.listenPv > 0) MusicHeroStat(formatCount(stats.listenPv), "播放量")
                     }
                     if (onVideos != null) {
                         Column(Modifier.clickable(onClick = onVideos)) {
                             val count = detail?.stats?.usedVideoCount
                             if (count != null) {
-                                MusicHeroStat(formatCount(count), "使用稿件量 ›")
+                                MusicHeroStat(formatCount(count), "稿件量 ›")
                             } else {
                                 Text("使用稿件 ›", Modifier.padding(vertical = 8.dp),
                                     color = LocalContentColor.current, fontSize = 15.sp, fontWeight = FontWeight.Medium)

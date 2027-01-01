@@ -48,7 +48,7 @@ internal fun MusicTrend(detail: VideoMusicDetail, accent: Color) {
     }
     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Text("近${days}日热度趋势", color = ink, fontSize = 18.sp, fontWeight = FontWeight.Bold)
-        Canvas(Modifier.fillMaxWidth().height(156.dp).semantics {
+        Canvas(Modifier.fillMaxWidth().height(164.dp).semantics {
             contentDescription = "近${days}日热度趋势，${dates.first()}至${dates.last()}，最低${minimum.roundToLong()}，最高${maximum.roundToLong()}"
         }) {
             val labels = (0..3).map { i ->
@@ -56,15 +56,16 @@ internal fun MusicTrend(detail: VideoMusicDetail, accent: Color) {
                 val label = if (value >= 10000) String.format(Locale.getDefault(), "%.1f万", value / 10000) else value.roundToLong().toString()
                 measurer.measure(label, labelStyle)
             }
-            val left = labels.maxOf { it.size.width }.toFloat() + 8.dp.toPx()
+            val labelGap = 13.dp.toPx()
+            val left = labels.maxOf { it.size.width }.toFloat() + labelGap
             val top = labels.maxOf { it.size.height }.toFloat() / 2
-            val bottom = size.height - labels.maxOf { it.size.height } - 8.dp.toPx()
+            val bottom = size.height - labels.maxOf { it.size.height } - labelGap
             val width = (size.width - left - 4.dp.toPx()).coerceAtLeast(1f)
             val height = (bottom - top).coerceAtLeast(1f)
             val dash = PathEffect.dashPathEffect(floatArrayOf(5.dp.toPx(), 4.dp.toPx()))
             (0..3).forEach { i ->
                 val y = top + height * i / 3
-                drawText(labels[i], topLeft = Offset(left - labels[i].size.width - 6.dp.toPx(), y - labels[i].size.height / 2))
+                drawText(labels[i], topLeft = Offset(left - labels[i].size.width - labelGap, y - labels[i].size.height / 2))
                 drawLine(grid, Offset(left, y), Offset(left + width, y), pathEffect = dash)
             }
             val count = minOf(4, points.size)
@@ -73,7 +74,7 @@ internal fun MusicTrend(detail: VideoMusicDetail, accent: Color) {
                 val x = left + if (last == first) 0f else width * ((points[index].date - first).toDouble() / (last - first)).toFloat()
                 drawLine(grid, Offset(x, top), Offset(x, bottom), pathEffect = dash)
                 val text = measurer.measure(dates[index], labelStyle)
-                drawText(text, topLeft = Offset((x - text.size.width / 2).coerceIn(0f, (size.width - text.size.width).coerceAtLeast(0f)), bottom + 5.dp.toPx()))
+                drawText(text, topLeft = Offset((x - text.size.width / 2).coerceIn(0f, (size.width - text.size.width).coerceAtLeast(0f)), bottom + labelGap))
             }
             val line = Path()
             points.forEachIndexed { index, point ->
