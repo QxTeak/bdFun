@@ -13,8 +13,43 @@ internal class ReturnWindow(
     private val video: VideoActivity,
     private val source: View,
     private val canPresent: () -> Boolean,
+    private val endTail: () -> Unit,
     private val finish: () -> Unit,
 ) : DefaultLifecycleObserver, View.OnAttachStateChangeListener {
+    companion object {
+        // 只结束这个列表上的回弹。列表还在滚动时重新读取新卡片的实际位置。
+        fun beforeCapture(decor: View, capture: (Boolean) -> Unit, fallback: () -> Unit) {
+            val old = decor.getTag(R.id.one_take_return_window) as? ReturnWindow
+                ?: return capture(false)
+            val waitForDraw = !old.tailEnded
+            old.complete()
+            if (!waitForDraw) return capture(false)
+            old.endTail()
+            val tree = decor.viewTreeObserver
+            if (!tree.isAlive || !decor.isAttachedToWindow) return fallback()
+            var pending = true
+            val handler = Handler(Looper.getMainLooper())
+            val commit = Runnable {
+                if (pending) {
+                    pending = false
+                    handler.removeCallbacksAndMessages(null)
+                    if (decor.isAttachedToWindow) capture(true) else fallback()
+                }
+            }
+            tree.registerFrameCommitCallback(commit)
+            decor.invalidate()
+            handler.postDelayed({
+                if (pending) {
+                    pending = false
+                    if (tree.isAlive) tree.unregisterFrameCommitCallback(commit)
+                    fallback()
+                }
+            }, 96L)
+        }
+    }
+
+    private var tailEnded = false
+    private val decor = source.rootView
     private val handler = Handler(Looper.getMainLooper())
     private val sizeListener = View.OnLayoutChangeListener { _, l, t, r, b, oldL, oldT, oldR, oldB ->
         if (r - l != oldR - oldL || b - t != oldB - oldT) complete()
@@ -37,6 +72,7 @@ internal class ReturnWindow(
 
     fun awaitSource() {
         android.os.Trace.beginAsyncSection("OneTake.waitForList", hashCode())
+        decor.setTag(R.id.one_take_return_window, this)
         video.lifecycle.addObserver(this)
         source.addOnAttachStateChangeListener(this)
         source.addOnLayoutChangeListener(sizeListener)
@@ -67,6 +103,7 @@ internal class ReturnWindow(
     }
 
     fun afterLastDraw(scrolled: Boolean) {
+        tailEnded = true
         if (done) return
         if (!yielded || !source.isAttachedToWindow) return complete()
         onCommit {
@@ -88,6 +125,7 @@ internal class ReturnWindow(
     fun complete() {
         if (done) return
         done = true
+        if (decor.getTag(R.id.one_take_return_window) === this) decor.setTag(R.id.one_take_return_window, null)
         android.os.Trace.endAsyncSection(if (yielded) "OneTake.listTail" else "OneTake.waitForList", hashCode())
         handler.removeCallbacksAndMessages(null)
         source.viewTreeObserver.takeIf { it.isAlive }?.let { tree ->

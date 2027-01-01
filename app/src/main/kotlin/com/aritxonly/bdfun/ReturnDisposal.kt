@@ -21,6 +21,9 @@ internal class ReturnDisposal : LifecycleOwner, LifecycleEventObserver {
     private val handler = Handler(Looper.getMainLooper())
     private val finish = Runnable {
         host?.viewTreeObserver?.takeIf { it.isAlive }?.removeOnPreDrawListener(drawListener)
+        host?.let { list ->
+            if (list.getTag(R.id.one_take_return_disposal) === this) list.setTag(R.id.one_take_return_disposal, null)
+        }
         host = null
         handler.removeCallbacksAndMessages(null)
         if (destroyed) lifecycle.currentState = Lifecycle.State.DESTROYED
@@ -37,6 +40,9 @@ internal class ReturnDisposal : LifecycleOwner, LifecycleEventObserver {
     }
 
     fun deferUntilIdle(list: View) {
+        // 每个列表最多保留一棵等待空闲回收的详情树。
+        (list.getTag(R.id.one_take_return_disposal) as? ReturnDisposal)?.finish?.run()
+        list.setTag(R.id.one_take_return_disposal, this)
         host = list
         list.viewTreeObserver.addOnPreDrawListener(drawListener)
         // 连续滚动或页面被覆盖也要有界回收。

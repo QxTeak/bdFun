@@ -62,6 +62,16 @@ internal class XiaomiTransition private constructor(
         fun capture(activity: Activity, anchor: Rect, radius: Float, color: Int, source: OneTakeAnchor? = null, done: (Frame?) -> Unit) {
             val decor = activity.window.decorView
             if (activity.window.attributes.flags and WindowManager.LayoutParams.FLAG_SECURE != 0) return done(null)
+            ReturnWindow.beforeCapture(decor, { waited ->
+                val bounds = if (!waited || source == null) anchor else source.screenRect() ?: return@beforeCapture done(null)
+                captureReady(activity, bounds, radius, color, source, done)
+            }, { done(null) })
+        }
+
+        private fun captureReady(
+            activity: Activity, anchor: Rect, radius: Float, color: Int, source: OneTakeAnchor?, done: (Frame?) -> Unit,
+        ) {
+            val decor = activity.window.decorView
             val origin = IntArray(2)
             decor.getLocationOnScreen(origin)
             val bounds = Rect(anchor).apply { offset(-origin[0], -origin[1]) }
@@ -191,7 +201,7 @@ internal class XiaomiTransition private constructor(
     }
 
     private fun handOff(
-        activity: VideoActivity, parent: FrameLayout, next: ReturnTail, wakeSource: Boolean, end: () -> Unit,
+        activity: VideoActivity, parent: FrameLayout, next: ReturnTail, wakeSource: Boolean, animation: ValueAnimator, end: () -> Unit,
     ) {
         val finishVideo = {
             if (!activity.isDestroyed && !AppGraph.settings.continueAfterVideoExit) {
@@ -203,7 +213,7 @@ internal class XiaomiTransition private constructor(
         val background = com.aritxonly.bdfun.ui.BackgroundPlayback
         val handingOff = background.ownsForeground(activity) && background.state.value.handOffRequested
         if (wakeSource && !handingOff && next.canPresent()) {
-            returnWindow = ReturnWindow(activity, next.parent, next::canPresent, finishVideo)
+            returnWindow = ReturnWindow(activity, next.parent, next::canPresent, animation::end, finishVideo)
             returnWindow?.awaitSource()
         } else finishVideo()
     }
@@ -256,7 +266,7 @@ internal class XiaomiTransition private constructor(
                         next.draw(time)
                         animator = null // 详情销毁时不再取消列表持有的动画。
                         finishAnimation()
-                        handOff(activity, parent, next, wakeSource, end)
+                        handOff(activity, parent, next, wakeSource, it, end)
                     }
                 }
             }
