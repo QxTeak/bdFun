@@ -41,10 +41,10 @@ internal fun BoxScope.PortraitChrome(
                 actions.onPlayPause()
             }
         },
-        onDoubleTap = if (!mode.clearScreen.active) null else {
+        onDoubleTap = if (!mode.clearScreen.active) null else ({
             mode.manualPause = playback.playing
             actions.onPlayPause()
-        },
+        }),
         boost = mode.boostActions,
     ))
     if (mode.clearScreen.chromeVisible) Row(Modifier.fillMaxWidth().statusBarsPadding().padding(horizontal = 8.dp),
