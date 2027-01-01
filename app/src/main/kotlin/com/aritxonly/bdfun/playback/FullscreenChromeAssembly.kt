@@ -2,10 +2,18 @@ package com.aritxonly.bdfun.ui
 
 import com.aritxonly.bdfun.design.themedAccent
 import com.aritxonly.teakui.icons.AdaptiveTeakUIIcons.Companion.current as teakIcons
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.ui.Modifier
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
@@ -40,11 +48,7 @@ internal fun rememberFullscreenChromeAssembly(): FullscreenChromeAssembly {
                 AsyncImage(model = rememberImageRequest(cover), contentDescription = null,
                     contentScale = ContentScale.Crop, modifier = modifier)
             },
-            danmakuSettings = { items ->
-                DanmakuSettingsContent(fullscreen = true, onInteract = {}, danmakuItems = items) {
-                    DanmakuCloudRulesEntry(onInteract = {})
-                }
-            },
+            danmakuSettings = { FullscreenDanmakuSettings(it) },
             comments = { info, paneWidth, modifier ->
                 // 全屏评论面板复用详情页那套评论页；这里必须换 key，
                 // 换集/换稿件时评论列表、楼中楼都要跟着重建。
@@ -105,4 +109,19 @@ private fun FullscreenDeviceStatusSlot(flow: kotlinx.coroutines.flow.Flow<Androi
         batteryPercent = status.batteryPercent,
         charging = status.charging,
     )
+}
+
+@Composable
+private fun FullscreenDanmakuSettings(items: List<com.aritxonly.bdfun.core.model.video.DanmakuItem>) {
+    var rulesOpen by remember { mutableStateOf(false) }
+    androidx.activity.compose.BackHandler(enabled = rulesOpen) { rulesOpen = false }
+    if (rulesOpen) {
+        FullscreenCommentTheme { FullscreenDanmakuCloudRules { rulesOpen = false } }
+    } else {
+        Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(top = 30.dp, bottom = 18.dp)) {
+            DanmakuSettingsContent(fullscreen = true, onInteract = {}, danmakuItems = items) {
+                DmActionRow(title = "云端屏蔽规则", onClick = { rulesOpen = true })
+            }
+        }
+    }
 }

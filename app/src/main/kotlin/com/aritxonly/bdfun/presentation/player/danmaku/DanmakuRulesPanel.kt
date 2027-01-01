@@ -23,26 +23,54 @@ import com.aritxonly.bdfun.core.domain.DanmakuRuleKind
 @Composable
 internal fun DanmakuCloudRulesEntry(onInteract: () -> Unit, maxBodyHeight: androidx.compose.ui.unit.Dp? = null) {
     val page = LocalVideoPageState.current
-    val controller = page.danmakuModeration ?: return
+    val controller = page.danmakuModeration
     var open by remember(controller) { mutableStateOf(false) }
     DmActionRow(title = "云端屏蔽规则", onClick = { onInteract(); open = true })
     MiuixBottomSheet(show = open, title = "云端屏蔽规则", onDismissRequest = { open = false }, maxBodyHeight = maxBodyHeight) { padding ->
-        val state by controller.state.collectAsState()
-        DanmakuRulesPanel(
-            state.rules, onBack = { open = false },
-            add = controller::addRule, remove = controller::deleteRule,
-            sync = { controller.syncConfig(DanmakuCloudConfig.from(page.settings)) },
-            modifier = Modifier.fillMaxSize().padding(padding).padding(horizontal = 16.dp),
-        )
+        if (controller == null || com.aritxonly.bdfun.AppGraph.session.value == null) {
+            DanmakuRulesUnavailable(controller == null, { open = false }, Modifier.padding(padding).padding(16.dp))
+        } else {
+            val state by controller.state.collectAsState()
+            DanmakuRulesPanel(
+                state.rules, onBack = { open = false },
+                add = controller::addRule, remove = controller::deleteRule,
+                sync = { controller.syncConfig(DanmakuCloudConfig.from(page.settings)) },
+                modifier = Modifier.fillMaxSize().padding(padding).padding(horizontal = 16.dp),
+            )
+        }
+    }
+}
+
+
+@Composable
+internal fun FullscreenDanmakuCloudRules(onBack: () -> Unit) {
+    val page = LocalVideoPageState.current
+    val controller = page.danmakuModeration
+    if (controller == null || com.aritxonly.bdfun.AppGraph.session.value == null) {
+        DanmakuRulesUnavailable(controller == null, onBack, Modifier.fillMaxWidth().padding(top = 30.dp, bottom = 18.dp))
+        return
+    }
+    val state by controller.state.collectAsState()
+    DanmakuRulesPanel(state.rules, onBack, controller::addRule, controller::deleteRule,
+        { controller.syncConfig(DanmakuCloudConfig.from(page.settings)) }, Modifier.fillMaxSize(), PaddingValues(top = 30.dp, bottom = 18.dp))
+}
+
+@Composable
+private fun DanmakuRulesUnavailable(unavailable: Boolean, onBack: () -> Unit, modifier: Modifier = Modifier) {
+    Column(modifier) {
+        TeakSlotButton(onClick = onBack, colors = danmakuModalButtonColors()) { Text("返回") }
+        Text(if (unavailable) "云端屏蔽规则暂不可用" else "登录后可使用云端屏蔽规则",
+            color = MiuixTheme.colorScheme.onBackground, modifier = Modifier.padding(vertical = 16.dp))
     }
 }
 
 @Composable
-private fun DanmakuRulesPanel(
+internal fun DanmakuRulesPanel(
     rules: List<DanmakuCloudRule>, onBack: () -> Unit,
     add: suspend (DanmakuRuleKind, String) -> Boolean, remove: suspend (Long) -> Boolean,
     sync: suspend () -> Boolean,
     modifier: Modifier = Modifier,
+    contentPadding: PaddingValues = PaddingValues(),
 ) {
     val scope = rememberCoroutineScope()
     val context = LocalContext.current
@@ -51,7 +79,7 @@ private fun DanmakuRulesPanel(
     var kind by remember { mutableStateOf(DanmakuRuleKind.Keyword) }
     var value by remember { mutableStateOf("") }
     var busy by remember { mutableStateOf(false) }
-    LazyColumn(modifier) {
+    LazyColumn(modifier, contentPadding = contentPadding) {
         item {
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                 TeakSlotButton(onClick = onBack, colors = buttonColors, modifier = Modifier.weight(1f), insideMargin = PaddingValues(4.dp)) { Text("返回", maxLines = 1) }

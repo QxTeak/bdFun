@@ -1,6 +1,12 @@
 package com.aritxonly.bdfun.ui
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.gestures.ScrollableState
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.ui.draw.drawWithCache
+import androidx.compose.ui.graphics.drawscope.translate
+import androidx.compose.ui.geometry.Size
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -95,5 +101,27 @@ internal fun PanelCard(
             content = content,
         )
         if (centerVertically) Spacer(Modifier.weight(1f))
+    }
+}
+
+@Composable
+internal fun Modifier.panelScroll(): Modifier {
+    val state = rememberScrollState()
+    return panelScrollEdges(state).verticalScroll(state)
+}
+
+/** 固定标题或操作栏旁只在还有内容可滚动时绘制窄渐变，不创建离屏层。 */
+internal fun Modifier.panelScrollEdges(state: ScrollableState): Modifier = drawWithCache {
+    val height = minOf(12.dp.toPx(), size.height / 2f)
+    val edge = Size(size.width, height)
+    val shade = Color.Black.copy(alpha = .32f)
+    val top = Brush.verticalGradient(listOf(shade, Color.Transparent), endY = height)
+    val bottom = Brush.verticalGradient(listOf(Color.Transparent, shade), endY = height)
+    onDrawWithContent {
+        drawContent()
+        if (state.canScrollBackward) drawRect(top, size = edge)
+        if (state.canScrollForward) {
+            translate(top = size.height - height) { drawRect(bottom, size = edge) }
+        }
     }
 }

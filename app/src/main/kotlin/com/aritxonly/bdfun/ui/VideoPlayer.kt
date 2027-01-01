@@ -12,5 +12,7 @@ internal fun VideoPlayer(
     forceAutoPlay: Boolean = false, halfMoreOpen: MutableState<Boolean>,
     continuation: PlaybackContinuationStateHolder,
 ) {
-    VideoPlayerEntry(media, presentation, actions, modifier, rememberPlayerEntryPorts(forceAutoPlay), halfMoreOpen, continuation)
+    androidx.compose.runtime.CompositionLocalProvider(LocalSubtitleSettings provides LocalVideoPageState.current.settings) {
+        VideoPlayerEntry(media, presentation, actions, modifier, rememberPlayerEntryPorts(forceAutoPlay), halfMoreOpen, continuation)
+    }
 }
