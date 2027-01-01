@@ -14,6 +14,12 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawWithCache
+import androidx.compose.ui.graphics.BlendMode
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.CompositingStrategy
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -82,15 +88,16 @@ private fun MusicTopicCapsule(
     label: String, icon: ImageVector?, width: androidx.compose.ui.unit.Dp, artist: String? = null, onClick: () -> Unit,
 ) {
     val colors = MiuixTheme.colorScheme
+    val iconColor = if (colors.background.luminance() >= .5f) Color.Black else Color.White
     Row(Modifier.width(width).heightIn(min = 32.dp).clip(RoundedCornerShape(50))
         .background(colors.onBackground.copy(alpha = .055f)).clickable(onClick = onClick)
         .padding(start = 6.dp, end = 8.dp, top = 5.dp, bottom = 5.dp),
         verticalAlignment = Alignment.CenterVertically) {
         Box(Modifier.size(22.dp).background(colors.onBackground.copy(alpha = .06f),
             androidx.compose.foundation.shape.CircleShape), contentAlignment = Alignment.Center) {
-            if (icon != null) AppGlyph(icon, colors.onBackgroundVariant, size = 15.dp)
+            if (icon != null) AppGlyph(icon, iconColor, size = 15.dp)
             else AppGlyph(com.aritxonly.bdfun.feature.video.R.drawable.miuix_annotation,
-                colors.onBackgroundVariant, size = 15.dp)
+                iconColor, size = 15.dp)
         }
         Spacer(Modifier.width(6.dp))
         val titleColor = if (artist != null && colors.background.luminance() >= .5f) Color.Black else colors.onBackground
@@ -103,9 +110,32 @@ private fun MusicTopicCapsule(
                 }
             }
         }
-        Text(text, Modifier.weight(1f).basicMarquee(), fontSize = if (artist != null) 12.sp else 13.sp,
+        Text(text, Modifier.weight(1f).fadingMarquee(), fontSize = if (artist != null) 12.sp else 13.sp,
             maxLines = 1, softWrap = false)
         Spacer(Modifier.width(3.dp))
         AppGlyph(teakIcons.ChevronForward, colors.onSurfaceVariantSummary, size = 15.dp)
     }
+}
+
+/** 遮罩位于跑马灯视口，短文本不应用透明边缘。 */
+@Composable
+internal fun Modifier.fadingMarquee(marquee: Modifier = Modifier.basicMarquee()): Modifier {
+    var viewport by remember { mutableIntStateOf(0) }
+    var content by remember { mutableIntStateOf(0) }
+    val mask = if (viewport > 0 && content > viewport) {
+        Modifier.graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen }
+            .drawWithCache {
+                val edge = (12.dp.toPx() / size.width.coerceAtLeast(1f)).coerceAtMost(.45f)
+                val gradient = Brush.horizontalGradient(
+                    0f to Color.Transparent, edge to Color.Black,
+                    1f - edge to Color.Black, 1f to Color.Transparent,
+                )
+                onDrawWithContent {
+                    drawContent()
+                    drawRect(gradient, blendMode = BlendMode.DstIn)
+                }
+            }
+    } else Modifier
+    return onSizeChanged { viewport = it.width }.then(mask).then(marquee)
+        .onSizeChanged { content = it.width }
 }

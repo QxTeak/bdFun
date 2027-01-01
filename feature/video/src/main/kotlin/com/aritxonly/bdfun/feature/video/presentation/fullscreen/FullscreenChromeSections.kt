@@ -93,10 +93,10 @@ private fun FullscreenVideoTitle(title: String, modifier: Modifier) {
             fontWeight = FontWeight.Normal,
             maxLines = 1,
             softWrap = false,
-            modifier = modifier.basicMarquee(
+            modifier = modifier.fadingMarquee(Modifier.basicMarquee(
                 iterations = Int.MAX_VALUE, initialDelayMillis = 1200,
                 repeatDelayMillis = 1200, velocity = 36.dp,
-            ),
+            )),
         )
     }
 }
