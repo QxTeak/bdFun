@@ -54,7 +54,7 @@ internal fun MusicHero(
                         if (stats.listenPv > 0) MusicHeroStat(formatCount(stats.listenPv), "播放量")
                     }
                     if (onVideos != null) {
-                        Column(Modifier.clickable(onClick = onVideos)) {
+                        Column(Modifier.clickable(interactionSource = null, indication = null, onClick = onVideos)) {
                             val count = detail?.stats?.usedVideoCount
                             if (count != null) {
                                 MusicHeroStat(formatCount(count), "稿件量 ›")
