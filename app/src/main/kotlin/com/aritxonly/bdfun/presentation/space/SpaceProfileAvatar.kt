@@ -36,24 +36,10 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.unit.dp
 import coil.compose.AsyncImage
+import coil.compose.rememberAsyncImagePainter
+import androidx.core.graphics.drawable.toBitmap
+import kotlinx.coroutines.launch
 import top.yukonga.miuix.kmp.theme.MiuixTheme
-
-@Composable
-private fun rememberCachedAvatarModel(mid: Long, face: String): Any {
-    val context = androidx.compose.ui.platform.LocalContext.current
-    val imageCache = androidx.compose.runtime.remember(context) { com.aritxonly.bdfun.ui.ProfileImageCache(context) }
-    val cachedAvatar = androidx.compose.runtime.remember(mid) { imageCache.avatarFile(mid) }
-    val faceRequest = rememberImageRequest(face, crossfade = false)
-    var avatarModel by androidx.compose.runtime.remember(mid, face) {
-        androidx.compose.runtime.mutableStateOf<Any>(if (cachedAvatar.exists()) cachedAvatar else faceRequest)
-    }
-    androidx.compose.runtime.LaunchedEffect(mid, face) {
-        val loaded = com.aritxonly.bdfun.ui.loadProfileAvatarBitmap(context, face) ?: return@LaunchedEffect
-        if (mid > 0L) imageCache.saveAvatar(mid, loaded)
-        avatarModel = loaded
-    }
-    return avatarModel
-}
 
 @Composable
 internal fun SpaceProfileAvatar(
@@ -62,7 +48,13 @@ internal fun SpaceProfileAvatar(
     val colors = MiuixTheme.colorScheme
     val profile = content.snapshot.profile.space?.profile
     val liveRoomId = content.snapshot.profile.space?.liveRoomId ?: 0L
-    val avatarModel = rememberCachedAvatarModel(content.mid, profile?.face.orEmpty())
+    val context = androidx.compose.ui.platform.LocalContext.current
+    val imageCache = androidx.compose.runtime.remember(context) { com.aritxonly.bdfun.ui.ProfileImageCache(context) }
+    val cachedFile = androidx.compose.runtime.remember(content.mid) { imageCache.avatarFile(content.mid) }
+    val cachedPainter = rememberAsyncImagePainter(rememberImageRequest(cachedFile, size = 240))
+    val face = profile?.face.orEmpty()
+    val avatarRequest = rememberImageRequest(face.takeIf { it.isNotBlank() }, size = 240, readablePixels = true)
+    val scope = androidx.compose.runtime.rememberCoroutineScope()
     Box(
         modifier = Modifier
             .offset(y = (-38).dp)
@@ -80,7 +72,17 @@ internal fun SpaceProfileAvatar(
             },
     ) {
         AsyncImage(
-            model = avatarModel,
+            model = avatarRequest,
+            placeholder = cachedPainter,
+            error = cachedPainter,
+            fallback = cachedPainter,
+            onSuccess = { result ->
+                if (content.mid > 0L) {
+                    scope.launch(kotlinx.coroutines.Dispatchers.IO) {
+                        imageCache.saveAvatar(content.mid, result.result.drawable.toBitmap())
+                    }
+                }
+            },
             contentDescription = null,
             contentScale = ContentScale.Crop,
             modifier = Modifier
