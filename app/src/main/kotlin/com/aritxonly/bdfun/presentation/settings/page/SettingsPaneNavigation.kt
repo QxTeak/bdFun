@@ -6,7 +6,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.aritxonly.bdfun.core.model.settings.SettingValue
 import com.aritxonly.bdfun.feature.settings.application.IndexedSettingsStateHolder
-import com.aritxonly.bdfun.rememberAppThemeColors
 import top.yukonga.miuix.kmp.nav.core.*
 import top.yukonga.miuix.kmp.nav.transition.NavTransitions
 import top.yukonga.miuix.kmp.theme.MiuixTheme
@@ -28,9 +27,9 @@ internal fun SettingsPaneNavigation(session: SettingsBrowserSession, values: Map
     // 单栏（手机）是整窗转场，圆角要贴住设备屏幕；双栏只在一个窗格里动，保持直角。
     // 半径复用 Miuix 的 rememberNavSystemCornerRadius，不另写一套设备圆角探测。
     val systemCornerRadius = rememberNavSystemCornerRadius()
-    // 转场会降低下层页面的不透明度。单栏的主题在各自页面内，不能直接读取宿主的默认色板。
+    // 单栏导航与页面处于同一 ATUI 主题，转场露出的底色与页面一致。
     val backdrop = if (pane == SettingsPane.Single) {
-        rememberAppThemeColors(runtime.settings, usesDarkTheme(runtime.settings)).material.background
+        androidx.compose.material3.MaterialTheme.colorScheme.background
     } else {
         MiuixTheme.colorScheme.surface
     }

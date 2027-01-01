@@ -39,6 +39,7 @@ internal fun TeakActivityScaffold(
     options: ActivityPageOptions = ActivityPageOptions(),
     disc: ActivityDiscOptions = ActivityDiscOptions(),
     slots: ActivityPageSlots = ActivityPageSlots(), pageState: TeakPageScrollState? = null,
+    themeProvided: Boolean = false,
     content: @Composable () -> Unit,
 ) {
     val backRevealed = options.backRevealed
@@ -69,7 +70,7 @@ internal fun TeakActivityScaffold(
         settings.exitVideoControl == 1 && BackgroundPlayback.active &&
         !com.aritxonly.teakui.chrome.isWideFoldTopBar()
     PageChromeScope {
-    TeakBareTheme(settings) { _, materialColors ->
+    val themedPage: @Composable (androidx.compose.material3.ColorScheme) -> Unit = { materialColors ->
         TeakRootPage(
             bar = TeakRootBar(
                 title = title, onBack = onBack, show = showTopBar, showBack = showBackButton,
@@ -111,6 +112,8 @@ internal fun TeakActivityScaffold(
             content = content,
         )
     }
+    if (themeProvided) themedPage(androidx.compose.material3.MaterialTheme.colorScheme)
+    else TeakBareTheme(settings) { _, colors -> themedPage(colors) }
     }
 }
 

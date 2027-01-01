@@ -149,6 +149,7 @@ private fun SettingsPaneScaffold(runtime: SettingsPageRuntime, pane: SettingsPan
                     searchTitleProgress = searchTitleProgress,
                 )),
             disc = disc,
+            themeProvided = true,
             slots = ActivityPageSlots(topBarActions = { if (search != null) SettingsCategorySearchButton(search) }), content = content)
     } else PageChromeScope {
         // 两栏共用主题，但外壳、滚动、弹层和玻璃采样各自持有，不能再套整页内容宽度限制。
