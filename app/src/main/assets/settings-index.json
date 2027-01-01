@@ -1123,6 +1123,13 @@
             "title": "Fantasy529",
             "storage": "none",
             "default": ""
+          },
+          {
+            "pref_name": "contributor_headcode_k",
+            "type": "developer",
+            "title": "HeadCode-K",
+            "storage": "none",
+            "default": ""
           }
         ]
       },
