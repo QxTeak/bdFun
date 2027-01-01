@@ -186,7 +186,7 @@ internal fun FullscreenHeaderActions(info: FullscreenPlayerInfo, actions: Fullsc
             active = info.liked,
             animatePress = true,
             glyphYOffset = 1.dp,
-            yOffset = (-7).dp,
+            yOffset = (-8).dp,
             xOffset = (-7).dp,
             countYOffset = 8.dp,
             onClick = actions.onLike,
