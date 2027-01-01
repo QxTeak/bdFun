@@ -109,7 +109,7 @@ internal fun OneTakeAnchor.openRoom(
     fallback: () -> Unit,
 ) {
     TeakOneTake.openWith(context, screenRect(), radiusPx,
-        android.graphics.Color.BLACK, fallback) { activity ->
+        backgroundColor, fallback) { activity ->
         android.content.Intent(activity, com.aritxonly.bdfun.LiveRoomActivity::class.java)
             .putExtra(com.aritxonly.bdfun.LiveRoomActivity.EXTRA_ROOM_ID, id)
     }
