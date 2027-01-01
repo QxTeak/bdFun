@@ -118,6 +118,25 @@ class DataManager(
         mMaskIndex = maskIndexForTime(mCurrentPlayTime)
     }
 
+    /** 二分截取可能仍在屏上的弹幕，并将游标移过目标时刻，避免重复投递。 */
+    @UiThread
+    fun takeSeekWindow(playTime: Long, lookbackMs: Long): List<DanmakuData> {
+        val start = lowerBound((playTime - lookbackMs).coerceAtLeast(0L))
+        val end = upperBound(playTime)
+        mCurrentIndex = end
+        return mList.subList(start.coerceAtMost(end), end).toList()
+    }
+
+    private fun upperBound(playTime: Long): Int {
+        var low = 0
+        var high = mList.size
+        while (low < high) {
+            val middle = (low + high) ushr 1
+            if (mList[middle].showAtTime <= playTime) low = middle + 1 else high = middle
+        }
+        return low
+    }
+
     /**
      * Removes already-consumed history while preserving the active render layers and clock.
      * This is used by unbounded live streams to keep memory independent of stream duration.
@@ -155,7 +174,12 @@ class DataManager(
     @UiThread
     fun onPlay(playTime: Long) {
         mIsPlaying = true
-        seekTo(playTime)
+        if (playTime.coerceAtLeast(0L) == mCurrentPlayTime) {
+            mStartPlayTime = mCurrentPlayTime
+            mStartTimestamp = clockMs()
+        } else {
+            seekTo(playTime)
+        }
     }
 
     /**

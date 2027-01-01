@@ -100,4 +100,24 @@ class DataManagerTimelineTest {
         assertEquals(listOf(next), data.getData())
         assertEquals(0, data.getRemainDanmakuCount())
     }
+    @Test
+    fun `seek window selects bounded history and never redelivers target items`() {
+        var clock = 0L
+        val data = DataManager(DanmakuConfig()) { clock }
+        val old = text(99)
+        val first = text(100)
+        val targetA = text(500)
+        val targetB = text(500)
+        val future = text(501)
+        data.setData(listOf(future, targetA, old, first, targetB))
+        data.onPlay(500)
+        assertEquals(listOf(first, targetA, targetB), data.takeSeekWindow(500, 400))
+        assertTrue(data.queryDanmaku().isEmpty())
+        clock = 1
+        data.queryPlayTime()
+        assertEquals(listOf(future), data.queryDanmaku().toList())
+        data.seekTo(100)
+        assertEquals(listOf(old, first), data.takeSeekWindow(100, 500))
+    }
+
 }

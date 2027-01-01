@@ -123,6 +123,8 @@ internal class ByteDanceDanmakuEngine(
             controller.seekTimeline(this.currentPositionMs)
             return
         }
+        val restoreWindow = currentSegmentIndices.isEmpty() ||
+            currentSegmentIndices.none { it in window.segmentIndices }
         currentWindowItems = window.items
         currentItems.clear()
         currentItems.addAll(window.items)
@@ -131,6 +133,10 @@ internal class ByteDanceDanmakuEngine(
         replaceWindowCount++
         traceDanmakuEngineSection(TRACE_SET_DATA) {
             controller.setData(buildEngineTimeline(), this.currentPositionMs)
+        }
+        if (restoreWindow) {
+            controller.clear()
+            controller.restoreAfterSeek(this.currentPositionMs)
         }
     }
 
@@ -225,6 +231,7 @@ internal class ByteDanceDanmakuEngine(
         controller.clearPendingImmediate()
         controller.start(currentPositionMs)
         if (!shouldResume) controller.pause()
+        controller.restoreAfterSeek(currentPositionMs)
     }
 
     override fun synchronizeTo(positionMs: Long) {
