@@ -51,7 +51,7 @@ internal fun SpaceProfileAvatar(
     val context = androidx.compose.ui.platform.LocalContext.current
     val imageCache = androidx.compose.runtime.remember(context) { com.aritxonly.bdfun.ui.ProfileImageCache(context) }
     val cachedFile = androidx.compose.runtime.remember(content.mid) { imageCache.avatarFile(content.mid) }
-    val cachedPainter = rememberAsyncImagePainter(cachedFile.takeIf { it.exists() })
+    val cachedPainter = rememberAsyncImagePainter(rememberImageRequest(cachedFile, size = 240))
     val face = profile?.face.orEmpty()
     val avatarRequest = rememberImageRequest(face.takeIf { it.isNotBlank() }, size = 240, readablePixels = true)
     val scope = androidx.compose.runtime.rememberCoroutineScope()
@@ -78,8 +78,9 @@ internal fun SpaceProfileAvatar(
             fallback = cachedPainter,
             onSuccess = { result ->
                 if (content.mid > 0L) {
-                    val bitmap = result.result.drawable.toBitmap()
-                    scope.launch { imageCache.saveAvatar(content.mid, bitmap) }
+                    scope.launch(kotlinx.coroutines.Dispatchers.IO) {
+                        imageCache.saveAvatar(content.mid, result.result.drawable.toBitmap())
+                    }
                 }
             },
             contentDescription = null,
