@@ -133,6 +133,7 @@ data class FullscreenPlaybackState(
     val options: FullscreenPlaybackOptions,
     val chapterProgress: FullscreenChapterProgress = FullscreenChapterProgress(),
     val qualityMenu: List<com.aritxonly.bdfun.core.domain.PlaybackQualityOption> = emptyList(),
+    val actualQualityLabel: String? = null,
 ) {
     val playing get() = transport.playing
     val positionMs get() = transport.positionMs
