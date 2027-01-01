@@ -43,16 +43,14 @@ class VideoDetailStateHolder(
     private var qualityRevision = 0L
 
     /** 已有 DASH 轨直接切换。补取缺失档位时保留原流，拒绝迟到的响应和服务端降档。 */
-    suspend fun requestQuality(request: VideoStreamRequest): Boolean? {
+    suspend fun requestQuality(request: VideoStreamRequest, requireCodec: Boolean = false): Boolean? {
         val ticket = ++qualityRevision
         val stream = streamRevision
-        if (request.quality == 0 || state.value.playInfo?.qualities?.any {
-                it.id == request.quality && it.videoUrl.isNotBlank()
-            } == true) return true
+        if (request.quality == 0 || state.value.playInfo?.hasUsableQuality(request, requireCodec) == true) return true
         val result = playback.playInfo(request)
         if (ticket != qualityRevision || stream != streamRevision) return null
         val info = (result as? Outcome.Success)?.value ?: return false
-        if (info.qualities.none { it.id == request.quality && it.videoUrl.isNotBlank() }) return false
+        if (!info.hasUsableQuality(request, requireCodec)) return false
         publish { it.copy(playInfo = info, playError = null) }
         return true
     }
@@ -275,4 +273,11 @@ internal fun VideoDetail.forPlaybackPart(requestedCid: Long): VideoDetail {
         ?: pages.firstOrNull { it.cid == cid }
         ?: return this
     return copy(info = info.copy(cid = page.cid, duration = page.duration.takeIf { it > 0 } ?: duration))
+}
+
+/** 指定编码的播放源不能拿另一编码的同档流当成功，否则失败重试会原地打转。 */
+private fun PlayInfo.hasUsableQuality(request: VideoStreamRequest, requireCodec: Boolean): Boolean {
+    val match = qualities.firstOrNull { it.id == request.quality && it.videoUrl.isNotBlank() } ?: return false
+    return !requireCodec ||
+        playbackCodecMatches(match.codec, request.codecPreference)
 }

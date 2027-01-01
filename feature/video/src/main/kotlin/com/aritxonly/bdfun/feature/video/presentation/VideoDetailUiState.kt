@@ -19,6 +19,8 @@ class VideoDetailUiStateHolder(
     val createFolderSheet = mutableStateOf(false)
     val favSheet = mutableStateOf(false)
     val halfMoreOpen = mutableStateOf(false)
+    /** 防止同一清晰度的编码回退请求重复发出；只影响这一次动作，不是播放状态。 */
+    val codecFallbackInFlight = mutableStateOf<Triple<String, Long, Int>?>(null)
 }
 
 private class PublishedMutableState<T>(

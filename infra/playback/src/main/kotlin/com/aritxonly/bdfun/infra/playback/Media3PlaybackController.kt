@@ -93,10 +93,10 @@ class Media3PlaybackController(
         }
         override fun onPlayerError(error: PlaybackException) {
             buffering.invalidate()
-            val failure = PlaybackFailure(error.errorCodeName, error.message)
+            val failure = error.toPlaybackFailure()
             mutableState.value = mutableState.value.copy(error = failure)
             // 鏈湴 MPD 鐨勫吋瀹规€у洜璁惧鑰屽紓锛氶甯у墠澶辫触鍏堥€€鍥炴笎杩涙祦锛屽埆璁╂暣椤电洿鎺ユ姤閿欍€?
-            val source = lastSource
+            val source = lastSource.takeUnless { failure.code == com.aritxonly.bdfun.core.domain.MALFORMED_HEVC_CONFIG_FAILURE }
             if (!renderedFirstFrame && !dashFallbackDone && source?.dash != null) {
                 dashFallbackDone = true
                 clearDash()

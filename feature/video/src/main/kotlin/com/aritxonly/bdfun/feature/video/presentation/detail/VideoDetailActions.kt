@@ -130,6 +130,35 @@ class VideoDetailViewActions(
         }
     }
 
+    /**
+     * HEVC 容器元数据存在 Media3 无法解析的边界情况。保持原清晰度和当前自动/手动选择，
+     * 只把这一档的取流编码改为 AVC，避免被旧恢复链降到兼容画质。
+     */
+    fun requestCodecFallback(failedQualityId: Int): Boolean {
+        val d = detail ?: return false
+        if (failedQualityId <= 0) return false
+        val cid = currentCid
+        val key = Triple(d.bvid, cid, failedQualityId)
+        if (ui.codecFallbackInFlight.value == key) return true
+        val request = VideoStreamRequest(
+            d, failedQualityId, cid, d.duration, "avc", settings.cdnService,
+        )
+        ui.codecFallbackInFlight.value = key
+        scope.launch(start = kotlinx.coroutines.CoroutineStart.UNDISPATCHED) {
+            try {
+                val available = detailController.requestQuality(request, requireCodec = true) ?: return@launch
+                if (currentCid != cid || detail?.bvid != d.bvid) return@launch
+                host.showToast(
+                    if (available) "当前清晰度 HEVC 配置不兼容，已切换为同画质 AVC"
+                    else "当前清晰度暂无兼容编码，请切换清晰度后重试",
+                )
+            } finally {
+                if (ui.codecFallbackInFlight.value == key) ui.codecFallbackInFlight.value = null
+            }
+        }
+        return true
+    }
+
     /** 用户主动选集：先清掉尚未消费的续播许可，之后按进页自动播放设置起播。 */
     fun switchPage(page: VideoPage) {
         detailController.continuation.cancel()

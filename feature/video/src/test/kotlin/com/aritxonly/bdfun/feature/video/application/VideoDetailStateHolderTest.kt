@@ -109,6 +109,45 @@ class VideoDetailStateHolderTest {
         assertEquals(true, holder.requestQuality(VideoStreamRequest(detail, 0)))
     }
 
+    @Test fun forcedAvcFetchesSameQualityInsteadOfAcceptingHevc() = runBlocking {
+        val detail = sampleDetail()
+        val hevc = Quality(80, "1080P", 1920, 1080, "30", "hev1.1.6.L150.90", "hevc-url")
+        val avc = Quality(80, "1080P", 1920, 1080, "30", "avc1.640028", "avc-url")
+        val requests = mutableListOf<VideoStreamRequest>()
+        val coded = object : VideoPlaybackRepository {
+            override suspend fun playInfo(request: VideoStreamRequest): Outcome<PlayInfo> {
+                requests += request
+                return Outcome.Success(PlayInfo(listOf(if (request.codecPreference == "avc") avc else hevc), null, null, 1000, listOf(80)))
+            }
+            override suspend fun danmaku(cid: Long, durationSec: Int): Outcome<List<DanmakuItem>> = Outcome.Success(emptyList())
+            override suspend fun resumePosition(detail: VideoDetail): Outcome<Long> = Outcome.Success(0L)
+        }
+        val holder = holder(Fake(), playback = coded)
+        holder.restore(detail, PlayInfo(listOf(hevc), null, null, 1000, listOf(80)), emptyList(), emptyList())
+        // 普通手动切档的编码是偏好，不能拒绝可播的同档流。
+        assertEquals(true, holder.requestQuality(VideoStreamRequest(detail, 80, codecPreference = "avc")))
+        assertTrue(requests.isEmpty())
+        val ok = holder.requestQuality(VideoStreamRequest(detail, 80, codecPreference = "avc"), requireCodec = true)
+        assertTrue(ok == true)
+        assertEquals(listOf("avc"), requests.map { it.codecPreference })
+        assertEquals(avc.codec, holder.state.value.playInfo?.qualities?.single()?.codec)
+    }
+
+    @Test fun forcedAvcRejectsServerStreamWithWrongCodecAndKeepsOriginal() = runBlocking {
+        val detail = sampleDetail()
+        val hevc = Quality(80, "1080P", 1920, 1080, "30", "hev1.1.6.L150.90", "hevc-url")
+        val original = PlayInfo(listOf(hevc), null, null, 1000, listOf(80))
+        val wrongCodec = object : VideoPlaybackRepository {
+            override suspend fun playInfo(request: VideoStreamRequest): Outcome<PlayInfo> = Outcome.Success(original)
+            override suspend fun danmaku(cid: Long, durationSec: Int): Outcome<List<DanmakuItem>> = Outcome.Success(emptyList())
+            override suspend fun resumePosition(detail: VideoDetail): Outcome<Long> = Outcome.Success(0L)
+        }
+        val holder = holder(Fake(), playback = wrongCodec)
+        holder.restore(detail, original, emptyList(), emptyList())
+        assertEquals(false, holder.requestQuality(VideoStreamRequest(detail, 80, codecPreference = "avc"), requireCodec = true))
+        assertSame(original, holder.state.value.playInfo)
+    }
+
     @Test fun cachedRecommendationsAreAvailableBeforeNetwork() {
         val items = mutableListOf(video)
         val holder = holder(Fake(), items)

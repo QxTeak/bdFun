@@ -26,6 +26,8 @@ class VideoTransportActions(
     /** 选集缓存：一次把当前视频的全部分 P / 合集单集加入队列。 */
     val onCacheAll: (Quality) -> Unit = {},
     val onRetrySubtitles: () -> Unit = {},
+    /** HEVC 容器配置异常时按原档位换 AVC；返回false只提示错误，不再降档。 */
+    val onCodecFallback: (Int) -> Boolean = { false },
 )
 class VideoInteractionActions(
     val onLikeClick: () -> Unit, val onDislikeClick: () -> Unit, val onCommentClick: () -> Unit,

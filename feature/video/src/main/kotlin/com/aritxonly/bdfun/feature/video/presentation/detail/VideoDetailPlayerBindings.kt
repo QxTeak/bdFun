@@ -24,6 +24,7 @@ class VideoDetailPlayerActionBindings(
         onContinueToPage = { actions.continuePlaybackTo(it) },
         onSubtitleSelected = { track -> scope.launch { metadataController.selectSubtitle(track) } },
         onRetrySubtitles = { scope.launch { metadataController.retrySubtitles() } },
+        onCodecFallback = { actions.requestCodecFallback(it) },
         onQualitySelected = { actions.switchQuality(it) },
         onCacheVideo = { actions.cacheVideo(it) },
         onCacheAll = { actions.cacheAll(it) },

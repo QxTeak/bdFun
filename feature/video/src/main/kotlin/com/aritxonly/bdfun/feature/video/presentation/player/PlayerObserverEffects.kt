@@ -21,16 +21,12 @@ fun BindPlayerObserver(
     progress: com.aritxonly.bdfun.core.domain.PlaybackProgressRepository,
     exit: PlayerExitHooks, diagnostics: PlayerDiagnostics,
 ) {
-    val bvid = media.bvid
-    val info = media.info
-    val quality = media.quality
-    val latestBvid by rememberUpdatedState(bvid)
-    val onPlayStateChanged = actions.transport.onPlayStateChanged
+    val latestTransport by rememberUpdatedState(actions.transport)
+    val latestBvid by rememberUpdatedState(media.bvid)
     var controlsVisible by ui.controlsVisible
-    val latestInfo by rememberUpdatedState(info)
-    val latestQuality by rememberUpdatedState(quality)
-    val slot = LocalPortraitSlot.current
-    val portraitMode = LocalPortraitMode.current
+    val latestInfo by rememberUpdatedState(media.info)
+    val latestQuality by rememberUpdatedState(media.quality)
+    val slot = LocalPortraitSlot.current; val portraitMode = LocalPortraitMode.current
     DisposableEffect(playback) {
         slot?.attach()
         val listener = object : PlaybackController.Listener {
@@ -38,12 +34,12 @@ fun BindPlayerObserver(
                 ui.renderedMediaKey.value = ui.preparedMediaKey.value
                 diagnostics.log(
                     "PLAYER",
-                    "first-frame bvid=$bvid q=${latestQuality?.id}",
+                    "first-frame bvid=$latestBvid q=${latestQuality?.id}",
                 )
             }
 
             override fun onPlayingChanged(isPlaying: Boolean) {
-                onPlayStateChanged(isPlaying)
+                latestTransport.onPlayStateChanged(isPlaying)
                 if (isPlaying && portraitMode?.active == true) {
                     portraitMode.consecutiveFailures = 0
                     portraitMode.failedVideo = null
@@ -55,7 +51,7 @@ fun BindPlayerObserver(
                     diagnostics.log(
                         "PLAYER",
                         "state=${if (state == PlaybackPhase.Buffering) "buffering" else "ready"} " +
-                            "bvid=$bvid q=${latestQuality?.id}",
+                            "bvid=$latestBvid q=${latestQuality?.id}",
                     )
                 }
                 if (state == PlaybackPhase.Ready) {
@@ -69,7 +65,10 @@ fun BindPlayerObserver(
             }
 
             override fun onError(error: PlaybackFailure) {
-                val terminal = handlePlayerError(diagnostics.toast, error, latestQuality, latestInfo, ui, diagnostics.log)
+                val terminal = handlePlayerError(
+                    diagnostics.toast, error, latestQuality, latestInfo, ui, diagnostics.log,
+                    latestTransport.onCodecFallback,
+                )
                 if (terminal && portraitMode?.active == true) portraitMode.failedVideo = latestBvid
             }
         }
@@ -107,6 +106,7 @@ private fun handlePlayerError(
     latestInfo: com.aritxonly.bdfun.core.model.video.PlayInfo?,
     ui: VideoPlayerUiStateHolder,
     log: (String, String) -> Unit,
+    onCodecFallback: (Int) -> Boolean,
 ): Boolean {
     var usingOriginal by ui.usingOriginal
     var usingFallback by ui.usingFallback
@@ -116,6 +116,12 @@ private fun handlePlayerError(
             "usingOriginal=$usingOriginal usingFallback=$usingFallback " +
             "message=${error.message?.take(300)}",
     )
+    if (error.code == com.aritxonly.bdfun.core.domain.MALFORMED_HEVC_CONFIG_FAILURE) {
+        val qualityId = latestQuality?.id
+        if (qualityId != null && onCodecFallback(qualityId)) return false
+        toast("当前清晰度暂无兼容编码，请切换清晰度后重试")
+        return true
+    }
     if (com.aritxonly.bdfun.core.domain.isTransientPlaybackNetworkFailure(error.code)) {
         toast("网络连接中断，请检查网络后重试")
         return true
