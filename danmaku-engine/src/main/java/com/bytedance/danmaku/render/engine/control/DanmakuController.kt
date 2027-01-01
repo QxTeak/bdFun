@@ -52,7 +52,9 @@ class DanmakuController(private var mDanmakuView: View): ConfigChangeListener, I
 
     private var mIsPlaying = false
     private val renderClock = RenderClock()
-    internal val renderTimeMs: Long get() = renderClock.timeMs
+    private var replayRenderTimeMs: Long? = null
+    private var pendingSeekRestore: Long? = null
+    internal val renderTimeMs: Long get() = replayRenderTimeMs ?: renderClock.timeMs
     private var mIsTouchable = true
 
     init {
@@ -92,6 +94,7 @@ class DanmakuController(private var mDanmakuView: View): ConfigChangeListener, I
     fun stop() {
         mIsPlaying = false
         mDanmakuView.cancelDanmakuFrames()
+        pendingSeekRestore = null
         renderClock.reset()
         mDataManager.onStop()
         clear()
@@ -156,6 +159,37 @@ class DanmakuController(private var mDanmakuView: View): ConfigChangeListener, I
     }
 
     fun clearPendingImmediate() = mDataManager.clearPendingImmediate()
+
+    /** 在下一次绘制时恢复目标前仍存活的弹幕，此时轨道已完成布局。 */
+    fun restoreAfterSeek(playTime: Long) {
+        pendingSeekRestore = playTime.coerceAtLeast(0L)
+        mDanmakuView.postInvalidateCompat()
+    }
+
+    private fun restoreSeekWindow(target: Long) {
+        val speed = config.common.playSpeed.coerceAtLeast(1)
+        val duration = maxOf(config.scroll.moveTime, config.top.showTimeMax, config.bottom.showTimeMax)
+        val lookback = (duration * speed / 100L).coerceAtLeast(0L)
+        val items = mDataManager.takeSeekWindow(target, lookback)
+        val base = renderClock.timeMs
+        try {
+            var index = 0
+            while (index < items.size) {
+                val time = items[index].showAtTime
+                replayRenderTimeMs = base - ((target - time) * 100L / speed)
+                mRenderEngine.typesetting(time, true)
+                var end = index + 1
+                while (end < items.size && items[end].showAtTime == time) end++
+                mRenderEngine.addItems(time, items.subList(index, end))
+                mRenderEngine.typesetting(time, true)
+                index = end
+            }
+            replayRenderTimeMs = base
+            mRenderEngine.typesetting(target, true)
+        } finally {
+            replayRenderTimeMs = null
+        }
+    }
 
     fun seekTimeline(playTime: Long) {
         mDataManager.seekTo(playTime)
@@ -278,6 +312,10 @@ class DanmakuController(private var mDanmakuView: View): ConfigChangeListener, I
 
     internal fun draw(view: View, canvas: Canvas) {
         val playTime = mDataManager.queryPlayTime()
+        pendingSeekRestore?.let {
+            pendingSeekRestore = null
+            restoreSeekWindow(it)
+        }
         if (mIsPlaying) {
             renderClock.advance(SystemClock.uptimeMillis())
             val t0 = System.nanoTime()
