@@ -23,6 +23,11 @@ internal fun composerSurfaceColor(): Color {
     return if (colors.onBackground.luminance() > 0.5f) colors.surfaceContainer else Color.White
 }
 
+internal class ComposerAuxiliary(
+    val onPickEmoji: (String) -> Unit = {},
+    val content: (@Composable (Dp) -> Unit)? = null,
+)
+
 /** 固定底部触发器，编辑面板单独跟随系统输入法 inset。 */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -32,7 +37,7 @@ internal fun CommentEditorSheet(
     field: @Composable () -> Unit,
     collapsedAction: @Composable () -> Unit,
     toolbar: @Composable () -> Unit,
-    onPickEmoji: (String) -> Unit,
+    auxiliary: ComposerAuxiliary,
     status: @Composable () -> Unit,
     header: @Composable () -> Unit = {},
     backProgress: Float? = null,
@@ -83,8 +88,9 @@ internal fun CommentEditorSheet(
                     }
                 }
                 if (showEmoji && expanded) {
-                    InlineCommentEmoji(onPickEmoji, Modifier.height((maxOf(keyboardHeight, ime) - nav).coerceAtLeast(160.dp)),
-                        backgroundColor = surface, topFade = true)
+                    val height = (maxOf(keyboardHeight, ime) - nav).coerceAtLeast(160.dp)
+                    if (auxiliary.content != null) auxiliary.content.invoke(height)
+                    else InlineCommentEmoji(auxiliary.onPickEmoji, Modifier.height(height), backgroundColor = surface, topFade = true)
                 }
             }
         }

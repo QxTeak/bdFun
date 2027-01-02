@@ -55,7 +55,7 @@ internal fun CommentComposerBody(
                 }
             },
             toolbar = { ExpandedCommentActions(content, actions, showSyncToDynamic) },
-            onPickEmoji = actions::pickEmoji,
+            auxiliary = ComposerAuxiliary(onPickEmoji = actions::pickEmoji),
             status = {
                 if (content.snapshot.failed || content.snapshot.uploading) {
                     Text(if (content.snapshot.uploading) "图片上传中…" else "发送失败，请确认已登录后重试",
