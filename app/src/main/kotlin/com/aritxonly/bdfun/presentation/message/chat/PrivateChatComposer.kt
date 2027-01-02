@@ -7,6 +7,7 @@ import com.aritxonly.bdfun.ui.ComposerImeDismissEffect
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.unit.dp
+import com.aritxonly.bdfun.ui.ComposerAuxiliary
 import com.aritxonly.bdfun.ui.CommentEditorSheet
 import com.aritxonly.bdfun.ui.ComposerTrigger
 import androidx.compose.ui.focus.FocusRequester
