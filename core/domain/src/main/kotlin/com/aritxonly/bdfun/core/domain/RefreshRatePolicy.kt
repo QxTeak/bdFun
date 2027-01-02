@@ -1,9 +1,12 @@
 package com.aritxonly.bdfun.core.domain
 
-/** 保留 1500ms 静止门槛和 0/1/60Hz 请求值，窗口能力由 Android 适配层处理。 */
-fun targetPlaybackRefreshRate(enabled: Boolean, idleMs: Long, playing: Boolean, fullscreen: Boolean): Float = when {
+/**
+ * 页面自身的智能刷新率策略：保留 1500ms 静止门槛和 0/1/60Hz 请求值。
+ * 全屏视频由 [playerWindowRefreshRateHz] 独占窗口，这里不再参与，避免两套策略互相覆盖。
+ */
+fun targetPlaybackRefreshRate(enabled: Boolean, idleMs: Long, playing: Boolean): Float = when {
     !enabled || idleMs < 1500L -> 0f
-    playing || fullscreen -> 60f
+    playing -> 60f
     else -> 1f
 }
 
