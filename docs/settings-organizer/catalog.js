@@ -488,12 +488,6 @@ window.SETTINGS_CATALOG = [
             ]
           },
           {
-            "pref_name": "show_video_music",
-            "type": "switch",
-            "title": "视频详情显示发现音乐",
-            "default": true
-          },
-          {
             "pref_name": "resume_playback",
             "type": "switch",
             "title": "播放进度记忆",
@@ -678,6 +672,12 @@ window.SETTINGS_CATALOG = [
             "title": "进入后默认显示评论区",
             "subtitle": "在视频详情页默认切换到评论区",
             "default": false
+          },
+          {
+            "pref_name": "show_video_music",
+            "type": "switch",
+            "title": "发现音乐与话题",
+            "default": true
           },
           {
             "pref_name": "show_portrait_entry",

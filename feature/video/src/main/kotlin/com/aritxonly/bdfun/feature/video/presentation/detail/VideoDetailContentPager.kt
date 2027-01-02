@@ -70,7 +70,7 @@ private fun VideoScreenMetadata(
     val metadata = slots.metadata()
     VideoMetadataSection(
         VideoMetadataContent(detail, video, metaReady, upFollowers, upVideos, onlineCount, onlineText,
-            content.metadata.tags),
+            content.metadata.tagData.descriptionTags),
         interactionState, description,
         actions,
         appearance = metadata.appearance, slots = metadata.slots,
@@ -92,7 +92,7 @@ private fun androidx.compose.foundation.lazy.LazyListScope.videoScreenTail(
             actions.onToggleSeasonFavorite, pgc = detail.isPgc)
     } else null
     videoLocalCollection(content.read.localItems, content.read.localTitle, detail, metaReady, tailSlots, maxSheetHeight, actions.onLocalItem)
-    videoDetailTail(detail, metaReady, currentCid, error, VideoTailContent(related, content.metadata.music, content.metadata.tags, onSearchTag),
+    videoDetailTail(detail, metaReady, currentCid, error, VideoTailContent(related, content.metadata.music, content.metadata.tagData.topics, onSearchTag),
         textColor, actions.onPage,
         onRelated = actions.onRelated, slots = tailSlots, maxSheetHeight = maxSheetHeight, subscription = subscription,
         onCollectionPage = actions.onCollectionPage)

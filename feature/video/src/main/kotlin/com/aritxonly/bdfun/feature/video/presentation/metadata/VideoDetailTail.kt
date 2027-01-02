@@ -27,7 +27,7 @@ fun androidx.compose.foundation.lazy.LazyListScope.videoDetailTail(
 ) {
     val related = tailContent.related
     val music = tailContent.music
-    val topics = tailContent.topics.filter { it.type == "topic" && it.name.isNotBlank() }
+    val topics = tailContent.topics
     videoDetailPages(detail, metaReady, currentCid, onPage, slots, maxSheetHeight)
     videoDetailCollection(detail, metaReady, currentCid, onCollectionPage, slots, maxSheetHeight, subscription)
     if (metaReady && (music.isNotEmpty() || topics.isNotEmpty())) item(key = "video_music") {
