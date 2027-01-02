@@ -1130,6 +1130,13 @@
             "title": "HeadCode-K",
             "storage": "none",
             "default": ""
+          },
+          {
+            "pref_name": "contributor_finall1008",
+            "type": "developer",
+            "title": "finall1008",
+            "storage": "none",
+            "default": ""
           }
         ]
       },

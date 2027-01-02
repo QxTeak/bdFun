@@ -35,8 +35,8 @@ class ContentSwitchTest {
             assertEquals(0f, switchTranslation(1f, index, false), 0.0001f)
             val samples = (0..1000).map { switchTranslation(it / 1000f, index, false) }
             val lowest = samples.min()
-            assertTrue("layer $index should rebound above its landing point", lowest < -0.05f)
-            assertTrue("layer $index rebound should stay gentle", lowest > -0.08f)
+            assertTrue("layer $index should rebound above its landing point", lowest < -0.012f)
+            assertTrue("layer $index rebound should stay gentle", lowest > -0.03f)
             val reboundAt = samples.indexOf(lowest) / 1000f
             val landing = index.coerceAtMost(5) * 0.096f + 0.52f
             assertTrue(

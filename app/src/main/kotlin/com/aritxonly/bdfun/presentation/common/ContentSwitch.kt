@@ -16,6 +16,7 @@ import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.unit.dp
+import com.aritxonly.bdfun.Scale203
 import kotlinx.coroutines.flow.first
 import kotlin.math.PI
 import kotlin.math.sin
@@ -56,7 +57,7 @@ internal class ContentSwitch<T>(key: Any, initial: T) {
         exiting = exit
         progress = if (exit) 1f else 0f
         animate(progress, if (exit) 0f else 1f, animationSpec = tween(
-            durationMillis = if (exit) 136 else 252, easing = LinearEasing,
+            durationMillis = if (exit) 136 else Scale203.WINDOW_OPEN_MS.toInt(), easing = LinearEasing,
         )) { value, _ -> progress = value }
     }
 }
@@ -95,8 +96,8 @@ internal fun <T> rememberContentSwitch(
 private const val Layers = 6
 private const val LayerDelay = .096f
 private const val LayerSpan = .52f
-private const val ReboundStart = .62f
-private const val ReboundStrength = .10f
+private const val ReboundStart = .45f
+private const val ReboundStrength = .07f
 
 private fun layerProgress(progress: Float, index: Int, exiting: Boolean): Float {
     val delay = index.coerceIn(0, Layers - 1) * LayerDelay
@@ -112,7 +113,7 @@ internal fun switchVisibility(progress: Float, index: Int, exiting: Boolean): Fl
 
 /**
  * 位移系数：正数向下让位，负数越过落点向上回弹。
- * 入场只在末段做小幅过冲，约 50ms 内收住，不延长原有过场。
+ * 采用一镜到底的 360ms 收尾节奏，回弹压到约 1dp 并留出更长的柔和回落。
  */
 internal fun switchLayerTranslation(t: Float, exiting: Boolean, from: Float): Float {
     val progress = t.coerceIn(0f, 1f)
