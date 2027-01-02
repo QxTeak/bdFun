@@ -26,7 +26,10 @@ dependencies {
     implementation(project(":danmaku-engine"))
     testImplementation(libs.junit)
     testImplementation(libs.json.jvm)
+    testImplementation(libs.robolectric)
     implementation(libs.okhttp)
     implementation(libs.brotli.dec)
     implementation(libs.coroutines.android)
 }
+
+apply(from = rootProject.file("gradle/robolectric-tests.gradle.kts"))

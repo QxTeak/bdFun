@@ -40,19 +40,21 @@ class HomeFeedStateHolderTest {
 
     @Test fun requestsCarryActionAndDisplayedFirstItemIndex() = runBlocking {
         val feed = Feed().apply { load = { page ->
-            Outcome.Success(listOf(item("v$page").copy(extras = VideoItemExtras(appFeed = AppFeedContext(page.toLong() * 10)))))
+            Outcome.Success(listOf(item("v$page").copy(extras = VideoItemExtras(
+                recommendation = RecommendationContext(RecommendationCursor((page * 10).toString()))))))
         } }
         val state = HomeFeedStateHolder(feed, videoRepository)
         state.ensureLoaded()
         state.loadMore()
-        feed.load = { Outcome.Success(listOf(item("fresh").copy(extras = VideoItemExtras(appFeed = AppFeedContext(30))))) }
+        feed.load = { Outcome.Success(listOf(item("fresh").copy(extras = VideoItemExtras(
+            recommendation = RecommendationContext(RecommendationCursor("30")))))) }
         state.refresh()
         state.loadMore()
         assertEquals(listOf(
-            HomeFeedRequest(1, HomeFeedAction.Cold, 0),
-            HomeFeedRequest(2, HomeFeedAction.Append, 10),
-            HomeFeedRequest(1, HomeFeedAction.Refresh, 10),
-            HomeFeedRequest(3, HomeFeedAction.Append, 30),
+            HomeFeedRequest(1, HomeFeedAction.Cold, null),
+            HomeFeedRequest(2, HomeFeedAction.Append, RecommendationCursor("10")),
+            HomeFeedRequest(1, HomeFeedAction.Refresh, RecommendationCursor("10")),
+            HomeFeedRequest(3, HomeFeedAction.Append, RecommendationCursor("30")),
         ), feed.homeRequests)
     }
 
@@ -69,7 +71,7 @@ class HomeFeedStateHolderTest {
     @Test fun accountChangeUsesLoginChangeOnFirstRequest() = runBlocking {
         val feed = Feed().apply { load = { Outcome.Success(listOf(item("a"))) } }
         HomeFeedStateHolder(feed, videoRepository, initialAction = HomeFeedAction.LoginChange).ensureLoaded()
-        assertEquals(HomeFeedRequest(1, HomeFeedAction.LoginChange, 0), feed.homeRequests.single())
+        assertEquals(HomeFeedRequest(1, HomeFeedAction.LoginChange, null), feed.homeRequests.single())
     }
 
     @Test fun firstPageDeduplicatesAndReturningDoesNotRefetch() = runBlocking {

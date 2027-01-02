@@ -10,7 +10,8 @@ import org.junit.Test
 
 class HomePrefetchTest {
     private fun item(n: Int, category: String = "game") = VideoItem("v$n", n.toLong(), "", "", "", "", 0, 0, 0, 0, 0,
-        VideoItemExtras(categoryName = category, appFeed = AppFeedContext(n.toLong())))
+        VideoItemExtras(categoryName = category,
+            recommendation = RecommendationContext(RecommendationCursor(n.toString()))))
     private class Feed : FeedRepository {
         val requests = mutableListOf<HomeFeedRequest>()
         var load: suspend (HomeFeedRequest) -> Outcome<List<VideoItem>> = { Outcome.Success(emptyList()) }
@@ -35,7 +36,7 @@ class HomePrefetchTest {
         state.prefetchRefresh(); state.prefetchRefresh()
         assertEquals(2, feed.requests.size)
         assertTrue(feed.requests.last().prefetch)
-        assertEquals(1L, feed.requests.last().idx)
+        assertEquals("1", feed.requests.last().cursor?.value)
         withTimeout(200) { state.refresh() }
         assertEquals(2, feed.requests.size)
         assertEquals((11..20).map { "v$it" }, state.state.value.videos.take(10).map { it.bvid })

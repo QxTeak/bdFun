@@ -17,6 +17,7 @@ import com.aritxonly.bdfun.infra.bili.BILI_APP
 import com.aritxonly.bdfun.infra.bili.BILI_API
 import android.content.Context
 import com.aritxonly.bdfun.core.domain.FeedSource
+import com.aritxonly.bdfun.core.domain.resolveHomeFeedSource
 import com.aritxonly.bdfun.core.model.video.*
 import com.aritxonly.bdfun.core.model.comment.*
 import com.aritxonly.bdfun.core.model.user.*
@@ -67,6 +68,8 @@ open class BiliBackend(context: Context, debug: Boolean, log: (String, String) -
     suspend fun qrGenerate() = api.qrGenerate()
     suspend fun qrPoll(key: String) = api.qrPoll(key)
     fun logout() = api.logout()
+    fun recommendationSource(web: Boolean): com.aritxonly.bdfun.core.domain.HomeFeedSource =
+        resolveHomeFeedSource(web, isLoggedIn, cookieJar.value("access_key").isNotBlank())
     suspend fun recommend(request: com.aritxonly.bdfun.core.domain.HomeFeedRequest, web: Boolean, pageSize: Int = 20) = api.recommend(request, web, pageSize)
     suspend fun dislikeRecommendation(video: VideoItem, reason: RecommendationReason) = api.dislikeRecommendation(video, reason)
     suspend fun cancelDislikeRecommendation(video: VideoItem, reason: RecommendationReason) =

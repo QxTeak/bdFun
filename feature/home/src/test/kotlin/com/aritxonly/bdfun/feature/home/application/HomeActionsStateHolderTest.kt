@@ -124,7 +124,7 @@ class HomeActionsStateHolderTest {
     @Test fun appFeedbackNeverInventsMissingServerReasons() = runBlocking {
         val target = video.copy(
             extras = video.extras.copy(
-                appFeed = AppFeedContext(),
+                recommendation = RecommendationContext(),
             ),
         )
         val feed = feed(target); feed.ensureLoaded()

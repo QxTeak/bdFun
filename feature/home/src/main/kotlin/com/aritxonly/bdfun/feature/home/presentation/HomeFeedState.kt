@@ -163,9 +163,10 @@ fun createHomeFeedState(
     optimizer: com.aritxonly.bdfun.core.application.RecommendationOptimizer? = null,
     cache: com.aritxonly.bdfun.core.domain.HomeFeedCache? = null,
     initialAction: com.aritxonly.bdfun.core.domain.HomeFeedAction = com.aritxonly.bdfun.core.domain.HomeFeedAction.Cold,
+    source: () -> com.aritxonly.bdfun.core.domain.HomeFeedSource = { com.aritxonly.bdfun.core.domain.HomeFeedSource.App },
     blockUser: (suspend (Long) -> com.aritxonly.bdfun.core.common.Outcome<Unit>)? = null,
 ): HomeFeedState {
-    val controller = HomeFeedStateHolder(feed, videos, optimizer, cache, initialAction = initialAction)
+    val controller = HomeFeedStateHolder(feed, videos, optimizer, cache, initialAction = initialAction, source = source)
     val feedback = HomeActionsStateHolder(videos, actions, controller, blockUser)
     return HomeFeedState(controller, feedback, scope, optimizer)
 }

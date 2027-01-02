@@ -8,6 +8,7 @@ internal const val HOME_DIMENSION_LIMIT = 4
 
 internal fun homeAppParams(request: HomeFeedRequest, loggedIn: Boolean): MutableMap<String, String> {
     val action = request.action
+    val cursor = request.cursor?.value?.toLongOrNull() ?: 0L
     val flush = when (action) {
         HomeFeedAction.Cold -> 0
         HomeFeedAction.PullDown -> 6
@@ -17,7 +18,7 @@ internal fun homeAppParams(request: HomeFeedRequest, loggedIn: Boolean): Mutable
     }
     val starting = action == HomeFeedAction.Cold || action == HomeFeedAction.LoginChange
     return mutableMapOf(
-        "idx" to if (starting) "0" else request.idx.toString(),
+        "idx" to if (starting) "0" else cursor.toString(),
         "flush" to flush.toString(),
         "pull" to (action != HomeFeedAction.Append).toString(),
         "login_event" to when {

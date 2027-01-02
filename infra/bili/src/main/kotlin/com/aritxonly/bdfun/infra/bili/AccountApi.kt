@@ -114,6 +114,7 @@ internal suspend fun BiliApiContext.qrPoll(key: String): QrPoll = withContext(Di
 internal fun BiliApiContext.savePhoneLogin(data: JSONObject): Boolean {
     val accessKey = loginAccessToken(data)
     if (accessKey.isBlank()) return false
+    cookieJar.beginSessionChange()
     val cookies = data.optJSONObject("cookie_info")
         ?.optJSONArray("cookies")
         .objects()
@@ -124,6 +125,7 @@ internal fun BiliApiContext.savePhoneLogin(data: JSONObject): Boolean {
     }
     // access_key 也存进同一个 cookie 容器，App 签名和退出登录都走它。
     cookieJar.put("access_key", accessKey)
+    cookieJar.markSessionCurrent()
     return true
 }
 

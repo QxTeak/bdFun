@@ -12,28 +12,25 @@ import com.aritxonly.bdfun.infra.bili.BILI_APP as APP
 import com.aritxonly.bdfun.infra.bili.BILI_APP_HEADERS as APP_HEADERS
 import com.aritxonly.bdfun.infra.bili.cleanBiliHtml as cleanHtml
 
-internal fun requiresWebFeed(hasSession: Boolean, accessKey: String): Boolean =
-    hasSession && accessKey.isBlank()
-
 internal suspend fun BiliApiContext.recommend(request: HomeFeedRequest, web: Boolean, pageSize: Int = 20): List<VideoItem> = withContext(Dispatchers.IO) {
     // 首页状态页码从 1 开始；PiliPlus 的推荐刷新索引从 0 开始。
     val requestIndex = (request.page - 1).coerceAtLeast(0)
-    val webSession = requiresWebFeed(isLoggedIn, cookieJar.value("access_key"))
+    val source = resolveHomeFeedSource(web, isLoggedIn, cookieJar.value("access_key").isNotBlank())
     if (request.prefetch) {
-        return@withContext if (web || webSession) emptyList() else appRecommend(request)
+        return@withContext if (source == HomeFeedSource.App) appRecommend(request) else emptyList()
     }
-    if (webSession) {
+    if (source == HomeFeedSource.WebOnly) {
         // 纯网页会话没有手机令牌，避免回退到无账号画像的游客推荐。
         val items = webRecommend(requestIndex, pageSize)
         if (!request.supplement) prefetchVideoDimensions(items.take(HOME_DIMENSION_LIMIT))
         return@withContext items
     }
     if (request.supplement) {
-        return@withContext if (web) webRecommend(requestIndex, pageSize) else appRecommend(request)
+        return@withContext if (source == HomeFeedSource.Web) webRecommend(requestIndex, pageSize) else appRecommend(request)
     }
     var primaryError: Exception? = null
     val primary = try {
-        if (web) webRecommend(requestIndex, pageSize) else appRecommend(request)
+        if (source == HomeFeedSource.Web) webRecommend(requestIndex, pageSize) else appRecommend(request)
     } catch (e: CancellationException) {
         throw e
     } catch (e: Exception) {
@@ -43,7 +40,7 @@ internal suspend fun BiliApiContext.recommend(request: HomeFeedRequest, web: Boo
     if (primary.isNotEmpty()) {
         log(
             "FEED",
-            "source=${if (web) "web" else "app"} count=${primary.size} " +
+            "source=${if (source == HomeFeedSource.Web) "web" else "app"} count=${primary.size} " +
                 "first=${primary.firstOrNull()?.bvid}",
         )
         prefetchVideoDimensions(primary.take(HOME_DIMENSION_LIMIT))
@@ -56,7 +53,7 @@ internal suspend fun BiliApiContext.recommend(request: HomeFeedRequest, web: Boo
 
     // Web 推荐失败/为空时用 App 推荐兜底，反之亦然；总比整页空白强。
     val fallback = try {
-        if (web) appRecommend(request) else webRecommend(requestIndex, pageSize)
+        if (source == HomeFeedSource.Web) appRecommend(request) else webRecommend(requestIndex, pageSize)
     } catch (e: CancellationException) {
         throw e
     } catch (e: Exception) {
@@ -65,7 +62,7 @@ internal suspend fun BiliApiContext.recommend(request: HomeFeedRequest, web: Boo
     if (fallback.isNotEmpty()) {
         log(
             "FEED",
-            "source=${if (web) "web->app-fallback" else "app->web-fallback"} " +
+            "source=${if (source == HomeFeedSource.Web) "web->app-fallback" else "app->web-fallback"} " +
                 "count=${fallback.size} first=${fallback.firstOrNull()?.bvid}",
         )
         prefetchVideoDimensions(fallback.take(HOME_DIMENSION_LIMIT))

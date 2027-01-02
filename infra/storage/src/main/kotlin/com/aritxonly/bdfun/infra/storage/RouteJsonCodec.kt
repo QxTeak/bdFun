@@ -103,7 +103,7 @@ class RouteJsonCodec {
             startPosition = com.aritxonly.bdfun.core.model.video.VideoStartPosition(ms = v.optLong("startPositionMs")),
             categoryName = v.optString("categoryName"),
             recommendationTrackId = v.optString("recommendationTrackId"),
-            appFeed = if (v.optBoolean("appRecommendation")) AppFeedContext() else null,
+            recommendation = if (v.optBoolean("appRecommendation")) RecommendationContext() else null,
             recommendationEpisodeId = v.optLong("recommendationEpisodeId"),
             videoDimension = VideoDimension(v.optInt("videoWidth"), v.optInt("videoHeight")),
             dislikeReasons = v.optJSONArray("dislikeReasons").objects().map { RecommendationReason(it.getLong("id"), it.getString("name")) },

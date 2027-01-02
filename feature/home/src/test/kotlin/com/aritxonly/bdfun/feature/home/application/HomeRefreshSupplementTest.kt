@@ -10,7 +10,8 @@ import org.junit.Test
 
 class HomeRefreshSupplementTest {
     private fun item(n: Int) = VideoItem("v$n", n.toLong(), "", "", "", "", 0, 0, 0, 0, 0,
-        VideoItemExtras(categoryName = "game", appFeed = AppFeedContext(n.toLong())))
+        VideoItemExtras(categoryName = "game",
+            recommendation = RecommendationContext(RecommendationCursor(n.toString()))))
     private class Feed : FeedRepository {
         val requests = mutableListOf<HomeFeedRequest>()
         var load: suspend (HomeFeedRequest) -> Outcome<List<VideoItem>> = { Outcome.Success(emptyList()) }
@@ -35,7 +36,7 @@ class HomeRefreshSupplementTest {
         assertEquals((11..20).map { "v$it" }, state.state.value.videos.take(10).map { it.bvid })
         assertEquals(listOf(1, 1, 2), feed.requests.map { it.page })
         assertTrue(feed.requests.last().supplement)
-        assertEquals(11L, feed.requests.last().idx)
+        assertEquals("11", feed.requests.last().cursor?.value)
         state.loadMore()
         assertEquals(3, feed.requests.last().page)
     }
@@ -49,7 +50,7 @@ class HomeRefreshSupplementTest {
         state.refresh()
         assertEquals((11..20).map { "v$it" }, state.state.value.videos.take(10).map { it.bvid })
         assertEquals(listOf(1, 1, 2, 3), feed.requests.map { it.page })
-        assertEquals(listOf(11L, 11L), feed.requests.takeLast(2).map { it.idx })
+        assertEquals(listOf("11", "11"), feed.requests.takeLast(2).map { it.cursor?.value })
         state.loadMore()
         assertEquals(4, feed.requests.last().page)
     }
