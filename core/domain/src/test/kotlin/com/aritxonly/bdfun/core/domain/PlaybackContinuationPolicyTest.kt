@@ -145,4 +145,34 @@ class PlaybackContinuationPolicyTest {
         assertFalse(shouldAutoStartPlayback(entryAutoPlay = false, continuing = false))
         assertTrue(shouldAutoStartPlayback(entryAutoPlay = true, continuing = false))
     }
+
+    @Test fun portraitFeedIgnoresSourceQueueButContinuesVideoCollection() {
+        // 竖屏信息流由翻页接管来源队列；同一稿件分 P 和合集仍按当前页继续。
+        assertEquals(
+            PlaybackContinuation.NextPage,
+            playbackContinuation(0, autoPlayNext = true, hasNextPage = true, hasNextPart = false,
+                hasNextInQueue = true, hasCollection = true, allowSourceQueue = false),
+        )
+        assertEquals(
+            PlaybackContinuation.NextPage,
+            playbackContinuation(0, autoPlayNext = true, hasNextPage = true, hasNextPart = true,
+                hasNextInQueue = true, hasCollection = false, allowSourceQueue = false),
+        )
+        assertEquals(
+            PlaybackContinuation.Stop,
+            playbackContinuation(0, autoPlayNext = true, hasNextPage = false, hasNextPart = false,
+                hasNextInQueue = true, hasCollection = false, allowSourceQueue = false),
+        )
+        assertEquals(
+            PlaybackContinuation.Stop,
+            playbackContinuation(0, autoPlayNext = true, hasNextPage = false, hasNextPart = false,
+                hasNextInQueue = false, hasCollection = false, queueLoading = true,
+                allowSourceQueue = false),
+        )
+        assertEquals(
+            PlaybackContinuation.RestartCollection,
+            playbackContinuation(2, autoPlayNext = true, hasNextPage = false, hasNextPart = false,
+                hasNextInQueue = true, hasCollection = true, allowSourceQueue = false),
+        )
+    }
 }
