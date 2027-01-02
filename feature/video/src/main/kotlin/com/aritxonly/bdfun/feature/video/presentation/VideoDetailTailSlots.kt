@@ -8,7 +8,7 @@ import com.aritxonly.bdfun.core.model.video.VideoMusic
 
 /** 共享视频行也用于空间页，其原转场/图片策略由app提供，避免feature间互相依赖。 */
 class VideoDetailTailSlots(
-    val openAiSummary: @Composable (VideoAiTarget) -> (() -> Unit),
+    val openAiSummary: @Composable (VideoAiTarget, Boolean) -> (() -> Unit),
     val openMusic: @Composable (VideoMusic) -> (() -> Unit),
     val cover: @Composable (String, Modifier) -> Unit,
     val sheetHeight: @Composable () -> androidx.compose.ui.unit.Dp,

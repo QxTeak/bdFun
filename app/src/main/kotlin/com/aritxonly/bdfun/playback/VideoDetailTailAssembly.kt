@@ -15,10 +15,12 @@ import top.yukonga.miuix.kmp.theme.MiuixTheme
 @Composable
 internal fun rememberVideoDetailTailSlots(): VideoDetailTailSlots = remember {
     VideoDetailTailSlots(
-        openAiSummary = { target ->
+        openAiSummary = { target, loginRequired ->
             val page = LocalVideoPageState.current
             val loader = remember(page) { page.dependencies.controllers.aiSummary() }
-            rememberAiSummaryAction(target, loader, rememberVideoSheetMaxHeight(page.playerBottomPx, false)) { page.seekAction?.invoke(it) }
+            rememberAiSummaryAction(
+                target, loader, rememberVideoSheetMaxHeight(page.playerBottomPx, false), loginRequired,
+            ) { page.seekAction?.invoke(it) }
         },
         openMusic = { song ->
             val context = androidx.compose.ui.platform.LocalContext.current

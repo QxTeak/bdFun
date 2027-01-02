@@ -98,7 +98,8 @@ private fun androidx.compose.foundation.lazy.LazyListScope.videoScreenTail(
         VideoAiTarget(bvid, currentCid, if (bvid == detail.bvid) detail.ownerMid else 0L)
     } else null
     videoDetailTail(detail, metaReady, currentCid, error,
-        VideoTailContent(related, content.metadata.music, content.metadata.tagData.topics, onSearchTag, aiTarget),
+        VideoTailContent(related, content.metadata.music, content.metadata.tagData.topics, onSearchTag, aiTarget,
+            aiLoginRequired = !content.loggedIn),
         textColor, actions.onPage,
         onRelated = actions.onRelated, slots = tailSlots, maxSheetHeight = maxSheetHeight, subscription = subscription,
         onCollectionPage = actions.onCollectionPage)

@@ -41,12 +41,12 @@ import top.yukonga.miuix.kmp.theme.MiuixTheme
 @Composable
 internal fun VideoMusicCapsules(
     music: List<VideoMusic>, topics: List<VideoTag>, slots: VideoDetailTailSlots, onTopic: (String) -> Unit,
-    aiTarget: VideoAiTarget?,
+    aiTarget: VideoAiTarget?, aiLoginRequired: Boolean,
 ) {
     var expanded by remember(music) { mutableStateOf(false) }
     BoxWithConstraints(Modifier.fillMaxWidth().padding(top = videoSectionGap).padding(horizontal = 16.dp)) {
         val pair = music.isNotEmpty() && topics.isNotEmpty()
-        val aiWidth = 108.dp.coerceAtMost(maxWidth)
+        val aiWidth = (if (aiLoginRequired) 156.dp else 108.dp).coerceAtMost(maxWidth)
         val remaining = if (aiTarget == null) maxWidth else maxWidth - aiWidth - 8.dp
         val available = if (remaining < (if (pair) 192.dp else 92.dp)) maxWidth else remaining
         val width = if (pair) ((available - 8.dp) / 2).coerceAtLeast(0.dp) else available
@@ -64,14 +64,17 @@ internal fun VideoMusicCapsules(
                 }
             }
             topics.firstOrNull()?.let { topic ->
-                MusicTopicCapsule(topic.name, null, capsuleWidth) { onTopic(topic.name.trim()) }
+                val keyword = topic.name.trim()
+                if (keyword.isNotEmpty()) MusicTopicCapsule(keyword, null, capsuleWidth) { onTopic(keyword) }
             }
             if (aiTarget != null) {
-                MusicTopicCapsule("AI 总结", MiuixIcons.Glass.Regular.AiWriting, aiWidth, onClick = slots.openAiSummary(aiTarget))
+                MusicTopicCapsule(if (aiLoginRequired) "登录后可查看" else "AI 总结",
+                    MiuixIcons.Glass.Regular.AiWriting, aiWidth,
+                    onClick = slots.openAiSummary(aiTarget, aiLoginRequired))
             }
             for (index in 1 until topics.size) {
                 val keyword = topics[index].name.trim()
-                MusicTopicCapsule(keyword, null, capsuleWidth) { onTopic(keyword) }
+                if (keyword.isNotEmpty()) MusicTopicCapsule(keyword, null, capsuleWidth) { onTopic(keyword) }
             }
         }
     }

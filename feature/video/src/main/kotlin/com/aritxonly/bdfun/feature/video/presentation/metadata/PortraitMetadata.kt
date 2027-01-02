@@ -12,12 +12,12 @@ fun PortraitMetadata(content: VideoScreenContent, slots: VideoMetadataSlots) {
     val detail = content.read.detail
     val metadata = content.metadata
     val info = VideoMetadataContent(detail, content.video, true, metadata.followers, metadata.videos,
-        metadata.onlineCount, metadata.onlineText, metadata.tags)
+        metadata.onlineCount, metadata.onlineText, metadata.tagData.descriptionTags)
     val description = remember(content.video.bvid) { VideoDescriptionStateHolder() }
     Column(Modifier.padding(horizontal = 6.dp, vertical = 6.dp)) {
         VideoMetadataTitle(info, slots)
         VideoMetadataStatistics(info, slots)
         VideoMetadataIdentifier(info, description, if (description.expanded) 1f else 0f, slots)
-        VideoMetadataDescription(detail?.desc, description, slots, metadata.tags, detail?.descriptionMentions.orEmpty())
+        VideoMetadataDescription(detail?.desc, description, slots, metadata.tagData.descriptionTags, detail?.descriptionMentions.orEmpty())
     }
 }
