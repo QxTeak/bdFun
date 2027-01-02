@@ -23,6 +23,7 @@ fun PortraitPreview(
     slots: FullscreenChromeSlots, danmakuEnabled: Boolean,
 ) {
     val mode = LocalPortraitMode.current
+    if (mode?.clearScreen?.active == true) return
     val pending = mode?.prepared?.get(item.bvid)
         ?: mode?.selected?.takeIf { it.item.bvid == item.bvid }
     val detail = pending?.detail?.state?.collectAsState()?.value?.detail ?: fallback
@@ -49,7 +50,7 @@ fun PortraitPreview(
             PlayerIconButton({}, 44.dp) { AppGlyph(teakIcons.Search, Color.White, size = 21.dp) }
             PlayerIconButton({}, 44.dp) { AppGlyph(teakIcons.More, Color.White, size = 21.dp) }
         }
-        Column(Modifier.align(Alignment.BottomCenter).fillMaxWidth()) {
+        Column(Modifier.align(Alignment.BottomCenter).fillMaxWidth().navigationBarsPadding().padding(bottom = 16.dp)) {
             Row(Modifier.fillMaxWidth().padding(start = 14.dp, end = 6.dp), verticalAlignment = Alignment.Bottom) {
                 Column(Modifier.weight(1f).padding(end = 8.dp)) {
                     VideoAuthorRow(VideoAuthorIdentity(detail?.ownerName ?: item.ownerName,
