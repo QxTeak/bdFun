@@ -18,6 +18,7 @@ class VideoStateFactory(
     fun interaction() = VideoInteractionStateHolder(actions)
     fun metadata() = VideoMetadataStateHolder(metadata)
     fun audioPreview() = VideoAudioPreview(videos, playback)
+    fun aiSummary() = VideoAiSummaryLoader(metadata)
     fun music() = VideoMusicStateHolder(metadata)
     fun tracking() = PlaybackTrackingStateHolder(history, sponsors)
 }

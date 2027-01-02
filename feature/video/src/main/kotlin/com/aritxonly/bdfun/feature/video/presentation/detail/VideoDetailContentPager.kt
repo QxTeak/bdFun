@@ -1,5 +1,6 @@
 package com.aritxonly.bdfun.ui
 
+import com.aritxonly.bdfun.feature.video.application.VideoAiTarget
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.Dp
 import androidx.compose.runtime.Composable
@@ -92,7 +93,12 @@ private fun androidx.compose.foundation.lazy.LazyListScope.videoScreenTail(
             actions.onToggleSeasonFavorite, pgc = detail.isPgc)
     } else null
     videoLocalCollection(content.read.localItems, content.read.localTitle, detail, metaReady, tailSlots, maxSheetHeight, actions.onLocalItem)
-    videoDetailTail(detail, metaReady, currentCid, error, VideoTailContent(related, content.metadata.music, content.metadata.tagData.topics, onSearchTag),
+    val bvid = content.selection.bvid
+    val aiTarget = if (detail != null && !detail.isPgc && bvid.isNotBlank() && currentCid > 0) {
+        VideoAiTarget(bvid, currentCid, if (bvid == detail.bvid) detail.ownerMid else 0L)
+    } else null
+    videoDetailTail(detail, metaReady, currentCid, error,
+        VideoTailContent(related, content.metadata.music, content.metadata.tagData.topics, onSearchTag, aiTarget),
         textColor, actions.onPage,
         onRelated = actions.onRelated, slots = tailSlots, maxSheetHeight = maxSheetHeight, subscription = subscription,
         onCollectionPage = actions.onCollectionPage)
