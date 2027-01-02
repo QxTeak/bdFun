@@ -57,6 +57,6 @@ private fun MonthlyChargeDialog(mid: Long) {
                 dismiss()
                 runCatching { openInAppWebPage(context, "https://member.bilibili.com/mall/upower-pay?mid=$mid&oid=$mid") }
                     .onFailure { context.showToast("无法打开浏览器") }
-            }, miuixText = "开通") { Text("开通") }
+            }, miuixText = "开通", primary = true) { Text("开通") }
         })
 }
