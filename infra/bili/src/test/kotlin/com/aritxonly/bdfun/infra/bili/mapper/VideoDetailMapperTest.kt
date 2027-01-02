@@ -18,6 +18,19 @@ class VideoDetailMapperTest {
         org.junit.Assert.assertFalse(ordinary.isCharge)
     }
 
+    @Test fun monthlyChargeRequiresExplicitDenialOrPreviewWithoutAccess() {
+        fun blocked(vararg flags: Pair<String, Boolean>): Boolean {
+            val data = JSONObject().put("is_upower_exclusive", true)
+            flags.forEach { (key, value) -> data.put(key, value) }
+            return mapVideoDetail(readVideoDetail(data)) { it }.extras.needsMonthlyCharge
+        }
+        assertFalse(blocked())
+        assertTrue(blocked("is_upower_play" to false))
+        assertTrue(blocked("is_upower_preview" to true))
+        assertFalse(blocked("is_upower_play" to true, "is_upower_preview" to true))
+        assertFalse(blocked("is_upower_exclusive" to false, "is_upower_play" to false))
+    }
+
     private fun detail(name: String) = mapVideoDetail(
         readVideoDetail(sample(name).getJSONObject("data")), { it },
     )
