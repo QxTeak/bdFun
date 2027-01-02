@@ -1,8 +1,6 @@
 package com.aritxonly.bdfun.ui
 
-import com.aritxonly.teakui.icons.AdaptiveTeakUIIcons.Companion.current as teakIcons
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.BasicTextField
@@ -23,7 +21,6 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.aritxonly.bdfun.AppAccent
 import com.aritxonly.bdfun.feature.video.application.FullscreenDanmakuComposerStateHolder
-import com.aritxonly.teakui.icons.AppGlyph
 import kotlinx.coroutines.delay
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 
@@ -42,7 +39,8 @@ fun DanmakuInputBar(onDismiss: () -> Unit, modifier: Modifier = Modifier) {
     LaunchedEffect(page.danmakuInputClose) {
         if (page.danmakuInputClose != closeTokenAtOpen) onDismiss()
     }
-    ComposerImeDismissEffect(editing = true, auxiliary = false, dismiss = onDismiss)
+    var showSettings by remember { mutableStateOf(false) }
+    ComposerImeDismissEffect(editing = true, auxiliary = showSettings, dismiss = onDismiss)
     LaunchedEffect(Unit) { delay(80); runCatching { requester.requestFocus() }; keyboard?.show() }
     fun submit() {
         ui.submitStyled(page.styledDanmakuSender, scope, onDismiss, {
@@ -57,7 +55,7 @@ fun DanmakuInputBar(onDismiss: () -> Unit, modifier: Modifier = Modifier) {
     )
     val colors = MiuixTheme.colorScheme
     CommentEditorSheet(
-        expanded = true, showEmoji = false, bottomRaise = 0.dp, modifier = modifier,
+        expanded = true, showEmoji = showSettings, bottomRaise = 0.dp, modifier = modifier,
         backProgress = page.replyBackProgress,
         trigger = {},
         field = {
@@ -81,17 +79,21 @@ fun DanmakuInputBar(onDismiss: () -> Unit, modifier: Modifier = Modifier) {
         },
         collapsedAction = {},
         toolbar = {
-            Column(Modifier.fillMaxWidth().heightIn(max = 180.dp).verticalScroll(rememberScrollState())) {
-                ComposerInputSettings(ui, composer, colors.onBackgroundVariant)
-                Box(Modifier.fillMaxWidth().clickable(interactionSource = null, indication = null,
-                    enabled = state.text.isNotBlank() && !state.sending) { submit() }.padding(8.dp),
-                    contentAlignment = Alignment.CenterEnd) {
-                    AppGlyph(teakIcons.drawables.SendHorizontalFilled, size = 20.dp,
-                        tint = if (state.text.isBlank() || state.sending) colors.onBackgroundVariant else AppAccent)
+            Row(Modifier.fillMaxWidth().padding(top = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+                Spacer(Modifier.weight(1f))
+                ComposerIconButton(ComposerIcon.DanmakuSettings, colors.onBackgroundVariant) {
+                    showSettings = !showSettings
+                    if (showSettings) keyboard?.hide() else { requester.requestFocus(); keyboard?.show() }
                 }
+                Spacer(Modifier.width(4.dp))
+                ComposerPublishButton("发送", state.text.isNotBlank() && !state.sending, ::submit)
             }
         },
-        onPickEmoji = {},
+        auxiliary = ComposerAuxiliary(content = { height ->
+            Column(Modifier.fillMaxWidth().height(height).verticalScroll(rememberScrollState()).padding(horizontal = 16.dp)) {
+                ComposerInputSettings(ui, composer, colors.onBackgroundVariant)
+            }
+        }),
         status = {
             if (state.failed) Text("发送失败，请确认已登录后重试", color = colors.onBackgroundVariant,
                 fontSize = 11.sp, modifier = Modifier.padding(start = 16.dp, top = 5.dp))
