@@ -36,12 +36,7 @@ internal fun BoxScope.PortraitChrome(
     slots: FullscreenChromeSlots, mode: PortraitMode,
 ) {
     val player = LocalPortraitActions.current ?: return
-    LaunchedEffect(mode.clearScreen.active, mode.clearScreen.controlsVisible, mode.clearScreen.interactionTick, mode.blocked, playback.scrubbing) {
-        if (mode.clearScreen.active && mode.clearScreen.controlsVisible && !mode.blocked && !playback.scrubbing) {
-            delay(HIDE_DELAY_MS)
-            mode.clearScreen.hideControls()
-        }
-    }
+    AutoHidePortraitControls(mode, playback.scrubbing)
     Box(Modifier.fillMaxSize().portraitStoryGestures(
         onTap = {
             mode.clearScreen.onSurfaceTap {
@@ -223,5 +218,15 @@ internal fun PortraitModeButton(toDetail: Boolean, onClick: () -> Unit) {
         .clickable(interactionSource = null, indication = null, onClick = onClick), contentAlignment = Alignment.Center) {
         AppGlyph(icon, Color.White, size = if (toDetail) 24.dp else 18.dp, contentDescription = label)
         QualityBadge(label, Modifier.align(Alignment.TopEnd).offset(x = 5.dp, y = if (toDetail) 0.dp else (-4).dp).wrapContentWidth(unbounded = true))
+    }
+}
+
+@Composable
+private fun AutoHidePortraitControls(mode: PortraitMode, scrubbing: Boolean) {
+    val clear = mode.clearScreen
+    if (!clear.active || !clear.controlsVisible || mode.blocked || scrubbing) return
+    LaunchedEffect(clear, clear.interactionTick) {
+        delay(HIDE_DELAY_MS)
+        clear.hideControls()
     }
 }

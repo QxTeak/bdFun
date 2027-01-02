@@ -29,6 +29,6 @@ internal class PortraitClearScreenState {
     }
 
     fun hideControls() { controlsVisible = false }
-    fun onVideoSwitched() {}
+    fun onVideoSwitched() { hideControls() }
     fun onLeavePortrait() { active = false; controlsVisible = false }
 }
