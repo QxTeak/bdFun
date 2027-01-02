@@ -30,6 +30,10 @@ internal fun VideoActivity.discardTransitionParents() {
 }
 
 internal fun VideoActivity.finishBrowsingReplacement() {
+    if (BuildConfig.DEBUG) {
+        com.aritxonly.bdfun.data.LogCollector.record("PAGE",
+            "video replacement depth=${browsing.stateHolder.state.value.backStack.size}")
+    }
     discardTransitionParents()
     finishWithoutOneTake()
 }
