@@ -1,7 +1,9 @@
 package com.aritxonly.bdfun.ui
 
 import android.graphics.Rect
+import androidx.compose.foundation.background
 import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
@@ -41,7 +43,13 @@ internal fun VideoActivityContent(
     val directFeed = rememberDirectPortraitFeed(browsing, settings)
     val initialVideo = if (directFeed != null) {
         directFeed.items.value.firstOrNull() ?: return
-    } else rememberVideoActivityEntry(route?.snapshot, requestedBvid, requestedAid, host, page.dependencies.controllers) ?: return
+    } else rememberVideoActivityEntry(route?.snapshot, requestedBvid, requestedAid, host, page.dependencies.controllers)
+    if (initialVideo == null) {
+        // 仅有 AV 号的消息要等接口补全 BV。横移动画期间窗口透明，先给滑入页铺上主题底色。
+        val colors = rememberAppThemeColors(settings, usesDarkTheme(settings))
+        Spacer(Modifier.fillMaxSize().background(colors.material.background))
+        return
+    }
     LaunchedEffect(initialVideo) { browsing.start(initialVideo) }
     val session by browsing.state.collectAsState()
     val video = session.current?.video ?: initialVideo
