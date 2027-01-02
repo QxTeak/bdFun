@@ -15,18 +15,22 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.aritxonly.bdfun.feature.video.application.VideoAiSummaryState
-import com.aritxonly.teakui.chrome.TeakLoadingIndicator
+import com.aritxonly.teakui.chrome.TeakLoadingRow
 import com.aritxonly.teakui.material.TeakTextAction
 import com.aritxonly.teakui.modal.MiuixBottomSheet
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 
 @Composable
 fun rememberAiSummaryAction(
-    target: VideoAiTarget, loader: VideoAiSummaryLoader, maxHeight: Dp, onSeek: (Long) -> Unit,
-): () -> Unit = key(target) {
+    target: VideoAiTarget, loader: VideoAiSummaryLoader, maxHeight: Dp, loginRequired: Boolean, onSeek: (Long) -> Unit,
+): () -> Unit = key(target, loginRequired) {
     var opened by remember { mutableStateOf(false) }
-    var state by remember { mutableStateOf<VideoAiSummaryState>(VideoAiSummaryState.Loading) }
-    if (opened && state == VideoAiSummaryState.Loading) {
+    var state by remember {
+        mutableStateOf<VideoAiSummaryState>(
+            if (loginRequired) VideoAiSummaryState.LoginRequired else VideoAiSummaryState.Loading,
+        )
+    }
+    if (opened && !loginRequired && state == VideoAiSummaryState.Loading) {
         LaunchedEffect(loader) { state = loader.load(target) }
     }
     VideoAiSummarySheet(opened, state, maxHeight, onRetry = { state = VideoAiSummaryState.Loading },
@@ -54,19 +58,21 @@ private fun VideoAiSummarySheet(
             }
             when (state) {
                 VideoAiSummaryState.Loading -> item {
-                    Box(Modifier.fillMaxWidth().padding(24.dp), contentAlignment = Alignment.Center) {
-                        TeakLoadingIndicator(label = "正在加载…")
-                    }
+                    TeakLoadingRow()
                 }
                 VideoAiSummaryState.Empty -> item {
                     Text("暂无 AI 总结", Modifier.padding(horizontal = 20.dp, vertical = 20.dp),
                         color = colors.onBackgroundVariant)
                 }
+                VideoAiSummaryState.LoginRequired -> item {
+                    Text("登录后可查看", Modifier.padding(horizontal = 20.dp, vertical = 20.dp),
+                        color = colors.onBackgroundVariant)
+                }
+                VideoAiSummaryState.Processing -> item {
+                    SummaryRetry("AI 正在生成总结，请稍后再试", onRetry)
+                }
                 VideoAiSummaryState.Failed -> item {
-                    Column(Modifier.padding(horizontal = 20.dp, vertical = 16.dp)) {
-                        Text("加载失败，请重试", color = colors.onBackgroundVariant)
-                        TeakTextAction(text = "重试", onClick = onRetry)
-                    }
+                    SummaryRetry("加载失败，请重试", onRetry)
                 }
                 is VideoAiSummaryState.Ready -> {
                     if (state.value.summary.isNotBlank()) item {
@@ -74,24 +80,40 @@ private fun VideoAiSummarySheet(
                             color = colors.onBackground, fontSize = 14.sp, lineHeight = 22.sp)
                     }
                     items(state.value.outline) { section ->
-                        Column(Modifier.fillMaxWidth().clickable {
-                            onSeek(section.timestamp.coerceIn(0, Long.MAX_VALUE / 1000) * 1000)
-                        }.padding(horizontal = 20.dp, vertical = 10.dp)) {
-                            Row(verticalAlignment = Alignment.CenterVertically) {
-                                Text(aiSummaryTime(section.timestamp), color = colors.primary, fontSize = 12.sp)
-                                Spacer(Modifier.width(10.dp))
+                        Column(Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 10.dp)) {
+                            if (section.title.isNotBlank()) {
                                 Text(section.title, color = colors.onBackground, fontSize = 14.sp,
                                     fontWeight = FontWeight.Medium)
                             }
                             section.points.forEach { point ->
-                                Text("• $point", Modifier.padding(top = 5.dp),
-                                    color = colors.onBackgroundVariant, fontSize = 13.sp, lineHeight = 20.sp)
+                                val seconds = point.timestamp
+                                val seek = if (seconds == null) Modifier else Modifier.clickable {
+                                    onSeek(seconds.coerceIn(0, Long.MAX_VALUE / 1000) * 1000)
+                                }
+                                Row(Modifier.fillMaxWidth().then(seek).padding(vertical = 6.dp),
+                                    verticalAlignment = Alignment.Top) {
+                                    if (seconds != null) {
+                                        Text(aiSummaryTime(seconds), color = colors.primary, fontSize = 12.sp)
+                                        Spacer(Modifier.width(10.dp))
+                                    }
+                                    Text(if (seconds == null) "• ${point.content}" else point.content,
+                                        Modifier.weight(1f), color = colors.onBackgroundVariant,
+                                        fontSize = 13.sp, lineHeight = 20.sp)
+                                }
                             }
                         }
                     }
                 }
             }
         }
+    }
+}
+
+@Composable
+private fun SummaryRetry(message: String, onRetry: () -> Unit) {
+    Column(Modifier.padding(horizontal = 20.dp, vertical = 16.dp)) {
+        Text(message, color = MiuixTheme.colorScheme.onBackgroundVariant, fontSize = 14.sp)
+        TeakTextAction(text = "重试", onClick = onRetry)
     }
 }
 

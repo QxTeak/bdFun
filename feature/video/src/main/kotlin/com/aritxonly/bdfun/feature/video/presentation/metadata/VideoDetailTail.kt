@@ -17,6 +17,7 @@ class VideoTailContent(
     val topics: List<com.aritxonly.bdfun.core.model.video.VideoTag> = emptyList(),
     val onTopic: (String) -> Unit = {},
     val aiTarget: VideoAiTarget? = null,
+    val aiLoginRequired: Boolean = false,
 )
 
 fun androidx.compose.foundation.lazy.LazyListScope.videoDetailTail(
@@ -33,7 +34,7 @@ fun androidx.compose.foundation.lazy.LazyListScope.videoDetailTail(
     videoDetailPages(detail, metaReady, currentCid, onPage, slots, maxSheetHeight)
     videoDetailCollection(detail, metaReady, currentCid, onCollectionPage, slots, maxSheetHeight, subscription)
     if (metaReady && (music.isNotEmpty() || topics.isNotEmpty() || tailContent.aiTarget != null)) item(key = "video_music") {
-        VideoMusicCapsules(music, topics, slots, tailContent.onTopic, tailContent.aiTarget)
+        VideoMusicCapsules(music, topics, slots, tailContent.onTopic, tailContent.aiTarget, tailContent.aiLoginRequired)
     }
     if (error != null) {
         item(key = "error") {

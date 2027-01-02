@@ -20,7 +20,7 @@ class BiliVideoMetadataRepository(private val backend: BiliBackend) : VideoMetad
         val data = backend.api.dataRequest(
             "/x/web-interface/view/conclusion/get", aiSummaryParams(bvid, cid, upMid), signed = true,
         )
-        mapVideoAiSummary(data)
+        mapVideoAiSummaryResult(data)
     }
     override suspend fun music(aid: Long, cid: Long) = biliOutcome { backend.api.videoMusic(aid, cid) }
     override suspend fun musicDetail(musicId: String, aid: Long, cid: Long) = biliOutcome { backend.api.videoMusicDetail(musicId, aid, cid) }

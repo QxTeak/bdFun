@@ -41,7 +41,7 @@ import top.yukonga.miuix.kmp.theme.MiuixTheme
 @Composable
 internal fun VideoMusicCapsules(
     music: List<VideoMusic>, topics: List<VideoTag>, slots: VideoDetailTailSlots, onTopic: (String) -> Unit,
-    aiTarget: VideoAiTarget?,
+    aiTarget: VideoAiTarget?, aiLoginRequired: Boolean,
 ) {
     var expanded by remember(music) { mutableStateOf(false) }
     Column(Modifier.fillMaxWidth().padding(top = videoSectionGap).padding(horizontal = 16.dp)) {
@@ -54,11 +54,17 @@ internal fun VideoMusicCapsules(
                 }
             }
             topics.firstOrNull()?.let { topic ->
-                MusicTopicCapsule(topic.name, null, Modifier.weight(1f, fill = false).widthIn(max = 240.dp)) { onTopic(topic.name.trim()) }
+                val keyword = topic.name.trim()
+                if (keyword.isNotEmpty()) {
+                    MusicTopicCapsule(keyword, null, Modifier.weight(1f, fill = false).widthIn(max = 240.dp)) {
+                        onTopic(keyword)
+                    }
+                }
             }
             if (aiTarget != null) {
-                MusicTopicCapsule("AI 总结", MiuixIcons.Glass.Regular.AiWriting,
-                    fixedLabel = true, onClick = slots.openAiSummary(aiTarget))
+                MusicTopicCapsule(if (aiLoginRequired) "登录后可查看" else "AI 总结",
+                    MiuixIcons.Glass.Regular.AiWriting, fixedLabel = true,
+                    onClick = slots.openAiSummary(aiTarget, aiLoginRequired))
             }
         }
         if (topics.size > 1) {
@@ -67,7 +73,11 @@ internal fun VideoMusicCapsules(
                 verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 for (index in 1 until topics.size) {
                     val keyword = topics[index].name.trim()
-                    MusicTopicCapsule(keyword, null, Modifier.widthIn(max = 240.dp).width(IntrinsicSize.Max)) { onTopic(keyword) }
+                    if (keyword.isNotEmpty()) {
+                        MusicTopicCapsule(keyword, null, Modifier.widthIn(max = 240.dp).width(IntrinsicSize.Max)) {
+                            onTopic(keyword)
+                        }
+                    }
                 }
             }
         }
