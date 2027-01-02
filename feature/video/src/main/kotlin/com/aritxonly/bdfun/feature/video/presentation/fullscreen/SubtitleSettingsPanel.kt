@@ -103,8 +103,8 @@ private fun SubtitleStyleSlider(
             Spacer(Modifier.weight(1f))
             Text("${(value * 100).toInt()}%", color = Color.White.copy(alpha = .6f), fontSize = 13.sp)
         }
-        TeakSlider(value = (value - range.start) / (range.endInclusive - range.start),
-            onValueChange = { value = range.start + it * (range.endInclusive - range.start); pending = true })
+        TeakSlider(value = value, range = range,
+            onValueChange = { value = it; pending = true })
     }
 }
 

@@ -54,7 +54,7 @@ internal fun FullscreenDanmakuCloudRules(onBack: () -> Unit) {
     val page = LocalVideoPageState.current
     val controller = page.danmakuModeration
     val available = controller != null && com.aritxonly.bdfun.AppGraph.session.value != null
-    Column(Modifier.fillMaxSize().padding(top = 30.dp, bottom = 18.dp)) {
+    Column(Modifier.fillMaxSize().padding(top = 30.dp)) {
         PanelHeader("云端屏蔽规则", onBack)
         Spacer(Modifier.height(10.dp))
         if (!available || controller == null) {
@@ -62,60 +62,9 @@ internal fun FullscreenDanmakuCloudRules(onBack: () -> Unit) {
                 color = Color.White.copy(alpha = .5f), fontSize = 13.sp, modifier = Modifier.padding(vertical = 18.dp))
         } else {
             val state by controller.state.collectAsState()
-            FullscreenRulesContent(state.rules, controller::addRule, controller::deleteRule,
-                { controller.syncConfig(DanmakuCloudConfig.from(page.settings)) })
-        }
-    }
-}
-
-@Composable
-private fun FullscreenRulesContent(
-    rules: List<DanmakuCloudRule>, add: suspend (DanmakuRuleKind, String) -> Boolean,
-    remove: suspend (Long) -> Boolean, sync: suspend () -> Boolean,
-) {
-    val scope = rememberCoroutineScope()
-    val context = LocalContext.current
-    var kind by remember { mutableStateOf(DanmakuRuleKind.Keyword) }
-    var value by remember { mutableStateOf("") }
-    var busy by remember { mutableStateOf(false) }
-    LazyColumn(Modifier.fillMaxSize()) {
-        item {
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                DanmakuRuleKind.entries.forEach { option ->
-                    FullscreenRuleButton(option.label(), option == kind, Modifier.weight(1f)) { kind = option }
-                }
-            }
-        }
-        item {
-            Row(Modifier.fillMaxWidth().padding(vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-                BasicTextField(value, { value = it }, modifier = Modifier.weight(1f).padding(12.dp), singleLine = true,
-                    textStyle = TextStyle(color = Color.White, fontSize = 15.sp), cursorBrush = SolidColor(AppAccent),
-                    decorationBox = { field -> Box {
-                        if (value.isBlank()) Text(if (kind == DanmakuRuleKind.Sender) "发送者哈希" else "输入${kind.label()}",
-                            color = Color.White.copy(alpha = .5f), fontSize = 15.sp)
-                        field()
-                    } })
-                FullscreenRuleButton("添加", false, enabled = value.isNotBlank() && !busy) {
-                    busy = true
-                    scope.launch { try { if (add(kind, value)) value = "" else context.showToast("添加屏蔽规则失败") } finally { busy = false } }
-                }
-            }
-        }
-        item {
-            FullscreenRuleButton("上传当前弹幕设置", false, Modifier.fillMaxWidth(), enabled = !busy) {
-                busy = true
-                scope.launch { try { context.showToast(if (sync()) "弹幕设置已同步" else "同步失败，请确认已登录") } finally { busy = false } }
-            }
-        }
-        if (rules.isEmpty()) item {
-            Text("暂无屏蔽规则", color = Color.White.copy(alpha = .5f), fontSize = 13.sp,
-                modifier = Modifier.padding(vertical = 18.dp))
-        }
-        items(rules, key = { it.id }) { rule ->
-            Row(Modifier.fillMaxWidth().padding(vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
-                Text("${rule.kind.label()} · ${rule.value}", color = Color.White, fontSize = 15.sp, modifier = Modifier.weight(1f))
-                FullscreenRuleButton("移除", false) { scope.launch { if (!remove(rule.id)) context.showToast("移除屏蔽规则失败") } }
-            }
+            DanmakuRulesPanel(state.rules, onBack, controller::addRule, controller::deleteRule,
+                { controller.syncConfig(DanmakuCloudConfig.from(page.settings)) }, Modifier.fillMaxSize(),
+                contentPadding = PaddingValues(bottom = 18.dp), fullscreen = true)
         }
     }
 }
@@ -127,6 +76,17 @@ private fun FullscreenRuleButton(label: String, selected: Boolean, modifier: Mod
         .clickable(enabled = enabled, onClick = onClick).padding(horizontal = 12.dp, vertical = 13.dp),
         contentAlignment = Alignment.Center) {
         Text(label, color = if (!enabled) Color.White.copy(alpha = .35f) else if (selected) AppAccent else Color.White, fontSize = 15.sp, maxLines = 1)
+    }
+}
+
+@Composable
+private fun RuleButton(label: String, fullscreen: Boolean, selected: Boolean = false, modifier: Modifier = Modifier,
+    compact: Boolean = false, enabled: Boolean = true, onClick: () -> Unit) {
+    if (fullscreen) FullscreenRuleButton(label, selected, modifier, enabled, onClick)
+    else if (compact) TeakSlotButton(onClick = onClick, enabled = enabled, colors = danmakuModalButtonColors(),
+        modifier = modifier, insideMargin = PaddingValues(4.dp)) { Text(if (selected) "✓ $label" else label, maxLines = 1) }
+    else TeakSlotButton(onClick = onClick, enabled = enabled, colors = danmakuModalButtonColors(), modifier = modifier) {
+        Text(label, maxLines = 1)
     }
 }
 
@@ -146,6 +106,7 @@ internal fun DanmakuRulesPanel(
     sync: suspend () -> Boolean,
     modifier: Modifier = Modifier,
     contentPadding: PaddingValues = PaddingValues(),
+    fullscreen: Boolean = false,
 ) {
     val scope = rememberCoroutineScope()
     val context = LocalContext.current
@@ -157,47 +118,48 @@ internal fun DanmakuRulesPanel(
     LazyColumn(modifier, contentPadding = contentPadding) {
         item {
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                TeakSlotButton(onClick = onBack, colors = buttonColors, modifier = Modifier.weight(1f), insideMargin = PaddingValues(4.dp)) { Text("返回", maxLines = 1) }
+                if (!fullscreen) TeakSlotButton(onClick = onBack, colors = buttonColors, modifier = Modifier.weight(1f), insideMargin = PaddingValues(4.dp)) { Text("返回", maxLines = 1) }
                 DanmakuRuleKind.entries.forEach { option ->
-                    TeakSlotButton(onClick = { kind = option }, colors = buttonColors, modifier = Modifier.weight(1f), insideMargin = PaddingValues(4.dp)) {
-                        Text(if (option == kind) "✓ ${option.label()}" else option.label(), maxLines = 1)
-                    }
+                    RuleButton(option.label(), fullscreen, option == kind, Modifier.weight(1f), compact = true) { kind = option }
                 }
             }
         }
         item {
             Row(Modifier.fillMaxWidth().padding(vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-                BasicTextField(value, { value = it }, modifier = Modifier.weight(1f).padding(8.dp), singleLine = true,
-                    textStyle = TextStyle(color = colors.onBackground), cursorBrush = SolidColor(colors.primary),
+                BasicTextField(value, { value = it }, modifier = Modifier.weight(1f).padding(if (fullscreen) 12.dp else 8.dp), singleLine = true,
+                    textStyle = if (fullscreen) TextStyle(color = Color.White, fontSize = 15.sp) else TextStyle(color = colors.onBackground), cursorBrush = SolidColor(if (fullscreen) AppAccent else colors.primary),
                     decorationBox = { field ->
                         Box {
                             if (value.isBlank()) Text(if (kind == DanmakuRuleKind.Sender) "发送者哈希" else "输入${kind.label()}",
-                                color = colors.onSurfaceVariantSummary)
+                                color = if (fullscreen) Color.White.copy(alpha = .5f) else colors.onSurfaceVariantSummary, fontSize = if (fullscreen) 15.sp else androidx.compose.ui.unit.TextUnit.Unspecified)
                             field()
                         }
                     })
-                TeakSlotButton(enabled = value.isNotBlank() && !busy, colors = buttonColors, onClick = {
+                RuleButton("添加", fullscreen, enabled = value.isNotBlank() && !busy) {
                     busy = true
                     scope.launch {
                         try { if (add(kind, value)) value = "" else context.showToast("添加屏蔽规则失败") }
                         finally { busy = false }
                     }
-                }) { Text("添加") }
+                }
             }
         }
         item {
-            TeakSlotButton(enabled = !busy, colors = buttonColors, onClick = {
+            RuleButton("上传当前弹幕设置", fullscreen, modifier = if (fullscreen) Modifier.fillMaxWidth() else Modifier, enabled = !busy) {
                 busy = true
                 scope.launch {
                     try { context.showToast(if (sync()) "弹幕设置已同步" else "同步失败，请确认已登录") }
                     finally { busy = false }
                 }
-            }) { Text("上传当前弹幕设置") }
+            }
+        }
+        if (fullscreen && rules.isEmpty()) item {
+            Text("暂无屏蔽规则", color = Color.White.copy(alpha = .5f), fontSize = 13.sp, modifier = Modifier.padding(vertical = 18.dp))
         }
         items(rules, key = { it.id }) { rule ->
             Row(Modifier.fillMaxWidth().padding(vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
-                Text("${rule.kind.label()} · ${rule.value}", color = colors.onBackground, modifier = Modifier.weight(1f))
-                TeakSlotButton(colors = buttonColors, onClick = { scope.launch { if (!remove(rule.id)) context.showToast("移除屏蔽规则失败") } }) { Text("移除") }
+                Text("${rule.kind.label()} · ${rule.value}", color = if (fullscreen) Color.White else colors.onBackground, fontSize = if (fullscreen) 15.sp else androidx.compose.ui.unit.TextUnit.Unspecified, modifier = Modifier.weight(1f))
+                RuleButton("移除", fullscreen) { scope.launch { if (!remove(rule.id)) context.showToast("移除屏蔽规则失败") } }
             }
         }
     }
