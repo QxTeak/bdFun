@@ -31,7 +31,7 @@ import androidx.compose.ui.unit.sp
 import com.aritxonly.bdfun.core.model.video.VideoMusic
 import com.aritxonly.bdfun.core.model.video.VideoTag
 import com.aritxonly.teakui.icons.AppGlyph
-import top.yukonga.miuix.kmp.icon.extended.AiWriting
+import top.yukonga.miuix.kmp.icon.glass.AiWriting
 import com.aritxonly.teakui.icons.AdaptiveTeakUIIcons.Companion.current as teakIcons
 import com.aritxonly.teakui.modal.MiuixBottomSheet
 import top.yukonga.miuix.kmp.icon.MiuixIcons
@@ -67,7 +67,7 @@ internal fun VideoMusicCapsules(
                 MusicTopicCapsule(topic.name, null, capsuleWidth) { onTopic(topic.name.trim()) }
             }
             if (aiTarget != null) {
-                MusicTopicCapsule("AI 总结", MiuixIcons.Regular.AiWriting, aiWidth, onClick = slots.openAiSummary(aiTarget))
+                MusicTopicCapsule("AI 总结", MiuixIcons.Glass.Regular.AiWriting, aiWidth, onClick = slots.openAiSummary(aiTarget))
             }
             for (index in 1 until topics.size) {
                 val keyword = topics[index].name.trim()
