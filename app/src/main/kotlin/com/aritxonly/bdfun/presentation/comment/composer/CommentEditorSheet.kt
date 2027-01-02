@@ -36,6 +36,7 @@ internal fun CommentEditorSheet(
     status: @Composable () -> Unit,
     header: @Composable () -> Unit = {},
     backProgress: Float? = null,
+    auxiliaryContent: (@Composable (Dp) -> Unit)? = null,
 ) {
     val density = LocalDensity.current
     val surface = composerSurfaceColor()
@@ -83,8 +84,9 @@ internal fun CommentEditorSheet(
                     }
                 }
                 if (showEmoji && expanded) {
-                    InlineCommentEmoji(onPickEmoji, Modifier.height((maxOf(keyboardHeight, ime) - nav).coerceAtLeast(160.dp)),
-                        backgroundColor = surface, topFade = true)
+                    val height = (maxOf(keyboardHeight, ime) - nav).coerceAtLeast(160.dp)
+                    if (auxiliaryContent != null) auxiliaryContent(height)
+                    else InlineCommentEmoji(onPickEmoji, Modifier.height(height), backgroundColor = surface, topFade = true)
                 }
             }
         }

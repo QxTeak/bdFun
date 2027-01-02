@@ -42,7 +42,8 @@ fun DanmakuInputBar(onDismiss: () -> Unit, modifier: Modifier = Modifier) {
     LaunchedEffect(page.danmakuInputClose) {
         if (page.danmakuInputClose != closeTokenAtOpen) onDismiss()
     }
-    ComposerImeDismissEffect(editing = true, auxiliary = false, dismiss = onDismiss)
+    var showSettings by remember { mutableStateOf(false) }
+    ComposerImeDismissEffect(editing = true, auxiliary = showSettings, dismiss = onDismiss)
     LaunchedEffect(Unit) { delay(80); runCatching { requester.requestFocus() }; keyboard?.show() }
     fun submit() {
         ui.submitStyled(page.styledDanmakuSender, scope, onDismiss, {
@@ -57,7 +58,7 @@ fun DanmakuInputBar(onDismiss: () -> Unit, modifier: Modifier = Modifier) {
     )
     val colors = MiuixTheme.colorScheme
     CommentEditorSheet(
-        expanded = true, showEmoji = false, bottomRaise = 0.dp, modifier = modifier,
+        expanded = true, showEmoji = showSettings, bottomRaise = 0.dp, modifier = modifier,
         backProgress = page.replyBackProgress,
         trigger = {},
         field = {
@@ -81,14 +82,23 @@ fun DanmakuInputBar(onDismiss: () -> Unit, modifier: Modifier = Modifier) {
         },
         collapsedAction = {},
         toolbar = {
-            Column(Modifier.fillMaxWidth().heightIn(max = 180.dp).verticalScroll(rememberScrollState())) {
-                ComposerInputSettings(ui, composer, colors.onBackgroundVariant)
-                Box(Modifier.fillMaxWidth().clickable(interactionSource = null, indication = null,
+            Row(Modifier.fillMaxWidth().padding(top = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+                Spacer(Modifier.weight(1f))
+                ComposerIconButton(ComposerIcon.DanmakuSettings, colors.onBackgroundVariant) {
+                    showSettings = !showSettings
+                    if (showSettings) keyboard?.hide() else { requester.requestFocus(); keyboard?.show() }
+                }
+                Box(Modifier.clickable(interactionSource = null, indication = null,
                     enabled = state.text.isNotBlank() && !state.sending) { submit() }.padding(8.dp),
                     contentAlignment = Alignment.CenterEnd) {
                     AppGlyph(teakIcons.drawables.SendHorizontalFilled, size = 20.dp,
                         tint = if (state.text.isBlank() || state.sending) colors.onBackgroundVariant else AppAccent)
                 }
+            }
+        },
+        auxiliaryContent = { height ->
+            Column(Modifier.fillMaxWidth().height(height).verticalScroll(rememberScrollState()).padding(horizontal = 16.dp)) {
+                ComposerInputSettings(ui, composer, colors.onBackgroundVariant)
             }
         },
         onPickEmoji = {},
