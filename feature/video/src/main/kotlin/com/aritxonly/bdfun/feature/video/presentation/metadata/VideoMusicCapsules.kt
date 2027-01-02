@@ -1,5 +1,6 @@
 package com.aritxonly.bdfun.ui
 
+import com.aritxonly.bdfun.feature.video.application.VideoAiTarget
 import androidx.compose.foundation.background
 import androidx.compose.foundation.basicMarquee
 import androidx.compose.foundation.clickable
@@ -30,6 +31,7 @@ import androidx.compose.ui.unit.sp
 import com.aritxonly.bdfun.core.model.video.VideoMusic
 import com.aritxonly.bdfun.core.model.video.VideoTag
 import com.aritxonly.teakui.icons.AppGlyph
+import top.yukonga.miuix.kmp.icon.glass.AiWriting
 import com.aritxonly.teakui.icons.AdaptiveTeakUIIcons.Companion.current as teakIcons
 import com.aritxonly.teakui.modal.MiuixBottomSheet
 import top.yukonga.miuix.kmp.icon.MiuixIcons
@@ -39,28 +41,37 @@ import top.yukonga.miuix.kmp.theme.MiuixTheme
 @Composable
 internal fun VideoMusicCapsules(
     music: List<VideoMusic>, topics: List<VideoTag>, slots: VideoDetailTailSlots, onTopic: (String) -> Unit,
+    aiTarget: VideoAiTarget?,
 ) {
     var expanded by remember(music) { mutableStateOf(false) }
     BoxWithConstraints(Modifier.fillMaxWidth().padding(top = videoSectionGap).padding(horizontal = 16.dp)) {
         val pair = music.isNotEmpty() && topics.isNotEmpty()
-        val available = (maxWidth - 8.dp).coerceAtMost(420.dp)
-        val songWidth = if (pair) available * .445f else maxWidth.coerceAtMost(240.dp)
-        val topicWidth = if (pair) available - songWidth else maxWidth.coerceAtMost(240.dp)
+        val aiWidth = 108.dp.coerceAtMost(maxWidth)
+        val remaining = if (aiTarget == null) maxWidth else maxWidth - aiWidth - 8.dp
+        val available = if (remaining < (if (pair) 192.dp else 92.dp)) maxWidth else remaining
+        val width = if (pair) ((available - 8.dp) / 2).coerceAtLeast(0.dp) else available
+        val capsuleWidth = width.coerceAtMost(240.dp)
         FlowRow(
-            Modifier.fillMaxWidth(),
+            Modifier.fillMaxWidth(), maxItemsInEachRow = 3,
             horizontalArrangement = Arrangement.spacedBy(8.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp),
             itemVerticalAlignment = Alignment.CenterVertically,
         ) {
             music.firstOrNull()?.let { first ->
                 val open = slots.openMusic(first)
-                MusicTopicCapsule(first.title, MiuixIcons.Regular.Music, songWidth, artist = first.actor) {
+                MusicTopicCapsule(first.title, MiuixIcons.Regular.Music, capsuleWidth, artist = first.actor) {
                     if (music.size > 1) expanded = true else open()
                 }
             }
-            topics.forEach { topic ->
-                val keyword = topic.name.trim()
-                MusicTopicCapsule(keyword, null, topicWidth) { onTopic(keyword) }
+            topics.firstOrNull()?.let { topic ->
+                MusicTopicCapsule(topic.name, null, capsuleWidth) { onTopic(topic.name.trim()) }
+            }
+            if (aiTarget != null) {
+                MusicTopicCapsule("AI 总结", MiuixIcons.Glass.Regular.AiWriting, aiWidth, onClick = slots.openAiSummary(aiTarget))
+            }
+            for (index in 1 until topics.size) {
+                val keyword = topics[index].name.trim()
+                MusicTopicCapsule(keyword, null, capsuleWidth) { onTopic(keyword) }
             }
         }
     }

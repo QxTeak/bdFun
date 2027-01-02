@@ -91,6 +91,7 @@ class JsonSettingsIndexCodecTest {
         assertEquals(108, index.settings.size)
         val music = index.settings.getValue("show_video_music")
         assertEquals("switch", music.type)
+        assertEquals("发现音乐与话题", music.title)
         assertEquals(SettingValue.Flag(true), music.default)
         assertEquals(SettingValue.Flag(true), index.settings.getValue("predictive_back").default)
         assertEquals("huocai250", index.settings.getValue("contributor_huocai250").title)

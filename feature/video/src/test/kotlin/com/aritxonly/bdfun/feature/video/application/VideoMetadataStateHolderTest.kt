@@ -89,6 +89,17 @@ class VideoMetadataStateHolderTest {
         override suspend fun deleteDanmakuRule(id: Long) = send()
     }
 
+    @Test fun topicsMoveBackToDescriptionWhenDiscoveryIsDisabled() {
+        val topic = com.aritxonly.bdfun.core.model.video.VideoTag(name = "话题", type = "topic")
+        val tag = topic.copy(name = "普通标签", type = "tag")
+        val enabled = VideoMetadataTags(listOf(tag, topic))
+        assertEquals(listOf(topic), enabled.topics)
+        assertEquals(listOf(tag), enabled.descriptionTags)
+        val disabled = enabled.copy(discover = false)
+        assertTrue(disabled.topics.isEmpty())
+        assertEquals(listOf(tag, topic), disabled.descriptionTags)
+    }
+
     @Test fun disablingMusicAvoidsRequestsAndDiscardsOlderResults() = runBlocking {
         val fake = Fake()
         val holder = VideoMetadataStateHolder(fake)

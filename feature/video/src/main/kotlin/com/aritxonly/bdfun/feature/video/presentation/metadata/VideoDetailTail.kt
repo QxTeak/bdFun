@@ -1,5 +1,6 @@
 package com.aritxonly.bdfun.ui
 
+import com.aritxonly.bdfun.feature.video.application.VideoAiTarget
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Text
 import androidx.compose.ui.Modifier
@@ -15,6 +16,7 @@ class VideoTailContent(
     val music: List<com.aritxonly.bdfun.core.model.video.VideoMusic>,
     val topics: List<com.aritxonly.bdfun.core.model.video.VideoTag> = emptyList(),
     val onTopic: (String) -> Unit = {},
+    val aiTarget: VideoAiTarget? = null,
 )
 
 fun androidx.compose.foundation.lazy.LazyListScope.videoDetailTail(
@@ -27,11 +29,11 @@ fun androidx.compose.foundation.lazy.LazyListScope.videoDetailTail(
 ) {
     val related = tailContent.related
     val music = tailContent.music
-    val topics = tailContent.topics.filter { it.type == "topic" && it.name.isNotBlank() }
+    val topics = tailContent.topics
     videoDetailPages(detail, metaReady, currentCid, onPage, slots, maxSheetHeight)
     videoDetailCollection(detail, metaReady, currentCid, onCollectionPage, slots, maxSheetHeight, subscription)
-    if (metaReady && (music.isNotEmpty() || topics.isNotEmpty())) item(key = "video_music") {
-        VideoMusicCapsules(music, topics, slots, tailContent.onTopic)
+    if (metaReady && (music.isNotEmpty() || topics.isNotEmpty() || tailContent.aiTarget != null)) item(key = "video_music") {
+        VideoMusicCapsules(music, topics, slots, tailContent.onTopic, tailContent.aiTarget)
     }
     if (error != null) {
         item(key = "error") {
