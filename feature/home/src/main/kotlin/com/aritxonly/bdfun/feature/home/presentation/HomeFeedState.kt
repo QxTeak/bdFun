@@ -23,6 +23,11 @@ val LocalHomeUndoMessages = androidx.compose.runtime.compositionLocalOf<Map<Stri
 class HomeFeedState internal constructor(private val controller: HomeFeedStateHolder, internal val actions: HomeActionsStateHolder, private val scope: CoroutineScope,
     private val optimizer: com.aritxonly.bdfun.core.application.RecommendationOptimizer? = null,
 ) {
+    private var webSource: Boolean? = null
+    fun updateRecommendationSource(web: Boolean) {
+        if (webSource != null && webSource != web) controller.modeChanged()
+        webSource = web
+    }
     internal fun limitRefresh(limit: Int) { controller.refreshLimit = limit }
     val gridState = LazyGridState()
     /** 省略号形变菜单：每张卡片自己的锚点 + 当前打开的视频。宿主挂在主壳采样树外。 */
@@ -142,6 +147,7 @@ class HomeFeedState internal constructor(private val controller: HomeFeedStateHo
     fun dismissMenu() {
         menuState?.close()
     }
+    internal suspend fun prefetchRefresh() = controller.prefetchRefresh()
     suspend fun ensureLoaded() = controller.ensureLoaded()
     suspend fun refresh() = controller.refresh()
     internal suspend fun pullDown() = controller.refresh(com.aritxonly.bdfun.core.domain.HomeFeedAction.PullDown)

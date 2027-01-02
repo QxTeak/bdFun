@@ -12,9 +12,22 @@ import com.aritxonly.bdfun.infra.bili.BILI_APP as APP
 import com.aritxonly.bdfun.infra.bili.BILI_APP_HEADERS as APP_HEADERS
 import com.aritxonly.bdfun.infra.bili.cleanBiliHtml as cleanHtml
 
+internal fun requiresWebFeed(hasSession: Boolean, accessKey: String): Boolean =
+    hasSession && accessKey.isBlank()
+
 internal suspend fun BiliApiContext.recommend(request: HomeFeedRequest, web: Boolean, pageSize: Int = 20): List<VideoItem> = withContext(Dispatchers.IO) {
     // 首页状态页码从 1 开始；PiliPlus 的推荐刷新索引从 0 开始。
     val requestIndex = (request.page - 1).coerceAtLeast(0)
+    val webSession = requiresWebFeed(isLoggedIn, cookieJar.value("access_key"))
+    if (request.prefetch) {
+        return@withContext if (web || webSession) emptyList() else appRecommend(request)
+    }
+    if (webSession) {
+        // 纯网页会话没有手机令牌，避免回退到无账号画像的游客推荐。
+        val items = webRecommend(requestIndex, pageSize)
+        if (!request.supplement) prefetchVideoDimensions(items.take(HOME_DIMENSION_LIMIT))
+        return@withContext items
+    }
     if (request.supplement) {
         return@withContext if (web) webRecommend(requestIndex, pageSize) else appRecommend(request)
     }

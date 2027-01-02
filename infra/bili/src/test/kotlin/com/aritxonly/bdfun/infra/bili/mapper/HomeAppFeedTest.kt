@@ -3,11 +3,18 @@ package com.aritxonly.bdfun.infra.bili.mapper
 import com.aritxonly.bdfun.infra.bili.homeAppParams
 import com.aritxonly.bdfun.core.domain.HomeFeedAction
 import com.aritxonly.bdfun.core.domain.HomeFeedRequest
+import com.aritxonly.bdfun.infra.bili.requiresWebFeed
 import org.json.JSONObject
 import org.junit.Assert.*
 import org.junit.Test
 
 class HomeAppFeedTest {
+    @Test fun onlyCookieSessionsRequireWebFeed() {
+        assertTrue(requiresWebFeed(true, ""))
+        assertFalse(requiresWebFeed(true, "phone"))
+        assertFalse(requiresWebFeed(false, ""))
+    }
+
     @Test fun actionsCarryServerCursorAndOneShotEvents() {
         fun params(action: HomeFeedAction, loggedIn: Boolean = true) =
             homeAppParams(HomeFeedRequest(7, action, 9876543210L), loggedIn)

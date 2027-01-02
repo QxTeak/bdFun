@@ -33,8 +33,8 @@ fun HomeScreen(
     val phone = androidx.compose.ui.platform.LocalConfiguration.current.screenWidthDp < 600
     androidx.compose.runtime.SideEffect { state.limitRefresh(if (!phone) Int.MAX_VALUE else if (largeCards) 5 else 10) }
     HomeInstanceEffect(host)
-    HomeFeedEffects(state)
     val focused = interactive && androidx.compose.ui.platform.LocalWindowInfo.current.isWindowFocused
+    HomeFeedEffects(state, focused && phone && ui.actionVideo == null)
     HomeExposureEffect(state, focused && ui.actionVideo == null)
     HomeLargeCardAutoPlayEffect(state, ui, enabled = largeCards && autoPlay.enabled && focused)
     BoxWithConstraints(modifier = Modifier.fillMaxSize()) {

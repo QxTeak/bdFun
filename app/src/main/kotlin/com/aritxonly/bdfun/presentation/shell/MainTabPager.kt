@@ -258,14 +258,18 @@ private fun HomeSectionContent(
             state = AppGraph.cinemaPageState, interactive = interactive,
             topBarHeight = topBarHeight,
         )
-        else -> HomeScreenRoute(
-            state = homeFeed,
-            onOpenVideo = { navigateToVideo(context, it) },
-            cardStyle = settings.homeCardStyle,
-            interactive = interactive,
-            topBarHeight = topBarHeight,
-            autoPlay = homeAutoPlay,
-        )
+        else -> {
+            val web = settings.recommendWeb
+            androidx.compose.runtime.SideEffect { homeFeed.updateRecommendationSource(web) }
+            HomeScreenRoute(
+                state = homeFeed,
+                onOpenVideo = { navigateToVideo(context, it) },
+                cardStyle = settings.homeCardStyle,
+                interactive = interactive,
+                topBarHeight = topBarHeight,
+                autoPlay = homeAutoPlay,
+            )
+        }
     }
 }
 

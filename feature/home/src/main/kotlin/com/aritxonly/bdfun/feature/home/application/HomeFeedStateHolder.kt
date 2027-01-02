@@ -48,6 +48,9 @@ internal class HomeFeedStateHolder(private val feed: FeedRepository, private val
     private var page = 1
     var refreshLimit = Int.MAX_VALUE
     private var remainder = emptyList<VideoItem>()
+    private var prefetched = false
+    private var prefetchAttempted = false
+    private var prefetchInFlight = false
 
     private fun firstRows(items: List<VideoItem>): List<VideoItem> {
         val unique = items.distinctBy { it.bvid }
@@ -62,6 +65,8 @@ internal class HomeFeedStateHolder(private val feed: FeedRepository, private val
         if (closed) return
         generation++
         remainder = emptyList()
+        prefetched = false
+        prefetchAttempted = false
         resetOnRefresh = true
         mutable.update { it.copy(loading = false, refreshing = false, loadingMore = false, endReached = false) }
         if (mutable.value.videos.isEmpty()) requestRefresh()
@@ -169,6 +174,7 @@ internal class HomeFeedStateHolder(private val feed: FeedRepository, private val
                         val same = old == distinct
                         page = 1
                         started = true
+                        prefetchAttempted = false
                         mutable.update {
                             it.copy(videos = if (same) old else distinct, endReached = false)
                         }
@@ -189,6 +195,7 @@ internal class HomeFeedStateHolder(private val feed: FeedRepository, private val
         if (closed || mutable.value.refreshing) return
         val mode = optimizer?.ticket()
         val ticket = ++generation
+        prefetchAttempted = false
         mutable.update { it.copy(refreshing = true, loadingMore = false, error = null, loadMoreError = null, filteredPage = false, empty = false) }
         try {
             val (result, appendedPage) = refreshBatch(action, ticket, mode)
@@ -236,7 +243,9 @@ internal class HomeFeedStateHolder(private val feed: FeedRepository, private val
         fun usable(items: List<VideoItem>) = items.filter { it.bvid !in known && exclusions.accepts(it) }.distinctBy { it.bvid }
         val pending = usable(remainder)
         if (pending.isNotEmpty() && (refreshLimit == Int.MAX_VALUE || pending.size >= refreshLimit)) {
-            kotlinx.coroutines.delay(400)
+            if (!prefetched) kotlinx.coroutines.delay(400)
+            if (!current(ticket, mode)) return Outcome.Success(Batch(emptyList(), true)) to 0
+            prefetched = false
             return Outcome.Success(Batch(usable(pending), false)) to 0
         }
         val normal = recommendations(1, action)
@@ -263,11 +272,42 @@ internal class HomeFeedStateHolder(private val feed: FeedRepository, private val
         return Outcome.Success(Batch(candidates, normal.value.rawEmpty)) to lastPage
     }
 
+    suspend fun prefetchRefresh() {
+        val snapshot = mutable.value
+        val first = snapshot.videos.firstOrNull() ?: return
+        val idx = first.extras.appFeed?.idx ?: return
+        if (closed || !started || snapshot.loading || snapshot.refreshing || snapshot.loadingMore ||
+            refreshLimit == Int.MAX_VALUE || prefetchAttempted || prefetchInFlight || remainder.size >= refreshLimit) return
+        prefetchAttempted = true
+        prefetchInFlight = true
+        val ticket = generation
+        val mode = optimizer?.ticket()
+        try {
+            val result = kotlinx.coroutines.withTimeoutOrNull(requestTimeoutMs) {
+                feed.recommend(HomeFeedRequest(1, HomeFeedAction.Refresh, idx, supplement = true, prefetch = true))
+            } ?: return
+            currentCoroutineContext().ensureActive()
+            if (!current(ticket, mode) || result !is Outcome.Success) return
+            val known = mutable.value.videos.mapTo(HashSet()) { it.bvid }
+            val candidates = (remainder + result.value).filter {
+                it.bvid !in known && exclusions.accepts(it) && (!exclusions.hasCategories || it.categoryName.isNotBlank())
+            }.distinctBy { it.bvid }
+            val ranked = if (mode == null) candidates else kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) {
+                optimizer.rank(candidates, snapshot.videos, mode)
+            }
+            if (!current(ticket, mode)) return
+            remainder = ranked.filter(exclusions::accepts).take(10)
+            prefetched = remainder.size >= refreshLimit
+        } finally {
+            prefetchInFlight = false
+        }
+    }
+
     suspend fun loadMore() {
         val current = mutable.value
         if (closed || current.loadingMore || current.endReached || current.loading || current.refreshing) return
         val mode = optimizer?.ticket()
-        val ticket = generation
+        val ticket = ++generation
         var next = page + 1
         mutable.update { it.copy(loadingMore = true, loadMoreError = null, filteredPage = false) }
         try {
