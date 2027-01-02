@@ -122,6 +122,42 @@ class HomeFeedStateHolderTest {
         assertEquals(listOf(1), feed.requests)
     }
 
+    @Test fun phoneRefreshCombinesSixRemainingWithFourFresh() = runBlocking {
+        val feed = Feed().apply { load = { Outcome.Success((1..16).map { item("v$it") }) } }
+        val state = HomeFeedStateHolder(feed, videoRepository).apply { refreshLimit = 10 }
+        state.ensureLoaded()
+        feed.load = { Outcome.Success(listOf(item("v1"), item("v11")) + (17..20).map { item("v$it") }) }
+        state.refresh(HomeFeedAction.PullDown)
+        assertEquals(10, state.state.value.refreshBoundary)
+        assertEquals((11..20).map { "v$it" }, state.state.value.videos.take(10).map { it.bvid })
+        assertEquals(listOf(HomeFeedAction.Cold, HomeFeedAction.PullDown), feed.homeRequests.map { it.action })
+    }
+
+    @Test fun phoneRefreshSupplementsOnceAndPreservesExcessForNextRefresh() = runBlocking {
+        val feed = Feed().apply { load = { Outcome.Success((1..16).map { item("v$it") }) } }
+        val state = HomeFeedStateHolder(feed, videoRepository).apply { refreshLimit = 10 }
+        state.ensureLoaded()
+        feed.load = { page -> Outcome.Success(if (page == 1) listOf(item("v17")) else (17..25).map { item("v$it") }) }
+        state.refresh()
+        assertEquals((11..20).map { "v$it" }, state.state.value.videos.take(10).map { it.bvid })
+        assertEquals(listOf(1, 1, 2), feed.requests)
+        feed.load = { Outcome.Failure(AppError.Network("offline")) }
+        state.refresh()
+        assertEquals((21..25).map { "v$it" }, state.state.value.videos.take(5).map { it.bvid })
+        assertEquals(listOf(1, 1, 2, 1), feed.requests)
+    }
+
+    @Test fun phoneRefreshKeepsCandidatesWhenSupplementFailsAndLimitsRequests() = runBlocking {
+        val feed = Feed().apply { load = { Outcome.Success((1..10).map { item("v$it") }) } }
+        val state = HomeFeedStateHolder(feed, videoRepository).apply { refreshLimit = 10 }
+        state.ensureLoaded()
+        feed.load = { page -> if (page == 1) Outcome.Success(listOf(item("fresh"))) else Outcome.Failure(AppError.Network("offline")) }
+        state.refresh()
+        assertEquals("fresh", state.state.value.videos.first().bvid)
+        assertNull(state.state.value.error)
+        assertEquals(listOf(1, 1, 2), feed.requests)
+    }
+
     @Test fun paginationDeduplicatesAndRawEmptyPageEnds() = runBlocking {
         val feed = Feed().apply { load = { page -> Outcome.Success(when (page) {
             1 -> listOf(item("a"), item("b")); 2 -> listOf(item("b"), item("c")); else -> emptyList()
