@@ -35,7 +35,7 @@ internal fun SubtitlesPanel(
     var showSettings by remember { mutableStateOf(false) }
     BackHandler(enabled = showSettings) { showSettings = false }
     if (showSettings) {
-        SubtitleSettingsPanel { showSettings = false }
+        SubtitleSettingsPanel(accentColor) { showSettings = false }
         return
     }
     Column(modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(top = 30.dp, bottom = 18.dp)) {

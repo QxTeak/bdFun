@@ -44,7 +44,7 @@ internal val PanelContentHorizontalInset = 12.dp
 internal val PanelContentVerticalInset = 10.dp
 
 @Composable
-internal fun PanelHeader(title: String, onClose: () -> Unit, action: (@Composable () -> Unit)? = null) {
+fun PanelHeader(title: String, onClose: () -> Unit, action: (@Composable () -> Unit)? = null) {
 
     Row(
         modifier = Modifier.fillMaxWidth(),
