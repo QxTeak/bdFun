@@ -21,7 +21,7 @@ internal data class VideoDetailExtrasDto(
 )
 internal data class VideoStaffDto(val mid: Long, val name: String, val face: String, val title: String)
 internal data class VideoDimensionDto(val width: Int = 0, val height: Int = 0)
-internal data class VideoRightsDto(val copyright: Int = 0, val isCharge: Boolean = false)
+internal data class VideoRightsDto(val copyright: Int = 0, val isCharge: Boolean = false, val needsMonthlyCharge: Boolean = false)
 internal data class VideoDescriptionDto(val text: String, val mentions: List<VideoDescriptionMention>)
 internal data class VideoOwnerDto(val name: String, val face: String, val mid: Long)
 internal data class VideoStatsDto(

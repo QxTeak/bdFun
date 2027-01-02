@@ -696,6 +696,13 @@ window.SETTINGS_CATALOG = [
             "type": "switch",
             "title": "显示评论 IP 属地",
             "default": true
+          },
+          {
+            "pref_name": "show_contract_badge",
+            "type": "switch",
+            "title": "显示原始粉丝徽章",
+            "subtitle": "在粉丝列表和评论区显示原始粉丝 / 老粉徽章",
+            "default": true
           }
         ]
       },
@@ -1150,6 +1157,20 @@ window.SETTINGS_CATALOG = [
             "title": "Fantasy529",
             "storage": "none",
             "default": ""
+          },
+          {
+            "pref_name": "contributor_headcode_k",
+            "type": "developer",
+            "title": "HeadCode-K",
+            "storage": "none",
+            "default": ""
+          },
+          {
+            "pref_name": "contributor_finall1008",
+            "type": "developer",
+            "title": "finall1008",
+            "storage": "none",
+            "default": ""
           }
         ]
       },
@@ -1188,12 +1209,30 @@ window.SETTINGS_CATALOG = [
             "title": "桌面图标",
             "default": "pink",
             "options": [
-              { "title": "AC 粉", "value": "pink" },
-              { "title": "Hyper 蓝", "value": "blue" },
-              { "title": "XM 橙", "value": "orange" },
-              { "title": "OP 绿", "value": "green" },
-              { "title": "系统动态配色", "value": "dynamic" },
-              { "title": "原版", "value": "legacy" }
+              {
+                "title": "AC 粉",
+                "value": "pink"
+              },
+              {
+                "title": "Hyper 蓝",
+                "value": "blue"
+              },
+              {
+                "title": "XM 橙",
+                "value": "orange"
+              },
+              {
+                "title": "OP 绿",
+                "value": "green"
+              },
+              {
+                "title": "系统动态配色",
+                "value": "dynamic"
+              },
+              {
+                "title": "原版",
+                "value": "legacy"
+              }
             ]
           },
           {

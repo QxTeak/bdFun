@@ -29,6 +29,7 @@ enum class PlaybackContinuation {
  * @param hasNextPart 下一项仍是同一稿件的分 P（合集条目不算）
  * @param hasNextInQueue 来源列表里还有下一个视频
  * @param hasCollection 当前视频带合集，且 [hasNextPage] 为 false 时说明合集已经放到末尾
+ * @param allowSourceQueue 是否允许切到来源列表；竖屏信息流由翻页管理来源列表，只续播当前稿件/合集
  */
 fun playbackContinuation(
     loopMode: Int,
@@ -38,12 +39,13 @@ fun playbackContinuation(
     hasNextInQueue: Boolean,
     hasCollection: Boolean,
     queueLoading: Boolean = false,
+    allowSourceQueue: Boolean = true,
 ): PlaybackContinuation = when {
     loopMode == 1 -> PlaybackContinuation.RepeatSingle
     !autoPlayNext -> PlaybackContinuation.Stop
     hasNextPart -> PlaybackContinuation.NextPage
-    hasNextInQueue -> PlaybackContinuation.NextInQueue
-    queueLoading -> PlaybackContinuation.WaitForQueue
+    allowSourceQueue && hasNextInQueue -> PlaybackContinuation.NextInQueue
+    allowSourceQueue && queueLoading -> PlaybackContinuation.WaitForQueue
     hasNextPage -> PlaybackContinuation.NextPage
     loopMode == 2 && hasCollection -> PlaybackContinuation.RestartCollection
     else -> PlaybackContinuation.Stop

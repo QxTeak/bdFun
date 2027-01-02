@@ -30,7 +30,6 @@ internal class AppContainer(
     val themePalette = AppThemePalette { settings.colorStyle }
     private var closed = false
     private val presentationScope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
-
     val videoCache = context?.let { app ->
         com.aritxonly.bdfun.core.application.DownloadQueueStateHolder(
             com.aritxonly.bdfun.infra.storage.AndroidVideoCacheStorage(app),
@@ -137,8 +136,9 @@ internal class AppContainer(
         { oid, type, page -> api.commentsByOid(oid, type, page) },
         { oid, type, root, page -> api.repliesByOid(oid, type, root, page) },
     )
+    private val homeFeedSource: () -> HomeFeedSource = { api.recommendationSource(settings.recommendWeb) }
     val feedRepository: FeedRepository = BiliFeedRepository(
-        { page -> api.recommend(page, settings.recommendWeb, recommendationPageSize(context, page, settings.homeCardStyle)) },
+        { request -> api.recommend(request, settings.recommendWeb, recommendationPageSize(context, request.page, settings.homeCardStyle)) },
         { offset -> api.dynamicPage("all", offset) },
     )
     private data class HomeSlot(val job: Job, val view: HomeFeedState)
@@ -149,6 +149,7 @@ internal class AppContainer(
         BiliRecommendationActionsRepository(
         api::addWatchLater, api::dislikeRecommendation, api::cancelDislikeRecommendation,
     )
+    private val homeStart = HomeFeedStart()
     private val homeSlot = SessionResourceSlot({ sessionController.identity }, {
         val job = SupervisorJob(presentationScope.coroutineContext[Job])
         val scope = CoroutineScope(presentationScope.coroutineContext + job)
@@ -156,7 +157,9 @@ internal class AppContainer(
             feedRepository, videoRepository,
             recommendationActions, scope,
             optimizer = recommendationOptimizer,
-            cache = context?.let { createHomeRecommendationCache(it, sessionController.state.value.user?.mid ?: 0L, settings.recommendWeb, recommendationOptimizer, api::prefetchVideoDimensions) },
+            initialAction = homeStart.next(),
+            source = homeFeedSource,
+            cache = context?.let { createHomeRecommendationCache(it, sessionController.state.value.user?.mid ?: 0L, homeFeedSource, recommendationOptimizer, api::prefetchVideoDimensions) },
             blockUser = { mid -> commentContentRepository.block(mid) })
         homeFirstScreenReadiness.bind(view.firstScreenReady, scope)
         HomeSlot(job, view)
@@ -204,7 +207,6 @@ internal class AppContainer(
     fun bangumiRankBoardState(rankId: Long, oid: String, title: String) = com.aritxonly.bdfun.feature.pgc.application.BangumiRankBoardStateHolder(
         com.aritxonly.bdfun.infra.bili.BiliPgcRankRepository(api),
         com.aritxonly.bdfun.core.model.pgc.BangumiRankTab(rankId, title, oid))
-
     private val dynamicRepository by lazy {
         BiliFeedPageRepository({ type, offset, mid -> api.dynamicPage(type, offset, mid) }, api::dynamicPortal, api::dynamicUpList, api::likeFeed, api::reportDynamic)
     }

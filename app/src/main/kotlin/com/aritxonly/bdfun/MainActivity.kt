@@ -4,14 +4,18 @@ import com.aritxonly.bdfun.navigation.createRouteIntent
 import android.content.ClipboardManager
 import android.content.Context
 import android.content.Intent
+import android.os.Build
 import android.os.Bundle
 import com.aritxonly.bdfun.input.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.lifecycle.lifecycleScope
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.ui.Modifier
 import com.aritxonly.bdfun.core.domain.update.UpdateRelease
 import com.aritxonly.bdfun.presentation.update.StartupUpdateDialog
+import com.aritxonly.bdfun.ui.smartRefresh
 import kotlinx.coroutines.flow.MutableStateFlow
 import com.aritxonly.bdfun.data.SettingsStore
 import kotlinx.coroutines.launch
@@ -79,10 +83,13 @@ open class MainActivity : BdFunActivity() {
                 ),
             )
         }
-        // 信息流固定请求 120Hz（「信息流帧率」设置项已移除）；静止降帧由「智能刷新率」
-        // 在 Android 15+ 上单独处理，60Hz 设备由系统自行降级。
-        window.attributes = window.attributes.apply {
-            preferredRefreshRate = com.aritxonly.bdfun.core.domain.DEFAULT_FEED_REFRESH_RATE.toFloat()
+        // Android 15 以下没有 View.setRequestedFrameRate，用首选刷新率让信息流尽量跑满。
+        // Android 15+ 交给「智能刷新率」的 View 投票与系统触摸升帧；同时保留 120Hz 首选值会和
+        // 静止时的 1Hz 请求竞争，让省电请求失效。
+        if (Build.VERSION.SDK_INT < 35) {
+            window.attributes = window.attributes.apply {
+                preferredRefreshRate = com.aritxonly.bdfun.core.domain.DEFAULT_FEED_REFRESH_RATE.toFloat()
+            }
         }
         // 自动 CDN 测速只在用户打开 CDN 选择框时进行（与 PiliPlus 一致），
         // 冷启动不再静默下载十几个节点的测速样本。
@@ -98,32 +105,40 @@ open class MainActivity : BdFunActivity() {
             val morphMenu = androidx.compose.runtime.remember {
                 com.aritxonly.teakui.navigation.TeakMorphMenuController()
             }
-            androidx.compose.runtime.CompositionLocalProvider(
-                com.aritxonly.teakui.navigation.LocalTeakMorphMenu provides morphMenu,
+            // 首页主窗口也交给智能刷新率管理。挂在图片查看器外层，打开全屏图片后的触摸
+            // 仍能解除 1Hz 空闲限制；Android 15+ 不再依赖启动时写死的 120Hz 首选值。
+            androidx.compose.foundation.layout.Box(
+                Modifier.fillMaxSize().smartRefresh(settings.smartRefresh),
             ) {
-                // 必须在菜单控制器的 CompositionLocal 内创建处理器。
-                val videoMorph = com.aritxonly.bdfun.ui.rememberVideoCardMorphMenuHandler(
-                    com.aritxonly.bdfun.ui.rememberVideoShareMorphItems(),
-                )
                 androidx.compose.runtime.CompositionLocalProvider(
-                    com.aritxonly.bdfun.ui.LocalVideoCardMorphMenu provides videoMorph,
+                    com.aritxonly.teakui.navigation.LocalTeakMorphMenu provides morphMenu,
                 ) {
-            // 图片查看器挂在窗口最外层，才能盖住底栏、顶栏和状态栏（和 Telegram 一致）。
-            com.aritxonly.bdfun.ui.PhotoViewerRoot(animationsEnabled = settings.animationsEnabled) {
-                androidx.compose.foundation.layout.Box {
-                    BdFunApp(settings = settings) {
-                        com.aritxonly.teakui.navigation.TeakMorphMenuOverlay(morphMenu)
-                        val release by startupUpdate.collectAsState()
-                        StartupUpdateDialog(
-                            release = release,
-                            onDismiss = { startupUpdate.value = null },
-                            onOpenUpdate = { startActivity(Intent(this@MainActivity, UpdateActivity::class.java)) },
-                        )
-                        BdFunSplash(settings, splashDark)
+                    // 必须在菜单控制器的 CompositionLocal 内创建处理器。
+                    val videoMorph = com.aritxonly.bdfun.ui.rememberVideoCardMorphMenuHandler(
+                        com.aritxonly.bdfun.ui.rememberVideoShareMorphItems(),
+                    )
+                    androidx.compose.runtime.CompositionLocalProvider(
+                        com.aritxonly.bdfun.ui.LocalVideoCardMorphMenu provides videoMorph,
+                    ) {
+                        // 图片查看器挂在窗口最外层，才能盖住底栏、顶栏和状态栏（和 Telegram 一致）。
+                        com.aritxonly.bdfun.ui.PhotoViewerRoot(animationsEnabled = settings.animationsEnabled) {
+                            androidx.compose.foundation.layout.Box {
+                                BdFunApp(settings = settings) {
+                                    com.aritxonly.teakui.navigation.TeakMorphMenuOverlay(morphMenu)
+                                    val release by startupUpdate.collectAsState()
+                                    StartupUpdateDialog(
+                                        release = release,
+                                        onDismiss = { startupUpdate.value = null },
+                                        onOpenUpdate = {
+                                            startActivity(Intent(this@MainActivity, UpdateActivity::class.java))
+                                        },
+                                    )
+                                    BdFunSplash(settings, splashDark)
+                                }
+                            }
+                        }
                     }
                 }
-            }
-            }
             }
         }
         installScrollToTopDispatcher()

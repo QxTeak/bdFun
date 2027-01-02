@@ -4,6 +4,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -18,8 +19,14 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.layout.positionInRoot
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shadow
@@ -116,7 +123,25 @@ internal fun PlayerSeekFeedback(
     val previewMs = if (gesturePosition >= 0L) gesturePosition else if (scrubbing) barPosition else -1L
     if (previewMs < 0L || durationMs <= 0L) return
 
-    BoxWithConstraints(Modifier.fillMaxSize().zIndex(12f), contentAlignment = Alignment.Center) {
+    val portrait = LocalPortraitMode.current?.takeIf { fullscreen && it.active }
+    var rootY by remember { mutableFloatStateOf(0f) }
+    BoxWithConstraints(Modifier.fillMaxSize().zIndex(12f).onGloballyPositioned { rootY = it.positionInRoot().y }, contentAlignment = Alignment.Center) {
+        val anchorY = portrait?.seekAnchorRootY
+        if (anchorY != null) {
+            val width = minOf(maxWidth * .65f, 300.dp)
+            val height = width * (9f / 16f)
+            val anchor = with(LocalDensity.current) { (anchorY - rootY).toDp() }
+            val bottomPadding = (maxHeight - anchor + 8.dp).coerceAtLeast(0.dp)
+            Column(Modifier.align(Alignment.BottomCenter).padding(bottom = bottomPadding), horizontalAlignment = Alignment.CenterHorizontally) {
+                val loaded = thumbnail(previewMs, Modifier.size(width, height))
+                val label = "${formatPlayTime(previewMs)} / ${formatPlayTime(durationMs)}"
+                if (loaded) Text(label, Modifier.padding(top = 4.dp), color = Color.White, fontSize = 14.sp,
+                    fontWeight = FontWeight.Bold, style = androidx.compose.ui.text.TextStyle(
+                        shadow = Shadow(Color.Black.copy(alpha = 0.8f), Offset(0f, 2f), 4f)))
+                else GestureTip(label = label, modifier = Modifier.padding(horizontal = 24.dp))
+            }
+            return@BoxWithConstraints
+        }
         val widthFraction = if (fullscreen) 0.23f else 0.35f
         val width = minOf(maxWidth * widthFraction, maxHeight * 0.68f, 236.dp)
         val height = width * (9f / 16f)

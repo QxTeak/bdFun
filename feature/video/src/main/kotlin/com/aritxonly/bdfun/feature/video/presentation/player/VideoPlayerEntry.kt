@@ -44,12 +44,14 @@ fun VideoPlayerEntry(
     val story = LocalPortraitMode.current?.active == true
     BindPlayerPresentationSetup(media, presentation, ui, ports.engine, story || observed.portraitVideo.value)
     val latencyMs = ports.bluetoothLatency()
-    val continuing = !story && BindPlayerContinuation(playback, presentation.fullscreenInfo, actions.transport.onContinueToPage, ui,
-        ports.engine.page, ports.queue, ports.engine.diagnostics.toast)
+    // 竖屏信息流由翻页管理来源列表，但当前稿件/合集仍要自动续播；否则合集这一页播完就停住。
+    val continuing = BindPlayerContinuation(playback, presentation.fullscreenInfo, actions.transport.onContinueToPage, ui,
+        ports.engine.page, ports.queue, ports.engine.diagnostics.toast, allowSourceQueue = !story)
     BindPlayerEngineEffects(playback, observed, media, presentation, actions, ui, tracking, ports.engine, continuation)
     val audioOnly by ui.fsAudioOnly
     val sheetOpen = story && (LocalPortraitMode.current?.detailTab != null || LocalPortraitSheetHeight.current > 0f)
-    val danmakuVisible = !sheetOpen && !audioOnly && ports.danmakuOn() && media.danmaku.isNotEmpty()
+    val danmakuVisible = !sheetOpen && !audioOnly && !(story && LocalPortraitMode.current?.clearScreen?.active == true) &&
+        ports.danmakuOn() && media.danmaku.isNotEmpty()
     val playing by observed.playing
     BindPlayerHotDanmaku(playback, danmakuVisible, ui)
     BindPlayerDanmakuClock(playback, playing, danmakuVisible, ui, media.danmakuCid)

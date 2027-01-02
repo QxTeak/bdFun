@@ -54,11 +54,11 @@ internal fun EpisodesPanel(
         val listState = rememberEpisodeListState(info.pages.indexOfFirst { it.cid == info.currentCid }, info.pages.size)
         LazyColumn(
             state = listState,
-            modifier = Modifier.weight(1f),
+            modifier = Modifier.weight(1f).panelScrollEdges(listState),
             contentPadding = PaddingValues(
                 start = PanelContentHorizontalInset,
                 end = PanelContentHorizontalInset,
-                bottom = PanelContentVerticalInset,
+                bottom = PanelContentVerticalInset + 18.dp,
             ),
         ) {
             itemsIndexed(

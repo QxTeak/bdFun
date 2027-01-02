@@ -20,8 +20,10 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.aritxonly.bdfun.AppAccent
 import com.kyant.shapes.Capsule
+import top.yukonga.miuix.kmp.icon.MiuixIcons
+import top.yukonga.miuix.kmp.icon.glass.EditSubtitle
 
-enum class ComposerIcon { Send, Image, Emoji, Mention }
+enum class ComposerIcon { Send, Image, Emoji, Mention, DanmakuSettings }
 
 /** 输入框内的两个小按钮：尺寸完全一致，按压时统一变粉。 */
 @Composable
@@ -37,7 +39,7 @@ fun ComposerIconButton(
     Box(
         modifier = Modifier
             .size(30.dp)
-            .then(if (kind == ComposerIcon.Mention) Modifier.semantics { contentDescription = "选择要提及的用户" } else Modifier)
+            .then(if (kind == ComposerIcon.Mention) Modifier.semantics { contentDescription = "选择要提及的用户" } else if (kind == ComposerIcon.DanmakuSettings) Modifier.semantics { contentDescription = "弹幕文字设置" } else Modifier)
             .clip(Capsule())
             .clickable(
                 interactionSource = interaction,
@@ -51,6 +53,7 @@ fun ComposerIconButton(
             ComposerIcon.Image -> AppGlyph(teakIcons.Image, color, size = 21.dp)
             // 楼中楼输入栏的表情入口：和主评论区用同一个笑脸图标。
             ComposerIcon.Emoji -> AppGlyph(teakIcons.drawables.FaceGrinning, color, size = 19.dp)
+            ComposerIcon.DanmakuSettings -> AppGlyph(MiuixIcons.Glass.EditSubtitle, color, size = 19.dp)
             ComposerIcon.Mention -> AppGlyph(teakIcons.drawables.AtSign, color, size = 19.dp)
         }
     }

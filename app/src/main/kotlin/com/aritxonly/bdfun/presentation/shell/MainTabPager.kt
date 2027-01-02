@@ -258,14 +258,18 @@ private fun HomeSectionContent(
             state = AppGraph.cinemaPageState, interactive = interactive,
             topBarHeight = topBarHeight,
         )
-        else -> HomeScreenRoute(
-            state = homeFeed,
-            onOpenVideo = { navigateToVideo(context, it) },
-            cardStyle = settings.homeCardStyle,
-            interactive = interactive,
-            topBarHeight = topBarHeight,
-            autoPlay = homeAutoPlay,
-        )
+        else -> {
+            val web = settings.recommendWeb
+            androidx.compose.runtime.SideEffect { homeFeed.updateRecommendationSource(web) }
+            HomeScreenRoute(
+                state = homeFeed,
+                onOpenVideo = { navigateToVideo(context, it) },
+                cardStyle = settings.homeCardStyle,
+                interactive = interactive,
+                topBarHeight = topBarHeight,
+                autoPlay = homeAutoPlay,
+            )
+        }
     }
 }
 
@@ -274,7 +278,7 @@ private fun MainMineTab(session: UserProfile?, settings: SettingsBindings, mineL
     val context = androidx.compose.ui.platform.LocalContext.current
     MineScreen(
         com.aritxonly.bdfun.ui.MineScreenRequest(session, settings.sentHistoryEntry, AppGraph.session.identity.revision,
-            !AppGraph.session.resolved || AppGraph.session.refreshing, AppGraph.api.isLoggedIn),
+            (!AppGraph.session.resolved && !AppGraph.session.restoreFailed) || AppGraph.session.refreshing, AppGraph.api.isLoggedIn),
         com.aritxonly.bdfun.ui.MineNavigation(
             { navigateToLogin(context) }, { navigateToSettings(context) },
             { navigateToLibrary(context) }, { navigateToHistory(context) },

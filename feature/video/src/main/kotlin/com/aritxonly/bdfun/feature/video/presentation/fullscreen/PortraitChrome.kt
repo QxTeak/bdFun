@@ -5,8 +5,12 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import kotlinx.coroutines.delay
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.layout.positionInRoot
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -34,6 +38,7 @@ internal fun BoxScope.PortraitChrome(
     slots: FullscreenChromeSlots, mode: PortraitMode,
 ) {
     val player = LocalPortraitActions.current ?: return
+    AutoHidePortraitControls(mode, playback.scrubbing)
     Box(Modifier.fillMaxSize().portraitStoryGestures(
         onTap = {
             mode.clearScreen.onSurfaceTap {
@@ -41,6 +46,10 @@ internal fun BoxScope.PortraitChrome(
                 actions.onPlayPause()
             }
         },
+        onDoubleTap = if (!mode.clearScreen.active) null else ({
+            mode.manualPause = playback.playing
+            actions.onPlayPause()
+        }),
         boost = mode.boostActions,
     ))
     if (mode.clearScreen.chromeVisible) Row(Modifier.fillMaxWidth().statusBarsPadding().padding(horizontal = 8.dp),
@@ -57,7 +66,15 @@ internal fun BoxScope.PortraitChrome(
             AppGlyph(teakIcons.More, Color.White, size = 21.dp)
         }
     }
-    if (mode.manualPause && !playback.playing && playback.durationMs > 0 && !playback.scrubbing) {
+    if (mode.clearScreen.active && mode.clearScreen.controlsVisible) {
+        Row(Modifier.fillMaxWidth().statusBarsPadding().padding(horizontal = 8.dp),
+            horizontalArrangement = Arrangement.End) {
+            PlayerIconButton({ panel(FullscreenPanel.More) }, size = 44.dp) {
+                AppGlyph(teakIcons.More, Color.White, size = 21.dp)
+            }
+        }
+    }
+    if (!mode.clearScreen.active && mode.manualPause && !playback.playing && playback.durationMs > 0 && !playback.scrubbing) {
         Column(Modifier.align(Alignment.Center), horizontalAlignment = Alignment.CenterHorizontally) {
             Box {
                 androidx.compose.foundation.Image(
@@ -77,9 +94,9 @@ internal fun BoxScope.PortraitChrome(
             }
         }
     }
-    Column(Modifier.align(Alignment.BottomCenter).fillMaxWidth()) {
+    Column(Modifier.align(Alignment.BottomCenter).fillMaxWidth().navigationBarsPadding().padding(bottom = 16.dp)) {
         if (mode.clearScreen.chromeVisible) Row(Modifier.fillMaxWidth().padding(start = 14.dp, end = 6.dp), verticalAlignment = Alignment.Bottom) {
-            Column(Modifier.weight(1f).padding(end = 8.dp)) {
+            Column(Modifier.weight(1f).onGloballyPositioned { mode.seekAnchorRootY = it.positionInRoot().y }.padding(end = 8.dp)) {
                 VideoAuthorRow(
                     identity = VideoAuthorIdentity(info.author, info.authorFace, info.video.authorSummary, info.followed, info.video.authorFollowers, info.video.authorVideos, mid = info.video.authorMid),
                     palette = VideoAuthorPalette(Color.White, Color.White.copy(alpha = .66f),
@@ -91,10 +108,11 @@ internal fun BoxScope.PortraitChrome(
             }
             PortraitRail(info.interaction, actions, panel, appearance, player.interaction.onCommandCoin)
         }
-        FullscreenSeekBar(playback.positionMs, playback.durationMs, playback.bufferedMs, actions.onSeek,
-            Modifier.fillMaxWidth().padding(horizontal = 12.dp).height(28.dp),
+        if (mode.clearScreen.chromeVisible || mode.clearScreen.controlsVisible) FullscreenSeekBar(playback.positionMs, playback.durationMs, playback.bufferedMs, actions.onSeek,
+            Modifier.fillMaxWidth().then(if (mode.clearScreen.active) Modifier.onGloballyPositioned { mode.seekAnchorRootY = it.positionInRoot().y } else Modifier).padding(horizontal = 12.dp).height(28.dp),
             scrub = scrub,
             accentColor = appearance.accentColor)
+        if (mode.clearScreen.active && mode.clearScreen.controlsVisible) Spacer(Modifier.height(40.dp))
         if (mode.clearScreen.chromeVisible) PortraitToolbar(playback.danmakuEnabled, actions, panel, appearance)
     }
 }
@@ -178,7 +196,7 @@ internal fun PortraitToolbar(
     panel: (FullscreenPanel) -> Unit, appearance: FullscreenAppearance,
 ) {
     val icons = appearance.icons
-    Row(Modifier.fillMaxWidth().background(Color.Black).navigationBarsPadding()
+    Row(Modifier.fillMaxWidth().background(Color.Black)
         .padding(bottom = if (LocalPortraitMode.current?.bottomLift == true)
             com.aritxonly.teakui.chrome.TeakChromeDefaults.RaisedBottomBarExtra else 0.dp)
         .padding(horizontal = 8.dp, vertical = 4.dp),
@@ -202,5 +220,15 @@ internal fun PortraitModeButton(toDetail: Boolean, onClick: () -> Unit) {
         .clickable(interactionSource = null, indication = null, onClick = onClick), contentAlignment = Alignment.Center) {
         AppGlyph(icon, Color.White, size = if (toDetail) 24.dp else 18.dp, contentDescription = label)
         QualityBadge(label, Modifier.align(Alignment.TopEnd).offset(x = 5.dp, y = if (toDetail) 0.dp else (-4).dp).wrapContentWidth(unbounded = true))
+    }
+}
+
+@Composable
+private fun AutoHidePortraitControls(mode: PortraitMode, scrubbing: Boolean) {
+    val clear = mode.clearScreen
+    if (!clear.active || !clear.controlsVisible || mode.blocked || scrubbing) return
+    LaunchedEffect(clear, clear.interactionTick) {
+        delay(HIDE_DELAY_MS)
+        clear.hideControls()
     }
 }

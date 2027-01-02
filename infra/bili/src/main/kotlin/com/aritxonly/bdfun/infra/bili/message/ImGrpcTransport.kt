@@ -1,7 +1,7 @@
 package com.aritxonly.bdfun.infra.bili.message
 
 import com.aritxonly.bdfun.infra.bili.BiliApiContext
-import com.aritxonly.bdfun.infra.bili.HdClientIdentity
+import com.aritxonly.bdfun.infra.bili.PhoneClientIdentity
 import com.aritxonly.bdfun.infra.bili.ensureBuvid
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -31,19 +31,19 @@ internal suspend fun BiliApiContext.grpcRequest(service: String, method: String,
     check(allowAnonymous || access.isNotBlank()) { "消息功能需要 App 登录凭证，请重新扫码登录" }
     ensureBuvid()
     val buvid = cookieJar.value("buvid3")
-    val metadata = JSONObject().put("access_key", access).put("mobi_app", HdClientIdentity.mobiApp).put("device", "android")
-        .put("build", HdClientIdentity.build).put("channel", "master").put("buvid", buvid).put("platform", "android")
-    val device = JSONObject(metadata.toString()).apply { remove("access_key"); remove("device") }.put("app_id", 5).put("brand", "android").put("model", "android").put("osver", "15").put("version_name", "2.0.1")
+    val metadata = JSONObject().put("access_key", access).put("mobi_app", PhoneClientIdentity.mobiApp).put("device", "android")
+        .put("build", PhoneClientIdentity.build).put("channel", "master").put("buvid", buvid).put("platform", "android")
+    val device = JSONObject(metadata.toString()).apply { remove("access_key"); remove("device") }.put("app_id", 5).put("brand", "android").put("model", "android").put("osver", "15").put("version_name", PhoneClientIdentity.version)
     val bytes = codec.encode(requestType, value)
     val frame = ByteBuffer.allocate(5 + bytes.size).put(0).putInt(bytes.size).put(bytes).array()
     val request = Request.Builder().url("https://app.bilibili.com/$service/$method")
-        .apply { if (access.isNotBlank()) header("authorization", "identify_v1 $access") }.header("User-Agent", HdClientIdentity.userAgent)
+        .apply { if (access.isNotBlank()) header("authorization", "identify_v1 $access") }.header("User-Agent", PhoneClientIdentity.userAgent)
         .header("te", "trailers").header("grpc-accept-encoding", "gzip,identity")
         .header("x-bili-metadata-bin", metadataHeader("bilibili.metadata.Metadata", metadata))
         .header("x-bili-device-bin", metadataHeader("bilibili.metadata.device.Device", device))
         .header("x-bili-network-bin", metadataHeader("bilibili.metadata.network.Network", JSONObject().put("type", 1)))
         .header("x-bili-fawkes-req-bin", metadataHeader("bilibili.metadata.fawkes.FawkesReq",
-            JSONObject().put("appkey", HdClientIdentity.mobiApp).put("env", "prod").put("session_id", java.util.UUID.randomUUID().toString().take(8))))
+            JSONObject().put("appkey", PhoneClientIdentity.mobiApp).put("env", "prod").put("session_id", java.util.UUID.randomUUID().toString().take(8))))
         .header("buvid", buvid)
         .apply { imClientEnvironmentHeaders().forEach { (name, value) -> header(name, value) } }
         .post(frame.toRequestBody("application/grpc".toMediaType())).build()

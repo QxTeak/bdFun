@@ -258,6 +258,23 @@ class LibraryStateHolderTest {
         assertEquals(1, holder.state.value.history.entries.size)
     }
 
+    @Test fun changingFolderDoesNotExposePreviousVideosUnderNewFolder() = runBlocking {
+        val source = Fake().apply { videos = listOf(video(1)) }
+        val holder = LibraryStateHolder(source)
+        holder.loadFavorites()
+        assertEquals(listOf(video(1)), holder.state.value.favorites.videos)
+        val gate = CompletableDeferred<Unit>()
+        source.loadingVideo = { gate.await() }
+        val next = launch(start = CoroutineStart.UNDISPATCHED) { holder.loadFolder(1) }
+        try {
+            assertEquals(1, holder.state.value.favorites.index)
+            assertTrue(holder.state.value.favorites.videos.isEmpty())
+        } finally {
+            gate.complete(Unit)
+        }
+        next.join()
+    }
+
     @Test fun staleFolderResponseCannotReplaceNewSelection() = runBlocking {
         val source = Fake(); source.videos = listOf(video(1))
         val holder = LibraryStateHolder(source); holder.loadFavorites()

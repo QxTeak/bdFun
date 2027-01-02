@@ -14,7 +14,7 @@ class HomeOptimizationIntegrationTest {
     private class Feed : FeedRepository {
         val calls = mutableListOf<Int>()
         var load: suspend (Int) -> List<VideoItem> = { listOf(VideoItem("v1", 1, "", "", "", "", 1, 0, 0, 60, 0)) }
-        override suspend fun recommend(page: Int): Outcome<List<VideoItem>> { calls += page; return Outcome.Success(load(page)) }
+        override suspend fun recommend(request: HomeFeedRequest): Outcome<List<VideoItem>> { calls += request.page; return Outcome.Success(load(request.page)) }
         override suspend fun dynamics(offset: String): Outcome<FeedPage> = error("unused")
     }
     private val videos = object : VideoRepository {

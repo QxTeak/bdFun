@@ -7,6 +7,7 @@ import com.aritxonly.bdfun.ui.ComposerImeDismissEffect
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.unit.dp
+import com.aritxonly.bdfun.ui.ComposerAuxiliary
 import com.aritxonly.bdfun.ui.CommentEditorSheet
 import com.aritxonly.bdfun.ui.ComposerTrigger
 import androidx.compose.ui.focus.FocusRequester
@@ -63,7 +64,7 @@ internal fun BoxScope.PrivateChatComposer(content: PrivateChatComposerContent, a
             }
         },
         toolbar = { PrivateChatExpandedActions(content, wrapped) },
-        onPickEmoji = wrapped.onPickEmoji,
+        auxiliary = ComposerAuxiliary(onPickEmoji = wrapped.onPickEmoji),
         status = {
             if (content.uploading) androidx.compose.material3.Text("图片上传中…", color = MiuixTheme.colorScheme.onBackgroundVariant)
         },

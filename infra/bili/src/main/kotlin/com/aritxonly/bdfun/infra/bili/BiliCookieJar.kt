@@ -5,6 +5,7 @@ import android.content.SharedPreferences
 import okhttp3.Cookie
 import okhttp3.CookieJar
 import okhttp3.HttpUrl
+import java.security.MessageDigest
 import java.util.concurrent.ConcurrentHashMap
 
 class BiliCookieJar(context: Context) : CookieJar {
@@ -29,6 +30,7 @@ class BiliCookieJar(context: Context) : CookieJar {
                 }
             }
         }
+        reconcileSession()
     }
 
     override fun loadForRequest(url: HttpUrl): List<Cookie> {
@@ -52,7 +54,10 @@ class BiliCookieJar(context: Context) : CookieJar {
                 }
             }
         }
-        if (changed) persist()
+        if (changed) {
+            persist()
+            refreshSessionFingerprintIfMarked()
+        }
     }
 
     fun put(name: String, value: String, domain: String = "bilibili.com") {
@@ -68,6 +73,7 @@ class BiliCookieJar(context: Context) : CookieJar {
     }
 
     internal fun replaceWebSession(values: Map<String, String>, verifiedMid: Long) {
+        beginSessionChange()
         val replacement = (values + ("DedeUserID" to verifiedMid.toString())).mapValues { (name, value) ->
             Cookie.Builder().name(name).value(value).domain("bilibili.com").path("/").build()
         }
@@ -76,6 +82,7 @@ class BiliCookieJar(context: Context) : CookieJar {
         cookies.putAll(replacement)
         if (appAccess != null) cookies[appAccess.name] = appAccess
         persist()
+        markSessionCurrent()
     }
 
     fun value(name: String): String = cookies[name]?.value.orEmpty()
@@ -91,23 +98,82 @@ class BiliCookieJar(context: Context) : CookieJar {
 
     fun clear() {
         cookies.clear()
-        prefs.edit().remove(KEY_COOKIES).apply()
+        prefs.edit().remove(KEY_COOKIES).remove(KEY_SESSION_FORMAT).remove(KEY_SESSION_FINGERPRINT).apply()
     }
 
     private fun persist() {
-        val data = cookies.values.joinToString("\n") {
-            listOf(
-                it.name,
-                it.value,
-                it.domain,
-                it.path,
-                if (it.expiresAt == Long.MAX_VALUE) "0" else it.expiresAt.toString(),
-            ).joinToString("\t")
+        prefs.edit().putString(KEY_COOKIES, serializeCookies()).apply()
+    }
+
+    private fun serializeCookies(): String = cookies.values.joinToString("\n") {
+        listOf(
+            it.name,
+            it.value,
+            it.domain,
+            it.path,
+            if (it.expiresAt == Long.MAX_VALUE) "0" else it.expiresAt.toString(),
+        ).joinToString("\t")
+    }
+
+    /** 登录写入前让旧指纹失效，避免进程在写入一半时被当成完整的新登录。 */
+    internal fun beginSessionChange() = clearSessionMarker()
+
+    /** 新扫码或网页登录完整写入后调用；启动时用它区分新版登录和旧版遗留/回滚覆盖。 */
+    internal fun markSessionCurrent() {
+        if (!hasSessionMaterial()) {
+            clearSessionMarker()
+            return
         }
-        prefs.edit().putString(KEY_COOKIES, data).apply()
+        prefs.edit()
+            .putInt(KEY_SESSION_FORMAT, SESSION_FORMAT_VERSION)
+            .putString(KEY_SESSION_FINGERPRINT, sessionFingerprint())
+            .apply()
+    }
+
+    private fun reconcileSession() {
+        if (!hasSessionMaterial()) {
+            clearSessionMarker()
+            return
+        }
+        val format = prefs.getInt(KEY_SESSION_FORMAT, 0)
+        val saved = prefs.getString(KEY_SESSION_FINGERPRINT, null)
+        if (format == SESSION_FORMAT_VERSION && saved == sessionFingerprint()) return
+        cookies.keys.removeAll(legacyAccountCookieNames)
+        persist()
+        clearSessionMarker()
+    }
+
+    private fun refreshSessionFingerprintIfMarked() {
+        if (prefs.getInt(KEY_SESSION_FORMAT, 0) != SESSION_FORMAT_VERSION) return
+        prefs.edit().putString(KEY_SESSION_FINGERPRINT, sessionFingerprint()).apply()
+    }
+
+    private fun clearSessionMarker() {
+        prefs.edit().remove(KEY_SESSION_FORMAT).remove(KEY_SESSION_FINGERPRINT).apply()
+    }
+
+    private fun hasSessionMaterial(): Boolean = legacyAccountCookieNames.any {
+        cookies[it]?.value?.isNotBlank() == true
+    }
+
+    /** 只对登录相关 Cookie 取值，普通响应刷新不改身份；旧版本写入时无法更新此指纹。 */
+    private fun sessionFingerprint(): String {
+        val material = legacyAccountCookieNames.sorted().mapNotNull { name ->
+            cookies[name]?.value?.takeIf { it.isNotBlank() }?.let { "$name=$it" }
+        }.joinToString("\u0000")
+        return MessageDigest.getInstance("SHA-256")
+            .digest(material.toByteArray(Charsets.UTF_8))
+            .joinToString("") { "%02x".format(it) }
     }
 
     private companion object {
         const val KEY_COOKIES = "cookies_v1"
+        const val KEY_SESSION_FORMAT = "session_format_v2"
+        const val KEY_SESSION_FINGERPRINT = "session_fingerprint_v2"
+        const val SESSION_FORMAT_VERSION = 2
     }
 }
+
+internal val legacyAccountCookieNames = setOf(
+    "SESSDATA", "bili_jct", "DedeUserID", "DedeUserID__ckMd5", "sid", "access_key", "refresh_token",
+)

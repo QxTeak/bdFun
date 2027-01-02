@@ -108,12 +108,25 @@ internal class ActivitySlide private constructor(private val activity: BdFunActi
     private var afterCapture: (() -> Unit)? = null
     private var foreground: Bitmap? = null
 
+    private var onOpened: (() -> Unit)? = null
+
+    fun afterOpen(action: () -> Unit) { onOpened = action }
+
+    private fun finishOpening() {
+        val action = onOpened
+        onOpened = null
+        action?.invoke()
+    }
+
     fun open() {
         // 窗口首次分配 Surface 就要支持透明像素。等内容安装完成后再切换底色和可见性。
         activity.window.setFormat(android.graphics.PixelFormat.TRANSLUCENT)
         root.doOnPreDraw {
-            if (!activity.alive || closing || previewing || layers != null) return@doOnPreDraw
-            val views = prepare() ?: return@doOnPreDraw restoreWindow()
+            if (!activity.alive || closing || previewing || layers != null) return@doOnPreDraw finishOpening()
+            val views = prepare() ?: run {
+                restoreWindow()
+                return@doOnPreDraw finishOpening()
+            }
             fraction = views.openFrom
             views.render(fraction)
             settle(0f, NavMotion.Default.programmatic) { reset() }
@@ -178,6 +191,7 @@ internal class ActivitySlide private constructor(private val activity: BdFunActi
         afterCapture = null
         foreground?.recycle()
         foreground = null
+        finishOpening()
     }
 
     fun preview(progress: Float) {

@@ -1,63 +1,31 @@
 package com.aritxonly.bdfun.ui
 
-import org.junit.Assert.assertEquals
-import org.junit.Assert.assertFalse
-import org.junit.Assert.assertTrue
+import org.junit.Assert.*
 import org.junit.Test
 
 class PortraitClearScreenStateTest {
-    @Test
-    fun clearScreenHidesChromeAndRestoresIt() {
+    @Test fun firstTapRevealsControlsSecondTogglesPlayback() {
         val state = PortraitClearScreenState()
-        assertTrue(state.chromeVisible)
-        assertFalse(state.active)
-
         state.toggle()
-
+        var toggles = 0
+        assertFalse(state.controlsVisible)
+        assertFalse(state.onSurfaceTap { toggles++ })
         assertTrue(state.active)
-        assertFalse(state.chromeVisible)
-        state.toggle()
-        assertTrue(state.chromeVisible)
+        assertTrue(state.controlsVisible)
+        assertTrue(state.onSurfaceTap { toggles++ })
+        assertEquals(1, toggles)
     }
 
-    @Test
-    fun surfaceTapExitsClearScreenWithoutTogglingPlayback() {
-        val state = PortraitClearScreenState()
-        state.toggle()
-        var playbackToggles = 0
-        state.onSurfaceTap { playbackToggles++ }
-
-        assertFalse(state.active)
-        assertEquals(0, playbackToggles)
-
-        assertTrue(state.onSurfaceTap { playbackToggles++ })
-        assertFalse(state.active)
-        assertEquals(1, playbackToggles)
-    }
-
-    @Test
-    fun switchingVideoKeepsClearScreenAndResetsManualPause() {
-        val mode = PortraitMode(bottomLift = false, search = {})
+    @Test fun switchingVideoKeepsClearModeButHidesControls() {
+        val mode = PortraitMode(false, {})
         mode.clearScreen.toggle()
+        mode.clearScreen.onSurfaceTap {}
         mode.manualPause = true
-
         mode.onVideoSwitched()
-
         assertTrue(mode.clearScreen.active)
+        assertFalse(mode.clearScreen.controlsVisible)
         assertFalse(mode.manualPause)
-    }
-
-    @Test
-    fun leavingAndReenteringPortraitStartsWithChromeVisible() {
-        val mode = PortraitMode(bottomLift = false, search = {})
-        mode.clearScreen.toggle()
         mode.onLeavePortrait()
-
         assertFalse(mode.clearScreen.active)
-        assertTrue(mode.clearScreen.chromeVisible)
-
-        val reentered = PortraitMode(bottomLift = false, search = {})
-        assertFalse(reentered.clearScreen.active)
-        assertTrue(reentered.clearScreen.chromeVisible)
     }
 }

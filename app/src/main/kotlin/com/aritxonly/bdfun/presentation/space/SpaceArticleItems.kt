@@ -1,22 +1,24 @@
 package com.aritxonly.bdfun
 
+import com.aritxonly.bdfun.ui.ContentSwitch
+import com.aritxonly.bdfun.ui.contentSwitchItem
+
 import com.aritxonly.bdfun.openInAppWebPage
 
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.ui.Modifier
 import com.aritxonly.bdfun.ui.showToast
 
 internal fun androidx.compose.foundation.lazy.LazyListScope.spaceArticleItems(
-    content: SpaceScreenContent, actions: SpaceScreenActions,
+    content: SpaceScreenContent, actions: SpaceScreenActions, motion: ContentSwitch<*>,
 ) {
     val context = actions.context
     val articles = content.snapshot.articles.items
     val articleLoading = content.snapshot.articles.loading
-    val tabEnterModifier = Modifier
-    items(articles, key = { "article-${it.id}" }) { article ->
+    itemsIndexed(articles, key = { _, article -> "article-${article.id}" }) { index, article ->
         SpaceArticleRow(
             article = article,
-            modifier = tabEnterModifier,
+            modifier = Modifier.contentSwitchItem(motion, index),
             onClick = {
                 runCatching {
                     openInAppWebPage(context, "https://www.bilibili.com/read/cv${article.id}")
@@ -25,6 +27,6 @@ internal fun androidx.compose.foundation.lazy.LazyListScope.spaceArticleItems(
         )
     }
     if (articleLoading) {
-        item(key = "article-loading") { SpaceLoadingRow() }
+        if (!motion.switching) item(key = "article-loading") { SpaceLoadingRow() }
     }
 }

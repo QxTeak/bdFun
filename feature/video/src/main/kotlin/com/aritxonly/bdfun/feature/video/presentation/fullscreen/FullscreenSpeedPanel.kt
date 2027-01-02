@@ -13,9 +13,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -49,10 +47,11 @@ internal fun SpeedPanel(
                 }
             }
         }
-    } else PanelCard(title = "倍速") {
+    } else PanelCard(title = "倍速", edgeToEdgeContent = true) {
         BoxWithConstraints(Modifier.fillMaxSize()) {
             SpeedOptions(playback, actions, onClose, accentColor,
-                Modifier.verticalScroll(rememberScrollState()).heightIn(min = maxHeight), Arrangement.SpaceEvenly)
+                Modifier.panelScroll().heightIn(min = maxHeight)
+                    .padding(horizontal = PanelContentHorizontalInset, vertical = PanelContentVerticalInset), Arrangement.SpaceEvenly)
         }
     }
 }

@@ -1,7 +1,6 @@
 package com.aritxonly.bdfun.ui
 
 import androidx.compose.foundation.lazy.grid.LazyGridScope
-import androidx.compose.ui.Modifier
 import com.aritxonly.bdfun.data.VideoItem
 import com.aritxonly.bdfun.feature.library.application.HistoryCategory
 
@@ -14,12 +13,12 @@ import com.aritxonly.bdfun.feature.library.application.HistoryCategory
 internal fun LazyGridScope.libraryModeGridItems(
     content: LibraryModeContent, layout: LibraryModeLayout, actions: LibraryModeActions,
     historyCategory: HistoryCategory, rows: List<VideoItem>,
-    queueRows: List<VideoItem>, itemModifier: Modifier,
-    particle: com.aritxonly.teakui.motion.TeakParticleBurstState? = null,
+    queueRows: List<VideoItem>,
+    particle: com.aritxonly.teakui.motion.TeakParticleBurstState?, switching: Boolean,
 ) {
     val emptyFirstLoad = rows.isEmpty() && content.error == null &&
         (content.loading || (layout.mode == 1 && content.paging.canLoadMore))
-    if (emptyFirstLoad) {
+    if (emptyFirstLoad && !switching) {
         videoResultSkeleton(keyPrefix = "library-skeleton-${layout.mode}")
     }
     videoResultRows(
@@ -50,11 +49,10 @@ internal fun LazyGridScope.libraryModeGridItems(
         selectedIds = if (content.batchMode) content.selected else null,
         // 批量勾选时不要一镜到底放大动画。
         enableOneTake = !content.batchMode,
-        itemModifier = itemModifier,
         particleState = particle,
     )
     if (!emptyFirstLoad && rows.isEmpty() && !content.loading && content.error == null) {
         libraryEmptyItem(layout.mode, historyCategory)
     }
-    libraryGridFooter(content, layout, actions, rows.isNotEmpty())
+    libraryGridFooter(content, layout, actions, rows.isNotEmpty(), switching)
 }

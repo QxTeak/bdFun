@@ -44,13 +44,14 @@ internal fun LoginScreen(
     DisposableEffect(controller) { onDispose { controller.close() } }
     BackHandler(onBack = onBack)
     LaunchedEffect(controller) { controller.generate() }
-    LaunchedEffect(controller, state.qr?.key, lifecycle) {
+    var tab by androidx.compose.runtime.saveable.rememberSaveable { androidx.compose.runtime.mutableIntStateOf(0) }
+    LaunchedEffect(controller, state.qr?.key, lifecycle, tab == 2) {
+        if (tab == 2) return@LaunchedEffect
         val key = state.qr?.key ?: return@LaunchedEffect
         lifecycle.repeatOnLifecycle(Lifecycle.State.RESUMED) {
             controller.poll(key)?.let { onSuccess(it.profile) }
         }
     }
-    var tab by androidx.compose.runtime.saveable.rememberSaveable { androidx.compose.runtime.mutableIntStateOf(0) }
     Column(
         modifier = Modifier
             .fillMaxSize()
@@ -60,18 +61,26 @@ internal fun LoginScreen(
     ) {
         androidx.compose.foundation.layout.Box(Modifier.fillMaxSize().weight(1f)) {
             TeakSegmentedBar(listOf("扫码登录", "跳转登录", "账号登录"), tab, { selected ->
-                if (selected == 2) onWebLogin() else tab = selected
+                tab = selected
             }, modifier = Modifier.align(Alignment.TopCenter).padding(top = 48.dp), itemWidth = 90.dp)
             Column(Modifier.align(Alignment.Center), horizontalAlignment = Alignment.CenterHorizontally) {
                 if (tab == 0) {
                     LoginQrCard(bitmap, state.loading) { saveLoginQr(context, bitmap, scope) }
-                } else {
+                } else if (tab == 1) {
                     val officialLink = controller.officialAppLoginLink()
                     LoginActionButton("跳转哔哩哔哩登录", enabled = officialLink != null) {
                         officialLink?.let { openOfficialAppLogin(context, it) }
                     }
+                } else {
+                    androidx.compose.material3.Text(
+                        text = "首页推荐流仅支持Web端",
+                        color = top.yukonga.miuix.kmp.theme.MiuixTheme.colorScheme.onBackgroundVariant,
+                        textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+                        modifier = Modifier.padding(bottom = 16.dp),
+                    )
+                    LoginActionButton("跳转网页登录", enabled = true, onClick = onWebLogin)
                 }
-                if (state.expired) LoginStatus(state) { scope.launch { controller.generate() } }
+                if (tab != 2 && state.expired) LoginStatus(state) { scope.launch { controller.generate() } }
             }
         }
     }

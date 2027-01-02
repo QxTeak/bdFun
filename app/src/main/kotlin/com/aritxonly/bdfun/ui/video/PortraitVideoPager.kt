@@ -10,6 +10,7 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.zIndex
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
@@ -190,13 +191,20 @@ private fun PortraitPage(
         onDispose { if (mode.foreground === slot) mode.foreground = null }
     }
     CompositionLocalProvider(LocalPortraitSlot provides slot) {
-        Box(Modifier.fillMaxSize().background(Color.Black)) {
-            if (active && item != null && !(ownsPage && slot.directAllowed)) slot.PinnedOutput()
+        Box(Modifier.fillMaxSize().clipToBounds().background(Color.Black)) {
+            val pending = if (active && item != null) mode.prepared[item.bvid]
+                ?: mode.selected?.takeIf { it.item.bvid == item.bvid } else null
+            val pendingState = pending?.detail?.state?.collectAsState()?.value
+            if (active && item != null && !(ownsPage && slot.directAllowed)) {
+                val ratio = resolveVideoAspectRatio(pendingState?.playInfo?.qualities?.firstOrNull(), pendingState?.detail, item)
+                Box(Modifier.fillMaxSize().portraitPictureLift(ratio, LocalPortraitSheetHeight.current)) {
+                    slot.PinnedOutput()
+                }
+            }
             if (ownsPage) content()
             if (!active || item == null) return@Box
             if (!ownsPage) {
-                val pending = mode.prepared[item.bvid]
-                val info = pending?.detail?.state?.collectAsState()?.value?.playInfo
+                val info = pendingState?.playInfo
                 if (pending != null && info != null) {
                     LaunchedEffect(slot, info) {
                         val quality = if (pending.preferredQuality == 0) page.automaticQuality.select(info.qualities)

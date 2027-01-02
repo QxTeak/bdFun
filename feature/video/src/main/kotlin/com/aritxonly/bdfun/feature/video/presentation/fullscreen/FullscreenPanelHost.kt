@@ -49,7 +49,7 @@ internal fun FullscreenPanelHost(
         when (panel) {
             FullscreenPanel.Favorite -> FavoritePanel(info, actions, onClose, accentColor)
             FullscreenPanel.More -> MorePanel(info, playback, actions, onClose, accentColor)
-            FullscreenPanel.Danmaku -> DanmakuPanel(info, onClose, danmakuSettings)
+            FullscreenPanel.Danmaku -> danmakuSettings(info.danmakuItems)
             FullscreenPanel.Episodes -> EpisodesPanel(info, actions, onClose, accentColor, playback.playing)
             FullscreenPanel.Chapters -> ChaptersPanel(info.chapters, playback.positionMs,
                 playback.chapterProgress.alwaysVisible, playback.chapterProgress.onAlwaysVisibleChanged,
@@ -91,7 +91,18 @@ private fun PlayerPanelContainer(
                 }
                 .teakVideoOverlaySurface(RoundedCornerShape(topStart = 28.dp, bottomStart = 28.dp))
                 .clickable(interactionSource = null, indication = null) {}
-                .padding(start = if (portrait) 18.dp else if (compact) 0.dp else 32.dp, end = 18.dp, top = 30.dp, bottom = 18.dp),
+                .padding(
+                    start = if (portrait) 18.dp else if (compact) 0.dp else 32.dp,
+                    end = 18.dp,
+                    top = when (panel) {
+                        FullscreenPanel.More, FullscreenPanel.Subtitles, FullscreenPanel.Danmaku -> 0.dp
+                        else -> 30.dp
+                    },
+                    bottom = when (panel) {
+                        FullscreenPanel.Speed, FullscreenPanel.Quality, FullscreenPanel.Favorite -> 18.dp
+                        else -> 0.dp
+                    },
+                ),
         ) {
             content()
         }

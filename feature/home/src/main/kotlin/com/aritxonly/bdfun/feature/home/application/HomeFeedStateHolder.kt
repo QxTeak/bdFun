@@ -5,6 +5,7 @@ import com.aritxonly.bdfun.core.application.StateHolder
 import com.aritxonly.bdfun.core.application.UiState
 import com.aritxonly.bdfun.core.domain.*
 import com.aritxonly.bdfun.core.model.video.VideoItem
+import com.aritxonly.bdfun.core.model.video.RecommendationCursor
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.async
 import kotlinx.coroutines.coroutineScope
@@ -36,6 +37,8 @@ internal data class HomeFeedUiState(
 internal class HomeFeedStateHolder(private val feed: FeedRepository, private val videos: VideoRepository,
     private val optimizer: com.aritxonly.bdfun.core.application.RecommendationOptimizer? = null,
     private val cache: HomeFeedCache? = null, private val requestTimeoutMs: Long = 12_000,
+    private var initialAction: HomeFeedAction = HomeFeedAction.Cold,
+    private val source: () -> HomeFeedSource = { HomeFeedSource.App },
 ) : StateHolder<HomeFeedUiState> {
     private val mutable = MutableStateFlow(HomeFeedUiState())
     override val state: StateFlow<HomeFeedUiState> = mutable.asStateFlow()
@@ -47,7 +50,9 @@ internal class HomeFeedStateHolder(private val feed: FeedRepository, private val
     private var page = 1
     var refreshLimit = Int.MAX_VALUE
     private var remainder = emptyList<VideoItem>()
-
+    private var prefetched = false
+    private var prefetchAttempted = false
+    private var prefetchInFlight = false
     private fun firstRows(items: List<VideoItem>): List<VideoItem> {
         val unique = items.distinctBy { it.bvid }
         remainder = unique.drop(refreshLimit)
@@ -57,13 +62,22 @@ internal class HomeFeedStateHolder(private val feed: FeedRepository, private val
     private var generation = 0L
     private var closed = false
     private var resetOnRefresh = false
+    private var activeSource = source()
     fun modeChanged() {
         if (closed) return
+        activeSource = source()
         generation++
         remainder = emptyList()
+        prefetched = false
+        prefetchAttempted = false
         resetOnRefresh = true
         mutable.update { it.copy(loading = false, refreshing = false, loadingMore = false, endReached = false) }
         if (mutable.value.videos.isEmpty()) requestRefresh()
+    }
+    private fun alignSource(): Boolean {
+        if (source() == activeSource) return false
+        modeChanged()
+        return true
     }
     fun expose(video: VideoItem, ticket: com.aritxonly.bdfun.core.application.RecommendationTicket) {
         if (!closed) optimizer?.expose(video, ticket)
@@ -72,7 +86,6 @@ internal class HomeFeedStateHolder(private val feed: FeedRepository, private val
     fun exposureTicket() = optimizer?.ticket()
     private fun current(ticket: Long, mode: com.aritxonly.bdfun.core.application.RecommendationTicket?) =
         ticket == generation && (mode == null || optimizer?.valid(mode) == true)
-
     fun close() {
         if (closed) return
         closed = true
@@ -144,6 +157,7 @@ internal class HomeFeedStateHolder(private val feed: FeedRepository, private val
     }
 
     suspend fun ensureLoaded() = firstLoad.withLock {
+        alignSource()
         if (closed || started) return@withLock
         val mode = optimizer?.ticket()
         val ticket = ++generation
@@ -156,15 +170,19 @@ internal class HomeFeedStateHolder(private val feed: FeedRepository, private val
                     mutableFirstScreenReady.value = true
                 }
             }
-            when (val result = recommendations(1)) {
+            if (!current(ticket, mode)) return@withLock
+            val action = initialAction
+            initialAction = HomeFeedAction.Refresh
+            when (val result = recommendations(1, action, null)) {
                 is Outcome.Failure -> if (current(ticket, mode)) mutable.update { it.copy(error = result.error) }
                 is Outcome.Success -> if (current(ticket, mode)) {
                     val distinct = firstRows(result.value.items)
                     if (distinct.isNotEmpty()) {
                         val old = mutable.value.videos
-                        val same = old.size == distinct.size && old.indices.all { old[it].bvid == distinct[it].bvid }
+                        val same = old == distinct
                         page = 1
                         started = true
+                        prefetchAttempted = false
                         mutable.update {
                             it.copy(videos = if (same) old else distinct, endReached = false)
                         }
@@ -181,19 +199,15 @@ internal class HomeFeedStateHolder(private val feed: FeedRepository, private val
         }
     }
 
-    suspend fun refresh() {
+    suspend fun refresh(action: HomeFeedAction = HomeFeedAction.Refresh) {
+        alignSource()
         if (closed || mutable.value.refreshing) return
         val mode = optimizer?.ticket()
         val ticket = ++generation
+        prefetchAttempted = false
         mutable.update { it.copy(refreshing = true, loadingMore = false, error = null, loadMoreError = null, filteredPage = false, empty = false) }
         try {
-            val pending = remainder.filter(exclusions::accepts)
-            val result = if (pending.isEmpty()) recommendations(1) else {
-                // 仅手动刷新消费上批余量时留出反馈时间，首屏和网络请求不额外等待。
-                kotlinx.coroutines.delay(400)
-                if (!current(ticket, mode)) return
-                Outcome.Success(Batch(pending.filter(exclusions::accepts), false))
-            }
+            val (result, appendedPage) = refreshBatch(action, ticket, mode)
             when (result) {
                 is Outcome.Failure -> if (current(ticket, mode)) mutable.update { it.copy(error = result.error) }
                 is Outcome.Success -> if (current(ticket, mode)) {
@@ -203,6 +217,7 @@ internal class HomeFeedStateHolder(private val feed: FeedRepository, private val
                         started = true
                         mutable.update { old ->
                             if (resetOnRefresh) page = 1
+                            if (appendedPage > 0) page = maxOf(page, appendedPage)
                             val retained = if (resetOnRefresh) emptyList() else old.videos
                             val known = retained.mapTo(HashSet()) { it.bvid }
                             val fresh = items.filter { known.add(it.bvid) }
@@ -229,15 +244,85 @@ internal class HomeFeedStateHolder(private val feed: FeedRepository, private val
         }
     }
 
+    private suspend fun refreshBatch(
+        action: HomeFeedAction, ticket: Long,
+        mode: com.aritxonly.bdfun.core.application.RecommendationTicket?,
+    ): Pair<Outcome<Batch>, Int> {
+        val known = if (resetOnRefresh) emptySet() else mutable.value.videos.mapTo(HashSet()) { it.bvid }
+        fun usable(items: List<VideoItem>) = items.filter { it.bvid !in known && exclusions.accepts(it) }.distinctBy { it.bvid }
+        val pending = usable(remainder)
+        if (pending.isNotEmpty() && (refreshLimit == Int.MAX_VALUE || pending.size >= refreshLimit)) {
+            if (!prefetched) kotlinx.coroutines.delay(400)
+            if (!current(ticket, mode)) return Outcome.Success(Batch(emptyList(), true)) to 0
+            prefetched = false
+            return Outcome.Success(Batch(usable(pending), false)) to 0
+        }
+        val normal = recommendations(1, action)
+        if (!current(ticket, mode)) return normal to 0
+        if (refreshLimit == Int.MAX_VALUE) return normal to 0
+        if (normal is Outcome.Failure) return (if (pending.isEmpty()) normal else Outcome.Success(Batch(usable(pending), false))) to 0
+        normal as Outcome.Success
+        var candidates = usable(pending + normal.value.items)
+        var lastPage = 0
+        if (candidates.size < refreshLimit) kotlinx.coroutines.withTimeoutOrNull(minOf(requestTimeoutMs, 2_000L)) {
+            for (next in 2..3) {
+                val cursor = candidates.firstOrNull()?.recommendationCursor
+                    ?: mutable.value.videos.firstOrNull()?.recommendationCursor
+                val excludedIds = known + candidates.map { it.bvid }
+                val extra = recommendations(next, HomeFeedAction.Append, cursor, excludedIds)
+                if (!current(ticket, mode) || extra !is Outcome.Success) break
+                lastPage = next
+                val combined = usable(candidates + extra.value.items)
+                if (combined.size == candidates.size) break
+                candidates = combined
+                if (candidates.size >= refreshLimit) break
+            }
+        }
+        return Outcome.Success(Batch(candidates, normal.value.rawEmpty)) to lastPage
+    }
+
+    suspend fun prefetchRefresh() {
+        if (alignSource()) return
+        val snapshot = mutable.value
+        val first = snapshot.videos.firstOrNull() ?: return
+        val cursor = first.recommendationCursor ?: return
+        if (closed || !started || snapshot.loading || snapshot.refreshing || snapshot.loadingMore ||
+            refreshLimit == Int.MAX_VALUE || prefetchAttempted || prefetchInFlight || remainder.size >= refreshLimit) return
+        prefetchAttempted = true
+        prefetchInFlight = true
+        val ticket = generation
+        val mode = optimizer?.ticket()
+        try {
+            val result = kotlinx.coroutines.withTimeoutOrNull(requestTimeoutMs) {
+                feed.recommend(HomeFeedRequest(1, HomeFeedAction.Refresh, cursor, supplement = true, prefetch = true))
+            } ?: return
+            currentCoroutineContext().ensureActive()
+            if (!current(ticket, mode) || result !is Outcome.Success) return
+            val known = mutable.value.videos.mapTo(HashSet()) { it.bvid }
+            val candidates = (remainder + result.value).filter {
+                it.bvid !in known && exclusions.accepts(it) && (!exclusions.hasCategories || it.categoryName.isNotBlank())
+            }.distinctBy { it.bvid }
+            val ranked = if (mode == null) candidates else kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) {
+                optimizer.rank(candidates, snapshot.videos, mode)
+            }
+            if (!current(ticket, mode)) return
+            remainder = ranked.filter(exclusions::accepts).take(10)
+            prefetched = remainder.size >= refreshLimit
+        } finally {
+            prefetchInFlight = false
+        }
+    }
+
     suspend fun loadMore() {
+        if (alignSource()) { requestRefresh(); return }
         val current = mutable.value
         if (closed || current.loadingMore || current.endReached || current.loading || current.refreshing) return
         val mode = optimizer?.ticket()
-        val ticket = generation
+        val ticket = ++generation
         var next = page + 1
         mutable.update { it.copy(loadingMore = true, loadMoreError = null, filteredPage = false) }
         try {
-            var result = recommendations(next)
+            var result = recommendations(next, HomeFeedAction.Append)
             var extra = 0
             val initialVideos = mutable.value.videos
             val initialIds by lazy(LazyThreadSafetyMode.NONE) {
@@ -247,7 +332,7 @@ internal class HomeFeedStateHolder(private val feed: FeedRepository, private val
                 result is Outcome.Success && result.value.items.none { it.bvid !in initialIds }) {
                 extra++
                 next++
-                result = recommendations(next)
+                result = recommendations(next, HomeFeedAction.Append)
             }
             when (result) {
                 is Outcome.Failure -> if (current(ticket, mode)) mutable.update { it.copy(loadMoreError = result.error) }
@@ -273,19 +358,22 @@ internal class HomeFeedStateHolder(private val feed: FeedRepository, private val
         }
     }
 
-    private suspend fun recommendations(page: Int): Outcome<Batch> =
-        kotlinx.coroutines.withTimeoutOrNull(requestTimeoutMs) { loadRecommendations(page) }
+    private suspend fun recommendations(page: Int, action: HomeFeedAction,
+        cursor: RecommendationCursor? = mutable.value.videos.firstOrNull()?.recommendationCursor,
+        skipIds: Set<String>? = null): Outcome<Batch> =
+        kotlinx.coroutines.withTimeoutOrNull(requestTimeoutMs) { loadRecommendations(HomeFeedRequest(page, action, cursor, supplement = skipIds != null), skipIds) }
             ?: Outcome.Failure(AppError.Network("网络较慢，请稍后重试"))
 
-    private suspend fun loadRecommendations(page: Int): Outcome<Batch> {
-        val items = when (val result = feed.recommend(page)) {
+    private suspend fun loadRecommendations(request: HomeFeedRequest, skipIds: Set<String>?): Outcome<Batch> {
+        val items = when (val result = feed.recommend(request)) {
             is Outcome.Failure -> return result
             is Outcome.Success -> result.value
         }
         currentCoroutineContext().ensureActive()
-        val candidates = if (exclusions.hasCategories && items.any { it.categoryName.isBlank() }) {
-            resolveMissingCategories(items)
-        } else items
+        val eligible = if (skipIds == null) items else items.filter { it.bvid !in skipIds }.distinctBy { it.bvid }
+        val candidates = if (exclusions.hasCategories && eligible.any { it.categoryName.isBlank() }) {
+            resolveMissingCategories(eligible)
+        } else eligible
         val filtered = candidates.filter(exclusions::accepts)
         val mode = optimizer?.ticket()
         val ranked = if (mode == null) filtered else kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) {

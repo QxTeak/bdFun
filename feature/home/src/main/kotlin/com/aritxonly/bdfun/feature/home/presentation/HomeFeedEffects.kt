@@ -4,9 +4,24 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.unit.IntSize
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.collectLatest
 
 @Composable
-internal fun HomeFeedEffects(state: HomeFeedState) {
+internal fun HomeFeedEffects(state: HomeFeedState, allowPrefetch: Boolean) {
+    // 页面失焦或用户发起前台请求时取消预取，避免和首屏、翻页争用网络。
+    LaunchedEffect(state, allowPrefetch) {
+        if (!allowPrefetch) return@LaunchedEffect
+        snapshotFlow {
+            if (state.loading || state.refreshing || state.loadingMore || state.error != null) null
+            else state.videos.firstOrNull()?.bvid
+        }.collectLatest { first ->
+            if (first != null) {
+                delay(1_000)
+                state.prefetchRefresh()
+            }
+        }
+    }
     LaunchedEffect(state) { state.ensureLoaded() }
     NativeRefreshToTopEffect(
         request = state.refreshRequest,

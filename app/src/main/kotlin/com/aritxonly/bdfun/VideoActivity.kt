@@ -348,13 +348,13 @@ open class VideoActivity : OneTakeActivity() {
             finishForMissingRoute("视频标识")
             return
         }
-        // 只在已有卡片快照的普通入口合并重组，评论定位、直接竖屏与缺少快照的入口按原时序加载。
-        val transitionReady = androidx.compose.runtime.mutableStateOf(
-            !oneTakeRunning || route?.snapshot == null || this is PortraitFeedActivity ||
-                route.commentRoot > 0L || route.commentTarget > 0L || settings.defaultVideoComments
-        )
+        // 横向转场由原生 View 驱动，消息入口的详情请求可并行，重组等末帧再提交。
+        val deferDetail = this !is PortraitFeedActivity && (activitySlide != null ||
+            (oneTakeRunning && route?.snapshot != null && route.commentRoot <= 0L &&
+                route.commentTarget <= 0L && !settings.defaultVideoComments))
+        val transitionReady = androidx.compose.runtime.mutableStateOf(!deferDetail)
         if (!transitionReady.value && settings.autoPlay) openingPlayer = AppGraph.prepareOpeningPlayer(this)
-        motionClock = installOneTakeTransitionClock(transitionReady)
+        motionClock = installVideoTransitionClock(transitionReady)
         setContent {
             androidx.compose.runtime.CompositionLocalProvider(
                 androidx.lifecycle.compose.LocalLifecycleOwner provides this@VideoActivity,
@@ -394,6 +394,6 @@ open class VideoActivity : OneTakeActivity() {
             }
             }
         }
-        if (motionClock != null && this !is PortraitFeedActivity) installReturnDisposal()
+        if (motionClock != null && activitySlide == null && this !is PortraitFeedActivity) installReturnDisposal()
     }
 }

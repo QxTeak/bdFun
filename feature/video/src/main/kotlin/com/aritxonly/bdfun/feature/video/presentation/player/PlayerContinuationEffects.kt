@@ -21,6 +21,7 @@ fun BindPlayerContinuation(
     onContinueToPage: (com.aritxonly.bdfun.core.model.video.VideoPage) -> Unit,
     ui: VideoPlayerUiStateHolder, page: PlayerPageHost,
     queue: kotlinx.coroutines.flow.StateFlow<com.aritxonly.bdfun.core.application.PlaybackQueueState>, toast: (String) -> Unit,
+    allowSourceQueue: Boolean = true,
 ): Boolean {
     val state = playback.state.collectAsState()
     val queueState by queue.collectAsState()
@@ -50,7 +51,7 @@ fun BindPlayerContinuation(
     // 播完往哪走由「循环播放」决定，策略在 core:domain 里单独测过。
     val queued = queueState.hasSourceNext
     val continuation = playbackContinuation(fsLoopMode, fsAutoPlayNext, fsHasNext, fsHasNextPart,
-        queued, fsHasCollection, queueState.canContinueSource && queueState.loadingMore)
+        queued, fsHasCollection, queueState.canContinueSource && queueState.loadingMore, allowSourceQueue)
     var dispatched by remember(playback, ended) { mutableStateOf(false) }
     LaunchedEffect(ended, continuation) {
         if (!ended || dispatched || !playback.state.value.ended) return@LaunchedEffect

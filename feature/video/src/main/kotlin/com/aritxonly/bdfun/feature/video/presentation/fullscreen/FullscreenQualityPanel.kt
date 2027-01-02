@@ -3,8 +3,6 @@ package com.aritxonly.bdfun.ui
 import android.widget.Toast
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -34,12 +32,12 @@ internal fun QualityPanel(
     accentColor: Color,
 ) {
     val qualities = playback.qualityMenu
-    PanelCard(title = "画质", maxContentHeight = (OptionRowHeight + 8.dp) * (qualities.size + 1) + 20.dp, centerVertically = true) {
+    PanelCard(title = "画质", maxContentHeight = (OptionRowHeight + 8.dp) * (qualities.size + 1) + 20.dp, centerVertically = true, edgeToEdgeContent = true) {
         if (qualities.isEmpty()) {
-            Text("暂无可用画质", color = Color.White.copy(alpha = 0.5f), fontSize = 15.sp)
+            Text("暂无可用画质", color = Color.White.copy(alpha = 0.5f), fontSize = 15.sp, modifier = Modifier.padding(horizontal = PanelContentHorizontalInset, vertical = PanelContentVerticalInset))
         }
         Column(
-            modifier = Modifier.fillMaxWidth().verticalScroll(rememberScrollState()),
+            modifier = Modifier.fillMaxWidth().panelScroll().padding(horizontal = PanelContentHorizontalInset, vertical = PanelContentVerticalInset),
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             AutomaticQualityRow(
@@ -64,7 +62,7 @@ private fun AutomaticQualityRow(
     modifier: Modifier = Modifier,
 ) {
     // 自动：按当前网速挑一档；面板里的括号跟随 Media3 实际选中的视频轨。
-    OptionRow(
+    PlayerOptionRow(
         active = active,
         accentColor = accentColor,
         modifier = modifier,
@@ -93,7 +91,7 @@ private fun QualityOptionRow(
 ) {
     // 只显示 1080P / 720P 这类标签，不再把实际分辨率写出来。
     val context = LocalContext.current
-    OptionRow(
+    PlayerOptionRow(
         active = active,
         accentColor = accentColor,
         modifier = if (item.vipLocked) modifier.semantics { stateDescription = "需要大会员" } else modifier,
@@ -120,7 +118,7 @@ private fun QualityOptionRow(
 }
 
 @Composable
-private fun OptionRow(
+fun PlayerOptionRow(
     active: Boolean,
     accentColor: Color,
     modifier: Modifier = Modifier,

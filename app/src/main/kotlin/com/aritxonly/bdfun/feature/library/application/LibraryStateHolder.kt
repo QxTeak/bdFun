@@ -131,6 +131,7 @@ internal class LibraryStateHolder(
         mutable.update { it.copy(
             favorites = it.favorites.copy(
                 index = index,
+                videos = if (index == initial.index) initial.videos else emptyList(),
                 revision = revision,
                 loadingMore = false,
             ),

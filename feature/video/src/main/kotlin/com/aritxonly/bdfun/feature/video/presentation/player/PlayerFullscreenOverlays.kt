@@ -24,6 +24,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -92,7 +93,7 @@ internal fun PlayerFullscreenOverlay(
             PlayerChapterProgressOverlay(ui, fullscreenInfo, positionMs, durationMs, portrait, chromeVisible, fsActions.onSeek)
         }
         FullscreenPlayerChrome(
-            visibility = FullscreenChromeVisibility(scrubOnly = fsScrubbing, headerVisible = chromeVisible && !fsInputOpen),
+            visibility = FullscreenChromeVisibility(scrubOnly = fsScrubbing && !story, headerVisible = chromeVisible && !fsInputOpen),
             info = fullscreenInfo,
             playback = fullscreenPlaybackProjection(
                 media, ui, playing, positionMs, durationMs, bufferedMs, chrome, qualities, story, actualQualityLabel,
@@ -348,14 +349,16 @@ internal fun PlayerSubtitleLayer(
         }
     }
     if (visible) {
+        val style = rememberSubtitleStyle()
         Box(
-            modifier = Modifier.fillMaxSize(),
-            contentAlignment = Alignment.BottomCenter,
+            modifier = Modifier.fillMaxSize().then(if (style.atTop && fullscreen) Modifier.statusBarsPadding() else Modifier),
+            contentAlignment = if (style.atTop) Alignment.TopCenter else Alignment.BottomCenter,
         ) {
             SubtitleOverlay(
                 fullscreen = fullscreen,
                 cues = fullscreenInfo.subtitleCues,
                 positionMs = if (playing) subtitleClock.longValue else positionMs,
+                topPadding = if (fullscreen) { if (controlsVisible) 80.dp else 32.dp } else 8.dp,
                 // 控件打开时字幕抬到进度条上方，控件收起时贴到底部。
                 bottomPadding = if (controlsVisible) {
                     if (fullscreen) 116.dp else 52.dp

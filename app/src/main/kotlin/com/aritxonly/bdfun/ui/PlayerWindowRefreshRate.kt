@@ -34,10 +34,10 @@ internal fun BindPlayerWindowRefreshRate(
 ) {
     val activity = LocalContext.current.findHostActivity() ?: return
     val controller = remember(activity) { PlayerWindowRefreshRateController(activity.window) }
-    DisposableEffect(controller) { onDispose(controller::restore) }
+    DisposableEffect(controller) { onDispose(controller::release) }
     LaunchedEffect(controller, playback, ui, fullscreen) {
         if (!fullscreen) {
-            controller.restore()
+            controller.release()
             return@LaunchedEffect
         }
         var lastTick = ui.interactionTick.intValue
@@ -67,20 +67,33 @@ private fun playerControlsOpen(ui: VideoPlayerUiStateHolder): Boolean =
         ui.fsPanel.value != FullscreenPanel.None
 
 /**
- * 只在值变化时下发，避免重复修改窗口属性触发重新布局。
- * API 35+ 才能动态改帧率；低版本只能给窗口一个首选刷新率，切不切得动由系统决定。
+ * 通过窗口状态机与页面智能刷新率协调：半屏时首次绑定不会清掉信息流的请求；
+ * 退出全屏时若智能刷新率仍在运行，由它接管，不在这里抢先写 0。
+ * API 35+ 只用 View.setRequestedFrameRate，不再同时写窗口 preferredRefreshRate。
+ * 低版本只能给窗口一个首选刷新率，切不切得动由系统决定。
  */
 private class PlayerWindowRefreshRateController(private val window: Window) {
-    private var applied = Float.NaN
+    private val arbiter = WindowRefreshRateRegistry.of(window)
+    // 只把无窗口引用的令牌交给状态机；状态机缓存在弱键 Window 的映射值里，不能反向引用 Window。
+    private val lease = Any()
 
     fun apply(hz: Float) {
-        if (hz == applied) return
-        applied = hz
-        runCatching {
-            if (Build.VERSION.SDK_INT >= 35) window.decorView.setRequestedFrameRate(hz)
-            window.attributes = window.attributes.apply { preferredRefreshRate = hz }
-        }
+        val write = arbiter.requestPlayer(lease, hz) ?: return
+        write(write)
     }
 
-    fun restore() = apply(0f)
+    fun release() {
+        val write = arbiter.releasePlayer(lease) ?: return
+        write(write)
+    }
+
+    private fun write(hz: Float) {
+        runCatching {
+            if (Build.VERSION.SDK_INT >= 35) {
+                window.decorView.setRequestedFrameRate(hz)
+            } else {
+                window.attributes = window.attributes.apply { preferredRefreshRate = hz }
+            }
+        }
+    }
 }

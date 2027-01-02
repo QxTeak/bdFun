@@ -44,37 +44,41 @@ internal fun VideoMusicCapsules(
     aiTarget: VideoAiTarget?, aiLoginRequired: Boolean,
 ) {
     var expanded by remember(music) { mutableStateOf(false) }
-    BoxWithConstraints(Modifier.fillMaxWidth().padding(top = videoSectionGap).padding(horizontal = 16.dp)) {
-        val pair = music.isNotEmpty() && topics.isNotEmpty()
-        val aiWidth = (if (aiLoginRequired) 156.dp else 108.dp).coerceAtMost(maxWidth)
-        val remaining = if (aiTarget == null) maxWidth else maxWidth - aiWidth - 8.dp
-        val available = if (remaining < (if (pair) 192.dp else 92.dp)) maxWidth else remaining
-        val width = if (pair) ((available - 8.dp) / 2).coerceAtLeast(0.dp) else available
-        val capsuleWidth = width.coerceAtMost(240.dp)
-        FlowRow(
-            Modifier.fillMaxWidth(), maxItemsInEachRow = 3,
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp),
-            itemVerticalAlignment = Alignment.CenterVertically,
-        ) {
+    Column(Modifier.fillMaxWidth().padding(top = videoSectionGap).padding(horizontal = 16.dp)) {
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp),
+            verticalAlignment = Alignment.CenterVertically) {
             music.firstOrNull()?.let { first ->
                 val open = slots.openMusic(first)
-                MusicTopicCapsule(first.title, MiuixIcons.Regular.Music, capsuleWidth, artist = first.actor) {
+                MusicTopicCapsule(first.title, MiuixIcons.Regular.Music, Modifier.weight(1f, fill = false).widthIn(max = 240.dp), artist = first.actor) {
                     if (music.size > 1) expanded = true else open()
                 }
             }
             topics.firstOrNull()?.let { topic ->
                 val keyword = topic.name.trim()
-                if (keyword.isNotEmpty()) MusicTopicCapsule(keyword, null, capsuleWidth) { onTopic(keyword) }
+                if (keyword.isNotEmpty()) {
+                    MusicTopicCapsule(keyword, null, Modifier.weight(1f, fill = false).widthIn(max = 240.dp)) {
+                        onTopic(keyword)
+                    }
+                }
             }
             if (aiTarget != null) {
                 MusicTopicCapsule(if (aiLoginRequired) "登录后可查看" else "AI 总结",
-                    MiuixIcons.Glass.Regular.AiWriting, aiWidth,
+                    MiuixIcons.Glass.Regular.AiWriting, fixedLabel = true,
                     onClick = slots.openAiSummary(aiTarget, aiLoginRequired))
             }
-            for (index in 1 until topics.size) {
-                val keyword = topics[index].name.trim()
-                if (keyword.isNotEmpty()) MusicTopicCapsule(keyword, null, capsuleWidth) { onTopic(keyword) }
+        }
+        if (topics.size > 1) {
+            Spacer(Modifier.height(8.dp))
+            FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                for (index in 1 until topics.size) {
+                    val keyword = topics[index].name.trim()
+                    if (keyword.isNotEmpty()) {
+                        MusicTopicCapsule(keyword, null, Modifier.widthIn(max = 240.dp).width(IntrinsicSize.Max)) {
+                            onTopic(keyword)
+                        }
+                    }
+                }
             }
         }
     }
@@ -98,11 +102,11 @@ internal fun VideoMusicCapsules(
 
 @Composable
 private fun MusicTopicCapsule(
-    label: String, icon: ImageVector?, width: androidx.compose.ui.unit.Dp, artist: String? = null, onClick: () -> Unit,
+    label: String, icon: ImageVector?, modifier: Modifier = Modifier, artist: String? = null, fixedLabel: Boolean = false, onClick: () -> Unit,
 ) {
     val colors = MiuixTheme.colorScheme
     val iconColor = if (colors.background.luminance() >= .5f) Color.Black else Color.White
-    Row(Modifier.width(width).heightIn(min = 32.dp).clip(RoundedCornerShape(50))
+    Row(modifier.heightIn(min = 32.dp).clip(RoundedCornerShape(50))
         .background(colors.onBackground.copy(alpha = .055f)).clickable(onClick = onClick)
         .padding(start = 6.dp, end = 8.dp, top = 5.dp, bottom = 5.dp),
         verticalAlignment = Alignment.CenterVertically) {
@@ -123,7 +127,7 @@ private fun MusicTopicCapsule(
                 }
             }
         }
-        Text(text, Modifier.weight(1f).fadingMarquee(), fontSize = if (artist != null) 12.sp else 13.sp,
+        Text(text, if (fixedLabel) Modifier else Modifier.weight(1f).fadingMarquee(), fontSize = if (artist != null) 12.sp else 13.sp,
             maxLines = 1, softWrap = false)
         Spacer(Modifier.width(3.dp))
         AppGlyph(teakIcons.ChevronForward, colors.onSurfaceVariantSummary, size = 15.dp)

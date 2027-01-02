@@ -56,7 +56,7 @@ internal fun mapAppRecommendations(data: JSONObject, cleanHtml: (String) -> Stri
             extras = VideoItemExtras(
                 cid = player?.l("cid")?.takeIf { it > 0 } ?: 0,
                 categoryName = args.s("tname").ifBlank { raw.s("tname") },
-                appRecommendation = true,
+                recommendation = RecommendationContext(RecommendationCursor(raw.l("idx").toString())),
                 dislikeReasons = (raw.optJSONArray("three_point_v2").objects()
                 .filter { it.s("type") == "dislike" }.flatMap { it.optJSONArray("reasons").objects() } +
                 raw.optJSONObject("three_point")?.optJSONArray("dislike_reasons").objects())

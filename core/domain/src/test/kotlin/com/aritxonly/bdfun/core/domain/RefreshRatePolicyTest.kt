@@ -6,15 +6,14 @@ import org.junit.Test
 
 class RefreshRatePolicyTest {
     @Test fun touchAndDisabledSettingLeaveRateToSystem() {
-        assertEquals(0f, targetPlaybackRefreshRate(true, 1499, true, true))
-        assertEquals(0f, targetPlaybackRefreshRate(false, 9999, false, false))
+        assertEquals(0f, targetPlaybackRefreshRate(true, 1499, true))
+        assertEquals(0f, targetPlaybackRefreshRate(false, 9999, false))
     }
-    @Test fun idleVideoAndPausedFullscreenKeepSixtyHz() {
-        assertEquals(60f, targetPlaybackRefreshRate(true, 1500, true, false))
-        assertEquals(60f, targetPlaybackRefreshRate(true, 1500, false, true))
+    @Test fun idleBackgroundPlaybackKeepsSixtyHz() {
+        assertEquals(60f, targetPlaybackRefreshRate(true, 1500, true))
     }
     @Test fun idleStaticPageKeepsOriginalOneHzRequest() {
-        assertEquals(1f, targetPlaybackRefreshRate(true, 1500, false, false))
+        assertEquals(1f, targetPlaybackRefreshRate(true, 1500, false))
     }
 
     @Test fun fullscreenPlaybackLocksSixty() {

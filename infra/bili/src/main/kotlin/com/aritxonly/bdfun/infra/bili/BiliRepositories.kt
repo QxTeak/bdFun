@@ -39,15 +39,15 @@ class BiliPortraitFeedRepository(private val backend: BiliBackend) : PortraitFee
     }
 
     override suspend fun fallback(page: Int) = biliOutcome {
-        backend.api.recommend(page, web = false)
+        backend.api.recommend(HomeFeedRequest(page, HomeFeedAction.Append), web = false)
     }
 }
 
 class BiliFeedRepository(
-    private val loadRecommendations: suspend (Int) -> List<VideoItem>,
+    private val loadRecommendations: suspend (HomeFeedRequest) -> List<VideoItem>,
     private val loadFeeds: suspend (String) -> FeedPage,
 ) : FeedRepository {
-    override suspend fun recommend(page: Int) = biliOutcome { loadRecommendations(page) }
+    override suspend fun recommend(request: HomeFeedRequest) = biliOutcome { loadRecommendations(request) }
     override suspend fun dynamics(offset: String) = biliOutcome { loadFeeds(offset) }
 }
 
