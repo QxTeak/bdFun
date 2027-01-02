@@ -1,8 +1,6 @@
 package com.aritxonly.bdfun.ui
 
-import com.aritxonly.teakui.icons.AdaptiveTeakUIIcons.Companion.current as teakIcons
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.BasicTextField
@@ -23,7 +21,6 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.aritxonly.bdfun.AppAccent
 import com.aritxonly.bdfun.feature.video.application.FullscreenDanmakuComposerStateHolder
-import com.aritxonly.teakui.icons.AppGlyph
 import kotlinx.coroutines.delay
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 
@@ -88,12 +85,8 @@ fun DanmakuInputBar(onDismiss: () -> Unit, modifier: Modifier = Modifier) {
                     showSettings = !showSettings
                     if (showSettings) keyboard?.hide() else { requester.requestFocus(); keyboard?.show() }
                 }
-                Box(Modifier.clickable(interactionSource = null, indication = null,
-                    enabled = state.text.isNotBlank() && !state.sending) { submit() }.padding(8.dp),
-                    contentAlignment = Alignment.CenterEnd) {
-                    AppGlyph(teakIcons.drawables.SendHorizontalFilled, size = 20.dp,
-                        tint = if (state.text.isBlank() || state.sending) colors.onBackgroundVariant else AppAccent)
-                }
+                Spacer(Modifier.width(4.dp))
+                ComposerPublishButton("发送", state.text.isNotBlank() && !state.sending, ::submit)
             }
         },
         auxiliary = ComposerAuxiliary(content = { height ->
