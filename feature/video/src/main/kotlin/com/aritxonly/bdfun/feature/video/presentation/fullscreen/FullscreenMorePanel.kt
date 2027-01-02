@@ -38,7 +38,7 @@ fun MorePanel(
         Spacer(Modifier.height(14.dp))
         FullscreenMoreQuickActions(actions, onClose)
         Spacer(Modifier.height(14.dp))
-        FullscreenMoreSettings(playback, actions, accentColor)
+        FullscreenMoreSettings(playback, actions, accentColor, onClose)
         Spacer(Modifier.height(10.dp))
     }
 }
@@ -72,9 +72,9 @@ private fun FullscreenMoreQuickActions(actions: FullscreenActions, onClose: () -
 }
 
 @Composable
-private fun FullscreenMoreSettings(playback: FullscreenPlaybackState, actions: FullscreenActions, accentColor: Color) {
+private fun FullscreenMoreSettings(playback: FullscreenPlaybackState, actions: FullscreenActions, accentColor: Color, onClose: () -> Unit) {
     Column(modifier = Modifier.fillMaxWidth()) {
-        LocalPortraitMode.current?.let { mode ->
+        LocalPortraitMode.current?.takeIf { it.active && androidx.compose.ui.platform.LocalConfiguration.current.orientation == android.content.res.Configuration.ORIENTATION_PORTRAIT }?.let { mode ->
             MoreIconSwitchRow(
                 label = "清屏",
                 accentColor = accentColor,
@@ -84,7 +84,10 @@ private fun FullscreenMoreSettings(playback: FullscreenPlaybackState, actions: F
                     AppGlyph(if (mode.clearScreen.active) MiuixIcons.Regular.Show else MiuixIcons.Regular.Hide,
                         Color.White, size = 24.dp)
                 },
-            ) { mode.clearScreen.toggle() }
+            ) {
+                mode.clearScreen.toggle()
+                onClose()
+            }
         }
         MoreIconSwitchRow(
             label = "自动连播",

@@ -92,7 +92,7 @@ internal fun PlayerFullscreenOverlay(
             PlayerChapterProgressOverlay(ui, fullscreenInfo, positionMs, durationMs, portrait, chromeVisible, fsActions.onSeek)
         }
         FullscreenPlayerChrome(
-            visibility = FullscreenChromeVisibility(scrubOnly = fsScrubbing, headerVisible = chromeVisible && !fsInputOpen),
+            visibility = FullscreenChromeVisibility(scrubOnly = fsScrubbing && !story, headerVisible = chromeVisible && !fsInputOpen),
             info = fullscreenInfo,
             playback = fullscreenPlaybackProjection(
                 media, ui, playing, positionMs, durationMs, bufferedMs, chrome, qualities, story, actualQualityLabel,
