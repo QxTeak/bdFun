@@ -16,13 +16,21 @@ import kotlinx.coroutines.sync.withLock
  * 由 [ensure] 补下前后各一段。这样不用在打开视频时把两小时的分段全部拉下来。
  */
 class DanmakuSegmentFeed(
-    private val loader: suspend (cid: Long, index: Int) -> List<DanmakuItem>,
+    private val retryCooldownMs: Long = 15_000L,
+    private val clockMs: () -> Long = System::currentTimeMillis,
+    private val loader: suspend (cid: Long, index: Int) -> List<DanmakuItem>?,
 ) {
     private val lock = Mutex()
     private val segments = object : LinkedHashMap<Pair<Long, Int>, List<DanmakuItem>>(12, 0.75f, true) {
         override fun removeEldestEntry(
             eldest: MutableMap.MutableEntry<Pair<Long, Int>, List<DanmakuItem>>?,
         ): Boolean = size > 12
+    }
+    /** 失败分段的退避记录：不写入 [segments] 防止进程内永久缓存为空，冷却过后自动重试。 */
+    private val failedAt = object : LinkedHashMap<Pair<Long, Int>, Long>(32, 0.75f, true) {
+        override fun removeEldestEntry(
+            eldest: MutableMap.MutableEntry<Pair<Long, Int>, Long>?,
+        ): Boolean = size > 64
     }
     private val inFlight = HashSet<Pair<Long, Int>>()
 
@@ -38,10 +46,12 @@ class DanmakuSegmentFeed(
         var changed = false
         synchronized(segments) {
             grouped.forEach { (index, list) ->
+                val key = cid to index
+                failedAt.remove(key)
                 // 首屏数据代表这个 cid 的真实分段，必须允许覆盖：切集瞬间若有旧列表被
                 // 误写进同一个 key，只填不覆盖会让这份脏数据一直占着，后续也再不会刷新。
-                if (segments[cid to index] != list) {
-                    segments[cid to index] = list
+                if (segments[key] != list) {
+                    segments[key] = list
                     changed = true
                 }
             }
@@ -49,19 +59,24 @@ class DanmakuSegmentFeed(
         if (changed) mutableRevision.update { it + 1 }
     }
 
-    /** 保证当前段前后各一段已加载；同一段不会并发重复请求。 */
+    /** 保证当前段前后各一段已加载；同一段不会并发重复请求，失败段在退避结束后允许重试。 */
     suspend fun ensure(cid: Long, positionMs: Long) {
         if (cid <= 0L) return
         val window = danmakuSegmentWindow(positionMs)
+        val now = clockMs()
         val missing = synchronized(segments) {
-            window.filter { (cid to it) !in segments && (cid to it) !in inFlight }
+            window.filter { index ->
+                val key = cid to index
+                key !in segments && key !in inFlight && !isCoolingDown(key, now)
+            }
         }
         if (missing.isEmpty()) return
         lock.withLock {
             for (index in missing) {
                 val key = cid to index
+                val attemptAt = clockMs()
                 val already = synchronized(segments) {
-                    if (key in segments || !inFlight.add(key)) true else false
+                    if (key in segments || isCoolingDown(key, attemptAt) || !inFlight.add(key)) true else false
                 }
                 if (already) continue
                 try {
@@ -70,16 +85,32 @@ class DanmakuSegmentFeed(
                     } catch (cancel: kotlinx.coroutines.CancellationException) {
                         throw cancel
                     } catch (_: Exception) {
-                        emptyList()
+                        null
                     }
-                    synchronized(segments) { segments[key] = items }
-                    mutableRevision.update { it + 1 }
+                    if (items != null) {
+                        synchronized(segments) {
+                            failedAt.remove(key)
+                            segments[key] = items
+                        }
+                        mutableRevision.update { it + 1 }
+                    } else {
+                        synchronized(segments) {
+                            if (key !in segments) failedAt[key] = clockMs()
+                        }
+                    }
                 } finally {
                     // 取消时也要把在途标记清掉，否则这一段以后再也不会重试。
                     synchronized(segments) { inFlight.remove(key) }
                 }
             }
         }
+    }
+
+    private fun isCoolingDown(key: Pair<Long, Int>, now: Long): Boolean {
+        val failed = failedAt[key] ?: return false
+        if (retryCooldownMs > 0L && now - failed in 0L until retryCooldownMs) return true
+        failedAt.remove(key)
+        return false
     }
 
     /** 当前 cid 已缓存的全部弹幕（按时间排序）。 */

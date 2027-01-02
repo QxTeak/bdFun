@@ -17,7 +17,9 @@ class DanmakuProtoPolicyTest {
             byteArrayOf(0x80.toByte()), // Unterminated tag varint.
             byteArrayOf(0x1d, 0x00), // Truncated unknown fixed32 field.
             byteArrayOf(0x00), // Field number zero.
-            byteArrayOf(0x0a, 0x01, 0x80.toByte()) // Truncated nested element.
+            byteArrayOf(0x0a, 0x01, 0x80.toByte()), // Truncated nested element.
+            """{"code":-352,"message":"风控校验失败"}""".toByteArray(), // Risk control JSON body.
+            "<html>502 Bad Gateway</html>".toByteArray() // Proxy HTML error body.
         )
         malformed.forEach { bytes ->
             assertTrue(DanmakuProto.parseReply(bytes).parseFailed)
