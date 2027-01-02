@@ -1,7 +1,5 @@
 package com.aritxonly.bdfun.feature.home.application
 
-import com.aritxonly.bdfun.core.model.video.VideoItemExtras
-
 import com.aritxonly.bdfun.core.common.*
 import com.aritxonly.bdfun.core.domain.*
 import com.aritxonly.bdfun.core.model.feed.FeedPage
@@ -30,13 +28,50 @@ class HomeFeedStateHolderTest {
         )
     private class Feed : FeedRepository {
         val requests = mutableListOf<Int>()
+        val homeRequests = mutableListOf<HomeFeedRequest>()
         var load: suspend (Int) -> Outcome<List<VideoItem>> = { Outcome.Success(emptyList()) }
-        override suspend fun recommend(page: Int): Outcome<List<VideoItem>> { requests += page; return load(page) }
+        override suspend fun recommend(request: HomeFeedRequest): Outcome<List<VideoItem>> { requests += request.page; homeRequests += request; return load(request.page) }
         override suspend fun dynamics(offset: String): Outcome<FeedPage> = error("unused")
     }
     private val videoRepository = object : VideoRepository {
         override suspend fun videoDetail(bvid: String): Outcome<VideoDetail> = Outcome.Failure(AppError.Network("offline"))
         override suspend fun related(bvid: String): Outcome<List<VideoItem>> = Outcome.Success(emptyList())
+    }
+
+    @Test fun requestsCarryActionAndDisplayedFirstItemIndex() = runBlocking {
+        val feed = Feed().apply { load = { page ->
+            Outcome.Success(listOf(item("v$page").copy(extras = VideoItemExtras(
+                recommendation = RecommendationContext(RecommendationCursor((page * 10).toString()))))))
+        } }
+        val state = HomeFeedStateHolder(feed, videoRepository)
+        state.ensureLoaded()
+        state.loadMore()
+        feed.load = { Outcome.Success(listOf(item("fresh").copy(extras = VideoItemExtras(
+            recommendation = RecommendationContext(RecommendationCursor("30")))))) }
+        state.refresh()
+        state.loadMore()
+        assertEquals(listOf(
+            HomeFeedRequest(1, HomeFeedAction.Cold, null),
+            HomeFeedRequest(2, HomeFeedAction.Append, RecommendationCursor("10")),
+            HomeFeedRequest(1, HomeFeedAction.Refresh, RecommendationCursor("10")),
+            HomeFeedRequest(3, HomeFeedAction.Append, RecommendationCursor("30")),
+        ), feed.homeRequests)
+    }
+
+    @Test fun retryDoesNotReplayStartupAndPullDownIsDistinct() = runBlocking {
+        val feed = Feed().apply { load = { Outcome.Failure(AppError.Network("offline")) } }
+        val state = HomeFeedStateHolder(feed, videoRepository)
+        state.ensureLoaded()
+        state.ensureLoaded()
+        state.refresh(HomeFeedAction.PullDown)
+        assertEquals(listOf(HomeFeedAction.Cold, HomeFeedAction.Refresh, HomeFeedAction.PullDown),
+            feed.homeRequests.map { it.action })
+    }
+
+    @Test fun accountChangeUsesLoginChangeOnFirstRequest() = runBlocking {
+        val feed = Feed().apply { load = { Outcome.Success(listOf(item("a"))) } }
+        HomeFeedStateHolder(feed, videoRepository, initialAction = HomeFeedAction.LoginChange).ensureLoaded()
+        assertEquals(HomeFeedRequest(1, HomeFeedAction.LoginChange, null), feed.homeRequests.single())
     }
 
     @Test fun firstPageDeduplicatesAndReturningDoesNotRefetch() = runBlocking {
@@ -87,6 +122,42 @@ class HomeFeedStateHolderTest {
         assertEquals(20, state.state.value.videos.size)
         assertEquals("v11", state.state.value.videos.first().bvid)
         assertEquals(listOf(1), feed.requests)
+    }
+
+    @Test fun phoneRefreshCombinesSixRemainingWithFourFresh() = runBlocking {
+        val feed = Feed().apply { load = { Outcome.Success((1..16).map { item("v$it") }) } }
+        val state = HomeFeedStateHolder(feed, videoRepository).apply { refreshLimit = 10 }
+        state.ensureLoaded()
+        feed.load = { Outcome.Success(listOf(item("v1"), item("v11")) + (17..20).map { item("v$it") }) }
+        state.refresh(HomeFeedAction.PullDown)
+        assertEquals(10, state.state.value.refreshBoundary)
+        assertEquals((11..20).map { "v$it" }, state.state.value.videos.take(10).map { it.bvid })
+        assertEquals(listOf(HomeFeedAction.Cold, HomeFeedAction.PullDown), feed.homeRequests.map { it.action })
+    }
+
+    @Test fun phoneRefreshSupplementsOnceAndPreservesExcessForNextRefresh() = runBlocking {
+        val feed = Feed().apply { load = { Outcome.Success((1..16).map { item("v$it") }) } }
+        val state = HomeFeedStateHolder(feed, videoRepository).apply { refreshLimit = 10 }
+        state.ensureLoaded()
+        feed.load = { page -> Outcome.Success(if (page == 1) listOf(item("v17")) else (17..25).map { item("v$it") }) }
+        state.refresh()
+        assertEquals((11..20).map { "v$it" }, state.state.value.videos.take(10).map { it.bvid })
+        assertEquals(listOf(1, 1, 2), feed.requests)
+        feed.load = { Outcome.Failure(AppError.Network("offline")) }
+        state.refresh()
+        assertEquals((21..25).map { "v$it" }, state.state.value.videos.take(5).map { it.bvid })
+        assertEquals(listOf(1, 1, 2, 1), feed.requests)
+    }
+
+    @Test fun phoneRefreshKeepsCandidatesWhenSupplementFailsAndLimitsRequests() = runBlocking {
+        val feed = Feed().apply { load = { Outcome.Success((1..10).map { item("v$it") }) } }
+        val state = HomeFeedStateHolder(feed, videoRepository).apply { refreshLimit = 10 }
+        state.ensureLoaded()
+        feed.load = { page -> if (page == 1) Outcome.Success(listOf(item("fresh"))) else Outcome.Failure(AppError.Network("offline")) }
+        state.refresh()
+        assertEquals("fresh", state.state.value.videos.first().bvid)
+        assertNull(state.state.value.error)
+        assertEquals(listOf(1, 1, 2), feed.requests)
     }
 
     @Test fun paginationDeduplicatesAndRawEmptyPageEnds() = runBlocking {

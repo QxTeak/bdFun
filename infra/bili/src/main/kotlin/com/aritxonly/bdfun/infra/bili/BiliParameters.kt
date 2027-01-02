@@ -11,22 +11,13 @@ internal const val BILI_APP_UA =
         "mobi_app/android build/8430300 channel/master innerVer/8430300 osVer/15 network/2"
 internal const val BILI_APP = "https://app.bilibili.com"
 
-/**
- * App 推荐用的 HD 端 UA / trace-id / statistics。
- *
- * 与 PiliPlus 的 `rcmdVideoListApp` 完全一致：`app-key: android_hd` + `mobi_app: android_i`
- * + 这份 2.0.1 HD UA。
- */
-internal const val BILI_APP_HD_UA =
-    "Mozilla/5.0 BiliDroid/2.0.1 (bbcallen@gmail.com) os/android model/android_hd " +
-        "mobi_app/android_hd build/2001100 channel/master innerVer/2001100 osVer/15 network/2"
-internal const val BILI_APP_TRACE_ID =
-    "11111111111111111111111111111111:1111111111111111:0:0"
 internal const val BILI_APP_STATISTICS =
     """{"appId":1,"platform":3,"version":"8.43.0","abtest":""}"""
 /** Android App 的 appkey / appsec，用于 app.bilibili.com 的签名。 */
-internal const val BILI_APP_KEY = "dfca71928277209b"
-internal const val BILI_APP_SEC = "b5475a8825547a4fc26c7d518eaaa02e"
+internal const val BILI_APP_KEY = "1d8b6e7d45233436"
+internal const val BILI_APP_SEC = "560c52ccd288fed045859ed18bffd973"
+internal const val BILI_ACCOUNT_KEY = "783bbb7264451d82"
+internal const val BILI_ACCOUNT_SEC = "2653583c8873dea268ab9386918b1d65"
 /** TV 端 appkey，用于 /x/passport-tv-login 扫码换 access_key。 */
 internal const val BILI_TV_APP_KEY = "4409e2ce8ffd12b8"
 internal const val BILI_TV_APP_SEC = "59b43e04ad6965f34319062b478f83dd"

@@ -4,6 +4,8 @@ import com.aritxonly.bdfun.core.common.*
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.*
+import com.aritxonly.bdfun.core.domain.HomeFeedRequest
+import com.aritxonly.bdfun.core.domain.HomeFeedAction
 import org.junit.Test
 import java.io.IOException
 
@@ -37,8 +39,8 @@ class BiliRepositoriesTest {
     }
     @Test fun recommendationPageReachesInjectedSource() = runBlocking {
         var page = 0
-        val repo = BiliFeedRepository({ page = it; emptyList() }, { error("unused") })
-        assertEquals(Outcome.Success(emptyList<Any>()), repo.recommend(7))
+        val repo = BiliFeedRepository({ page = it.page; emptyList() }, { error("unused") })
+        assertEquals(Outcome.Success(emptyList<Any>()), repo.recommend(HomeFeedRequest(7, HomeFeedAction.Append)))
         assertEquals(7, page)
     }
 }

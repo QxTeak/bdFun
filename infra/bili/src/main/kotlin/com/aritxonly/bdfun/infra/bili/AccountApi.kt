@@ -71,33 +71,31 @@ internal suspend fun BiliApiContext.nav(): UserProfile? = withContext(Dispatcher
 }
 
 /**
- * HD 端扫码登录：比网页扫码多拿一个 access_key，并与 IM 的客户端身份保持一致。
+ * 手机端扫码登录：比网页扫码多拿一个 access_key，并与 IM 的客户端身份保持一致。
  * access_key 存在 cookieJar 里，`signAppParams` 会自动带上，
  * `/x/v2/space` 这类 App 接口才能返回 IP 属地等字段。
  */
 
 internal suspend fun BiliApiContext.qrGenerate(): QrLogin = withContext(Dispatchers.IO) {
-    val params = HdClientIdentity.qrParams(appSigner)
+    val params = PhoneClientIdentity.qrParams(appSigner)
     val data = dataRequest(
         path = "/x/passport-tv-login/qrcode/auth_code",
         params = params,
         base = PASSPORT,
         method = "POST",
-        userAgent = HdClientIdentity.userAgent,
-        headers = mapOf("app-key" to HdClientIdentity.mobiApp),
+        userAgent = PhoneClientIdentity.userAgent,
     )
     mapQrLogin(data)
 }
 
 internal suspend fun BiliApiContext.qrPoll(key: String): QrPoll = withContext(Dispatchers.IO) {
-    val params = HdClientIdentity.qrParams(appSigner, key)
+    val params = PhoneClientIdentity.qrParams(appSigner, key)
     val root = rawRequest(
         path = "/x/passport-tv-login/qrcode/poll",
         params = params,
         base = PASSPORT,
         method = "POST",
-        userAgent = HdClientIdentity.userAgent,
-        headers = mapOf("app-key" to HdClientIdentity.mobiApp),
+        userAgent = PhoneClientIdentity.userAgent,
     )
     when (root.optInt("code", -1)) {
         0 -> {
@@ -105,7 +103,7 @@ internal suspend fun BiliApiContext.qrPoll(key: String): QrPoll = withContext(Di
                 QrState.Error,
                 "登录失败：没有返回登录信息",
             )
-            saveTvLogin(data)
+            if (!savePhoneLogin(data)) return@withContext QrPoll(QrState.Error, "登录失败：没有返回访问令牌")
             val profile = nav()
             QrPoll(QrState.Success, "登录成功", profile)
         }
@@ -113,7 +111,10 @@ internal suspend fun BiliApiContext.qrPoll(key: String): QrPoll = withContext(Di
     }
 }
 
-internal fun BiliApiContext.saveTvLogin(data: JSONObject) {
+internal fun BiliApiContext.savePhoneLogin(data: JSONObject): Boolean {
+    val accessKey = loginAccessToken(data)
+    if (accessKey.isBlank()) return false
+    cookieJar.beginSessionChange()
     val cookies = data.optJSONObject("cookie_info")
         ?.optJSONArray("cookies")
         .objects()
@@ -123,10 +124,13 @@ internal fun BiliApiContext.saveTvLogin(data: JSONObject) {
         if (name.isNotBlank() && value.isNotBlank()) cookieJar.put(name, value)
     }
     // access_key 也存进同一个 cookie 容器，App 签名和退出登录都走它。
-    val accessKey = data.s("access_token")
-        .ifBlank { data.optJSONObject("token_info")?.s("access_token").orEmpty() }
-    if (accessKey.isNotBlank()) cookieJar.put("access_key", accessKey)
+    cookieJar.put("access_key", accessKey)
+    cookieJar.markSessionCurrent()
+    return true
 }
+
+internal fun loginAccessToken(data: JSONObject): String = data.s("access_token")
+    .ifBlank { data.optJSONObject("token_info")?.s("access_token").orEmpty() }
 
 internal fun BiliApiContext.logout() {
     cookieJar.clear()

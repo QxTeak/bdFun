@@ -1,5 +1,11 @@
 package com.aritxonly.bdfun.core.model.video
 
+/** 推荐来源的翻页凭证；内容由 infra 解释，feature 只原样传递。 */
+data class RecommendationCursor(val value: String)
+
+/** App 推荐来源标记；本次会话的游标不写入磁盘，缓存恢复时为空。 */
+data class RecommendationContext(val cursor: RecommendationCursor? = null)
+
 data class VideoItem(
     val bvid: String,
     val aid: Long,
@@ -20,7 +26,8 @@ data class VideoItem(
     val startPositionMs get() = extras.startPositionMs
     val categoryName get() = extras.categoryName
     val recommendationTrackId get() = extras.recommendationTrackId
-    val appRecommendation get() = extras.appRecommendation
+    val appRecommendation get() = extras.recommendation != null
+    val recommendationCursor get() = extras.recommendation?.cursor
     val recommendationEpisodeId get() = extras.recommendationEpisodeId
     val dislikeReasons get() = extras.dislikeReasons
     val isCharge get() = extras.isCharge
@@ -36,7 +43,7 @@ data class VideoItemExtras(
     val startPosition: VideoStartPosition = VideoStartPosition(),
     val categoryName: String = "",
     val recommendationTrackId: String = "",
-    val appRecommendation: Boolean = false,
+    val recommendation: RecommendationContext? = null,
     val dislikeReasons: List<RecommendationReason> = emptyList(),
     /** 包月充电专属视频：列表封面显示黄色「充电」标识。 */
     val isCharge: Boolean = false,
