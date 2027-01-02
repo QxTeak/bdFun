@@ -23,7 +23,22 @@ fun PortraitPreview(
     slots: FullscreenChromeSlots, danmakuEnabled: Boolean,
 ) {
     val mode = LocalPortraitMode.current
-    if (mode?.clearScreen?.active == true) return
+    if (mode?.clearScreen?.active == true) {
+        if (mode.clearScreen.controlsVisible) {
+            Box(Modifier.fillMaxSize()) {
+                Row(Modifier.fillMaxWidth().statusBarsPadding().padding(horizontal = 8.dp), horizontalArrangement = Arrangement.End) {
+                    PlayerIconButton({}, 44.dp) { AppGlyph(teakIcons.More, Color.White, size = 21.dp) }
+                }
+                Column(Modifier.align(Alignment.BottomCenter).fillMaxWidth().navigationBarsPadding().padding(bottom = 16.dp)) {
+                    Box(Modifier.fillMaxWidth().height(28.dp).padding(horizontal = 12.dp), contentAlignment = Alignment.Center) {
+                        Box(Modifier.fillMaxWidth().height(2.dp).background(Color.DarkGray))
+                    }
+                    Spacer(Modifier.height(40.dp))
+                }
+            }
+        }
+        return
+    }
     val pending = mode?.prepared?.get(item.bvid)
         ?: mode?.selected?.takeIf { it.item.bvid == item.bvid }
     val detail = pending?.detail?.state?.collectAsState()?.value?.detail ?: fallback
@@ -35,7 +50,7 @@ fun PortraitPreview(
         shareCount = detail?.share ?: -1L, coins = detail?.coin ?: -1L, coined = detail?.coined == true,
         folders = emptyList(), folderIds = emptySet(), loggedIn = false,
     )
-    Box(Modifier.fillMaxSize().fullscreenPlayerShade(true, FullscreenPanel.None, { 1f }, { 0f })) {
+    Box(Modifier.fillMaxSize().fullscreenPlayerShade(true, FullscreenPanel.None, { 0f }, { 0f })) {
         Row(Modifier.fillMaxWidth().statusBarsPadding().padding(horizontal = 8.dp), verticalAlignment = Alignment.CenterVertically) {
             PlayerIconButton({}, 44.dp) { AppGlyph(teakBackIcon(), Color.White, size = 22.dp) }
             val viewers = meta?.onlineText.orEmpty().ifBlank {
@@ -50,7 +65,7 @@ fun PortraitPreview(
             PlayerIconButton({}, 44.dp) { AppGlyph(teakIcons.Search, Color.White, size = 21.dp) }
             PlayerIconButton({}, 44.dp) { AppGlyph(teakIcons.More, Color.White, size = 21.dp) }
         }
-        Column(Modifier.align(Alignment.BottomCenter).fillMaxWidth()) {
+        Column(Modifier.align(Alignment.BottomCenter).fillMaxWidth().navigationBarsPadding().padding(bottom = 16.dp)) {
             Row(Modifier.fillMaxWidth().padding(start = 14.dp, end = 6.dp), verticalAlignment = Alignment.Bottom) {
                 Column(Modifier.weight(1f).padding(end = 8.dp)) {
                     VideoAuthorRow(VideoAuthorIdentity(detail?.ownerName ?: item.ownerName,

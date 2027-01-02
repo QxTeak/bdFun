@@ -9,6 +9,8 @@ internal class PortraitClearScreenState {
         private set
     var controlsVisible by mutableStateOf(false)
         private set
+    var interactionTick by mutableStateOf(0)
+        private set
     val chromeVisible: Boolean get() = !active
 
     fun toggle() {
@@ -17,6 +19,7 @@ internal class PortraitClearScreenState {
     }
 
     fun onSurfaceTap(togglePlayback: () -> Unit): Boolean {
+        interactionTick++
         if (active && !controlsVisible) {
             controlsVisible = true
             return false
@@ -25,6 +28,7 @@ internal class PortraitClearScreenState {
         return true
     }
 
-    fun onVideoSwitched() { controlsVisible = false }
+    fun hideControls() { controlsVisible = false }
+    fun onVideoSwitched() {}
     fun onLeavePortrait() { active = false; controlsVisible = false }
 }

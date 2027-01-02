@@ -114,4 +114,4 @@ private fun BindPlayerControlsAutoHide(ui: VideoPlayerUiStateHolder, page: Playe
 }
 
 /** 原控件4秒自动隐藏；搬迁不改变交互时序。 */
-private const val HIDE_DELAY_MS = 4000L
+internal const val HIDE_DELAY_MS = 4000L

@@ -10,6 +10,7 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.zIndex
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
@@ -190,7 +191,7 @@ private fun PortraitPage(
         onDispose { if (mode.foreground === slot) mode.foreground = null }
     }
     CompositionLocalProvider(LocalPortraitSlot provides slot) {
-        Box(Modifier.fillMaxSize().background(Color.Black)) {
+        Box(Modifier.fillMaxSize().clipToBounds().background(Color.Black)) {
             val pending = if (active && item != null) mode.prepared[item.bvid]
                 ?: mode.selected?.takeIf { it.item.bvid == item.bvid } else null
             val pendingState = pending?.detail?.state?.collectAsState()?.value

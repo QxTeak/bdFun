@@ -16,13 +16,15 @@ class PortraitClearScreenStateTest {
         assertEquals(1, toggles)
     }
 
-    @Test fun switchingVideoKeepsClearModeButHidesControls() {
+    @Test fun switchingVideoKeepsClearModeAndControlVisibility() {
         val mode = PortraitMode(false, {})
         mode.clearScreen.toggle()
         mode.clearScreen.onSurfaceTap {}
         mode.manualPause = true
         mode.onVideoSwitched()
         assertTrue(mode.clearScreen.active)
+        assertTrue(mode.clearScreen.controlsVisible)
+        mode.clearScreen.hideControls()
         assertFalse(mode.clearScreen.controlsVisible)
         assertFalse(mode.manualPause)
         mode.onLeavePortrait()

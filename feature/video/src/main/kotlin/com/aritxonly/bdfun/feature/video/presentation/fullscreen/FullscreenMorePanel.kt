@@ -74,7 +74,7 @@ private fun FullscreenMoreQuickActions(actions: FullscreenActions, onClose: () -
 @Composable
 private fun FullscreenMoreSettings(playback: FullscreenPlaybackState, actions: FullscreenActions, accentColor: Color, onClose: () -> Unit) {
     Column(modifier = Modifier.fillMaxWidth()) {
-        LocalPortraitMode.current?.takeIf { it.active }?.let { mode ->
+        LocalPortraitMode.current?.takeIf { it.active && androidx.compose.ui.platform.LocalConfiguration.current.orientation == android.content.res.Configuration.ORIENTATION_PORTRAIT }?.let { mode ->
             MoreIconSwitchRow(
                 label = "清屏",
                 accentColor = accentColor,
