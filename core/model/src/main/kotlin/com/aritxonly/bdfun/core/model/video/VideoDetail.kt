@@ -58,6 +58,7 @@ data class VideoDetail(
 data class VideoDetailExtras(
     val argue: VideoArgueInfo = VideoArgueInfo(),
     val staff: List<VideoStaff> = emptyList(),
+    val needsMonthlyCharge: Boolean = false,
 )
 
 data class VideoArgueInfo(val msg: String = "", val link: String = "")
