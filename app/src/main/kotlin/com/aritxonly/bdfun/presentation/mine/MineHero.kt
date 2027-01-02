@@ -21,7 +21,7 @@ import com.aritxonly.bdfun.core.model.user.UserProfile
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 
 @Composable
-internal fun MineHero(profile: UserProfile?, navigation: MineNavigation, wide: Boolean = false) {
+internal fun MineHero(profile: UserProfile?, navigation: MineNavigation, wide: Boolean = false, placeholder: String? = null) {
     val context = LocalContext.current
     val banner = remember(profile?.mid) { MineBannerStateHolder() }
     LaunchedEffect(banner, profile?.mid, profile?.banner, profile?.bannerFallbacks) {
@@ -58,7 +58,7 @@ internal fun MineHero(profile: UserProfile?, navigation: MineNavigation, wide: B
             Box(Modifier.fillMaxWidth().padding(top = height - 30.dp)
                 .padding(horizontal = if (wide || classic) 0.dp else 14.dp)) {
                 if (profile != null) MineProfileCard(profile, shape, navigation)
-                else MineGuest(shape, navigation.onLogin)
+                else MineGuest(shape, navigation.onLogin, placeholder)
             }
         }
     }

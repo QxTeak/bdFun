@@ -29,7 +29,7 @@ import top.yukonga.miuix.kmp.theme.MiuixTheme
 internal val MineBlue = Color(0xFF3C9BD9)
 
 @Composable
-internal fun MineQuickActions(cardShape: androidx.compose.ui.graphics.Shape, navigation: MineNavigation) {
+internal fun MineQuickActions(cardShape: androidx.compose.ui.graphics.Shape, navigation: MineNavigation, offlineOnly: Boolean = false) {
     val colors = MiuixTheme.colorScheme
     Row(
         modifier = Modifier
@@ -42,6 +42,7 @@ internal fun MineQuickActions(cardShape: androidx.compose.ui.graphics.Shape, nav
         QuickAction("离线缓存", Modifier.weight(1f), onClick = navigation.onOpenCache) {
             androidx.compose.material3.Icon(teakIcons.Download, null, Modifier.size(26.dp), tint = MineBlue)
         }
+        if (offlineOnly) return@Row
         QuickAction("历史记录", Modifier.weight(1f), onClick = navigation.onOpenHistory) {
             androidx.compose.material3.Icon(teakIcons.Recent, null, Modifier.size(26.dp), tint = MineBlue)
         }

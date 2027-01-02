@@ -55,11 +55,15 @@ internal fun ChaptersPanel(
                     vertical = PanelContentVerticalInset + 18.dp,
                 ))
         } else {
+            val listState = androidx.compose.foundation.lazy.rememberLazyListState()
             LazyColumn(
-                modifier = Modifier.weight(1f),
+                state = listState,
+                modifier = Modifier.weight(1f).panelScrollEdges(listState),
                 contentPadding = PaddingValues(
-                    horizontal = PanelContentHorizontalInset,
-                    vertical = PanelContentVerticalInset,
+                    start = PanelContentHorizontalInset,
+                    end = PanelContentHorizontalInset,
+                    top = PanelContentVerticalInset,
+                    bottom = PanelContentVerticalInset + 18.dp,
                 ),
             ) {
                 itemsIndexed(chapters, key = { index, _ -> "chapter-$index" }) { index, chapter ->

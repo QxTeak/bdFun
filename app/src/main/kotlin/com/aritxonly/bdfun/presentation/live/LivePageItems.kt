@@ -129,9 +129,7 @@ private fun LiveAreaChips(state: LivePageStateHolder, scope: kotlinx.coroutines.
         selectedKey = state.selectedKey,
         onSelect = { chip ->
             scope.launch {
-                val from = chips.indexOfFirst { it.key == state.selectedKey }
-                val to = chips.indexOfFirst { it.key == chip.key }
-                state.selectArea(areasById[chip.key] ?: LiveArea(RecommendedAreaKey, "推荐"), to - from)
+                state.selectArea(areasById[chip.key] ?: LiveArea(RecommendedAreaKey, "推荐"))
             }
         },
         // 网格两侧各留 12dp。把标签的滚动视口扩到两端，只给首枚标签留起始间距。
@@ -193,7 +191,9 @@ internal fun LazyGridScope.livePageStateItems(
 
 /** 直播卡片：结构同首页视频卡片，统计行换成「xx人看过」+ 直播内容。 */
 @Composable
-internal fun LiveGridCard(live: LiveCard, modifier: Modifier = Modifier, onClick: () -> Unit) {
+internal fun LiveGridCard(
+    live: LiveCard, modifier: Modifier = Modifier, onCoverReady: (() -> Unit)? = null, onClick: () -> Unit,
+) {
     val anchor = com.aritxonly.bdfun.ui.rememberOneTakeAnchor()
     val context = androidx.compose.ui.platform.LocalContext.current
     val colors = MiuixTheme.colorScheme
@@ -213,6 +213,8 @@ internal fun LiveGridCard(live: LiveCard, modifier: Modifier = Modifier, onClick
         Box(Modifier.fillMaxWidth().aspectRatio(16f / 9f).background(colors.surfaceContainerHigh)) {
             AsyncImage(
                 model = rememberImageRequest(live.cover),
+                onSuccess = { onCoverReady?.invoke() },
+                onError = { onCoverReady?.invoke() },
                 contentDescription = live.title,
                 contentScale = ContentScale.Crop,
                 modifier = Modifier.fillMaxSize(),

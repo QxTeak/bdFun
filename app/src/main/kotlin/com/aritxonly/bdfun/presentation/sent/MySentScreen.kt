@@ -24,7 +24,8 @@ import androidx.compose.runtime.collectAsState
 internal fun MySentScreen(controller: SentHistoryStateHolder, onOpenVideo: (VideoItem) -> Unit) {
     val context = LocalContext.current
     val state by controller.state.collectAsState()
-    val shown = state.shown
+    val records = rememberContentSwitch(state.filter, state.shown)
+    val shown = records.value
     val listState = rememberLazyListState()
     TrackTeakPageScroll(listState)
     val classic = TeakUiStyle.isClassic
@@ -44,7 +45,7 @@ internal fun MySentScreen(controller: SentHistoryStateHolder, onOpenVideo: (Vide
         if (shown.isEmpty()) item(key = "empty") { SentHistoryEmpty(cardShape) }
         items(shown.size, key = { shown[it].id }) { index ->
             val record = shown[index]
-            SentRecordRow(record = record, shape = cardShape, onClick = {
+            SentRecordRow(modifier = Modifier.contentSwitchItem(records.motion, index), record = record, shape = cardShape, onClick = {
                 val video = controller.videoFor(record)
                 if (video == null) context.showToast("记录缺少视频信息") else onOpenVideo(video)
             })

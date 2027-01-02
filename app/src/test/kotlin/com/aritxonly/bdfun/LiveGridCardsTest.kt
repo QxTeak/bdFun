@@ -2,6 +2,7 @@ package com.aritxonly.bdfun.presentation.live
 
 import com.aritxonly.bdfun.core.common.Outcome
 import com.aritxonly.bdfun.core.domain.LiveDiscoverRepository
+import com.aritxonly.bdfun.core.model.live.LiveArea
 import com.aritxonly.bdfun.core.model.live.LiveCard
 import com.aritxonly.bdfun.core.model.live.LiveFollower
 import com.aritxonly.bdfun.core.model.live.LiveHome
@@ -15,13 +16,32 @@ class LiveGridCardsTest {
 
     private class Pages(private val pages: Map<Int, LiveHome>) : LiveDiscoverRepository {
         val requests = mutableListOf<Int>()
+        var followerRequests = 0
         override suspend fun home(page: Int): Outcome<LiveHome> {
             requests += page
             return Outcome.Success(pages[page] ?: error("unexpected page $page"))
         }
         override suspend fun list(page: Int, parentAreaId: Long, areaId: Long) =
             Outcome.Success(emptyList<LiveCard>())
-        override suspend fun followers() = Outcome.Success(emptyList<LiveFollower>())
+        override suspend fun followers(): Outcome<List<LiveFollower>> {
+            followerRequests++
+            return Outcome.Success(emptyList())
+        }
+    }
+
+    @Test fun switchingAreasKeepsTheHeaderAndOnlyFetchesTheTarget() = runBlocking {
+        val area = LiveArea(7, "网游", 7)
+        val pages = Pages(mapOf(1 to LiveHome(areas = listOf(area), cards = listOf(card(1)))))
+        val state = LivePageStateHolder(pages)
+        state.ensureLoaded()
+        state.selectArea(area)
+        assertEquals(listOf(1), pages.requests)
+        assertEquals(emptyList<LiveCard>(), state.cards)
+        state.selectArea(LiveArea(0, "推荐"))
+        assertEquals(listOf(1, 1), pages.requests)
+        assertEquals(1, pages.followerRequests)
+        assertEquals(listOf(area), state.areas)
+        assertEquals(listOf(card(1)), state.cards)
     }
 
     @Test fun duplicateRoomsKeepTheFirstCardEvenAcrossPages() {

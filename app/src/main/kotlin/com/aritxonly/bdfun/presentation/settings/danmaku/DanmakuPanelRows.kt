@@ -94,22 +94,7 @@ internal fun DmGroup(
     content: @Composable androidx.compose.foundation.layout.ColumnScope.() -> Unit,
 ) {
     val palette = LocalDanmakuPanelPalette.current
-    Column(modifier = Modifier.fillMaxWidth()) {
-        Text(
-            text = title,
-            color = palette.text.copy(alpha = 0.92f),
-            fontSize = 15.sp,
-            fontWeight = FontWeight.Medium,
-            modifier = Modifier.padding(start = 4.dp, bottom = 4.dp),
-        )
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .background(palette.card, RoundedCornerShape(16.dp))
-                .padding(horizontal = 12.dp, vertical = 10.dp),
-            content = content,
-        )
-    }
+    PlayerSettingsGroup(title, palette.text, palette.card, content)
 }
 
 @Composable

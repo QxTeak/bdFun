@@ -57,6 +57,10 @@ interface AppearanceSettings {
 }
 
 interface PlaybackSettings {
+    var subtitleFontScale: Float
+    var subtitleOpacity: Float
+    var subtitleBackgroundOpacity: Float
+    var subtitleAtTop: Boolean
     var adaptiveBuffering: Boolean
     /** 旧版单一默认清晰度；仅保留兼容读取与旧备份回滚，新逻辑不再写入。 */
     var qualityPreference: Int

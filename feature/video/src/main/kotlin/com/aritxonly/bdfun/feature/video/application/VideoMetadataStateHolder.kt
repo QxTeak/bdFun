@@ -10,7 +10,14 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 
-data class VideoMetadataTags(val tags: List<VideoTag> = emptyList(), val music: List<VideoMusic> = emptyList())
+data class VideoMetadataTags(
+    val tags: List<VideoTag> = emptyList(),
+    val music: List<VideoMusic> = emptyList(),
+    val discover: Boolean = true,
+) {
+    val topics = if (discover) tags.filter { it.type == "topic" && it.name.isNotBlank() } else emptyList()
+    val descriptionTags = if (discover) tags.filterNot { it.type == "topic" } else tags
+}
 
 data class VideoMetadataState(
     val followers: Long = 0, val videos: Long = 0,
@@ -67,7 +74,7 @@ class VideoMetadataStateHolder(private val repository: VideoMetadataRepository) 
 
     suspend fun loadMusic(aid: Long, cid: Long, enabled: Boolean) {
         val version = ++musicRevision
-        mutableState.update { it.copy(tagData = it.tagData.copy(music = emptyList())) }
+        mutableState.update { it.copy(tagData = it.tagData.copy(music = emptyList(), discover = enabled)) }
         if (!enabled || aid <= 0 || cid <= 0) return
         val music = repository.music(aid, cid).valueOr(emptyList())
         if (version == musicRevision) mutableState.update { it.copy(tagData = it.tagData.copy(music = music)) }

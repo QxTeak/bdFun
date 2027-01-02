@@ -488,12 +488,6 @@ window.SETTINGS_CATALOG = [
             ]
           },
           {
-            "pref_name": "show_video_music",
-            "type": "switch",
-            "title": "视频详情显示发现音乐",
-            "default": true
-          },
-          {
             "pref_name": "resume_playback",
             "type": "switch",
             "title": "播放进度记忆",
@@ -680,6 +674,12 @@ window.SETTINGS_CATALOG = [
             "default": false
           },
           {
+            "pref_name": "show_video_music",
+            "type": "switch",
+            "title": "发现音乐与话题",
+            "default": true
+          },
+          {
             "pref_name": "show_portrait_entry",
             "type": "switch",
             "title": "显示竖屏模式进入通道",
@@ -695,6 +695,13 @@ window.SETTINGS_CATALOG = [
             "pref_name": "show_ip_location",
             "type": "switch",
             "title": "显示评论 IP 属地",
+            "default": true
+          },
+          {
+            "pref_name": "show_contract_badge",
+            "type": "switch",
+            "title": "显示原始粉丝徽章",
+            "subtitle": "在粉丝列表和评论区显示原始粉丝 / 老粉徽章",
             "default": true
           }
         ]
@@ -1150,6 +1157,20 @@ window.SETTINGS_CATALOG = [
             "title": "Fantasy529",
             "storage": "none",
             "default": ""
+          },
+          {
+            "pref_name": "contributor_headcode_k",
+            "type": "developer",
+            "title": "HeadCode-K",
+            "storage": "none",
+            "default": ""
+          },
+          {
+            "pref_name": "contributor_finall1008",
+            "type": "developer",
+            "title": "finall1008",
+            "storage": "none",
+            "default": ""
           }
         ]
       },
@@ -1188,12 +1209,30 @@ window.SETTINGS_CATALOG = [
             "title": "桌面图标",
             "default": "pink",
             "options": [
-              { "title": "AC 粉", "value": "pink" },
-              { "title": "Hyper 蓝", "value": "blue" },
-              { "title": "XM 橙", "value": "orange" },
-              { "title": "OP 绿", "value": "green" },
-              { "title": "系统动态配色", "value": "dynamic" },
-              { "title": "原版", "value": "legacy" }
+              {
+                "title": "AC 粉",
+                "value": "pink"
+              },
+              {
+                "title": "Hyper 蓝",
+                "value": "blue"
+              },
+              {
+                "title": "XM 橙",
+                "value": "orange"
+              },
+              {
+                "title": "OP 绿",
+                "value": "green"
+              },
+              {
+                "title": "系统动态配色",
+                "value": "dynamic"
+              },
+              {
+                "title": "原版",
+                "value": "legacy"
+              }
             ]
           },
           {

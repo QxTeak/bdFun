@@ -1,5 +1,8 @@
 package com.aritxonly.bdfun
 
+import com.aritxonly.bdfun.ui.ContentSwitch
+import com.aritxonly.bdfun.ui.contentSwitchItem
+
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyListScope
@@ -12,11 +15,11 @@ import com.aritxonly.teakui.icons.AdaptiveTeakUIIcons.Companion.current as teakI
 import com.aritxonly.teakui.icons.AppGlyph
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 
-internal fun LazyListScope.spacePlaybackControls(content: SpaceScreenContent, actions: SpaceScreenActions) {
+internal fun LazyListScope.spacePlaybackControls(content: SpaceScreenContent, actions: SpaceScreenActions, motion: ContentSwitch<*>) {
     item("space-playback-controls") {
         val colors = MiuixTheme.colorScheme
         // 上下留白 6dp → 3dp；图标和文字统一 12（dp/sp），两行视觉同高。
-        Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 3.dp),
+        Row(Modifier.contentSwitchItem(motion, 0).fillMaxWidth().padding(horizontal = 16.dp, vertical = 3.dp),
             horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
             Row(Modifier.clickable(interactionSource = null, indication = null, enabled = !content.ui.preparingPlayback, onClick = actions.onPlayAll),
                 verticalAlignment = Alignment.CenterVertically) {

@@ -4,12 +4,12 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.material3.Text
-import com.aritxonly.bdfun.openInAppWebPage
+
 import com.aritxonly.teakui.modal.AlertDialog
 import com.aritxonly.teakui.modal.TextButton
 import androidx.compose.foundation.pager.PagerState
+import androidx.compose.ui.platform.LocalContext
 import kotlinx.coroutines.CoroutineScope
 import com.aritxonly.bdfun.AppAccent
 
@@ -24,7 +24,7 @@ internal fun VideoScreenLayout(
     val detail = content.read.detail
     if (detail != null && detail.bvid == request.video.bvid && detail.extras.needsMonthlyCharge &&
         detail.ownerMid > 0 && !presentation.pictureInPicture) {
-        key(detail.bvid) { MonthlyChargeDialog(detail.ownerMid) }
+        key(detail.bvid) { MonthlyChargeDialog() }
     }
     PortraitSheetHost(content, presentation) {
         VideoDetailLayout(presentation, inlineLayout, holders.ui, content.read.loading,
@@ -45,7 +45,7 @@ internal fun VideoScreenLayout(
 }
 
 @Composable
-private fun MonthlyChargeDialog(mid: Long) {
+private fun MonthlyChargeDialog() {
     val context = LocalContext.current
     val visible = rememberSaveable { mutableStateOf(true) }
     val dismiss = { visible.value = false }
@@ -55,8 +55,7 @@ private fun MonthlyChargeDialog(mid: Long) {
         confirmButton = {
             TextButton(onClick = {
                 dismiss()
-                runCatching { openInAppWebPage(context, "https://member.bilibili.com/mall/upower-pay?mid=$mid&oid=$mid") }
-                    .onFailure { context.showToast("无法打开浏览器") }
+                context.showToast("当前版本暂不支持此功能")
             }, miuixText = "开通", primary = true) { Text("开通") }
         })
 }

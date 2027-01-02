@@ -80,14 +80,8 @@ private fun LibraryGridBody(
 ) {
     var historyCategory by rememberSaveable { mutableStateOf(HistoryCategory.All) }
     LaunchedEffect(actions.owner, historyCategory) { if (layout.mode == 1) actions.onHistoryCategory(historyCategory) }
-    // 收藏夹/历史分类切换的滑动方向：按标签索引差给出，内容从切换那一侧滑进来。
-    var switchDirection by remember { mutableStateOf(1) }
-    val switch = rememberContentSwitch(
-        Triple(layout.mode, content.folderIndex, historyCategory), switchDirection,
-    )
     val selectCategory: (HistoryCategory) -> Unit = { category ->
         if (category != historyCategory) {
-            switchDirection = if (category.ordinal > historyCategory.ordinal) 1 else -1
             actions.onHistoryCategory(category)
             historyCategory = category
             gridState.requestScrollToItem(0)
@@ -95,12 +89,18 @@ private fun LibraryGridBody(
     }
     val selectFolder: (Int) -> Unit = { index ->
         if (index != content.folderIndex) {
-            switchDirection = if (index > content.folderIndex) 1 else -1
             actions.onFolderSelect(index)
             gridState.requestScrollToItem(0)
         }
     }
-    val rows = rememberLibraryRows(content, layout.mode, historyCategory)
+    val selection = if (layout.mode == 0) content.folderIndex else historyCategory.ordinal
+    val target = rememberLibraryRows(content, layout.mode, historyCategory)
+    val ready = content.error != null || target.isNotEmpty() ||
+        (!content.loading && (layout.mode != 1 || !content.paging.canLoadMore))
+    val displayed = androidx.compose.runtime.key(actions.owner, layout.mode) {
+        rememberContentSwitch(selection, Triple(content, historyCategory, target), ready)
+    }
+    val (body, category, rows) = displayed.value
     // 稍后再看进视频时用完整列表建队列，历史/收藏仍按当前可见结果。
     val queueRows = if (layout.mode == 2 && content.allWatchLater.isNotEmpty()) content.allWatchLater else rows
     // 只对「用户手动删除」炸：切页签/收藏夹/历史分类是整页换内容，generation 一变只重置基线。
@@ -119,13 +119,11 @@ private fun LibraryGridBody(
     }
     TeakParticleRemovalSync(
         state = particle,
-        generation = Triple(layout.mode, content.folderIndex, historyCategory),
+        generation = displayed.motion.displayedKey,
         keys = rowKeys,
         expectedRemovals = visibleRemovals,
     )
-    androidx.compose.runtime.CompositionLocalProvider(LocalContentSwitch provides switch) {
-        // 组合期取好：LazyGrid 的 scope 不是 @Composable，不能在里面读 CompositionLocal。
-        val switchItem = Modifier.contentSwitchItem()
+    androidx.compose.runtime.CompositionLocalProvider(LocalContentSwitch provides displayed.motion) {
         val navigationInset = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
         LazyVerticalGrid(
             state = gridState,
@@ -137,7 +135,7 @@ private fun LibraryGridBody(
             horizontalArrangement = Arrangement.spacedBy(10.dp), verticalArrangement = Arrangement.spacedBy(4.dp),
         ) {
             libraryGridHeader(content, layout, actions, historyCategory, selectCategory, selectFolder)
-            libraryModeGridItems(content, layout, actions, historyCategory, rows, queueRows, switchItem, particle)
+            libraryModeGridItems(body, layout, actions, category, rows, queueRows, particle, displayed.switching)
         }
     }
 }
@@ -255,7 +253,7 @@ internal fun androidx.compose.foundation.lazy.grid.LazyGridScope.libraryGridHead
 }
 
 internal fun androidx.compose.foundation.lazy.grid.LazyGridScope.libraryGridFooter(
-    content: LibraryModeContent, layout: LibraryModeLayout, actions: LibraryModeActions, hasRows: Boolean,
+    content: LibraryModeContent, layout: LibraryModeLayout, actions: LibraryModeActions, hasRows: Boolean, switching: Boolean,
 ) {
     val mode = layout.mode; val canLoadMore = content.paging.canLoadMore
     val folderVideos = content.folderVideos; val historyEntries = content.historyEntries; val watchLaterEntries = content.watchLaterEntries
@@ -276,7 +274,7 @@ internal fun androidx.compose.foundation.lazy.grid.LazyGridScope.libraryGridFoot
                 )
                 onLoadMore()
             }
-            if (hasRows && content.paging.loadingMoreHistory) {
+            if (!switching && hasRows && content.paging.loadingMoreHistory) {
                 com.aritxonly.teakui.chrome.TeakLoadingRow(verticalPadding = 12.dp, label = null)
             } else Spacer(Modifier.height(1.dp))
         }

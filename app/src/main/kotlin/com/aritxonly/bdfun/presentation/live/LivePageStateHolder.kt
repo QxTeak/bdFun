@@ -36,9 +36,6 @@ internal class LivePageStateHolder(private val repository: LiveDiscoverRepositor
         private set
     var selectedKey by mutableStateOf(0L)
         private set
-    /** 切分区时新内容从哪边滑进来：+1 从左往右，-1 从右往左。 */
-    var contentDirection by mutableIntStateOf(1)
-        private set
     var loading by mutableStateOf(false)
         private set
     var refreshing by mutableStateOf(false)
@@ -69,16 +66,16 @@ internal class LivePageStateHolder(private val repository: LiveDiscoverRepositor
         try { load() } finally { refreshing = false }
     }
 
-    suspend fun selectArea(area: LiveArea, direction: Int = 1) {
+    suspend fun selectArea(area: LiveArea) {
         if (area.id == selectedKey) return
-        contentDirection = if (direction >= 0) 1 else -1
         selectedKey = area.id
         selectedParent = area.parentAreaId
         selectedSub = area.areaId
         cards = emptyList()
         page = 1
         hasMore = true
-        load()
+        error = null
+        load(switchingArea = true)
     }
 
     suspend fun loadMore() {
@@ -124,22 +121,24 @@ internal class LivePageStateHolder(private val repository: LiveDiscoverRepositor
 
     fun retry() { error = null }
 
-    private suspend fun load() {
+    private suspend fun load(switchingArea: Boolean = false) {
         token++
         val current = token
         if (cards.isEmpty()) loading = true
         try {
-            // 首页、关注直播、分区列表互不依赖，并行拉，首屏只等最慢的一条。
+            // 切换只请求目标分区，保留当前关注行与标签，避免头部重排。
+            val recommended = selectedKey == 0L
+            val parent = selectedParent
+            val sub = selectedSub
             val (homeResult, followersResult, listResult) = coroutineScope {
-                val home = async { repository.home(1) }
-                val followers = async { repository.followers() }
-                val list = if (selectedKey == 0L) null else async {
-                    repository.list(1, selectedParent, selectedSub)
-                }
-                Triple(home.await(), followers.await(), list?.await())
+                val home = if (!switchingArea || recommended) async { repository.home(1) } else null
+                val followers = if (!switchingArea) async { repository.followers() } else null
+                val list = if (recommended) null else async { repository.list(1, parent, sub) }
+                Triple(home?.await(), followers?.await(), list?.await())
             }
             var failure: AppError? = null
             val home = when (homeResult) {
+                null -> null
                 is Outcome.Success -> homeResult.value
                 is Outcome.Failure -> { failure = homeResult.error; null }
             }
@@ -152,7 +151,7 @@ internal class LivePageStateHolder(private val repository: LiveDiscoverRepositor
             if (followersResult is Outcome.Success) {
                 followers = followersResult.value.distinctBy { it.roomId }
             }
-            if (home != null && home.areas.isNotEmpty()) areas = home.areas
+            if (!switchingArea && home != null && home.areas.isNotEmpty()) areas = home.areas
             val first = if (selectedKey == 0L) home?.cards else list
             if (first == null) {
                 if (cards.isEmpty()) error = failure?.readable() ?: "加载失败"
