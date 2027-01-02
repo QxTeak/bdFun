@@ -66,9 +66,11 @@ fun SubtitleOverlay(
     positionMs: Long,
     bottomPadding: androidx.compose.ui.unit.Dp,
     fullscreen: Boolean,
+    topPadding: androidx.compose.ui.unit.Dp = 0.dp,
 ) {
 
     if (cues.isEmpty()) return
+    val style = rememberSubtitleStyle()
     val index = remember(cues) { SubtitleTimeIndex(cues) }
     val text = index.textAt(positionMs)
     if (text.isEmpty()) return
@@ -76,19 +78,19 @@ fun SubtitleOverlay(
         modifier = Modifier
             .fillMaxWidth()
             .padding(horizontal = if (fullscreen) 40.dp else 16.dp)
-            .padding(bottom = bottomPadding),
-        contentAlignment = Alignment.BottomCenter,
+            .padding(top = if (style.atTop) topPadding else 0.dp, bottom = if (style.atTop) 0.dp else bottomPadding),
+        contentAlignment = if (style.atTop) Alignment.TopCenter else Alignment.BottomCenter,
     ) {
         Text(
             text = text,
-            color = Color.White,
-            fontSize = if (fullscreen) 17.sp else 13.sp,
-            lineHeight = if (fullscreen) 22.sp else 17.sp,
+            color = Color.White.copy(alpha = style.opacity),
+            fontSize = (if (fullscreen) 17 else 13).sp * style.size,
+            lineHeight = (if (fullscreen) 22 else 17).sp * style.size,
             fontWeight = FontWeight.Normal,
             textAlign = TextAlign.Center,
             modifier = Modifier
                 .clip(remember { TeakContinuousCornerShape(16.dp) })
-                .background(Color.Black.copy(alpha = 0.45f))
+                .background(Color.Black.copy(alpha = style.backgroundOpacity))
                 .padding(horizontal = 8.dp, vertical = 2.dp),
         )
     }

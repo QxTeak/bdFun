@@ -3,8 +3,6 @@ package com.aritxonly.bdfun.ui
 import android.widget.Toast
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -34,12 +32,12 @@ internal fun QualityPanel(
     accentColor: Color,
 ) {
     val qualities = playback.qualityMenu
-    PanelCard(title = "画质", maxContentHeight = (OptionRowHeight + 8.dp) * (qualities.size + 1) + 20.dp, centerVertically = true) {
+    PanelCard(title = "画质", maxContentHeight = (OptionRowHeight + 8.dp) * (qualities.size + 1) + 20.dp, centerVertically = true, edgeToEdgeContent = true) {
         if (qualities.isEmpty()) {
-            Text("暂无可用画质", color = Color.White.copy(alpha = 0.5f), fontSize = 15.sp)
+            Text("暂无可用画质", color = Color.White.copy(alpha = 0.5f), fontSize = 15.sp, modifier = Modifier.padding(horizontal = PanelContentHorizontalInset, vertical = PanelContentVerticalInset))
         }
         Column(
-            modifier = Modifier.fillMaxWidth().verticalScroll(rememberScrollState()),
+            modifier = Modifier.fillMaxWidth().panelScroll().padding(horizontal = PanelContentHorizontalInset, vertical = PanelContentVerticalInset),
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             AutomaticQualityRow(

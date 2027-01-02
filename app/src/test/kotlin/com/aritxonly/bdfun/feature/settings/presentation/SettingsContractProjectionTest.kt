@@ -66,6 +66,30 @@ class SettingsContractProjectionTest {
         assertFalse(controller.backgroundPlay); assertFalse(settings.backgroundPlay)
     }
 
+    @Test fun subtitleSettingsAreObservedAndRestored() = fixture { view, controller, prefs ->
+        var changed = 0
+        val observer = SnapshotStateObserver { it() }
+        observer.start()
+        try {
+            observer.observeReads(Any(), { changed++ }) { assertEquals(1f, view.subtitleFontScale) }
+            controller.subtitleFontScale = 1.5f
+            Snapshot.sendApplyNotifications()
+            assertEquals(1, changed)
+            assertEquals(1.5f, view.subtitleFontScale)
+            view.subtitleOpacity = .6f
+            view.subtitleBackgroundOpacity = .3f
+            view.subtitleAtTop = true
+            val scope = CoroutineScope(SupervisorJob() + Dispatchers.Unconfined)
+            try {
+                val restored = SettingsStateHolder.create(prefs, TestHistoryCodec, scope)
+                assertEquals(1.5f, restored.subtitleFontScale)
+                assertEquals(.6f, restored.subtitleOpacity)
+                assertEquals(.3f, restored.subtitleBackgroundOpacity)
+                assertTrue(restored.subtitleAtTop)
+            } finally { scope.cancel() }
+        } finally { observer.stop(); observer.clear() }
+    }
+
     @Test fun typedFloatWriteIsImmediateAndCloseFlushesOriginalStorage() = fixture { view, controller, prefs ->
         view.playback.defaultPlaybackSpeed = 1.5f
         assertEquals(1.5f, controller.defaultPlaybackSpeed)
