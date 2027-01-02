@@ -21,6 +21,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import com.aritxonly.bdfun.core.domain.PlaybackSettings
+import kotlinx.coroutines.delay
 
 
 val LocalSubtitleSettings = staticCompositionLocalOf<PlaybackSettings?> { null }
@@ -69,7 +70,33 @@ private fun SubtitleStyleSlider(
     title: String, saved: Float, range: ClosedFloatingPointRange<Float>,
     transparency: Boolean = false, save: (Float) -> Unit,
 ) {
-    var value by remember(saved) { mutableFloatStateOf(subtitleSliderValue(saved, transparency)) }
+    var value by remember { mutableFloatStateOf(subtitleSliderValue(saved, transparency)) }
+    var pending by remember { mutableStateOf(false) }
+    var lastSaved by remember { mutableFloatStateOf(saved) }
+    val currentSave by rememberUpdatedState(save)
+    fun flush() {
+        if (pending) {
+            val next = subtitleSliderValue(value, transparency)
+            pending = false
+            if (next != lastSaved) {
+                lastSaved = next
+                currentSave(next)
+            }
+        }
+    }
+    LaunchedEffect(saved) {
+        if (!pending) {
+            lastSaved = saved
+            value = subtitleSliderValue(saved, transparency)
+        }
+    }
+    LaunchedEffect(value, pending) {
+        if (pending) {
+            delay(300)
+            flush()
+        }
+    }
+    DisposableEffect(Unit) { onDispose { flush() } }
     Column(Modifier.fillMaxWidth().padding(top = 12.dp, bottom = 4.dp)) {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             Text(title, color = Color.White, fontSize = 14.sp)
@@ -77,7 +104,7 @@ private fun SubtitleStyleSlider(
             Text("${(value * 100).toInt()}%", color = Color.White.copy(alpha = .6f), fontSize = 13.sp)
         }
         TeakSlider(value = (value - range.start) / (range.endInclusive - range.start),
-            onValueChange = { value = range.start + it * (range.endInclusive - range.start); save(subtitleSliderValue(value, transparency)) })
+            onValueChange = { value = range.start + it * (range.endInclusive - range.start); pending = true })
     }
 }
 
