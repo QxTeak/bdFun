@@ -1,79 +1,23 @@
 package com.aritxonly.bdfun.infra.bili
 
-import com.aritxonly.bdfun.infra.bili.mapper.readFeedVideo
-import com.aritxonly.bdfun.infra.bili.mapper.mapFeedVideo
-import com.aritxonly.bdfun.infra.bili.mapper.readPopularPage
-import com.aritxonly.bdfun.core.model.video.PopularPage
-import com.aritxonly.bdfun.core.model.video.VideoItemExtras
-import android.content.Context
-import android.net.Uri
-import android.text.Html
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.async
-import kotlinx.coroutines.awaitAll
-import kotlinx.coroutines.delay
-import kotlinx.coroutines.launch
-import kotlinx.coroutines.sync.Semaphore
-import kotlinx.coroutines.sync.withPermit
-import kotlinx.coroutines.sync.Mutex
-import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
-import okhttp3.Dispatcher
-import okhttp3.FormBody
-import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
-import okhttp3.MediaType.Companion.toMediaTypeOrNull
-import okhttp3.OkHttpClient
-import okhttp3.Request
-import okhttp3.RequestBody.Companion.toRequestBody
-import org.json.JSONArray
 import org.json.JSONObject
-import org.xmlpull.v1.XmlPullParser
-import java.io.ByteArrayInputStream
-import java.io.ByteArrayOutputStream
-import java.io.IOException
-import java.net.URLEncoder
-import java.security.MessageDigest
-import java.util.concurrent.TimeUnit
-import java.util.zip.GZIPInputStream
-import java.util.zip.InflaterInputStream
-import kotlin.math.roundToInt
 import com.aritxonly.bdfun.core.domain.*
 import com.aritxonly.bdfun.core.model.video.*
-import com.aritxonly.bdfun.core.model.comment.*
-import com.aritxonly.bdfun.core.model.user.*
-import com.aritxonly.bdfun.core.model.feed.*
-import com.aritxonly.bdfun.core.model.message.*
-import com.aritxonly.bdfun.core.model.library.*
 import com.aritxonly.bdfun.infra.bili.mapper.*
-import com.aritxonly.bdfun.infra.bili.BILI_API as API
-import com.aritxonly.bdfun.infra.bili.BILI_APP_API as APP_API
 import com.aritxonly.bdfun.infra.bili.BILI_APP_UA as APP_UA
 import com.aritxonly.bdfun.infra.bili.BILI_APP as APP
-import com.aritxonly.bdfun.infra.bili.BILI_APP_KEY as APP_KEY
-import com.aritxonly.bdfun.infra.bili.BILI_APP_SEC as APP_SEC
-import com.aritxonly.bdfun.infra.bili.BILI_TV_APP_KEY as TV_APP_KEY
-import com.aritxonly.bdfun.infra.bili.BILI_TV_APP_SEC as TV_APP_SEC
 import com.aritxonly.bdfun.infra.bili.BILI_APP_HEADERS as APP_HEADERS
-import com.aritxonly.bdfun.infra.bili.BILI_PASSPORT as PASSPORT
-import com.aritxonly.bdfun.infra.bili.BILI_VC as VC
-import com.aritxonly.bdfun.infra.bili.BILI_UA as UA
-import com.aritxonly.bdfun.infra.bili.encodeBiliParameter as encode
-import com.aritxonly.bdfun.infra.bili.biliMd5 as md5
-import com.aritxonly.bdfun.infra.bili.biliImage as image
-import com.aritxonly.bdfun.infra.bili.biliAvatar as avatar
 import com.aritxonly.bdfun.infra.bili.cleanBiliHtml as cleanHtml
-import com.aritxonly.bdfun.infra.bili.biliAidToBvid as aidToBvid
-import com.aritxonly.bdfun.infra.bili.parseBiliCountText as parseCountText
-import com.aritxonly.bdfun.infra.bili.parseBiliDurationText as parseDurationText
-import com.aritxonly.bdfun.infra.bili.biliQualityLabel as qualityLabel
 
-internal suspend fun BiliApiContext.recommend(freshIndex: Int = 1, web: Boolean = true, pageSize: Int = 20): List<VideoItem> = withContext(Dispatchers.IO) {
+internal suspend fun BiliApiContext.recommend(request: HomeFeedRequest, web: Boolean, pageSize: Int = 20): List<VideoItem> = withContext(Dispatchers.IO) {
     // 首页状态页码从 1 开始；PiliPlus 的推荐刷新索引从 0 开始。
-    val requestIndex = (freshIndex - 1).coerceAtLeast(0)
+    val requestIndex = (request.page - 1).coerceAtLeast(0)
     var primaryError: Exception? = null
     val primary = try {
-        if (web) webRecommend(requestIndex, pageSize) else appRecommend(requestIndex)
+        if (web) webRecommend(requestIndex, pageSize) else appRecommend(request)
     } catch (e: CancellationException) {
         throw e
     } catch (e: Exception) {
@@ -86,7 +30,7 @@ internal suspend fun BiliApiContext.recommend(freshIndex: Int = 1, web: Boolean 
             "source=${if (web) "web" else "app"} count=${primary.size} " +
                 "first=${primary.firstOrNull()?.bvid}",
         )
-        prefetchVideoDimensions(primary)
+        prefetchVideoDimensions(primary.take(HOME_DIMENSION_LIMIT))
         return@withContext primary
     }
 
@@ -96,7 +40,7 @@ internal suspend fun BiliApiContext.recommend(freshIndex: Int = 1, web: Boolean 
 
     // Web 推荐失败/为空时用 App 推荐兜底，反之亦然；总比整页空白强。
     val fallback = try {
-        if (web) appRecommend(requestIndex) else webRecommend(requestIndex, pageSize)
+        if (web) appRecommend(request) else webRecommend(requestIndex, pageSize)
     } catch (e: CancellationException) {
         throw e
     } catch (e: Exception) {
@@ -108,7 +52,7 @@ internal suspend fun BiliApiContext.recommend(freshIndex: Int = 1, web: Boolean 
             "source=${if (web) "web->app-fallback" else "app->web-fallback"} " +
                 "count=${fallback.size} first=${fallback.firstOrNull()?.bvid}",
         )
-        prefetchVideoDimensions(fallback)
+        prefetchVideoDimensions(fallback.take(HOME_DIMENSION_LIMIT))
         return@withContext fallback
     }
     if (primaryError != null) throw primaryError
@@ -132,16 +76,16 @@ internal suspend fun BiliApiContext.webRecommend(freshIndex: Int, pageSize: Int)
     return mapFeedVideos(data, "item", this@webRecommend::parseFeedVideo)
 }
 
-internal suspend fun BiliApiContext.appRecommend(freshIndex: Int): List<VideoItem> {
+internal suspend fun BiliApiContext.appRecommend(request: HomeFeedRequest): List<VideoItem> {
     // App 推荐域名是 app.bilibili.com；用 api.bilibili.com 会 404，随后悄悄退回 Web 推荐。
-    val params = homeAppParams(freshIndex)
-    // 与 PiliPlus 的 AccountManager 一致：带可用 access_key 并签名。
-    signAppParams(params)
+    val access = cookieJar.value("access_key")
+    val params = homeAppParams(request, access.isNotBlank())
+    appSigner.sign(params, BILI_APP_KEY, BILI_APP_SEC, access)
     val data = dataRequest(
         "/x/v2/feed/index",
         params,
         base = APP,
-        userAgent = BILI_APP_HD_UA,
+        userAgent = PhoneClientIdentity.userAgent,
         headers = appRecommendHeaders(),
     )
     val mapped = mapAppRecommendations(data, ::cleanHtml)
@@ -152,7 +96,7 @@ internal suspend fun BiliApiContext.appRecommend(freshIndex: Int): List<VideoIte
 internal suspend fun BiliApiContext.portraitBatch(
     cursor: Long, page: Int, sessionId: String, seedAid: Long,
 ) = withContext(Dispatchers.IO) {
-    // Story 以 display_id 翻页。进入新的视频流时重新生成会话，不复用平板首页的固定请求头。
+    // Story 以 display_id 翻页。进入新的视频流时重新生成会话，不复用首页会话。
     val params = mutableMapOf(
         "build" to "8430300", "mobi_app" to "android", "platform" to "android",
         "device" to "android", "display_id" to page.toString(), "bvid" to "",
@@ -167,22 +111,6 @@ internal suspend fun BiliApiContext.portraitBatch(
     log("FEED", "story page=$page idx=$cursor next=${batch.cursor} raw=${data.optJSONArray("items")?.length()} kept=${batch.items.size}")
     batch
 }
-
-internal fun BiliApiContext.appRecommendHeaders(): Map<String, String> = mapOf(
-    "buvid" to cookieJar.value("buvid3"),
-    "fp_local" to APP_RECOMMEND_FP,
-    "fp_remote" to APP_RECOMMEND_FP,
-    "session_id" to "11111111",
-    "env" to "prod",
-    "app-key" to "android_hd",
-    "x-bili-trace-id" to BILI_APP_TRACE_ID,
-    "x-bili-aurora-eid" to "",
-    "x-bili-aurora-zone" to "",
-    "bili-http-engine" to "cronet",
-)
-
-private const val APP_RECOMMEND_FP =
-    "1111111111111111111111111111111111111111111111111111111111111111"
 
 internal suspend fun BiliApiContext.dislikeRecommendation(video: VideoItem, reason: RecommendationReason) {
     if (video.appRecommendation) {
@@ -239,34 +167,3 @@ internal suspend fun BiliApiContext.ranking(rid: Int = 0): List<VideoItem> = wit
 
 internal fun BiliApiContext.parseFeedVideo(item: JSONObject): VideoItem? =
     readFeedVideo(item)?.let { mapFeedVideo(it, ::cleanHtml) }
-
-// 与 BiliRecoStudy 的首页请求一致，独立于 Story 等其他业务的客户端参数。
-internal fun homeAppParams(freshIndex: Int) = mutableMapOf(
-        "build" to "9170300",
-        "c_locale" to "zh_CN",
-        "channel" to "master",
-        "column" to "2",
-        "device" to "phone",
-        "device_name" to "android",
-        "device_type" to "0",
-        "disable_rcmd" to "0",
-        "flush" to "8",
-        "fnval" to "976",
-        "fnver" to "0",
-        "force_host" to "2",
-        "fourk" to "1",
-        "guidance" to "1",
-        "https_url_req" to "1",
-        "idx" to freshIndex.toString(),
-        "mobi_app" to "android_hd",
-        "network" to "wifi",
-        "platform" to "android",
-        "player_net" to "1",
-        "pull" to if (freshIndex == 0) "true" else "false",
-        "qn" to "32",
-        "recsys_mode" to "0",
-        "s_locale" to "zh_CN",
-        "splash_id" to "",
-        "statistics" to """{"appId":5,"platform":3,"version":"9.17.0","abtest":""}""",
-        "voice_balance" to "0",
-    )

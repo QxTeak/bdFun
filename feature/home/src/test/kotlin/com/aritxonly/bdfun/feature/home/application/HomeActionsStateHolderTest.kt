@@ -75,7 +75,7 @@ class HomeActionsStateHolderTest {
         override suspend fun related(bvid: String): Outcome<List<VideoItem>> = Outcome.Success(emptyList())
     }
     private fun feed(vararg items: VideoItem) = HomeFeedStateHolder(object : FeedRepository {
-        override suspend fun recommend(page: Int): Outcome<List<VideoItem>> = Outcome.Success(items.toList())
+        override suspend fun recommend(request: HomeFeedRequest): Outcome<List<VideoItem>> = Outcome.Success(items.toList())
         override suspend fun dynamics(offset: String): Outcome<FeedPage> = error("unused")
     }, videos)
 
@@ -124,7 +124,7 @@ class HomeActionsStateHolderTest {
     @Test fun appFeedbackNeverInventsMissingServerReasons() = runBlocking {
         val target = video.copy(
             extras = video.extras.copy(
-                appRecommendation = true,
+                appFeed = AppFeedContext(),
             ),
         )
         val feed = feed(target); feed.ensureLoaded()

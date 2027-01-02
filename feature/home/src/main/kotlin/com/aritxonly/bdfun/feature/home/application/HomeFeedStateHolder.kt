@@ -36,6 +36,7 @@ internal data class HomeFeedUiState(
 internal class HomeFeedStateHolder(private val feed: FeedRepository, private val videos: VideoRepository,
     private val optimizer: com.aritxonly.bdfun.core.application.RecommendationOptimizer? = null,
     private val cache: HomeFeedCache? = null, private val requestTimeoutMs: Long = 12_000,
+    private var initialAction: HomeFeedAction = HomeFeedAction.Cold,
 ) : StateHolder<HomeFeedUiState> {
     private val mutable = MutableStateFlow(HomeFeedUiState())
     override val state: StateFlow<HomeFeedUiState> = mutable.asStateFlow()
@@ -156,13 +157,16 @@ internal class HomeFeedStateHolder(private val feed: FeedRepository, private val
                     mutableFirstScreenReady.value = true
                 }
             }
-            when (val result = recommendations(1)) {
+            if (!current(ticket, mode)) return@withLock
+            val action = initialAction
+            initialAction = HomeFeedAction.Refresh
+            when (val result = recommendations(1, action, 0L)) {
                 is Outcome.Failure -> if (current(ticket, mode)) mutable.update { it.copy(error = result.error) }
                 is Outcome.Success -> if (current(ticket, mode)) {
                     val distinct = firstRows(result.value.items)
                     if (distinct.isNotEmpty()) {
                         val old = mutable.value.videos
-                        val same = old.size == distinct.size && old.indices.all { old[it].bvid == distinct[it].bvid }
+                        val same = old == distinct
                         page = 1
                         started = true
                         mutable.update {
@@ -181,14 +185,14 @@ internal class HomeFeedStateHolder(private val feed: FeedRepository, private val
         }
     }
 
-    suspend fun refresh() {
+    suspend fun refresh(action: HomeFeedAction = HomeFeedAction.Refresh) {
         if (closed || mutable.value.refreshing) return
         val mode = optimizer?.ticket()
         val ticket = ++generation
         mutable.update { it.copy(refreshing = true, loadingMore = false, error = null, loadMoreError = null, filteredPage = false, empty = false) }
         try {
             val pending = remainder.filter(exclusions::accepts)
-            val result = if (pending.isEmpty()) recommendations(1) else {
+            val result = if (pending.isEmpty()) recommendations(1, action) else {
                 // 仅手动刷新消费上批余量时留出反馈时间，首屏和网络请求不额外等待。
                 kotlinx.coroutines.delay(400)
                 if (!current(ticket, mode)) return
@@ -237,7 +241,7 @@ internal class HomeFeedStateHolder(private val feed: FeedRepository, private val
         var next = page + 1
         mutable.update { it.copy(loadingMore = true, loadMoreError = null, filteredPage = false) }
         try {
-            var result = recommendations(next)
+            var result = recommendations(next, HomeFeedAction.Append)
             var extra = 0
             val initialVideos = mutable.value.videos
             val initialIds by lazy(LazyThreadSafetyMode.NONE) {
@@ -247,7 +251,7 @@ internal class HomeFeedStateHolder(private val feed: FeedRepository, private val
                 result is Outcome.Success && result.value.items.none { it.bvid !in initialIds }) {
                 extra++
                 next++
-                result = recommendations(next)
+                result = recommendations(next, HomeFeedAction.Append)
             }
             when (result) {
                 is Outcome.Failure -> if (current(ticket, mode)) mutable.update { it.copy(loadMoreError = result.error) }
@@ -273,12 +277,12 @@ internal class HomeFeedStateHolder(private val feed: FeedRepository, private val
         }
     }
 
-    private suspend fun recommendations(page: Int): Outcome<Batch> =
-        kotlinx.coroutines.withTimeoutOrNull(requestTimeoutMs) { loadRecommendations(page) }
+    private suspend fun recommendations(page: Int, action: HomeFeedAction, idx: Long = mutable.value.videos.firstOrNull()?.extras?.appFeed?.idx ?: 0L): Outcome<Batch> =
+        kotlinx.coroutines.withTimeoutOrNull(requestTimeoutMs) { loadRecommendations(HomeFeedRequest(page, action, idx)) }
             ?: Outcome.Failure(AppError.Network("网络较慢，请稍后重试"))
 
-    private suspend fun loadRecommendations(page: Int): Outcome<Batch> {
-        val items = when (val result = feed.recommend(page)) {
+    private suspend fun loadRecommendations(request: HomeFeedRequest): Outcome<Batch> {
+        val items = when (val result = feed.recommend(request)) {
             is Outcome.Failure -> return result
             is Outcome.Success -> result.value
         }

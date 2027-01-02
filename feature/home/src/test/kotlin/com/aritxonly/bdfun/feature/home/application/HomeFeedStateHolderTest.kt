@@ -1,7 +1,5 @@
 package com.aritxonly.bdfun.feature.home.application
 
-import com.aritxonly.bdfun.core.model.video.VideoItemExtras
-
 import com.aritxonly.bdfun.core.common.*
 import com.aritxonly.bdfun.core.domain.*
 import com.aritxonly.bdfun.core.model.feed.FeedPage
@@ -30,13 +28,48 @@ class HomeFeedStateHolderTest {
         )
     private class Feed : FeedRepository {
         val requests = mutableListOf<Int>()
+        val homeRequests = mutableListOf<HomeFeedRequest>()
         var load: suspend (Int) -> Outcome<List<VideoItem>> = { Outcome.Success(emptyList()) }
-        override suspend fun recommend(page: Int): Outcome<List<VideoItem>> { requests += page; return load(page) }
+        override suspend fun recommend(request: HomeFeedRequest): Outcome<List<VideoItem>> { requests += request.page; homeRequests += request; return load(request.page) }
         override suspend fun dynamics(offset: String): Outcome<FeedPage> = error("unused")
     }
     private val videoRepository = object : VideoRepository {
         override suspend fun videoDetail(bvid: String): Outcome<VideoDetail> = Outcome.Failure(AppError.Network("offline"))
         override suspend fun related(bvid: String): Outcome<List<VideoItem>> = Outcome.Success(emptyList())
+    }
+
+    @Test fun requestsCarryActionAndDisplayedFirstItemIndex() = runBlocking {
+        val feed = Feed().apply { load = { page ->
+            Outcome.Success(listOf(item("v$page").copy(extras = VideoItemExtras(appFeed = AppFeedContext(page.toLong() * 10)))))
+        } }
+        val state = HomeFeedStateHolder(feed, videoRepository)
+        state.ensureLoaded()
+        state.loadMore()
+        feed.load = { Outcome.Success(listOf(item("fresh").copy(extras = VideoItemExtras(appFeed = AppFeedContext(30))))) }
+        state.refresh()
+        state.loadMore()
+        assertEquals(listOf(
+            HomeFeedRequest(1, HomeFeedAction.Cold, 0),
+            HomeFeedRequest(2, HomeFeedAction.Append, 10),
+            HomeFeedRequest(1, HomeFeedAction.Refresh, 10),
+            HomeFeedRequest(3, HomeFeedAction.Append, 30),
+        ), feed.homeRequests)
+    }
+
+    @Test fun retryDoesNotReplayStartupAndPullDownIsDistinct() = runBlocking {
+        val feed = Feed().apply { load = { Outcome.Failure(AppError.Network("offline")) } }
+        val state = HomeFeedStateHolder(feed, videoRepository)
+        state.ensureLoaded()
+        state.ensureLoaded()
+        state.refresh(HomeFeedAction.PullDown)
+        assertEquals(listOf(HomeFeedAction.Cold, HomeFeedAction.Refresh, HomeFeedAction.PullDown),
+            feed.homeRequests.map { it.action })
+    }
+
+    @Test fun accountChangeUsesLoginChangeOnFirstRequest() = runBlocking {
+        val feed = Feed().apply { load = { Outcome.Success(listOf(item("a"))) } }
+        HomeFeedStateHolder(feed, videoRepository, initialAction = HomeFeedAction.LoginChange).ensureLoaded()
+        assertEquals(HomeFeedRequest(1, HomeFeedAction.LoginChange, 0), feed.homeRequests.single())
     }
 
     @Test fun firstPageDeduplicatesAndReturningDoesNotRefetch() = runBlocking {

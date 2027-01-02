@@ -2,12 +2,19 @@ package com.aritxonly.bdfun.di
 
 import android.content.Context
 import com.aritxonly.bdfun.core.application.RecommendationOptimizer
+import com.aritxonly.bdfun.core.domain.HomeFeedAction
 import com.aritxonly.bdfun.core.domain.RecommendationStorage
 import com.aritxonly.bdfun.core.model.feed.RecommendationArchive
 import com.aritxonly.bdfun.infra.storage.FileRecommendationStorage
 import kotlinx.coroutines.CoroutineScope
 import java.io.File
 import java.security.MessageDigest
+
+/** 由账号资源槽串行创建，首个首页之后的重建表示会话已切换。 */
+internal class HomeFeedStart {
+    private var action = HomeFeedAction.Cold
+    fun next() = action.also { action = HomeFeedAction.LoginChange }
+}
 
 internal fun recommendationPageSize(context: Context?, page: Int, cardStyle: Int): Int {
     val phone = (context?.resources?.configuration?.screenWidthDp ?: 600) < 600
@@ -42,7 +49,7 @@ internal fun createHomeRecommendationCache(
     }
     return object : com.aritxonly.bdfun.core.domain.HomeFeedCache {
         override suspend fun read() = delegate().read().also { result ->
-            (result as? com.aritxonly.bdfun.core.common.Outcome.Success)?.value?.let(prefetchDimensions)
+            (result as? com.aritxonly.bdfun.core.common.Outcome.Success)?.value?.take(4)?.let(prefetchDimensions)
         }
         override suspend fun write(items: List<com.aritxonly.bdfun.core.model.video.VideoItem>) = delegate().write(items)
     }

@@ -138,7 +138,7 @@ internal class AppContainer(
         { oid, type, root, page -> api.repliesByOid(oid, type, root, page) },
     )
     val feedRepository: FeedRepository = BiliFeedRepository(
-        { page -> api.recommend(page, settings.recommendWeb, recommendationPageSize(context, page, settings.homeCardStyle)) },
+        { request -> api.recommend(request, settings.recommendWeb, recommendationPageSize(context, request.page, settings.homeCardStyle)) },
         { offset -> api.dynamicPage("all", offset) },
     )
     private data class HomeSlot(val job: Job, val view: HomeFeedState)
@@ -149,6 +149,7 @@ internal class AppContainer(
         BiliRecommendationActionsRepository(
         api::addWatchLater, api::dislikeRecommendation, api::cancelDislikeRecommendation,
     )
+    private val homeStart = HomeFeedStart()
     private val homeSlot = SessionResourceSlot({ sessionController.identity }, {
         val job = SupervisorJob(presentationScope.coroutineContext[Job])
         val scope = CoroutineScope(presentationScope.coroutineContext + job)
@@ -156,6 +157,7 @@ internal class AppContainer(
             feedRepository, videoRepository,
             recommendationActions, scope,
             optimizer = recommendationOptimizer,
+            initialAction = homeStart.next(),
             cache = context?.let { createHomeRecommendationCache(it, sessionController.state.value.user?.mid ?: 0L, settings.recommendWeb, recommendationOptimizer, api::prefetchVideoDimensions) },
             blockUser = { mid -> commentContentRepository.block(mid) })
         homeFirstScreenReadiness.bind(view.firstScreenReady, scope)

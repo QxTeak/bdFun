@@ -29,6 +29,11 @@ class BiliCookieJar(context: Context) : CookieJar {
                 }
             }
         }
+        if (!prefs.getBoolean(KEY_PHONE_MIGRATED, false)) {
+            cookies.keys.removeAll(legacyAccountCookieNames)
+            val data = serializeCookies()
+            prefs.edit().putString(KEY_COOKIES, data).putBoolean(KEY_PHONE_MIGRATED, true).apply()
+        }
     }
 
     override fun loadForRequest(url: HttpUrl): List<Cookie> {
@@ -95,19 +100,25 @@ class BiliCookieJar(context: Context) : CookieJar {
     }
 
     private fun persist() {
-        val data = cookies.values.joinToString("\n") {
-            listOf(
-                it.name,
-                it.value,
-                it.domain,
-                it.path,
-                if (it.expiresAt == Long.MAX_VALUE) "0" else it.expiresAt.toString(),
-            ).joinToString("\t")
-        }
-        prefs.edit().putString(KEY_COOKIES, data).apply()
+        prefs.edit().putString(KEY_COOKIES, serializeCookies()).apply()
+    }
+
+    private fun serializeCookies(): String = cookies.values.joinToString("\n") {
+        listOf(
+            it.name,
+            it.value,
+            it.domain,
+            it.path,
+            if (it.expiresAt == Long.MAX_VALUE) "0" else it.expiresAt.toString(),
+        ).joinToString("\t")
     }
 
     private companion object {
         const val KEY_COOKIES = "cookies_v1"
+        const val KEY_PHONE_MIGRATED = "phone_identity_migrated_v1"
     }
 }
+
+internal val legacyAccountCookieNames = setOf(
+    "SESSDATA", "bili_jct", "DedeUserID", "DedeUserID__ckMd5", "sid", "access_key", "refresh_token",
+)

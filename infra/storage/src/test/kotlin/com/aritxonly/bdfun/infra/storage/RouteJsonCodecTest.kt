@@ -36,7 +36,7 @@ class RouteJsonCodecTest {
             startPosition = com.aritxonly.bdfun.core.model.video.VideoStartPosition(ms = 123456),
             categoryName = "游戏",
             recommendationTrackId = "track",
-            appRecommendation = true,
+            appFeed = AppFeedContext(),
             videoDimension = VideoDimension(1080, 1920),
             dislikeReasons = listOf(RecommendationReason(1, "原因")),
         ),

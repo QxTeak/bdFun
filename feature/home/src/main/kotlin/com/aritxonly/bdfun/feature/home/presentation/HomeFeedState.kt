@@ -144,6 +144,7 @@ class HomeFeedState internal constructor(private val controller: HomeFeedStateHo
     }
     suspend fun ensureLoaded() = controller.ensureLoaded()
     suspend fun refresh() = controller.refresh()
+    internal suspend fun pullDown() = controller.refresh(com.aritxonly.bdfun.core.domain.HomeFeedAction.PullDown)
     suspend fun loadMore() = controller.loadMore()
 }
 
@@ -155,9 +156,10 @@ fun createHomeFeedState(
     scope: CoroutineScope,
     optimizer: com.aritxonly.bdfun.core.application.RecommendationOptimizer? = null,
     cache: com.aritxonly.bdfun.core.domain.HomeFeedCache? = null,
+    initialAction: com.aritxonly.bdfun.core.domain.HomeFeedAction = com.aritxonly.bdfun.core.domain.HomeFeedAction.Cold,
     blockUser: (suspend (Long) -> com.aritxonly.bdfun.core.common.Outcome<Unit>)? = null,
 ): HomeFeedState {
-    val controller = HomeFeedStateHolder(feed, videos, optimizer, cache)
+    val controller = HomeFeedStateHolder(feed, videos, optimizer, cache, initialAction = initialAction)
     val feedback = HomeActionsStateHolder(videos, actions, controller, blockUser)
     return HomeFeedState(controller, feedback, scope, optimizer)
 }

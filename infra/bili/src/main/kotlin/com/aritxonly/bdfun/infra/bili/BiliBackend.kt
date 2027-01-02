@@ -67,7 +67,7 @@ open class BiliBackend(context: Context, debug: Boolean, log: (String, String) -
     suspend fun qrGenerate() = api.qrGenerate()
     suspend fun qrPoll(key: String) = api.qrPoll(key)
     fun logout() = api.logout()
-    suspend fun recommend(freshIndex: Int = 1, web: Boolean = true, pageSize: Int = 20) = api.recommend(freshIndex, web, pageSize)
+    suspend fun recommend(request: com.aritxonly.bdfun.core.domain.HomeFeedRequest, web: Boolean, pageSize: Int = 20) = api.recommend(request, web, pageSize)
     suspend fun dislikeRecommendation(video: VideoItem, reason: RecommendationReason) = api.dislikeRecommendation(video, reason)
     suspend fun cancelDislikeRecommendation(video: VideoItem, reason: RecommendationReason) =
         api.cancelDislikeRecommendation(video, reason)

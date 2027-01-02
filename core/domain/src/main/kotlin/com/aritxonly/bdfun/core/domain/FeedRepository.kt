@@ -13,7 +13,11 @@ fun interface PortraitFeedRepository {
     suspend fun fallback(page: Int): Outcome<List<VideoItem>> = Outcome.Success(emptyList())
 }
 
+enum class HomeFeedAction { Cold, Refresh, Append, LoginChange, PullDown }
+
+data class HomeFeedRequest(val page: Int, val action: HomeFeedAction, val idx: Long = 0L)
+
 interface FeedRepository {
-    suspend fun recommend(page: Int): Outcome<List<VideoItem>>
+    suspend fun recommend(request: HomeFeedRequest): Outcome<List<VideoItem>>
     suspend fun dynamics(offset: String): Outcome<FeedPage>
 }

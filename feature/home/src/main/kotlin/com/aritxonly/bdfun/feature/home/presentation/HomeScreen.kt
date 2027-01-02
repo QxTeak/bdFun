@@ -49,7 +49,7 @@ fun HomeScreen(
         ) {
             com.aritxonly.bdfun.feature.home.presentation.AppPullToRefresh(
                 isRefreshing = state.refreshing,
-                onRefresh = { scope.launch { state.refresh() } },
+                onRefresh = { scope.launch { state.pullDown() } },
                 modifier = Modifier.fillMaxSize(),
                 contentPadding = androidx.compose.foundation.layout.PaddingValues(top = host.topBarHeight + statusBarTop),
             ) {
