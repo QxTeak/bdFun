@@ -16,6 +16,12 @@ class BiliVideoMetadataRepository(private val backend: BiliBackend) : VideoMetad
     override suspend fun videoCount(mid: Long) = biliOutcome { backend.upVideoCount(mid) }
     override suspend fun online(aid: Long, cid: Long) = biliOutcome { backend.onlineTotal(aid, cid) }
     override suspend fun tags(bvid: String) = biliOutcome { backend.videoTags(bvid) }
+    override suspend fun aiSummary(bvid: String, cid: Long, upMid: Long) = biliOutcome {
+        val data = backend.api.dataRequest(
+            "/x/web-interface/view/conclusion/get", aiSummaryParams(bvid, cid, upMid), signed = true,
+        )
+        mapVideoAiSummary(data)
+    }
     override suspend fun music(aid: Long, cid: Long) = biliOutcome { backend.api.videoMusic(aid, cid) }
     override suspend fun musicDetail(musicId: String, aid: Long, cid: Long) = biliOutcome { backend.api.videoMusicDetail(musicId, aid, cid) }
     override suspend fun updateMusicWish(musicId: String, wish: Boolean) = biliOutcome { backend.api.updateVideoMusicWish(musicId, wish) }
