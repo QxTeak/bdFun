@@ -13,30 +13,42 @@ import org.json.JSONArray
 
 import org.xmlpull.v1.XmlPullParser
 
-internal fun mapDanmakuSegments(parsed: List<ByteArray>, ownHash: String = ""): List<DanmakuItem> {
-    val result = ArrayList<DanmakuItem>(1024)
-    for (bytes in parsed) {
-        val elems = cancellableCatching {
-            com.android.purebilibili.danmaku.parser.DanmakuProto.parse(bytes)
-        }.getOrDefault(emptyList())
-        for (elem in elems) {
-            val text = elem.content.trim()
-            val maxLength = if (elem.mode == 7 || elem.mode == 9) 65_536 else 90
-            if (text.isBlank() || text.length > maxLength || elem.mode !in 1..9 || elem.mode == 8) continue
-            result += DanmakuItem(
-                timeMs = elem.progress.toLong(),
-                mode = elem.mode,
-                color = elem.color,
-                size = if (elem.fontsize > 0) elem.fontsize.toFloat() else 25f,
-                text = text,
-                id = elem.id,
-                likeCount = elem.like,
-                count = elem.count,
-                userHash = elem.midHash,
-                vipColor = elem.colorful == com.android.purebilibili.danmaku.parser.DanmakuProto.DmColorfulTypeVipGradualColor,
-                self = ownHash.isNotEmpty() && ownHash.equals(elem.midHash, ignoreCase = true),
-            )
-        }
+/**
+ * 解析单段 protobuf 弹幕。
+ *
+ * 协议损坏或风控误返 JSON/HTML 导致整段解析失败且无有效条目时返回 null，
+ * 避免把异常正文误判为「权威空分段」并永久写入内存缓存。
+ */
+internal fun parseDanmakuSegmentOrNull(bytes: ByteArray, ownHash: String = ""): List<DanmakuItem>? {
+    val reply = cancellableCatching {
+        com.android.purebilibili.danmaku.parser.DanmakuProto.parseReply(bytes)
+    }.getOrNull() ?: return null
+    return mapDanmakuReplyOrNull(reply, ownHash)
+}
+
+internal fun mapDanmakuReplyOrNull(
+    reply: com.android.purebilibili.danmaku.parser.DanmakuProto.DanmakuSegReply,
+    ownHash: String = "",
+): List<DanmakuItem>? {
+    if (reply.parseFailed && reply.elems.isEmpty()) return null
+    val result = ArrayList<DanmakuItem>(reply.elems.size)
+    for (elem in reply.elems) {
+        val text = elem.content.trim()
+        val maxLength = if (elem.mode == 7 || elem.mode == 9) 65_536 else 90
+        if (text.isBlank() || text.length > maxLength || elem.mode !in 1..9 || elem.mode == 8) continue
+        result += DanmakuItem(
+            timeMs = elem.progress.toLong(),
+            mode = elem.mode,
+            color = elem.color,
+            size = if (elem.fontsize > 0) elem.fontsize.toFloat() else 25f,
+            text = text,
+            id = elem.id,
+            likeCount = elem.like,
+            count = elem.count,
+            userHash = elem.midHash,
+            vipColor = elem.colorful == com.android.purebilibili.danmaku.parser.DanmakuProto.DmColorfulTypeVipGradualColor,
+            self = ownHash.isNotEmpty() && ownHash.equals(elem.midHash, ignoreCase = true),
+        )
     }
     return result.sortedBy { it.timeMs }
 }
