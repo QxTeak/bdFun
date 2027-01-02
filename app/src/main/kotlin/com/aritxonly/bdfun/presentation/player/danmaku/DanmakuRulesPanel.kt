@@ -1,10 +1,6 @@
 package com.aritxonly.bdfun.ui
 
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.sp
 import com.aritxonly.bdfun.AppAccent
@@ -70,22 +66,16 @@ internal fun FullscreenDanmakuCloudRules(onBack: () -> Unit) {
 }
 
 @Composable
-private fun FullscreenRuleButton(label: String, selected: Boolean, modifier: Modifier = Modifier, enabled: Boolean = true, onClick: () -> Unit) {
-    Box(modifier.clip(RoundedCornerShape(12.dp))
-        .background(if (selected) AppAccent.copy(alpha = .18f) else Color.White.copy(alpha = .055f))
-        .clickable(enabled = enabled, onClick = onClick).padding(horizontal = 12.dp, vertical = 13.dp),
-        contentAlignment = Alignment.Center) {
-        Text(label, color = if (!enabled) Color.White.copy(alpha = .35f) else if (selected) AppAccent else Color.White, fontSize = 15.sp, maxLines = 1)
-    }
-}
-
-@Composable
 private fun RuleButton(label: String, fullscreen: Boolean, selected: Boolean = false, modifier: Modifier = Modifier,
     compact: Boolean = false, enabled: Boolean = true, onClick: () -> Unit) {
-    if (fullscreen) FullscreenRuleButton(label, selected, modifier, enabled, onClick)
-    else if (compact) TeakSlotButton(onClick = onClick, enabled = enabled, colors = danmakuModalButtonColors(),
+    val palette = LocalDanmakuPanelPalette.current
+    val colors = if (fullscreen) top.yukonga.miuix.kmp.basic.ButtonDefaults.buttonColors(
+        color = palette.chipActive, disabledColor = palette.chip,
+        contentColor = palette.text, disabledContentColor = palette.muted,
+    ) else danmakuModalButtonColors()
+    if (compact) TeakSlotButton(onClick = onClick, enabled = enabled, colors = colors,
         modifier = modifier, insideMargin = PaddingValues(4.dp)) { Text(if (selected) "✓ $label" else label, maxLines = 1) }
-    else TeakSlotButton(onClick = onClick, enabled = enabled, colors = danmakuModalButtonColors(), modifier = modifier) {
+    else TeakSlotButton(onClick = onClick, enabled = enabled, colors = colors, modifier = modifier) {
         Text(label, maxLines = 1)
     }
 }
@@ -117,10 +107,21 @@ internal fun DanmakuRulesPanel(
     var busy by remember { mutableStateOf(false) }
     LazyColumn(modifier, contentPadding = contentPadding) {
         item {
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                if (!fullscreen) TeakSlotButton(onClick = onBack, colors = buttonColors, modifier = Modifier.weight(1f), insideMargin = PaddingValues(4.dp)) { Text("返回", maxLines = 1) }
-                DanmakuRuleKind.entries.forEach { option ->
-                    RuleButton(option.label(), fullscreen, option == kind, Modifier.weight(1f), compact = true) { kind = option }
+            if (fullscreen) {
+                DmGroup("规则类型") {
+                    DanmakuRuleKind.entries.forEach { option ->
+                        PlayerOptionRow(option == kind, AppAccent, onClick = { kind = option }) {
+                            Text(option.label(), color = if (option == kind) AppAccent else DmText, fontSize = 15.sp)
+                        }
+                    }
+                }
+            } else {
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                    TeakSlotButton(onClick = onBack, colors = buttonColors, modifier = Modifier.weight(1f),
+                        insideMargin = PaddingValues(4.dp)) { Text("返回", maxLines = 1) }
+                    DanmakuRuleKind.entries.forEach { option ->
+                        RuleButton(option.label(), false, option == kind, Modifier.weight(1f), compact = true) { kind = option }
+                    }
                 }
             }
         }

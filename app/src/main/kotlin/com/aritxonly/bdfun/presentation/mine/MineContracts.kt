@@ -12,6 +12,13 @@ internal data class MineScreenRequest(
     /** 已登录（cookie 还在）但资料未回来；游客不能显示骨架屏。 */
     val loggedIn: Boolean = false,
 )
+internal val MineScreenRequest.accountPlaceholder: String?
+    get() = when {
+        !loggedIn || profile != null -> null
+        sessionLoading -> "正在加载账号资料…"
+        else -> "账号资料暂不可用"
+    }
+
 internal class MineDependencies(val createData: (UserProfile?) -> MineStateHolder, val recent: kotlinx.coroutines.flow.StateFlow<List<SentRecord>>,
     val layout: com.aritxonly.bdfun.core.application.MineLayoutStateHolder,
     val createPreview: (UserProfile?) -> MinePreviewStateHolder,

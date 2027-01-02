@@ -17,6 +17,7 @@ class PortraitMode(
     var selected: PortraitPreparedVideo? = null
     val prepared = androidx.compose.runtime.mutableStateMapOf<String, PortraitPreparedVideo>()
     val residents = mutableMapOf<String, PortraitPlaybackSlot>()
+    internal var seekAnchorRootY by mutableStateOf<Float?>(null)
     var manualPause by mutableStateOf(false)
     internal val clearScreen = PortraitClearScreenState()
     var detailTab by mutableStateOf<Int?>(null)

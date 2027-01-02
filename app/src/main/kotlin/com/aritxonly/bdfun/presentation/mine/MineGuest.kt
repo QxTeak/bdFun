@@ -21,7 +21,7 @@ import top.yukonga.miuix.kmp.theme.MiuixTheme
 import com.aritxonly.bdfun.feature.mine.application.*
 
 @Composable
-internal fun MineGuest(cardShape: androidx.compose.ui.graphics.Shape, onLogin: () -> Unit) {
+internal fun MineGuest(cardShape: androidx.compose.ui.graphics.Shape, onLogin: () -> Unit, placeholder: String?) {
     val colors = MiuixTheme.colorScheme
     Column(
         modifier = Modifier
@@ -32,11 +32,12 @@ internal fun MineGuest(cardShape: androidx.compose.ui.graphics.Shape, onLogin: (
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         Text(
-            text = "尚未登录",
+            text = placeholder ?: "尚未登录",
             color = colors.onBackground,
             fontSize = 17.sp,
             fontWeight = FontWeight.Normal,
         )
+        if (placeholder != null) return@Column
         Spacer(Modifier.height(6.dp))
         Text(
             text = "登录后可同步关注、收藏与历史记录",

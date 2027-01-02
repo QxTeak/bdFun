@@ -31,6 +31,7 @@ import top.yukonga.miuix.kmp.theme.MiuixTheme
 @Composable
 internal fun SentRecordRow(
     record: SentRecord,
+    modifier: Modifier = Modifier,
     shape: androidx.compose.ui.graphics.Shape,
     onClick: () -> Unit,
 ) {
@@ -38,7 +39,7 @@ internal fun SentRecordRow(
     val isDanmaku = record.kind == "danmaku"
     val classic = com.aritxonly.teakui.theme.TeakUiStyle.isClassic
     Column(
-        modifier = Modifier
+        modifier = modifier
             .fillMaxWidth()
             .clip(shape)
             .background(colors.surfaceContainer)

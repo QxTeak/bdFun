@@ -9,6 +9,8 @@ import androidx.compose.runtime.LaunchedEffect
 import kotlinx.coroutines.delay
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.layout.positionInRoot
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -94,7 +96,7 @@ internal fun BoxScope.PortraitChrome(
     }
     Column(Modifier.align(Alignment.BottomCenter).fillMaxWidth().navigationBarsPadding().padding(bottom = 16.dp)) {
         if (mode.clearScreen.chromeVisible) Row(Modifier.fillMaxWidth().padding(start = 14.dp, end = 6.dp), verticalAlignment = Alignment.Bottom) {
-            Column(Modifier.weight(1f).padding(end = 8.dp)) {
+            Column(Modifier.weight(1f).onGloballyPositioned { mode.seekAnchorRootY = it.positionInRoot().y }.padding(end = 8.dp)) {
                 VideoAuthorRow(
                     identity = VideoAuthorIdentity(info.author, info.authorFace, info.video.authorSummary, info.followed, info.video.authorFollowers, info.video.authorVideos, mid = info.video.authorMid),
                     palette = VideoAuthorPalette(Color.White, Color.White.copy(alpha = .66f),
@@ -107,7 +109,7 @@ internal fun BoxScope.PortraitChrome(
             PortraitRail(info.interaction, actions, panel, appearance, player.interaction.onCommandCoin)
         }
         if (mode.clearScreen.chromeVisible || mode.clearScreen.controlsVisible) FullscreenSeekBar(playback.positionMs, playback.durationMs, playback.bufferedMs, actions.onSeek,
-            Modifier.fillMaxWidth().padding(horizontal = 12.dp).height(28.dp),
+            Modifier.fillMaxWidth().then(if (mode.clearScreen.active) Modifier.onGloballyPositioned { mode.seekAnchorRootY = it.positionInRoot().y } else Modifier).padding(horizontal = 12.dp).height(28.dp),
             scrub = scrub,
             accentColor = appearance.accentColor)
         if (mode.clearScreen.active && mode.clearScreen.controlsVisible) Spacer(Modifier.height(40.dp))

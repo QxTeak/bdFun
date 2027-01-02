@@ -25,7 +25,8 @@ internal fun SpaceContentPager(
             beyondViewportPageCount = 1,
             overscrollEffect = null,
         ) { page ->
-            androidx.compose.runtime.key(wideSpace, page) {
+            androidx.compose.runtime.key(wideSpace, page, content.mid) {
+            val submissions = if (page == 2) rememberSubmissionSwitch(content) else null
             LazyColumn(
                 state = tabListStates[page.coerceIn(0, 3)],
                 modifier = Modifier
@@ -42,7 +43,7 @@ internal fun SpaceContentPager(
         when (page) {
             0 -> spaceHomeItems(content, actions)
             1 -> spaceFeedItems(content, actions)
-            2 -> spaceSubmissionItems(content, actions)
+            2 -> spaceSubmissionItems(content, actions, requireNotNull(submissions))
             else -> spaceShopItems(content, actions)
         }
     }

@@ -8,6 +8,14 @@ import org.junit.Assert.assertEquals
 import org.junit.Test
 
 class MineTopBoundaryTest {
+    @Test fun missingProfileDistinguishesGuestFromPendingOrFailedRestore() {
+        val request = MineScreenRequest(null, false)
+        assertEquals(null, request.accountPlaceholder)
+        val saved = request.copy(loggedIn = true)
+        assertEquals("正在加载账号资料…", saved.copy(sessionLoading = true).accountPlaceholder)
+        assertEquals("账号资料暂不可用", saved.accountPlaceholder)
+    }
+
     @Test fun dragPassesBottomRemainderToSpringAndBlocksOnlyTop() {
         val input = NestedScrollSource.UserInput
         for (distance in listOf(0f, 30f)) {

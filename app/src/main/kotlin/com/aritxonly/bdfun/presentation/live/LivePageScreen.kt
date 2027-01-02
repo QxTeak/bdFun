@@ -8,7 +8,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
-import androidx.compose.foundation.lazy.grid.items
+import androidx.compose.foundation.lazy.grid.itemsIndexed
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
@@ -22,10 +22,11 @@ import androidx.compose.ui.unit.dp
 import com.aritxonly.bdfun.presentation.live.LivePageStateHolder
 import com.aritxonly.bdfun.navigateToLiveRoom
 import com.aritxonly.bdfun.ui.HomeTopBarHeight
-import com.aritxonly.bdfun.ui.LocalContentSwitch
 import com.aritxonly.bdfun.ui.contentSwitchItem
 import com.aritxonly.bdfun.ui.rememberContentSwitch
 import kotlinx.coroutines.flow.drop
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.coroutines.launch
 
 /**
@@ -44,10 +45,15 @@ internal fun LivePage(
     val statusBarTop = com.aritxonly.bdfun.ui.rememberStatusBarTop()
     val gridState = state.gridState
     LivePageEffects(state)
-    // 切分区时只有下面的卡片滑进来，关注行和分区标签留在原地。
-    val contentSwitch = rememberContentSwitch(state.selectedKey, state.contentDirection)
-
-    androidx.compose.runtime.CompositionLocalProvider(LocalContentSwitch provides contentSwitch) {
+    androidx.compose.runtime.key(state) {
+        val covers = remember(state.selectedKey) { androidx.compose.runtime.mutableStateMapOf<Long, Boolean>() }
+        val cards = rememberContentSwitch(state.selectedKey, state.cards, state.cards.isNotEmpty() || !state.loading) {
+            // 复用卡片自己的图片请求。仅等首屏前两行，坏图或慢网不阻塞列表。
+            val first = state.cards.take(4).filter { it.cover.isNotBlank() }
+            withTimeoutOrNull(240L) {
+                snapshotFlow { first.all { covers[it.roomId] == true } }.first { it }
+            }
+        }
         com.aritxonly.bdfun.feature.home.presentation.AppPullToRefresh(
             isRefreshing = state.refreshing,
             onRefresh = { scope.launch { state.refresh() } },
@@ -76,12 +82,14 @@ internal fun LivePage(
             ) {
                 liveFollowSection(state) { navigateToLiveRoom(context, it) }
                 liveAreaSection(state, scope)
-                items(state.cards, key = { it.roomId }) { live ->
-                    LiveGridCard(live, modifier = Modifier.contentSwitchItem()) {
+                itemsIndexed(cards.value, key = { _, live -> live.roomId }) { index, live ->
+                    LiveGridCard(live, modifier = Modifier.contentSwitchItem(cards.motion, index),
+                        onCoverReady = if (!cards.outgoing && index < 4) ({ covers[live.roomId] = true }) else null,
+                    ) {
                         navigateToLiveRoom(context, live.roomId)
                     }
                 }
-                livePageStateItems(state, scope, loggedIn)
+                if (!cards.switching) livePageStateItems(state, scope, loggedIn)
             }
         }
     }

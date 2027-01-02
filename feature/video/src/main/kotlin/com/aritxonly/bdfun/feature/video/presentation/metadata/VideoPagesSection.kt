@@ -21,6 +21,7 @@ import com.aritxonly.bdfun.design.CardLevel
 import com.aritxonly.bdfun.design.rememberCardShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -31,6 +32,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.layout.layout
+import androidx.compose.ui.unit.offset
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -40,6 +43,8 @@ import com.aritxonly.bdfun.core.model.video.VideoPage
 import com.aritxonly.teakui.icons.AppGlyph
 import com.aritxonly.teakui.modal.MiuixBottomSheet
 import com.aritxonly.teakui.modal.SheetHeight
+import com.aritxonly.teakui.navigation.TeakChip
+import com.aritxonly.teakui.navigation.TeakSlidingChipRow
 import kotlinx.coroutines.launch
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 
@@ -147,6 +152,19 @@ internal fun VideoPagesSheet(
     androidx.compose.runtime.LaunchedEffect(show, currentIndex) {
         if (show && pages.isNotEmpty()) listState.scrollToItem(currentIndex.coerceIn(0, pages.lastIndex))
     }
+    val ranges = remember(pages.size, collectionRow != null) {
+        if (collectionRow != null) collectionRanges(pages.size) else emptyList()
+    }
+    val chips = remember(ranges) {
+        ranges.mapIndexed { index, range -> TeakChip(index, "${range.first + 1}-${range.last + 1}") }
+    }
+    val selectedRange by remember(listState, pages.size) {
+        derivedStateOf {
+            val lastVisible = listState.layoutInfo.visibleItemsInfo.lastOrNull()?.index ?: 0
+            if (pages.isNotEmpty() && lastVisible == pages.lastIndex && !listState.canScrollForward) pages.lastIndex / 50
+            else listState.firstVisibleItemIndex / 50
+        }
+    }
     MiuixBottomSheet(
         show = show,
         title = title,
@@ -163,6 +181,23 @@ internal fun VideoPagesSheet(
                 PageScrollButton(teakIcons.drawables.LocateFixedFilled, colors.onBackground) {
                     scope.launch { listState.animateScrollToItem(currentIndex) }
                 }
+            }
+        },
+        // Sheet 会遮罩标题下的列表内容，固定标签必须由标题槽参与测量。
+        headerContent = {
+            if (ranges.isNotEmpty()) {
+                TeakSlidingChipRow(
+                    chips = chips,
+                    selectedKey = selectedRange.coerceIn(ranges.indices),
+                    onSelect = { chip -> scope.launch { listState.scrollToItem(ranges[chip.key as Int].first) } },
+                    modifier = Modifier.fillMaxWidth().layout { measurable, constraints ->
+                        val inset = 16.dp.roundToPx().coerceAtMost(constraints.maxWidth / 2)
+                        val row = measurable.measure(constraints.offset(horizontal = -2 * inset))
+                        layout(constraints.maxWidth, row.height) { row.placeRelative(inset, 0) }
+                    },
+                    verticalPadding = 4.dp,
+                    elasticTravel = true,
+                )
             }
         },
     ) { padding ->
@@ -189,6 +224,9 @@ internal fun VideoPagesSheet(
         }
     }
 }
+
+internal fun collectionRanges(count: Int): List<IntRange> =
+    if (count <= 50) emptyList() else (0 until count step 50).map { it..minOf(it + 49, count - 1) }
 
 @Composable
 internal fun PageScrollButton(icon: Int, tint: Color = Color.Black, onClick: () -> Unit) {

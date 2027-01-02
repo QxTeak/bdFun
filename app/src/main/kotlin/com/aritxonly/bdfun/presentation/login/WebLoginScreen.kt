@@ -39,6 +39,8 @@ import com.aritxonly.bdfun.core.model.user.UserProfile
 import com.aritxonly.bdfun.feature.login.application.WebLoginStateHolder
 import com.aritxonly.teakui.chrome.TeakChromeDefaults
 import com.aritxonly.teakui.chrome.isWideFoldTopBar
+import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.delay
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 import top.yukonga.miuix.kmp.basic.TopAppBarDefaults
@@ -54,31 +56,33 @@ internal fun WebLoginScreen(controller: WebLoginStateHolder, onBack: () -> Unit,
     var failed by remember(controller) { mutableStateOf(false) }
     var attempt by remember(controller) { mutableIntStateOf(0) }
     LaunchedEffect(controller, attempt) {
-        failed = false
-        // 等 CookieManager 确认删除后才允许 WebView 导航，否则官网会带旧会话直达首页。
-        ready = preparePassportSession(
-            read = { url -> manager.getCookie(url).orEmpty() },
-            expire = { url, cookie ->
-                suspendCancellableCoroutine { continuation ->
-                    manager.setCookie(url, cookie) { continuation.resume(Unit) }
+        webSessionMutex.withLock {
+            failed = false
+            // 等 CookieManager 确认删除后才允许 WebView 导航，否则官网会带旧会话直达首页。
+            ready = preparePassportSession(
+                read = { url -> manager.getCookie(url).orEmpty() },
+                expire = { url, cookie ->
+                    suspendCancellableCoroutine { continuation ->
+                        manager.setCookie(url, cookie) { continuation.resume(Unit) }
+                    }
+                },
+            )
+            if (!ready) {
+                failed = true
+                return@withLock
+            }
+            while (true) {
+                delay(500)
+                val header = manager.getCookie(AccountCookieUrl).orEmpty()
+                val session = header.cookieValue("SESSDATA")
+                if (session != null && header.cookieValue("bili_jct") != null) {
+                    val profile = controller.complete(header)
+                    if (profile != null) {
+                        onSuccess(profile)
+                        awaitCancellation()
+                    }
+                    delay(3500)
                 }
-            },
-        )
-        if (!ready) {
-            failed = true
-            return@LaunchedEffect
-        }
-        while (true) {
-            delay(500)
-            val header = manager.getCookie(AccountCookieUrl).orEmpty()
-            val session = header.cookieValue("SESSDATA")
-            if (session != null && header.cookieValue("bili_jct") != null) {
-                val profile = controller.complete(header)
-                if (profile != null) {
-                    onSuccess(profile)
-                    return@LaunchedEffect
-                }
-                delay(3500)
             }
         }
     }

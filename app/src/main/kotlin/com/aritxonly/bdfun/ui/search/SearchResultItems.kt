@@ -81,8 +81,6 @@ internal fun androidx.compose.foundation.lazy.grid.LazyGridScope.videoResultRows
      * [onOpenVideo] 只是动画失败时的兜底，正常路径永远不会执行。
      */
     onBeforeOpen: ((com.aritxonly.bdfun.data.VideoItem) -> Unit)? = null,
-    /** 页内标签切换动画：由页面传入 contentSwitchItem()，卡片读同一份进度一起滑入。 */
-    itemModifier: Modifier = Modifier,
     /** 省略号 / 长按形变菜单：state 是本次锚点，point 非空表示从手指位置展开。 */
     onVideoMorph: ((com.aritxonly.bdfun.data.VideoItem, com.aritxonly.teakui.navigation.TeakMorphMenuState, androidx.compose.ui.geometry.Offset?) -> Unit)? = null,
     /** 删除爆炸的宿主；非空时这一行会登记自己的位置，被删掉时在卡片原位置炸粒子。 */
@@ -93,8 +91,9 @@ internal fun androidx.compose.foundation.lazy.grid.LazyGridScope.videoResultRows
     // 但不能把 index 写进 key：删掉一项后后面所有 key 都会变，懒网格会当成整页换数据，
     // 既没有补位动画，删除粒子也会把后面的项全部误判成「被删」。
     val stableKeys = stableVideoKeys(videos, keyPrefix)
-    itemsIndexed(items = videos, key = { index, _ -> stableKeys[index] }) { _, video ->
-        val animateRemoval = if (particleState != null) Modifier.animateItem() else Modifier
+    itemsIndexed(items = videos, key = { index, _ -> stableKeys[index] }) { index, video ->
+        val switch = LocalContentSwitch.current
+        val animateRemoval = if (particleState != null && switch?.switching != true) Modifier.animateItem() else Modifier
         val oneTake = rememberOneTakeAnchor()
         // 页面没显式接线时读取本地形变菜单：搜索、收藏、空间等共用这一行自动获得同一套效果。
         val localMorph = LocalVideoCardMorphMenu.current
@@ -144,7 +143,7 @@ internal fun androidx.compose.foundation.lazy.grid.LazyGridScope.videoResultRows
             video = video,
             onClick = open,
             modifier = (if (enableOneTake) oneTake.modifier else Modifier)
-                .then(itemModifier)
+                .then(if (switch == null) Modifier else Modifier.contentSwitchItem(switch, index))
                 .then(animateRemoval)
                 .then(particleAnchor),
             coverOptions = SearchCoverOptions(

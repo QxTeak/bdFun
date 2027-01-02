@@ -45,7 +45,7 @@ internal fun PortraitVideoPager(
     }
     mode.showEntry = settings.showPortraitEntry && !settings.portraitModeDisabled
     val dependencies = LocalVideoPageState.current.dependencies
-    val feed = directFeed ?: remember { PortraitFeedStateHolder(dependencies.portrait.preloader.feed) }
+    val feed = directFeed ?: remember { PortraitFeedStateHolder(dependencies.runtime.preloader.feed) }
     val items by feed.items.collectAsState()
     var shown by remember { mutableIntStateOf(0) }
     val pager = rememberPagerState { maxOf(1, items.size + if (mode.active && !pip) 1 else 0) }
@@ -121,7 +121,7 @@ private fun PortraitPagination(
         }
     }
     val dependencies = LocalVideoPageState.current.dependencies
-    val preloader = dependencies.portrait.preloader
+    val preloader = dependencies.runtime.preloader
     val foreground by androidx.lifecycle.compose.LocalLifecycleOwner.current.lifecycle.currentStateFlow.collectAsState()
     DisposableEffect(mode) {
         onDispose {
@@ -213,7 +213,7 @@ private fun PortraitPage(
                     }
                 }
 
-                val previews by dependencies.portrait.preloader.previews.collectAsState()
+                val previews by dependencies.runtime.preloader.previews.collectAsState()
                 TeakBareTheme(settings) { _, _ ->
                     val chrome = rememberFullscreenChromeAssembly()
                     PortraitPreview(item, previews[item.bvid], chrome.appearance, chrome.slots,

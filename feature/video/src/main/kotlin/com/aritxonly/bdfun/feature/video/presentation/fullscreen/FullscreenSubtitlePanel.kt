@@ -35,12 +35,13 @@ internal fun SubtitlesPanel(
     var showSettings by remember { mutableStateOf(false) }
     BackHandler(enabled = showSettings) { showSettings = false }
     if (showSettings) {
-        SubtitleSettingsPanel(accentColor) { showSettings = false }
+        SubtitleSettingsPanel(accentColor)
         return
     }
     Column(modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(top = 30.dp, bottom = 18.dp)) {
         PanelHeader("字幕", onClose)
-        Spacer(Modifier.height(10.dp))
+        if (LocalSubtitleSettings.current != null) SubtitleSettingsEntry { showSettings = true }
+        Spacer(Modifier.height(8.dp))
         Row(
             modifier = Modifier
                 .fillMaxWidth()
@@ -107,7 +108,6 @@ internal fun SubtitlesPanel(
                 }
             }
         }
-        SubtitleSettingsEntry { showSettings = true }
     }
 }
 

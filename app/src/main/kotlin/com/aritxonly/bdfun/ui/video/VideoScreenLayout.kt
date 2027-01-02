@@ -4,9 +4,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.material3.Text
-import com.aritxonly.bdfun.openInAppWebPage
+
 import com.aritxonly.teakui.modal.AlertDialog
 import com.aritxonly.teakui.modal.TextButton
 import androidx.compose.foundation.pager.PagerState
@@ -46,8 +45,9 @@ internal fun VideoScreenLayout(
 
 @Composable
 private fun MonthlyChargeDialog(mid: Long) {
-    val context = LocalContext.current
     val visible = rememberSaveable { mutableStateOf(true) }
+    val showCharge = rememberSaveable { mutableStateOf(false) }
+    if (showCharge.value) MonthlyChargeWebPage(mid) { showCharge.value = false }
     val dismiss = { visible.value = false }
     AlertDialog(show = visible.value, onDismissRequest = dismiss,
         miuixTitle = "开通包月充电后可观看完整视频",
@@ -55,8 +55,7 @@ private fun MonthlyChargeDialog(mid: Long) {
         confirmButton = {
             TextButton(onClick = {
                 dismiss()
-                runCatching { openInAppWebPage(context, "https://member.bilibili.com/mall/upower-pay?mid=$mid&oid=$mid") }
-                    .onFailure { context.showToast("无法打开浏览器") }
+                showCharge.value = true
             }, miuixText = "开通", primary = true) { Text("开通") }
         })
 }

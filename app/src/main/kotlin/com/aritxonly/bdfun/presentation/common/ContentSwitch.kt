@@ -1,70 +1,95 @@
 package com.aritxonly.bdfun.ui
 
-import androidx.compose.animation.core.LinearOutSlowInEasing
 import androidx.compose.animation.core.animate
+import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.tween
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.compositionLocalOf
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.unit.dp
+import kotlinx.coroutines.flow.first
 
-/**
- * 页内标签切换时的内容过渡：顶部的标签/头部留在原地，只有下面的内容滑进来。
- *
- * 和空间页翻页同一套「新内容从切换方向滑入」的观感，但这里是同一个列表换了数据，
- * 所以不搬 pager，而是让列表项统一读一份进度：进度只由 key 变化驱动，
- * 之后滚动时才组合出来的卡片读到的是 1，不会每张卡都重播一次入场。
- */
-internal class ContentSwitchState {
-    /** 1 = 稳定；0 = 刚切换、内容还没滑到位。 */
-    var progress by mutableFloatStateOf(1f)
-    /** 1 从左往右、-1 从右往左；0 只淡入不位移。 */
-    var direction by mutableFloatStateOf(0f)
+/** 标签和请求立即切换。仅保留上一份列表引用，出场结束即释放，不复制卡片或创建第二个列表。 */
+internal class ContentSwitch<T>(key: Any, initial: T) {
+    var displayedKey by mutableStateOf(key)
+    var previous = initial
+    var switching by mutableStateOf(false)
+    private var progress by mutableFloatStateOf(1f)
+    private var exiting by mutableStateOf(false)
+    private var start = FloatArray(Layers)
 
-    fun restart(direction: Int) {
-        this.direction = direction.toFloat()
-        progress = 0f
+    fun visibility(index: Int): Float {
+        val layer = index.coerceIn(0, Layers - 1)
+        val fraction = switchVisibility(progress, layer, exiting)
+        val from = start[layer]
+        return if (exiting) from * fraction else from + (1f - from) * fraction
+    }
+
+    suspend fun move(exit: Boolean) {
+        // 连点时逐层记录当前的位置和透明度，反向时不跳到上一段的起点。
+        val current = FloatArray(Layers) { visibility(it) }
+        if (current.all { it == if (exit) 0f else 1f }) return
+        start = current
+        exiting = exit
+        progress = if (exit) 1f else 0f
+        animate(progress, if (exit) 0f else 1f, animationSpec = tween(
+            durationMillis = if (exit) 136 else 252, easing = LinearEasing,
+        )) { value, _ -> progress = value }
     }
 }
 
-internal val LocalContentSwitch = compositionLocalOf<ContentSwitchState?> { null }
+internal val LocalContentSwitch = androidx.compose.runtime.staticCompositionLocalOf<ContentSwitch<*>?> { null }
 
-/**
- * [key] 变化时重播一次内容过渡。[direction] 由调用方按标签索引差给出（+1/-1）。
- */
+internal class SwitchedContent<T>(val value: T, val motion: ContentSwitch<T>, val outgoing: Boolean) {
+    val switching get() = outgoing || motion.switching
+}
+
 @Composable
-internal fun rememberContentSwitch(key: Any?, direction: Int): ContentSwitchState {
-    val state = remember { ContentSwitchState() }
-    var last by remember { mutableStateOf<Any?>(null) }
+internal fun <T> rememberContentSwitch(
+    key: Any, value: T, ready: Boolean = true, beforeEnter: suspend () -> Unit = {},
+): SwitchedContent<T> {
+    val state = remember { ContentSwitch(key, value) }
+    val latestReady by rememberUpdatedState(ready)
+    val prepare by rememberUpdatedState(beforeEnter)
+    val outgoing = state.displayedKey != key
+    if (!outgoing) SideEffect { state.previous = value }
     LaunchedEffect(key) {
-        if (last != null && key != last) {
-            state.restart(direction)
-            animate(
-                initialValue = 0f,
-                targetValue = 1f,
-                animationSpec = tween(durationMillis = ContentSwitchDurationMs, easing = LinearOutSlowInEasing),
-            ) { value, _ -> state.progress = value }
+        if (state.displayedKey != key) {
+            state.switching = true
+            state.move(exit = true)
+            state.displayedKey = key
         }
-        last = key
+        if (state.switching) {
+            snapshotFlow { latestReady }.first { it }
+            prepare()
+            state.move(exit = false)
+            state.switching = false
+        }
     }
-    return state
+    return SwitchedContent(if (outgoing) state.previous else value, state, outgoing)
 }
 
-/** 内容项这一层读取共享进度：透明度 + 水平位移，滑动距离固定，不随卡片宽度变化。 */
-@Composable
-internal fun Modifier.contentSwitchItem(offsetPx: Float = 26f): Modifier {
-    val switch = LocalContentSwitch.current ?: return this
-    return this.graphicsLayer {
-        val progress = switch.progress
-        alpha = progress
-        translationX = (1f - progress) * offsetPx * switch.direction
-    }
+private const val Layers = 6
+
+// 相邻层入场错开约 24ms，末层随第六层一起完成。进度只在绘制阶段读取。
+internal fun switchVisibility(progress: Float, index: Int, exiting: Boolean): Float {
+    val delay = index.coerceIn(0, Layers - 1) * .096f
+    val elapsed = if (exiting) 1f - progress else progress
+    val t = ((elapsed - delay) / .52f).coerceIn(0f, 1f)
+    return if (exiting) 1f - t * t else 1f - (1f - t) * (1f - t)
 }
 
-private const val ContentSwitchDurationMs = 320
+internal fun Modifier.contentSwitchItem(motion: ContentSwitch<*>, index: Int): Modifier = graphicsLayer {
+    val visible = motion.visibility(index)
+    alpha = visible * visible
+    translationY = (1f - visible) * (32 + index.coerceIn(0, Layers - 1) * 3).dp.toPx()
+}

@@ -69,14 +69,16 @@ private fun MinePage(
             contentPadding = if (wide) PaddingValues(start = 22.dp, top = statusBarTop + 25.dp, end = 22.dp, bottom = 110.dp)
                 else PaddingValues(bottom = 110.dp),
             verticalArrangement = Arrangement.spacedBy(TeakUiStyle.design.itemSpacing(16.dp, 8.dp))) {
-            if (request.profile == null && request.loggedIn && request.sessionLoading) {
-                item { Text("正在加载账号资料…", Modifier.padding(24.dp), color = MiuixTheme.colorScheme.onBackgroundVariant) }
-            } else if (request.profile == null) {
+            if (request.profile == null) {
+                // 本地默认布局不依赖账号恢复，冷启动断网时也能直接进入缓存。
                 item {
                     Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
-                        MineHero(null, navigation, wide)
+                        MineHero(null, navigation, wide, request.accountPlaceholder)
                         if (wide) MineSettingsCard(navigation.onOpenSettings)
                     }
+                }
+                item(key = MineSection.Shortcuts.key) {
+                    MineContentInset { MineShortcuts(navigation, offlineOnly = true) }
                 }
                 if (request.showSentHistory) item { MineContentInset { MineRecent(shape, emptyList(), navigation) } }
 
@@ -155,14 +157,14 @@ private fun MineContentInset(content: @Composable () -> Unit) {
 }
 
 @Composable
-private fun MineShortcuts(navigation: MineNavigation) {
+private fun MineShortcuts(navigation: MineNavigation, offlineOnly: Boolean = false) {
     val classic = TeakUiStyle.isClassic
     Column(verticalArrangement = Arrangement.spacedBy(TeakUiStyle.design.itemSpacing(12.dp, 6.dp))) {
         Text("常用功能", Modifier.padding(horizontal = if (classic) 16.dp else 7.dp), fontSize = 12.sp,
             color = MiuixTheme.colorScheme.onBackgroundVariant)
         MineQuickActions(
             rememberCardSurfaceShape(),
-            navigation,
+            navigation, offlineOnly,
         )
     }
 }

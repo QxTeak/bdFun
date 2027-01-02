@@ -23,7 +23,7 @@ internal fun rememberDirectPortraitFeed(browsing: VideoBrowsingStateHolder, sett
     // 屏蔽竖屏模式：不创建信息流、不接预加载器，直接当作没有竖屏入口。
     if (settings.portraitModeDisabled) return null
     if (TeakOneTake.findActivity(LocalContext.current) !is PortraitFeedActivity) return null
-    val source = LocalVideoPageState.current.dependencies.portrait.preloader.feed
+    val source = LocalVideoPageState.current.dependencies.runtime.preloader.feed
     val feed = remember(browsing) {
         PortraitFeedStateHolder(source).apply { browsing.state.value.current?.video?.let(::start) }
     }
