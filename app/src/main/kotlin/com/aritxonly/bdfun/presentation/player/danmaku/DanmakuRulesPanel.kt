@@ -27,10 +27,11 @@ import com.aritxonly.bdfun.core.domain.DanmakuRuleKind
 internal fun DanmakuCloudRulesEntry(onInteract: () -> Unit, maxBodyHeight: androidx.compose.ui.unit.Dp? = null) {
     val page = LocalVideoPageState.current
     val controller = page.danmakuModeration
+    val loggedIn = page.dependencies.comments.session.value != null
     var open by remember(controller) { mutableStateOf(false) }
     DmActionRow(title = "云端屏蔽规则", onClick = { onInteract(); open = true })
     MiuixBottomSheet(show = open, title = "云端屏蔽规则", onDismissRequest = { open = false }, maxBodyHeight = maxBodyHeight) { padding ->
-        if (controller == null || com.aritxonly.bdfun.AppGraph.session.value == null) {
+        if (controller == null || !loggedIn) {
             DanmakuRulesUnavailable(controller == null, { open = false }, Modifier.padding(padding).padding(16.dp))
         } else {
             val state by controller.state.collectAsState()
@@ -49,11 +50,11 @@ internal fun DanmakuCloudRulesEntry(onInteract: () -> Unit, maxBodyHeight: andro
 internal fun FullscreenDanmakuCloudRules(onBack: () -> Unit) {
     val page = LocalVideoPageState.current
     val controller = page.danmakuModeration
-    val available = controller != null && com.aritxonly.bdfun.AppGraph.session.value != null
+    val loggedIn = page.dependencies.comments.session.value != null
     Column(Modifier.fillMaxSize().padding(top = 30.dp)) {
         PanelHeader("云端屏蔽规则", onBack)
         Spacer(Modifier.height(10.dp))
-        if (!available || controller == null) {
+        if (controller == null || !loggedIn) {
             Text(if (controller == null) "云端屏蔽规则暂不可用" else "登录后可使用云端屏蔽规则",
                 color = Color.White.copy(alpha = .5f), fontSize = 13.sp, modifier = Modifier.padding(vertical = 18.dp))
         } else {
