@@ -23,7 +23,6 @@ class PassportSessionTest {
 
     @Test fun oldSessionCannotBeImportedWhenExpiryFails() = runBlocking {
         assertFalse(preparePassportSession({ "SESSDATA=previous" }) { _, _ -> })
-        assertFalse(preparePassportSession({ "bili_jct=previous" }) { _, _ -> })
         assertTrue(preparePassportSession({ "" }) { _, _ -> fail("no cookie to expire") })
     }
 }

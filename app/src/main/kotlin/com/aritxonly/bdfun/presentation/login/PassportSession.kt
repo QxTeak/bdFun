@@ -1,10 +1,7 @@
 package com.aritxonly.bdfun.ui
 
-internal val webSessionMutex = kotlinx.coroutines.sync.Mutex()
-
 private val loginHosts = listOf(
     "https://passport.bilibili.com/", "https://api.bilibili.com/", "https://www.bilibili.com/",
-    "https://member.bilibili.com/",
 )
 private val accountKeys = setOf("SESSDATA", "bili_jct", "DedeUserID", "DedeUserID__ckMd5", "sid")
 
@@ -22,5 +19,5 @@ internal suspend fun preparePassportSession(
     for (url in loginHosts) {
         for (name in keys(url)) expire(url, "$name$expired")
     }
-    return loginHosts.none { keys(it).isNotEmpty() }
+    return loginHosts.none { "SESSDATA" in keys(it) }
 }

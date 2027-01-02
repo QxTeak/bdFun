@@ -17,6 +17,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.flow.first
+import kotlin.math.PI
+import kotlin.math.sin
 
 /** 标签和请求立即切换。仅保留上一份列表引用，出场结束即释放，不复制卡片或创建第二个列表。 */
 internal class ContentSwitch<T>(key: Any, initial: T) {
@@ -26,6 +28,7 @@ internal class ContentSwitch<T>(key: Any, initial: T) {
     private var progress by mutableFloatStateOf(1f)
     private var exiting by mutableStateOf(false)
     private var start = FloatArray(Layers)
+    private var startTranslation = FloatArray(Layers)
 
     fun visibility(index: Int): Float {
         val layer = index.coerceIn(0, Layers - 1)
@@ -34,11 +37,22 @@ internal class ContentSwitch<T>(key: Any, initial: T) {
         return if (exiting) from * fraction else from + (1f - from) * fraction
     }
 
+    fun translation(index: Int): Float {
+        val layer = index.coerceIn(0, Layers - 1)
+        return switchLayerTranslation(
+            layerProgress(progress, layer, exiting),
+            exiting,
+            startTranslation[layer],
+        )
+    }
+
     suspend fun move(exit: Boolean) {
         // 连点时逐层记录当前的位置和透明度，反向时不跳到上一段的起点。
         val current = FloatArray(Layers) { visibility(it) }
+        val currentTranslation = FloatArray(Layers) { translation(it) }
         if (current.all { it == if (exit) 0f else 1f }) return
         start = current
+        startTranslation = currentTranslation
         exiting = exit
         progress = if (exit) 1f else 0f
         animate(progress, if (exit) 0f else 1f, animationSpec = tween(
@@ -79,17 +93,48 @@ internal fun <T> rememberContentSwitch(
 }
 
 private const val Layers = 6
+private const val LayerDelay = .096f
+private const val LayerSpan = .52f
+private const val ReboundStart = .62f
+private const val ReboundStrength = .10f
+
+private fun layerProgress(progress: Float, index: Int, exiting: Boolean): Float {
+    val delay = index.coerceIn(0, Layers - 1) * LayerDelay
+    val elapsed = if (exiting) 1f - progress else progress
+    return ((elapsed - delay) / LayerSpan).coerceIn(0f, 1f)
+}
 
 // 相邻层入场错开约 24ms，末层随第六层一起完成。进度只在绘制阶段读取。
 internal fun switchVisibility(progress: Float, index: Int, exiting: Boolean): Float {
-    val delay = index.coerceIn(0, Layers - 1) * .096f
-    val elapsed = if (exiting) 1f - progress else progress
-    val t = ((elapsed - delay) / .52f).coerceIn(0f, 1f)
+    val t = layerProgress(progress, index, exiting)
     return if (exiting) 1f - t * t else 1f - (1f - t) * (1f - t)
 }
 
+/**
+ * 位移系数：正数向下让位，负数越过落点向上回弹。
+ * 入场只在末段做小幅过冲，约 50ms 内收住，不延长原有过场。
+ */
+internal fun switchLayerTranslation(t: Float, exiting: Boolean, from: Float): Float {
+    val progress = t.coerceIn(0f, 1f)
+    if (exiting) return from + (1f - from) * progress * progress
+    if (progress == 0f) return from
+    if (progress == 1f) return 0f
+    val rise = from * (1f - progress) * (1f - progress)
+    val rebound = ((progress - ReboundStart) / (1f - ReboundStart)).coerceIn(0f, 1f)
+    val wave = sin(rebound * PI).toFloat()
+    return rise - wave * wave * ReboundStrength
+}
+
+internal fun switchTranslation(progress: Float, index: Int, exiting: Boolean): Float =
+    switchLayerTranslation(
+        layerProgress(progress, index, exiting),
+        exiting,
+        from = if (exiting) 0f else 1f,
+    )
+
 internal fun Modifier.contentSwitchItem(motion: ContentSwitch<*>, index: Int): Modifier = graphicsLayer {
     val visible = motion.visibility(index)
+    val layer = index.coerceIn(0, Layers - 1)
     alpha = visible * visible
-    translationY = (1f - visible) * (32 + index.coerceIn(0, Layers - 1) * 3).dp.toPx()
+    translationY = motion.translation(index) * (32 + layer * 3).dp.toPx()
 }

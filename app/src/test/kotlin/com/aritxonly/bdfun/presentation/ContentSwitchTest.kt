@@ -28,4 +28,47 @@ class ContentSwitchTest {
         assertTrue(switchVisibility(.5f, 0, true) < switchVisibility(.5f, 4, true))
         assertTrue(switchVisibility(.5f, 0, false) > switchVisibility(.5f, 4, false))
     }
+
+    @Test fun entryOvershootsGentlyNearLandingThenSettlesWithinOriginalWindow() {
+        for (index in 0..8) {
+            assertEquals(1f, switchTranslation(0f, index, false), 0.0001f)
+            assertEquals(0f, switchTranslation(1f, index, false), 0.0001f)
+            val samples = (0..1000).map { switchTranslation(it / 1000f, index, false) }
+            val lowest = samples.min()
+            assertTrue("layer $index should rebound above its landing point", lowest < -0.05f)
+            assertTrue("layer $index rebound should stay gentle", lowest > -0.08f)
+            val reboundAt = samples.indexOf(lowest) / 1000f
+            val landing = index.coerceAtMost(5) * 0.096f + 0.52f
+            assertTrue(
+                "layer $index rebound should happen near its landing",
+                reboundAt in (landing - 0.16f)..(landing - 0.02f),
+            )
+            assertTrue(samples.take(60).all { it >= 0f })
+        }
+        assertEquals(switchTranslation(.88f, 5, false), switchTranslation(.88f, 500, false), 0f)
+    }
+
+    @Test fun exitStillMovesDownWithoutRebound() {
+        for (index in 0..8) {
+            val samples = (0..100).map { step ->
+                val progress = step / 100f
+                val offset = switchTranslation(progress, index, true)
+                assertEquals(1f - switchVisibility(progress, index, true), offset, 0.0001f)
+                offset
+            }
+            assertEquals(1f, samples.first(), 0.0001f)
+            assertEquals(0f, samples.last(), 0.0001f)
+            assertTrue(samples.all { it >= 0f })
+            assertTrue(samples.zipWithNext().all { (a, b) -> a >= b })
+        }
+    }
+
+    @Test fun interruptedTransitionContinuesFromCurrentOffsetWithoutJumping() {
+        for (from in listOf(1f, 0.55f, 0.12f, -0.06f)) {
+            for (exiting in listOf(false, true)) {
+                assertEquals(from, switchLayerTranslation(0f, exiting, from), 0.0001f)
+                assertEquals(if (exiting) 1f else 0f, switchLayerTranslation(1f, exiting, from), 0.0001f)
+            }
+        }
+    }
 }

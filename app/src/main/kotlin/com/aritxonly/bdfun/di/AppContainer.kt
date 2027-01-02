@@ -338,9 +338,7 @@ internal class AppContainer(
     }
     val videoPageDependencies by lazy {
         com.aritxonly.bdfun.ui.VideoPageDependencies(videoStateFactory,
-            com.aritxonly.bdfun.ui.VideoRuntimeDependencies(portraitPreloader, session,
-                { owner -> isCurrentChargeOwner(owner) },
-                { owner -> if (isCurrentChargeOwner(owner)) com.aritxonly.bdfun.ui.chargeCookies(api.cookieHeader()) else emptyList() }), playbackProgress,
+            com.aritxonly.bdfun.ui.PortraitDependencies(portraitPreloader), playbackProgress,
             { checkNotNull(videoCache) { "视频下载存储尚未初始化" } },
             { checkNotNull(sentHistory) { "发送记录存储尚未初始化" } },
             backgroundPlayback, playbackQueue, localVideoCollection, videoPlayers::createPlaybackController, LogCollector::record,

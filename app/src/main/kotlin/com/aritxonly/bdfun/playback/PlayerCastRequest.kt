@@ -17,7 +17,7 @@ internal fun rememberCastRequest(media: VideoMediaInput, cid: Long, ui: VideoPla
     val streamKey = remember(media.info, media.quality) { Any() }
     return key(media.bvid, cid, streamKey, ui) {
         val context = LocalContext.current
-        val preloader = LocalVideoPageState.current.dependencies.runtime.preloader
+        val preloader = LocalVideoPageState.current.dependencies.portrait.preloader
         val scope = rememberCoroutineScope()
         val resolver = remember(media.detail) {
             OnDemandStream(media.info?.fallbackUrl) {
