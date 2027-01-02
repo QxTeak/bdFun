@@ -15,7 +15,13 @@ fun interface PortraitFeedRepository {
 
 enum class HomeFeedAction { Cold, Refresh, Append, LoginChange, PullDown }
 
-data class HomeFeedRequest(val page: Int, val action: HomeFeedAction, val idx: Long = 0L)
+data class HomeFeedRequest(
+    val page: Int,
+    val action: HomeFeedAction,
+    val idx: Long = 0L,
+    /** 补齐刷新行数时只取卡片，避免触发额外的逐条预取和跨源重试。 */
+    val supplement: Boolean = false,
+)
 
 interface FeedRepository {
     suspend fun recommend(request: HomeFeedRequest): Outcome<List<VideoItem>>

@@ -15,6 +15,9 @@ import com.aritxonly.bdfun.infra.bili.cleanBiliHtml as cleanHtml
 internal suspend fun BiliApiContext.recommend(request: HomeFeedRequest, web: Boolean, pageSize: Int = 20): List<VideoItem> = withContext(Dispatchers.IO) {
     // 首页状态页码从 1 开始；PiliPlus 的推荐刷新索引从 0 开始。
     val requestIndex = (request.page - 1).coerceAtLeast(0)
+    if (request.supplement) {
+        return@withContext if (web) webRecommend(requestIndex, pageSize) else appRecommend(request)
+    }
     var primaryError: Exception? = null
     val primary = try {
         if (web) webRecommend(requestIndex, pageSize) else appRecommend(request)
