@@ -64,6 +64,10 @@ internal fun navigateBackInVideoSession(
             VideoBrowsingHandoff.attach(this, snapshot.copy(restoredAnchor = anchor))
         }
         try {
+            if (com.aritxonly.bdfun.BuildConfig.DEBUG) {
+                com.aritxonly.bdfun.data.LogCollector.record("PAGE",
+                    "video-back replacement depth=${snapshot.backStack.size} anchor=${anchor != null}")
+            }
             activity.startActivity(destination)
             activity.finishBrowsingReplacement()
         } catch (_: ActivityNotFoundException) {

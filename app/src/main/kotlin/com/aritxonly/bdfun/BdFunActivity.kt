@@ -4,6 +4,8 @@ import android.content.Intent
 import android.content.pm.ActivityInfo
 import android.content.res.Configuration
 import android.os.Bundle
+import android.os.Process
+import com.aritxonly.bdfun.data.LogCollector
 import androidx.activity.ComponentActivity
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
@@ -52,7 +54,13 @@ abstract class BdFunActivity : ComponentActivity() {
         overridePendingTransition(0, 0)
     }
 
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        if (BuildConfig.DEBUG) outState.putLong(PROCESS_START, Process.getStartElapsedRealtime())
+    }
+
     override fun onDestroy() {
+        if (BuildConfig.DEBUG) tracePage("destroy finishing=$isFinishing config=$isChangingConfigurations")
         slideTail?.stop()
         activitySlide?.dispose()
         activitySlide = null
@@ -61,6 +69,15 @@ abstract class BdFunActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        if (BuildConfig.DEBUG) {
+            val origin = when (savedInstanceState?.getLong(PROCESS_START, -1L)) {
+                null -> "new"
+                -1L -> "unknown"
+                Process.getStartElapsedRealtime() -> "same-process"
+                else -> "new-process"
+            }
+            tracePage("create origin=$origin")
+        }
         if (savedInstanceState == null) {
             activitySlide = ActivitySlide.consume(this)?.also { slide ->
                 // 最先注册，内容中的搜索、弹层和二级导航优先获得返回事件。
@@ -87,6 +104,10 @@ abstract class BdFunActivity : ComponentActivity() {
         }
     }
 
+    private fun tracePage(event: String) {
+        LogCollector.record("PAGE", "pid=${Process.myPid()} ${javaClass.simpleName}@${System.identityHashCode(this)} $event")
+    }
+
     override fun onConfigurationChanged(newConfig: Configuration) {
         super.onConfigurationChanged(newConfig)
         if (!managesOrientationOnConfigurationChange) applyIdleOrientation(newConfig)
@@ -110,3 +131,5 @@ abstract class BdFunActivity : ComponentActivity() {
         }
     }
 }
+
+private const val PROCESS_START = "bdfun.debug.processStart"
