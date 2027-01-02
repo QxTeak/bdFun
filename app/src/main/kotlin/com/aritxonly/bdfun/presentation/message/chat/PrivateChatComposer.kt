@@ -63,7 +63,7 @@ internal fun BoxScope.PrivateChatComposer(content: PrivateChatComposerContent, a
             }
         },
         toolbar = { PrivateChatExpandedActions(content, wrapped) },
-        onPickEmoji = wrapped.onPickEmoji,
+        auxiliary = ComposerAuxiliary(onPickEmoji = wrapped.onPickEmoji),
         status = {
             if (content.uploading) androidx.compose.material3.Text("图片上传中…", color = MiuixTheme.colorScheme.onBackgroundVariant)
         },

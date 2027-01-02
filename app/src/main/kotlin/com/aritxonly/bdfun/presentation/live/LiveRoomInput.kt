@@ -111,7 +111,7 @@ internal fun BoxScope.LiveInputBar(
                     ComposerPublishButton("发送", text.isNotBlank(), ::send)
                 }
             },
-            onPickEmoji = { text += it }, status = {},
+            auxiliary = ComposerAuxiliary(onPickEmoji = { text += it }), status = {},
         )
     }
 }

@@ -96,12 +96,11 @@ fun DanmakuInputBar(onDismiss: () -> Unit, modifier: Modifier = Modifier) {
                 }
             }
         },
-        auxiliaryContent = { height ->
+        auxiliary = ComposerAuxiliary(content = { height ->
             Column(Modifier.fillMaxWidth().height(height).verticalScroll(rememberScrollState()).padding(horizontal = 16.dp)) {
                 ComposerInputSettings(ui, composer, colors.onBackgroundVariant)
             }
-        },
-        onPickEmoji = {},
+        }),
         status = {
             if (state.failed) Text("发送失败，请确认已登录后重试", color = colors.onBackgroundVariant,
                 fontSize = 11.sp, modifier = Modifier.padding(start = 16.dp, top = 5.dp))
